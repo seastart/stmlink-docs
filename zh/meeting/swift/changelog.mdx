@@ -3,6 +3,14 @@ title: "更新日志"
 description: "Swift SMeeting 会议 SDK 版本更新记录"
 ---
 
+### [1.14.1] - 2026.11.30
+#### 修复
++ 依赖的 SRTC 升级到 **1.10.1**：同一成员在同一次入会期间重复收到服务端的「用户加入」消息时，不再派发一对多余的 `meeting(_:userDidExit:)` / `meeting(_:userDidEnter:)`。此前其它成员会看到「X 加入 → X 离开 → X 加入」的进出提示。
+
+<Note>
+API 无变化，1.14.0 的接入代码可直接编译。做 iOS 全屏屏幕共享的，扩展 target 那条 `srtc-swift-sdk` 依赖请一起改为 `exact: "1.10.1"`，与 SMeeting 1.14.1 钉的版本保持一致，否则依赖解析失败。
+</Note>
+
 ### [1.14.0] - 2026.11.26
 #### 新增
 + **「等待主持人」支持**：会议开启了「主持人入会前禁止加入」、且主持人 / 联席主持人 / 创建者都未入会时，`enterRoom` 报服务端码 `2120`（新增常量 `SMeetingError.enterBeforeHostCode`）。此时服务端已把本人记入等主持人名单，App 应进入「等待主持人」页，而不是当作失败退出；主持人等任一管理员入会后收到 `meeting(_:imHostEntered:)`，带原密码重新 `enterRoom` 即可。见 [等候室 - 等待主持人入会](/zh/meeting/swift/advanced/waiting-room#等待主持人入会)。
