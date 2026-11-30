@@ -19,6 +19,10 @@ npm info @seastart/srtc-web-sdk version
 
 ### Recent updates
 
+### v0.7.8 - 2026-11-30
+
++ **Fixed a false "Unable to connect to the media server (UDP blocked)" in the pre-call network check**: when the client reaches the media server directly on an internal network (no NAT in between), the browser doesn't report a mapped address identical to the local address, and older versions mistook this for blocked media UDP. Now the check fails only when the probe actually gets no response. Calls themselves were never affected
+
 ### v0.7.7 - 2026-11-25
 
 + **New per-user playback volume `setRemoteUserVolume` / `getRemoteUserVolume`**: adjusts how loud you hear a given user locally (0 to 1, with a ramp and no popping). It applies to both the user's microphone and screen-sharing audio, audio tracks the user publishes later pick it up automatically, and it's cleared when the user leaves the channel. It only affects you, not other members. Per-user adjustment isn't possible in channels with server-side mixing; the call returns `false`. See [SRTC · setRemoteUserVolume](/en/rtc/web/api-reference/SRTC#setremoteuservolume) for usage

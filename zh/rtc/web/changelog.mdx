@@ -19,6 +19,10 @@ npm info @seastart/srtc-web-sdk version
 
 ### 近期更新
 
+### v0.7.8 - 2026-11-30
+
++ **修复会前网络检测误报「无法连接媒体服务器（UDP 被拦截）」**：客户端与媒体服务器在内网直连（中间没有 NAT）时，浏览器不会返回与本机地址相同的映射地址，旧版据此误判媒体 UDP 不通。现在只有探测确实无应答时才判失败；实际开会不受此问题影响
+
 ### v0.7.7 - 2026-11-25
 
 + **新增单人收听音量 `setRemoteUserVolume` / `getRemoteUserVolume`**：按用户调整本端听到的音量（0 ~ 1，带渐变不爆音），对该用户的麦克风和屏幕共享声音同时生效，之后新发布的音轨自动套用，用户离开频道后自动清除。只影响本端，不影响其他成员。服务端混音的频道无法按人调整，调用返回 `false`。用法见 [SRTC · setRemoteUserVolume](/zh/rtc/web/api-reference/SRTC#setremoteuservolume)
