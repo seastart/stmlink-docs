@@ -3,6 +3,18 @@ title: "更新日志"
 description: "HarmonyOS SRTC 音视频 SDK 版本更新记录"
 ---
 
+### [1.4.1] - 2026.11.30
+
+制品：`https://repo.open.seastart.cn/repository/vcs-releases/srtc-harmony-1.4.1.har`（206KB，SHA-256 `4d9c717747951ae540d8b4fad5909c5f6116d5c4794b2f83ef5fb71c6703920a`）。接口无变化，1.4.0 的接入代码可直接编译，最低系统版本不变（HarmonyOS 5.0.3 / API 15）；替换 HAR 并同步 `oh-package.json5` 里的文件名即可。
+
+#### 修复
++ 同一用户在**同一次入会**期间重复收到服务端的「用户加入」消息时，现在按用户信息更新处理，只派发 `onUserUpdate`。此前会先派发一次 `onUserLeave`（`reason` 为 `error`）再派发 `onUserJoin`，其它成员的界面上会出现「X 加入 → X 离开 → X 加入」，并把该用户的音视频退订后重新订阅一遍。
++ 用户以新会话重进（顶号、断线后重新入会）后，旧会话迟到的离开消息不再把该用户从频道里移除。
+
+<Note>
+顶号、以新会话重进时的行为不变：仍先派发 `onUserLeave`（`reason` 为 `error`）再派发 `onUserJoin`。
+</Note>
+
 ### [1.4.0] - 2026.11.24
 
 制品：`https://repo.open.seastart.cn/repository/vcs-releases/srtc-harmony-1.4.0.har`（206KB，SHA-256 `7705280ae8c0c61b61d769fdff071cd00d93e4567e2ebef507132d5c9434ced3`）。API 只新增不删改，1.3.x 的接入代码可直接编译，最低系统版本不变（HarmonyOS 5.0.3 / API 15）；替换 HAR 并同步 `oh-package.json5` 里的文件名即可。

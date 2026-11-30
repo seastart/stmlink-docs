@@ -3,6 +3,13 @@ title: "更新日志"
 description: "HarmonyOS SMeeting 会议 SDK 版本更新记录"
 ---
 
+### [1.10.1] - 2026.11.30
+
+制品：`https://repo.open.seastart.cn/repository/vcs-releases/smeeting-harmony-1.10.1.har`（SHA-256 `c6e7fd832b48e1641e01bfbdd10fd697c743ab05ef1833bd220c5dc92c07e2fd`），依赖 SRTC **1.4.1**（此前 1.4.0）。接口无变化，1.10.0 的接入代码可直接编译；`srtc` 与 `smeeting` 两个 HAR 都要替换，并同步模块级与工程级 `oh-package.json5` 里的文件名。
+
+#### 修复
++ 依赖的 SRTC 升级到 1.4.1：同一成员在同一次入会期间重复收到服务端的「用户加入」消息时，不再派发一对多余的 `onUserExit` / `onUserEnter`。此前其它成员会看到「X 加入 → X 离开 → X 加入」的进出提示。
+
 ### [1.10.0] - 2026.11.26
 
 制品：`https://repo.open.seastart.cn/repository/vcs-releases/smeeting-harmony-1.10.0.har`（SHA-256 `ae7750710153c81a41b6c178571d6bdced6633e35c339fe86451de50c3adc328`），依赖 SRTC 1.4.0（与 1.9.0 相同）。接口只新增不删改，1.9.0 的接入代码可直接编译；只需替换 `smeeting` 的 HAR 并同步模块级 `oh-package.json5` 里的文件名。
