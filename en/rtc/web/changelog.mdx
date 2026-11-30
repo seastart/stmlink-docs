@@ -19,6 +19,10 @@ npm info @seastart/srtc-web-sdk version
 
 ### Recent updates
 
+### v0.7.9 - 2026-11-30
+
++ **Fixed remote participants hearing their own echo when older browsers play through speakers**: on Chrome / Edge below major version 129 (e.g. Chrome 109, Edge 107), the browser's echo cancellation doesn't cover remote audio that the SDK mixes before playback, so people on the other end heard themselves. These browsers now play each remote user's audio separately, so echo cancellation works as expected. Version 129 and later, Firefox and Safari are unaffected. No API changes; just upgrade
+
 ### v0.7.8 - 2026-11-30
 
 + **Fixed a false "Unable to connect to the media server (UDP blocked)" in the pre-call network check**: when the client reaches the media server directly on an internal network (no NAT in between), the browser doesn't report a mapped address identical to the local address, and older versions mistook this for blocked media UDP. Now the check fails only when the probe actually gets no response. Calls themselves were never affected

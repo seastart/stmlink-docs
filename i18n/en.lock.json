@@ -716,14 +716,14 @@
   "en/product/admin-console": {
     "reviewed": false,
     "source": "zh/product/admin-console.md",
-    "zh_blob": "0229d050c13754cd93e7937522a08cee8201c6ea",
-    "zh_commit": "d78cc61d8b6d77905e305139d06ecd60bc8f2cd3"
+    "zh_blob": "4c982b96cadd5fff646534256c4bb06e47e194ed",
+    "zh_commit": "434cd5f88ab1497b98e0f1d7c70024d852a2e8db"
   },
   "en/product/ai/deploy": {
     "reviewed": false,
     "source": "zh/product/ai/deploy.md",
-    "zh_blob": "55794e3616f43a541c86dec19c92f164e814b1ca",
-    "zh_commit": "4244412cf01c7183ad266a310957f030fe4abe2c"
+    "zh_blob": "80a84534accbfbfac22c3533a9054b10913220a7",
+    "zh_commit": "434cd5f88ab1497b98e0f1d7c70024d852a2e8db"
   },
   "en/product/ai/interpretation": {
     "reviewed": false,
@@ -734,8 +734,8 @@
   "en/product/ai/media-ai": {
     "reviewed": false,
     "source": "zh/product/ai/media-ai.md",
-    "zh_blob": "3436be7470bac6631a092b079b4fb2e71eb798d0",
-    "zh_commit": "089c1c0de29b8c1d42fe5b044425bb7f2e86c199"
+    "zh_blob": "f2f0240c3a7a670a8f1bff230042521bf356d7cf",
+    "zh_commit": "434cd5f88ab1497b98e0f1d7c70024d852a2e8db"
   },
   "en/product/ai/models": {
     "reviewed": false,
@@ -746,8 +746,8 @@
   "en/product/ai/overview": {
     "reviewed": false,
     "source": "zh/product/ai/overview.md",
-    "zh_blob": "eae64ed2f050840b87eb13b27bd2ef2333dc1771",
-    "zh_commit": "4244412cf01c7183ad266a310957f030fe4abe2c"
+    "zh_blob": "10bd71dd93bca0a5781d92b421804ac35df5ffbc",
+    "zh_commit": "434cd5f88ab1497b98e0f1d7c70024d852a2e8db"
   },
   "en/product/ai/summary": {
     "reviewed": false,
@@ -758,20 +758,20 @@
   "en/product/ai/transcription": {
     "reviewed": false,
     "source": "zh/product/ai/transcription.md",
-    "zh_blob": "263db0eb05884568911dbdd41175ac19c8729d32",
-    "zh_commit": "089c1c0de29b8c1d42fe5b044425bb7f2e86c199"
+    "zh_blob": "d00d4359aa8abe159d8b4fcdb01bb5c866ad5d72",
+    "zh_commit": "434cd5f88ab1497b98e0f1d7c70024d852a2e8db"
   },
   "en/product/ai/voice-agent": {
     "reviewed": false,
     "source": "zh/product/ai/voice-agent.md",
-    "zh_blob": "2b075c60b3373672a4159abf9c371d38fd926074",
-    "zh_commit": "07963fbb1cbb175e4d3b6b4d94037d58836caf7e"
+    "zh_blob": "d09fff445e7190182360658ef3fa5674156c2f58",
+    "zh_commit": "434cd5f88ab1497b98e0f1d7c70024d852a2e8db"
   },
   "en/product/demos": {
     "reviewed": false,
     "source": "zh/product/demos.md",
-    "zh_blob": "f8ce74f3da662c8d8599d4f03363022c2e005300",
-    "zh_commit": "734d2175309d6c1961fb03b4e650dbfb6b3323f9"
+    "zh_blob": "88e7590bc70630eb61733aae110e7d2a45329797",
+    "zh_commit": "434cd5f88ab1497b98e0f1d7c70024d852a2e8db"
   },
   "en/product/deploy/architecture": {
     "reviewed": false,
@@ -1538,8 +1538,8 @@
   "en/rtc/web/changelog": {
     "reviewed": false,
     "source": "zh/rtc/web/changelog.mdx",
-    "zh_blob": "05954333358241d9beddc7faa490bac52e8ea000",
-    "zh_commit": "fff22c7713ddfd74dd03326add1c1e556c855469"
+    "zh_blob": "cba5375e8cfd1613de638bd5bc3087b5c7b64a3b",
+    "zh_commit": "434cd5f88ab1497b98e0f1d7c70024d852a2e8db"
   },
   "en/rtc/web/channel-messages": {
     "reviewed": false,

@@ -27,8 +27,9 @@ The media gateway has a built-in voice agent: a visitor clicks "Start conversati
 | Greeting | Same place | The first thing the AI says before the visitor speaks |
 | Voice, speaking rate | "Voice" and "Speaking rate" in the AI profile | Chosen per language |
 | Which models to use | Speech recognition / LLM / speech synthesis in the AI profile | See [AI services and profiles](/en/product/ai/models) |
+| Hot words | "Hot words" in App AI settings | Shared with in-meeting transcription; for priority, see [Hot words](/en/product/ai/transcription#hot-words). Requires audio and video service 1.12.0+ |
 
-All of these are changed only under "AI services and profiles" in the admin console and take effect from the next conversation; with multiple media gateways they stay consistent automatically. The trial page is for visitors only and has no settings.
+All of these are changed only in the admin console and take effect from the next conversation; with multiple media gateways they stay consistent automatically. The trial page is for visitors only and has no settings.
 
 ### Trial page
 
@@ -63,6 +64,31 @@ a slightly longer pause mid-sentence is taken as the end; **English conversation
 + Each conversation uses **2 user concurrency** slots (visitor + AI)
 + When the visitor says goodbye, the AI says goodbye and hangs up automatically
 + Timeouts catch a stalled LLM or speech synthesis, so the AI never stays "thinking" forever; for voice scenarios, we recommend **turning off thinking mode** in the LLM service, otherwise the first sentence is noticeably slower
+
+### Troubleshooting
+
+**Per-turn latency breakdown**: when the AI is slow to respond after the visitor finishes speaking, the media gateway's logs and metrics break down each turn's time into stages—recognition wrap-up, LLM first token, first-sentence buffering, first-sentence synthesis, and waiting for playback—so you can see at a glance whether recognition, the LLM, or synthesis is slow.
+
+**Session recording**: to reproduce problems such as "misheard" or "interrupted by mistake", you can temporarily turn on session recording. Each conversation is saved in its own directory:
+
+| Content | Description |
+| --- | --- |
+| `visitor.wav` | The visitor's original audio |
+| `agent.wav` | The AI's voice |
+| `events.jsonl` | Events and logs for the whole conversation |
+| `meta.json` | Basic information about the conversation |
+
+Both recordings are 16 kHz mono and aligned to the start of the conversation, so you can load them into an audio editor and listen side by side. Turn it on under `modules.agent.record` in the media gateway configuration:
+
+| Setting | Default | Description |
+| --- | --- | --- |
+| `enabled` | Off | Whether to record sessions |
+| `dir` | `/var/www/media-gw/records/agent` | Directory to save to |
+| `keep_days` | `7` | Days to keep recordings; expired ones are cleaned up automatically |
+
+<Warning>
+Session recording saves the visitor's original audio and the conversation content, which involves privacy. Turn it on only temporarily while troubleshooting, then turn it off and delete the recordings.
+</Warning>
 
 ### Known limitations
 

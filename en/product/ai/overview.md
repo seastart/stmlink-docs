@@ -22,7 +22,7 @@ The platform's AI capabilities fall into two groups:
 | [Simultaneous interpretation](/en/product/ai/interpretation) | Each member picks "My language" and hears interpretation audio of what others say, with the original voice turned down | Speech recognition + LLM + speech synthesis | The host turns it on during the meeting; voice and original-voice volume in the **AI profile** |
 | [AI voice agent](/en/product/ai/voice-agent) | Click "Start conversation" on a web page to talk with AI in real time by voice, and interrupt it at any time | Speech recognition + LLM + speech synthesis | Prompt, greeting, and voice in the **AI profile**; enable the voice agent on the media gateway |
 | [Custom agents](/en/product/ai/voice-agent#build-your-own-agent) | Use the Python SDK to plug any recognition, LLM, or synthesis service into calls, including phone lines | Your choice | Up to your program |
-| [AI noise suppression, virtual background, beauty filter](/en/product/ai/media-ai) | Remove keyboard and fan noise; blur or replace the background; smooth and brighten skin | On-device models | Client SDK APIs |
+| [AI noise suppression, virtual background, beauty filter](/en/product/ai/media-ai) | Remove keyboard and fan noise; blur or replace the background; smooth and brighten skin | On-device models | Client SDK APIs; the web meeting client has a built-in "AI noise suppression" switch |
 
 All models used by AI in meetings and calls are registered and combined in the admin console under **AI capabilities → AI services and profiles**. See [AI services and profiles](/en/product/ai/models).
 

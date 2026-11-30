@@ -1,7 +1,7 @@
 ---
 title: "AI deployment and resource planning"
 sidebarTitle: "Deployment and resource planning"
-description: "Self-hosting the AI capabilities: which services to install (FunASR, offline TTS, customer LLM), CPU / memory and ports for each, CPU-only with GPU optional, which service calls which, reverse proxy paths, Redis headroom, versions. Read before AI deployment planning and firewall requests."
+description: "Self-hosting the AI capabilities: which services to install (FunASR, offline TTS, customer LLM), CPU / memory and ports for each, CPU-only with GPU optional, service dependencies, proxy paths, config settings, Redis headroom, versions. Read before AI deployment planning and firewall requests."
 ---
 
 The AI capabilities need **a few more services** besides the platform: speech recognition, speech synthesis, and the customer's existing LLM.
@@ -76,6 +76,25 @@ If the customer has their own reverse proxy / gateway in front of the platform e
 
 ---
 
+## Common configuration settings
+
+Model addresses, prompts, and the like are configured in the admin console; the settings below go in the service configuration files at deployment and can usually be left at their defaults.
+
+| Service | Setting | Default | Description |
+| --- | --- | --- | --- |
+| Media gateway | `modules.asr.gate_db` | `-26` | Minimum recognition volume gate threshold (dB); see [Background-noise resistance](/en/product/ai/transcription#background-noise-resistance) |
+| Media gateway | `modules.asr.gate_margin_db` | `6` | How many dB above each speaker's noise floor the threshold is set; negative turns off the adaptive part |
+| Media gateway | `modules.asr.min_final_chars` | `1` | Minimum characters, after removing punctuation and filler words, for a caption to appear; negative turns the filter off |
+| Media gateway | `modules.asr.hotwords` | — | Global hot words for all apps; lower priority than app hot words. See [Hot words](/en/product/ai/transcription#hot-words) |
+| Media gateway | `modules.agent.record.enabled` | Off | Voice agent session recording; **turn on only temporarily for troubleshooting**. See [Troubleshooting](/en/product/ai/voice-agent#troubleshooting) |
+| Media gateway | `modules.agent.record.dir` | `/var/www/media-gw/records/agent` | Recording directory |
+| Media gateway | `modules.agent.record.keep_days` | `7` | Days to keep recordings |
+| Meeting service | `app.ai_denoise_default` | `off` | Default AI noise suppression level in the web meeting client: `off` / `standard` / `enhanced`. See [Web meeting client AI noise suppression](/en/product/ai/media-ai#web-meeting-client-ai-noise-suppression) |
+
+When using AI noise suppression in the web meeting client, nginx must serve `.wasm` files with the `application/wasm` type.
+
+---
+
 ## Offline packages and installation
 
 + **Chinese FunASR**: the offline package includes the image and models and is installed as an extension service in the installer; when the media gateway is installed on the same machine, its address is filled in automatically
@@ -88,3 +107,6 @@ If the customer has their own reverse proxy / gateway in front of the platform e
 | --- | --- |
 | AI services and profiles, simultaneous interpretation | Audio and video service 1.11.0+, meeting service 1.8.0+, media gateway 1.3.0+; for web clients, see [Simultaneous interpretation · Platform support](/en/product/ai/interpretation#platform-support) |
 | AI voice agent | Media gateway 1.4.1+ |
+| Recognition background-noise resistance (adaptive volume gate, empty-sentence filter) | Media gateway 1.7.0+ |
+| App hot words for the voice agent | Audio and video service 1.12.0+ |
+| Web meeting client AI noise suppression | Web meeting client 1.9.0+; the deployment default requires meeting service 1.10.0+ |

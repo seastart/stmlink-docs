@@ -55,6 +55,8 @@ set whether members can unmute themselves and turn on their cameras, and choose 
 
 There are also **sub-meetings** (split into a given number of groups), **sign-in** (start a timed sign-in and view sign-in records), **cloud recording**, and more.
 
+**AI noise suppression**: turn it on under "Settings → Audio" before a meeting or from the microphone menu during a meeting, at "Standard" or "Enhanced" strength, to filter noise such as keyboards, fans, and air conditioners. See [Web meeting client AI noise suppression](/en/product/ai/media-ai#web-meeting-client-ai-noise-suppression).
+
 ### After the meeting
 
 Meeting history shows each meeting's time, meeting ID, type, materials, and invitees, and you can **Restart** the same meeting with one click.

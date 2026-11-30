@@ -1,7 +1,7 @@
 ---
 title: "Audio and video AI processing"
 sidebarTitle: "Noise suppression and virtual background"
-description: "On-device AI processing: AI noise suppression (RNNoise, DeepFilterNet), virtual background (blur / replace), and beauty filter, with a capability × platform support table linking to each guide. Check when asked whether a platform can suppress noise or replace the background."
+description: "On-device AI processing: AI noise suppression (RNNoise, DeepFilterNet), virtual background (blur / replace), and beauty filter, with a capability × platform table and the web meeting client's noise suppression switch. Check when asked if a platform can suppress noise or replace the background."
 ---
 
 Noise suppression, virtual background, and beauty filter all run **locally on the device**: processing happens after capture and before sending, without going through the server,
@@ -45,6 +45,27 @@ In the tables, ✅ links to the corresponding integration guide; platforms not l
 <Note>
 On Web, noise suppression comes as standalone npm plugins (`@seastart/srtc-plugin-rnnoise`, `@seastart/srtc-plugin-deepfilternet`), and the model and wasm files must be hosted with your website; see each page.
 For the general mechanism of attaching processors, see [Audio processors](/en/rtc/web/advanced/audio-processor).
+</Note>
+
+---
+
+## Web meeting client AI noise suppression
+
+The web meeting client (1.9.0+) has AI noise suppression built in, with no development needed: turn on "AI noise suppression" under **Settings → Audio** before a meeting, or from the **microphone menu** during a meeting, then choose a strength:
+
+| Strength | Model | Best for |
+| --- | --- | --- |
+| **Standard** | RNNoise | Lightweight; filters common noise such as keyboards, fans, and air conditioners |
+| **Enhanced** | DeepFilterNet | Better results; the first use downloads a model of about 17 MB and it uses more CPU, so it suits higher-spec computers |
+
++ Off by default, in which case the browser's built-in noise suppression is used
++ If the model fails to load, the client falls back to the browser's built-in noise suppression and shows a one-time notice; the meeting isn't affected
++ It doesn't help against voice interference such as people talking nearby; in noisy open offices, we still recommend headsets
+
+**Deployment default**: the meeting service (1.10.0+) setting `app.ai_denoise_default` sets the default for users who haven't chosen yet: `off` (default), `standard`, or `enhanced`. It's sent to the client at login. It's only a default—a user's own choice always wins. For environments with a high noise floor, such as virtual microphones on cloud desktops, we recommend `standard`.
+
+<Note>
+At deployment, nginx must serve `.wasm` files with the `application/wasm` type; otherwise the noise suppression model fails to load and the client falls back to the browser's built-in noise suppression.
 </Note>
 
 ---

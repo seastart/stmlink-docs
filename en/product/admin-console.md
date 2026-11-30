@@ -56,7 +56,7 @@ The models used by meeting transcription, live translation, meeting minutes, sim
 
 + **AI services and profiles**: register speech recognition, LLM, and speech synthesis services (with "Test" for connectivity and audio preview), then combine them into profiles (recognition service and voice per language, interpretation original-voice volume, voice agent prompt, and more);
   see [AI services and profiles](/en/product/ai/models)
-+ **App AI settings**: per app, choose the AI profile, whether to generate minutes automatically and with which template, live translation, and recognition hot words
++ **App AI settings**: per app, choose the AI profile, whether to generate minutes automatically and with which template, live translation, and recognition hot words (shared by in-meeting transcription and the AI voice agent; see [Hot words](/en/product/ai/transcription#hot-words))
 + **Minutes templates / Minutes records**: maintain the prompt templates used to generate minutes; view the minutes and transcript of each meeting, and regenerate them; see [Meeting minutes](/en/product/ai/summary)
 
 For what each AI capability does and how to use it, see [AI capabilities overview](/en/product/ai/overview).

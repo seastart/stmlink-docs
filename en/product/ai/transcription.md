@@ -1,7 +1,7 @@
 ---
 title: "Live captions and transcription"
 sidebarTitle: "Captions and transcription"
-description: "Live captions and transcription: per-speaker recognition, Chinese as you speak and English per sentence, translated captions, per-app hot words, the transcript after the meeting, who turns it on, and how each client gets results. Read when evaluating caption needs."
+description: "Live captions and transcription: per-speaker recognition, Chinese as you speak and English per sentence, background-noise resistance, translated captions, per-app hot words, the transcript after the meeting, who turns it on, and how each client gets results. Read when evaluating caption needs."
 ---
 
 Once transcription is on during a meeting, whatever each unmuted speaker says becomes text in real time: shown as captions in web meetings, available as a full transcript after the meeting,
@@ -15,6 +15,7 @@ and the basis for [meeting minutes](/en/product/ai/summary) and [simultaneous in
 | --- | --- |
 | **Per-speaker transcription** | Each unmuted speaker's voice is recognized separately, and every sentence carries the speaker's ID and name—no voiceprint diarization needed |
 | **In-meeting captions** | Chinese appears as you speak (interim results first, corrected to the final text once the sentence ends); English appears as a whole sentence once it ends |
+| **Background-noise resistance** | An adaptive volume gate based on each speaker's noise floor blocks background noise; sentences with only filler words and no real content produce no captions and aren't translated |
 | **Live translated captions** | Each final sentence is translated into a specified language by the LLM, and the translation is shown with the original |
 | **Hot words** | Configure proper nouns (company names, product names, personal names) per app to improve recognition accuracy |
 | **Transcript archive** | Final sentences are archived per "session" and can be viewed after the meeting in the meeting client, the admin console, or through the server API |
@@ -44,6 +45,27 @@ Transcription is organized by **session**: one channel from opening to destructi
 
 ---
 
+## Background-noise resistance
+
+When a speaker has a fan, air conditioner, or keyboard nearby, or uses a microphone with a high noise floor, background sound can easily turn into fragmented captions. The media gateway filters each speaker's audio in two ways:
+
++ **Adaptive volume gate**: the ambient noise floor is estimated separately for each speaker, and segments below "noise floor + margin" aren't sent for recognition, so background sound doesn't become captions
++ **Empty-sentence filter**: if a sentence has no meaningful characters left after removing punctuation and filler words such as "嗯", "啊", and "哦", it produces no caption and isn't translated; one-character answers such as "好" (OK) and "对" (right) still appear
+
+**Voice interference**, such as people talking nearby, can't be filtered out. In noisy environments, we still recommend headsets, or turning on [AI noise suppression](/en/product/ai/media-ai) on the device.
+
+Usually no tuning is needed. If you do need to adjust it, change `modules.asr` in the recognition gateway configuration (media gateway 1.7.0+):
+
+| Setting | Default | Description |
+| --- | --- | --- |
+| `gate_db` | `-26` | Minimum volume gate threshold (dB); anything quieter is never sent for recognition |
+| `gate_margin_db` | `6` | How many dB above the estimated noise floor the threshold is set; a negative value turns off the adaptive part and uses `gate_db` only |
+| `min_final_chars` | `1` | Minimum number of characters a sentence must have, after removing punctuation and filler words, to produce a caption; a negative value turns this filter off |
+
+Setting `gate_db` to `-100` together with a negative `gate_margin_db` turns the volume gate off completely.
+
+---
+
 ## Live translated captions
 
 Turn on **Live translation** in **App AI settings** and choose a target language (such as English), or specify a target language when starting transcription. From then on, every final sentence is also translated:
@@ -61,7 +83,8 @@ Live translation produces text in **one** target language only. If each person s
 Proper nouns that are recognized poorly (such as company names and product models) can be added as hot words under **AI capabilities → App AI settings → Hot words**. Each entry has a word and a weight (1–100 recommended; higher means more likely to match).
 
 + Hot words apply per app; they are sent to the recognition service when transcription starts and used for the whole session. Changes take effect the next time transcription starts
-+ Apps without hot words use the platform's default hot words; at deployment, a global hot word list can also be configured on the recognition service for all apps
++ The same hot words are used for both in-meeting transcription and the [AI voice agent](/en/product/ai/voice-agent) (the voice agent requires audio and video service 1.12.0+), so there's no need to configure them twice
++ Priority: app hot words > `modules.asr.hotwords` in the recognition gateway configuration (a global list set at deployment, applying to all apps) > the platform's built-in default hot words
 + The English recognition model doesn't support hot words
 
 ---
