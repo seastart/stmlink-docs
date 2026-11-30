@@ -3,6 +3,15 @@ title: "Changelog"
 description: "Release history of the SRTC Swift SDK and its SRTCBroadcastKit companion: new features, behavior changes, fixes, breaking changes, and system requirement bumps for each version. Read before upgrading to see what changed and whether your code needs updates."
 ---
 
+### [1.10.1] - 2026.11.30
+#### Fixed
++ When the same user receives the server's "user joined" message again **within the same join session**, it is now handled as a user info update and only `channel(_:userDidUpdate:)` is dispatched. Previously `userDidLeave` (with `reason` `error`) was dispatched first and then `userDidJoin`, so other members saw "X joined → X left → X joined", and the user's audio and video were unsubscribed and subscribed again.
++ After a user rejoins with a new session (signed in elsewhere, or rejoined after a disconnect), a late leave message from the old session no longer removes the user from the channel.
+
+<Note>
+Behavior is unchanged when a user is replaced or rejoins with a new session: `userDidLeave` (with `reason` `error`) is still dispatched before `userDidJoin`. No API changes, so 1.10.0 integration code compiles as is, and the platform minimums are unchanged (iOS 16 / macOS 12.3). `SRTCBroadcastKit` is **1.0.24** in this release; its code is unchanged and only its version number is bumped along with the SDK.
+</Note>
+
 ### [1.10.0] - 2026.11.24
 #### Added
 + **Pre-call network check `networkCheck`**: callable before joining without join authentication, it checks 5 items in a fixed order, `permission` (cellular data permission) → `connectivity` (whether the device is online) → `mtu` → `dns` → `server` (API / signaling / media), calls `onItem` on the main thread as each item completes, and finally returns a `NetworkCheckResult` (`ok` / `warning` / `fail`; each item carries a machine-readable `reason` and a Chinese `message` ready for display). When everything is normal, it takes about 1–5 seconds; the per-item timeout defaults to 3000 milliseconds. See [SRTCEngine](/en/rtc/swift/api-reference/SRTCEngine#pre-call-network-check) and [Types](/en/rtc/swift/types#networkcheckresult).

@@ -3,6 +3,14 @@ title: "Changelog"
 description: "Release history of the SMeeting Swift conferencing SDK: new APIs, fixes, and changes per version, the SRTC version each release pins, the matching srtc-swift-sdk version for the iOS full-screen sharing extension, and breaking changes such as the iOS 16 / macOS 14 minimum. Read before upgrading."
 ---
 
+### [1.14.1] - 2026.11.30
+#### Fixed
++ The bundled SRTC is upgraded to **1.10.1**: when the same member receives the server's "user joined" message again within the same join session, an extra pair of `meeting(_:userDidExit:)` / `meeting(_:userDidEnter:)` is no longer dispatched. Previously other members saw "X joined → X left → X joined" notices.
+
+<Note>
+No API changes, so 1.14.0 integration code compiles as is. If you implement iOS full-screen sharing, change the `srtc-swift-sdk` dependency of the extension target to `exact: "1.10.1"` as well so it matches the version SMeeting 1.14.1 pins; otherwise dependency resolution fails.
+</Note>
+
 ### [1.14.0] - 2026.11.26
 #### Added
 + **"Waiting for the host" support**: when a meeting has "no one may join before the host" turned on and none of the host / co-host / creator has joined, `enterRoom` fails with server code `2120` (new constant `SMeetingError.enterBeforeHostCode`). The server has already put the user on the waiting-for-host list, so the app should show a "waiting for the host" page instead of treating it as a failure; once any administrator such as the host joins, `meeting(_:imHostEntered:)` arrives and you call `enterRoom` again with the original password. See [Waiting room - Wait for the host to join](/en/meeting/swift/advanced/waiting-room#wait-for-the-host-to-join).
