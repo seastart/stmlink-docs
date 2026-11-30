@@ -1,7 +1,7 @@
 ---
 title: "AI 部署与资源规划"
 sidebarTitle: "部署与资源规划"
-description: "私有化部署 AI 能力要装哪些服务、各占多少 CPU 和内存、用什么端口：中文 / 英文 FunASR 语音识别、离线语音合成、客户自备的大模型，CPU 即可、GPU 可选；离线包怎么提供、服务之间谁访问谁、反向代理要放行的路径、Redis 余量与版本要求。做 AI 部署规划和开墙申请前读这页"
+description: "私有化部署 AI 能力要装哪些服务、各占多少 CPU 和内存、用什么端口：中文 / 英文 FunASR 语音识别、离线语音合成、客户自备的大模型，CPU 即可、GPU 可选；离线包怎么提供、服务之间谁访问谁、反向代理要放行的路径、常用部署配置项（识别抗背景音、语音客服留档、网页会议 AI 降噪默认值）、Redis 余量与版本要求。做 AI 部署规划和开墙申请前读这页"
 ---
 
 AI 能力在平台之外**多装几个服务**：语音识别、语音合成，以及客户已有的大模型。
@@ -76,6 +76,25 @@ flowchart LR
 
 ---
 
+## 常用部署配置项
+
+模型地址、提示词等都在管理后台配置；下面这几项是部署时写在服务配置文件里的，一般保持默认即可。
+
+| 服务 | 配置项 | 默认 | 说明 |
+| --- | --- | --- | --- |
+| 媒体网关 | `modules.asr.gate_db` | `-26` | 识别音量门的最低门槛（dB），见[抗背景音](/zh/product/ai/transcription#抗背景音) |
+| 媒体网关 | `modules.asr.gate_margin_db` | `6` | 在每个说话人的底噪之上加多少 dB 作为门槛；负数关闭自适应 |
+| 媒体网关 | `modules.asr.min_final_chars` | `1` | 去掉标点和语气词后至少几个字才出字幕；负数关闭过滤 |
+| 媒体网关 | `modules.asr.hotwords` | — | 全局热词，对所有应用生效；优先级低于应用热词，见[热词](/zh/product/ai/transcription#热词) |
+| 媒体网关 | `modules.agent.record.enabled` | 关闭 | 语音客服会话留档，**只在排查时临时开启**，见[排查问题](/zh/product/ai/voice-agent#排查问题) |
+| 媒体网关 | `modules.agent.record.dir` | `/var/www/media-gw/records/agent` | 留档目录 |
+| 媒体网关 | `modules.agent.record.keep_days` | `7` | 留档保留天数 |
+| 会议服务 | `app.ai_denoise_default` | `off` | 网页会议客户端 AI 降噪的默认档位：`off` / `standard` / `enhanced`，见[网页会议客户端的 AI 降噪](/zh/product/ai/media-ai#网页会议客户端的-ai-降噪) |
+
+用网页会议客户端的 AI 降噪时，nginx 要以 `application/wasm` 类型返回 `.wasm` 文件。
+
+---
+
 ## 离线包与安装
 
 + **中文 FunASR**：离线包里带镜像和模型，在安装器里作为扩展服务安装，同机安装媒体网关时会自动填好它的地址
@@ -88,3 +107,6 @@ flowchart LR
 | --- | --- |
 | AI 服务与方案、同声传译 | 音视频服务 1.11.0+、会议服务 1.8.0+、媒体网关 1.3.0+；网页端见[同声传译 · 各端支持情况](/zh/product/ai/interpretation#各端支持情况) |
 | AI 语音客服 | 媒体网关 1.4.1+ |
+| 识别抗背景音（自适应音量门、无效句过滤） | 媒体网关 1.7.0+ |
+| 语音客服使用应用热词 | 音视频服务 1.12.0+ |
+| 网页会议客户端 AI 降噪 | 网页会议客户端 1.9.0+；部署默认值需会议服务 1.10.0+ |
