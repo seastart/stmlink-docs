@@ -83,7 +83,7 @@ If `layout` is omitted, the server's default layout is used (`auto` by default; 
 | --- | --- | --- | --- |
 | `auto` | Automatic: 1 person → full screen; 2–6 → `grids_2`–`grids_6`; 7–9 → `grids_9`; 10–12 → `grids_12`; 13–16 → `grids_16`; 17–20 → `grids_20`; more → `grids_25` (up to 25 people shown) | Varies | — |
 | `full` | Single full-screen view | 1 | 0 |
-| `grids_N` | Equal grid, where N is 2, 3, 4, 5, 6, 8, 9, 12, 16, 20, or 25 (`grids_3` is a pyramid layout) | N | None, all equal |
+| `grids_N` | Equal grid, where N is 2, 3, 4, 5, 6, 8, 9, 10, 12, 16, 20, or 25 (`grids_3` is a pyramid layout) | N | None, all equal |
 | `right_4` | Small views on the right: large view on the left + a column of 4 small views on the right | 5 | 0 |
 | `top_4` | Small views on top: a row of 4 small views on top + large view below | 5 | 4 |
 | `br_7` | Bottom L-shape: large view at top left + 3 small views down the right and 4 along the bottom | 8 | 0 |
@@ -92,7 +92,22 @@ If `layout` is omitted, the server's default layout is used (`auto` by default; 
 | `ring_16` | Large ring: a 5×5 grid with the middle 9 cells merged into one large view, 16 small views around it | 17 | 6 |
 | `ring_12` | Small ring: a 4×4 grid with the middle 4 cells merged into one large view, 12 small views around it | 13 | 5 |
 
-<Warning>A value not in this table **does not return an error**; it is silently treated as `auto`. N in `grids_N` is not continuous (there is no 7, 10, or 11), so check the table before spelling it out.</Warning>
+Fixed layouts at a glance (the number in each cell is its index `idx`; blue marks the large view):
+
+|  |  |  |  |
+| --- | --- | --- | --- |
+| ![Layout full](/zh/rtc/server-api/guides/images/mcu-layout/full.svg) | ![Layout grids_2](/zh/rtc/server-api/guides/images/mcu-layout/grids_2.svg) | ![Layout grids_3](/zh/rtc/server-api/guides/images/mcu-layout/grids_3.svg) | ![Layout grids_4](/zh/rtc/server-api/guides/images/mcu-layout/grids_4.svg) |
+| `full` | `grids_2` | `grids_3` | `grids_4` |
+| ![Layout grids_5](/zh/rtc/server-api/guides/images/mcu-layout/grids_5.svg) | ![Layout grids_6](/zh/rtc/server-api/guides/images/mcu-layout/grids_6.svg) | ![Layout grids_8](/zh/rtc/server-api/guides/images/mcu-layout/grids_8.svg) | ![Layout grids_9](/zh/rtc/server-api/guides/images/mcu-layout/grids_9.svg) |
+| `grids_5` | `grids_6` | `grids_8` | `grids_9` |
+| ![Layout grids_10](/zh/rtc/server-api/guides/images/mcu-layout/grids_10.svg) | ![Layout grids_12](/zh/rtc/server-api/guides/images/mcu-layout/grids_12.svg) | ![Layout grids_16](/zh/rtc/server-api/guides/images/mcu-layout/grids_16.svg) | ![Layout grids_20](/zh/rtc/server-api/guides/images/mcu-layout/grids_20.svg) |
+| `grids_10` | `grids_12` | `grids_16` | `grids_20` |
+| ![Layout grids_25](/zh/rtc/server-api/guides/images/mcu-layout/grids_25.svg) | ![Layout right_4](/zh/rtc/server-api/guides/images/mcu-layout/right_4.svg) | ![Layout top_4](/zh/rtc/server-api/guides/images/mcu-layout/top_4.svg) | ![Layout br_7](/zh/rtc/server-api/guides/images/mcu-layout/br_7.svg) |
+| `grids_25` | `right_4` | `top_4` | `br_7` |
+| ![Layout tl_7](/zh/rtc/server-api/guides/images/mcu-layout/tl_7.svg) | ![Layout tb_8](/zh/rtc/server-api/guides/images/mcu-layout/tb_8.svg) | ![Layout ring_12](/zh/rtc/server-api/guides/images/mcu-layout/ring_12.svg) | ![Layout ring_16](/zh/rtc/server-api/guides/images/mcu-layout/ring_16.svg) |
+| `tl_7` | `tb_8` | `ring_12` | `ring_16` |
+
+<Warning>A value not in this table **does not return an error**; it is silently treated as `auto`. N in `grids_N` is not continuous (there is no 7 or 11), so check the table before spelling it out.</Warning>
 
 **The watermark and name labels can fall back to defaults; the layout cannot.** When `layout_data` omits `watermark` / `tag`,
 `watermark_type` / `window_tag_type` from the [default recording configuration](/en/rtc/server-api/mcu#get-the-default-recording-configuration) are used. The layout, however, is not taken from that configuration—if you need a fixed layout,

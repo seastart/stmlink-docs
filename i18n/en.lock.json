@@ -326,8 +326,8 @@
   "en/meeting/server-api/guides/recording": {
     "reviewed": false,
     "source": "zh/meeting/server-api/guides/recording.md",
-    "zh_blob": "c185ba98ec52fca1d7d502d1e3405f55082adfc7",
-    "zh_commit": "0c6ad197e87c31d631b5ce389ab32a7fabb5108b"
+    "zh_blob": "02328d281069798f1de1eab9a22e39013be9ad3d",
+    "zh_commit": "fb20e67b5ad6665e35b021b96f5635f80d6b5dab"
   },
   "en/meeting/server-api/overview": {
     "reviewed": true,
@@ -1334,8 +1334,8 @@
   "en/rtc/server-api/guides/recording": {
     "reviewed": false,
     "source": "zh/rtc/server-api/guides/recording.md",
-    "zh_blob": "d057f535f4f937100584e6a00568221fb3475c6b",
-    "zh_commit": "0c6ad197e87c31d631b5ce389ab32a7fabb5108b"
+    "zh_blob": "7499df7caf8d9178bb0a00a8d7aad1d70050a50d",
+    "zh_commit": "fb20e67b5ad6665e35b021b96f5635f80d6b5dab"
   },
   "en/rtc/server-api/overview": {
     "reviewed": true,
