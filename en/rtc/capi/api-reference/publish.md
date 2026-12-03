@@ -161,6 +161,33 @@ Suited to scenarios where audio and video are captured separately and encoding t
 
 ---
 
+## rtc_set_audio_level
+
+```c
+int rtc_set_audio_level(void* track_handle, int level, int voice);
+```
+
+New in 0.5.2. Sets the current level of a local **audio** track. Once set, every audio packet sent afterwards carries the level (RFC 6464 audio-level). The server uses it to determine who is speaking and sends the result to the other members of the channel (see [rtc_set_active_speakers_callback](/en/rtc/capi/api-reference/engine)), so the web client and others can show the active speaker.
+
+Without this call, other members of the channel **never see this track as speaking**. When you bring the audio of terminals or devices into a channel with the C SDK, call it once per frame.
+
+| Parameter | Description |
+| --- | --- |
+| `track_handle` | Audio track handle |
+| `level` | Level as the negated dBov value, range 0–127: `0` is the loudest (full scale), `127` is silence. For example, pass `30` for -30 dBov. Compute it from the 16-bit PCM before encoding: `level = -20 × log10(rms / 32768)`. Out-of-range values are clamped |
+| `voice` | Non-zero means this frame is voice. Without voice activity detection, a rough decision based on `level` is fine |
+
+**Return value**: `RTC_OK` on success; `RTC_INVALID_PARAM` if the handle is invalid.
+
+<Note>
+- The SDK receives encoded data (such as Opus) and cannot compute the level itself; the caller must compute it from the PCM before encoding.
+- Call it once per frame (about 20 ms). It can run on a different thread from sample writing and does not block it.
+- Tracks that never call this function behave exactly as in 0.5.1 and earlier. Calling it on a video track has no effect.
+- Currently only the SeaStart engine uses it to send active speakers.
+</Note>
+
+---
+
 ## rtc_set_keyframe_request_callback
 
 ```c

@@ -1,7 +1,16 @@
 ---
 title: "Changelog"
-description: "Release history of the C SDK (librtc), including the 0.5.1 package fixes, the 0.4.0 automatic log upload, the 0.3.0 per-instance device type setting, the 0.2.0 content-time sample writing and connection leak fixes, the 0.1.1 fix for event callback ordering, the 0.1.0 error code renumbering, the 0.0.9 removal of rtc_user_info_t.link_id that requires recompiling, and the 0.0.11 rtc_destroy callback fixes. Read this page before upgrading the C SDK."
+description: "Release history of the C SDK (librtc), including the 0.5.2 audio level setting (lets other members see this track speaking), the 0.5.1 package fixes, the 0.4.0 automatic log upload, the 0.3.0 per-instance device type setting, the 0.2.0 content-time sample writing and connection leak fixes, the 0.1.1 fix for event callback ordering, the 0.1.0 error code renumbering, the 0.0.9 removal of rtc_user_info_t.link_id that requires recompiling, and the 0.0.11 rtc_destroy callback fixes. Read this page before upgrading the C SDK."
 ---
+
+### [0.5.2] - 2026.12.03
+
+#### New
++ **`rtc_set_audio_level`: set the current level of an audio track**. Previously, audio published with the C SDK carried no level information, so other members of the channel (web, apps) **never saw that track as speaking** — for example, conference terminals connected through the device gateway. Now, call it once per frame with the level computed from the PCM before encoding, and the track appears in the active speaker list like any other member. See [rtc_set_audio_level](/en/rtc/capi/api-reference/publish#rtc_set_audio_level)
+
+<Note>
+Struct layouts and existing function signatures are identical to 0.5.1; only one function is added, so just replace the library files and header. Behavior is unchanged if you don't call the new function.
+</Note>
 
 ### [0.5.1] - 2026.11.25
 
