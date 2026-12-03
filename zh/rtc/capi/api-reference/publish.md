@@ -161,6 +161,33 @@ int rtc_write_sample_ts(void* track_handle, uint8_t* data, int length, int64_t c
 
 ---
 
+## rtc_set_audio_level
+
+```c
+int rtc_set_audio_level(void* track_handle, int level, int voice);
+```
+
+0.5.2 新增。设置本地**音频**轨道的当前音量。设置后，之后发出的每个音频包都带上音量信息（RFC 6464 audio-level），服务端据此判断「谁在说话」，并下发给频道内其他成员（见 [rtc_set_active_speakers_callback](/zh/rtc/capi/api-reference/engine)），网页端等据此显示说话人。
+
+不调用本接口时，频道内其他成员**看不到这一路在说话**。用 C SDK 把终端、设备的声音接入频道时，建议每帧调用一次。
+
+| 参数 | 说明 |
+| --- | --- |
+| `track_handle` | 音频轨道句柄 |
+| `level` | 音量，取 dBov 的相反数，范围 0~127：`0` 最响（满幅），`127` 静音。例如 -30 dBov 传 `30`。按编码前的 16 位 PCM 计算：`level = -20 × log10(rms / 32768)`，超出范围自动截断 |
+| `voice` | 非 0 表示这一帧是人声。没有语音检测时可按 `level` 粗判 |
+
+**返回值**：`RTC_OK` 成功；句柄无效返回 `RTC_INVALID_PARAM`。
+
+<Note>
+- SDK 拿到的是编码后的数据（如 Opus），无法自行计算音量，必须由调用方按编码前的 PCM 算好传入。
+- 建议每帧（约 20ms）调用一次，可以和写入样本不在同一个线程，不会阻塞写入。
+- 从未调用过本接口的轨道，行为与 0.5.1 及以前完全一致。对视频轨道调用没有效果。
+- 目前只有 SeaStart 引擎会据此下发说话人。
+</Note>
+
+---
+
 ## rtc_set_keyframe_request_callback
 
 ```c
