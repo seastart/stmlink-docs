@@ -188,10 +188,13 @@ https://<your-domain>/meeting/stm/ui/outer?token=<token from step 2>&room_no=<ro
 | `token` | Yes | Token issued in step 2 |
 | `room_no` | No | If omitted, the user lands on the meeting list home page and chooses a meeting |
 | `nickname` | No | Overrides the nickname in the user profile, for temporary identities such as "Alice (client representative)" |
+| `m` | No | Microphone on entry: `1` on, `2` off. Default `2` |
+| `c` | No | Camera on entry: `1` on, `2` off. Default `2` |
+| `s` | No | Speaker on entry: `1` on, `2` off. Default `2` |
 
 If `nickname` contains Chinese or special characters, remember to URL-encode it.
 
-When entering the meeting, **the mic and camera are off by default**; users turn them on themselves during the meeting.
+Without `m` / `c` / `s`, **the mic, camera and speaker are all off** after entering the meeting; users turn them on themselves during the meeting. For scenarios where users must be able to talk right away, such as one-to-one voice calls, append `&m=1&c=2&s=1` (mic on, camera off, speaker on). `c=1` has no effect if the account is not allowed to use the camera or the meeting is voice-only.
 
 ## Complete sequence
 
