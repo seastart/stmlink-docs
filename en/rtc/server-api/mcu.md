@@ -1180,7 +1180,7 @@ call "Request a pull URL" or "Start a push" while the stream mixing task is in p
       Default name label
       <Expandable title="Fields">
         <ParamField body="type" type="string">
-          Type, a letter or combination: L left, R right, T top, B bottom
+          Type, a letter or combination: L left, R right, T top, B bottom; empty means no label is shown
           Example: `L`
         </ParamField>
 
@@ -1225,6 +1225,11 @@ call "Request a pull URL" or "Start a push" while the stream mixing task is in p
       User name table, corresponding to McuDiv.Uids (optional)
     </ParamField>
 
+    <ParamField body="speaker_border" type="boolean">
+      Speaker border highlight: when on, the video of the member who is speaking gets a highlighted border that follows the active speaker. Applies to all layouts (including auto) and can be combined with a voice-activated cell (cells[].bind_speaker); pass false when updating the layout during a meeting to turn it off
+      Example: `true`
+    </ParamField>
+
   </Expandable>
 </ParamField>
 
@@ -1240,6 +1245,7 @@ Request example:
         "cells": [
           {
             "bind_share": false,
+            "bind_speaker": true,
             "idx": 0,
             "tag": {
               "bg_color": "",
@@ -1259,6 +1265,7 @@ Request example:
     "names": {},
     "nobody_text": "",
     "polling_dur": 0,
+    "speaker_border": true,
     "tag": {
       "bg_color": "",
       "color": "",

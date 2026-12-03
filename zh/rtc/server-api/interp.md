@@ -19,6 +19,8 @@ description: "会中同声传译的开关与成员语言：每句定稿后翻译
 + 开启后发频道消息 interp_enabled（enabled=true，duck_volume 为播译音时说话人原声的音量），频道属性 props 里的
 interp_enabled / interp_duck_volume 同步更新，后入会的成员从频道属性取当前状态
 + 重复调用幂等，可用于会中更换 AI 方案；停止语音识别时同传随之关闭
++ 某种语言大模型超时或出错没翻出来时，照常下发该语言的 asr_trans，trans_text 为占位文案、带 trans_error（timeout / error），
+没有 audio_url（不播报）
 
 需要应用的 AI 方案配了大模型，否则报「大模型未配置或未启用」；方案没配语音合成时只下发译文、没有 audio_url。
 

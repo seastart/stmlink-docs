@@ -19,6 +19,8 @@ Start simultaneous interpretation in a channel: each finalized sentence is trans
 + After it starts, the channel message interp_enabled is sent (enabled=true; duck_volume is the volume of the speaker's original voice while the interpretation audio plays), and interp_enabled / interp_duck_volume in the channel properties (props)
 are updated accordingly, so members who join later read the current state from the channel properties
 + Repeated calls are idempotent and can be used to switch the AI profile during a meeting; interpretation stops when speech recognition stops
++ If the LLM times out or fails to translate into a language, asr_trans for that language is still sent, with trans_text set to placeholder text and trans_error (timeout / error),
+and no audio_url (nothing is played)
 
 The app's AI profile must include a large language model, otherwise "LLM not configured or not enabled" is returned. If the profile has no speech synthesis, only the translated text is delivered, without audio_url.
 

@@ -23,7 +23,9 @@ Start real-time speech recognition for a channel to transcribe what's said into 
 Charges accrue continuously once started; it stops automatically when the channel is destroyed. You can also end it early with "Stop speech recognition".
 If the app has automatic minutes enabled, meeting minutes are generated when the session ends, and the channel message ai_summary_ready is sent when they are ready;
 if the same session is started again and ends, the minutes are regenerated from all transcripts and overwrite the original ones;
-if translate_lang is passed (or the app has real-time translation enabled), the translation of each finalized sentence is delivered through the channel message asr_trans.
+if translate_lang is passed (or the app has real-time translation enabled), the translation of each finalized sentence is delivered through the channel message asr_trans;
+if the LLM times out or fails to translate, trans_text carries placeholder text in the target language (such as "(Translation timed out: AI service responding slowly)") together with trans_error (timeout / error);
+the placeholder is not saved, and the sentence's translation is empty in the sentence list.
 
 **Request parameters**
 

@@ -1198,7 +1198,7 @@ record_id / seq / offset_ms 等新增字段用于精确定位与多片连播。
       默认标签
       <Expandable title="字段">
         <ParamField body="type" type="string">
-          类型, 字母或组合: L左, R右, T上, B下
+          类型, 字母或组合: L左, R右, T上, B下, 空表示不显示标签
           示例：`L`
         </ParamField>
 
@@ -1239,6 +1239,11 @@ record_id / seq / offset_ms 等新增字段用于精确定位与多片连播。
       </Expandable>
     </ParamField>
 
+    <ParamField body="speaker_border" type="boolean">
+      说话人边框高亮：开启后正在说话的成员画面加一圈高亮边框，随说话人自动切换。 所有布局（含 auto）都生效，可与语音激励格（cells[].bind_speaker）同时使用；会中更新布局时传 false 即可关闭
+      示例：`true`
+    </ParamField>
+
   </Expandable>
 </ParamField>
 
@@ -1253,6 +1258,7 @@ record_id / seq / offset_ms 等新增字段用于精确定位与多片连播。
         "cells": [
           {
             "bind_share": false,
+            "bind_speaker": true,
             "idx": 0,
             "tag": {
               "bg_color": "",
@@ -1271,6 +1277,7 @@ record_id / seq / offset_ms 等新增字段用于精确定位与多片连播。
     "layout": "auto",
     "nobody_text": "",
     "polling_dur": 0,
+    "speaker_border": true,
     "tag": {
       "bg_color": "",
       "color": "",
