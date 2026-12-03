@@ -3,6 +3,20 @@ title: "更新日志"
 description: "Swift SMeeting 会议 SDK 版本更新记录"
 ---
 
+### [1.15.0] - 2026.12.03
+#### 新增
++ **合成布局支持「语音激励格」**：宫格新增 `Cell.bindSpeaker`（JSON 键 `bind_speaker`），该格自动显示当前说话人。只对固定布局生效，一个布局最多一格，不能与 `bindShare` 标在同一格，该格无需指定成员。见 [录制与合屏布局](/zh/meeting/swift/advanced/recording#布局字段)。
++ **说话人边框高亮**：`LayoutData` 新增 `speakerBorder`（JSON 键 `speaker_border`），正在说话的成员所在格子显示高亮边框。
++ 以上两项需服务端 rtc-backend v1.14.0、MCU 1.4.0 及以上版本。
+
+#### 修复
++ 修复通过 SDK 设置的逻辑块宫格配置（含 `bindShare`）不生效的问题：`DivList` 的宫格列表 JSON 键改为与服务端一致的 `cells`。对外属性名 `DivList.cell` 不变，无需改代码。
++ 会议详情回显的布局里逻辑块缺少 `cells` / `uids` 时不再整份布局解码失败，缺省按空数组处理。
+
+<Note>
+新增参数均为可选、带默认值，1.14.x 的接入代码可直接编译。依赖的 SRTC 仍为 1.10.1，平台下限不变（iOS 16 / macOS 12.3），iOS 全屏共享扩展 target 那条 `srtc-swift-sdk` 依赖仍为 `exact: "1.10.1"`。
+</Note>
+
 ### [1.14.1] - 2026.11.30
 #### 修复
 + 依赖的 SRTC 升级到 **1.10.1**：同一成员在同一次入会期间重复收到服务端的「用户加入」消息时，不再派发一对多余的 `meeting(_:userDidExit:)` / `meeting(_:userDidEnter:)`。此前其它成员会看到「X 加入 → X 离开 → X 加入」的进出提示。

@@ -3,6 +3,21 @@ title: "更新日志"
 description: "iOS SMeeting 会议 SDK 版本更新记录"
 ---
 
+### [2.7.0] - 2026.12.03
+
+#### 新增
++ **合成布局支持「语音激励格」**：`SEALayoutViewListCellModel` 新增 `bindSpeaker`，该格自动显示当前说话人。只对固定布局生效，一个布局最多一格，不能与 `bindShare` 标在同一格，该格无需指定成员。见 [SEALayoutViewListCellModel](/zh/meeting/ios/types#sealayoutviewlistcellmodel)。
++ **说话人边框高亮**：`SEALayoutDataModel` 新增 `speakerBorder`，正在说话的成员所在格子显示高亮边框。见 [SEALayoutDataModel](/zh/meeting/ios/types#sealayoutdatamodel)。
++ 以上两项需服务端 rtc-backend v1.14.0、MCU 1.4.0 及以上版本。
+
+<Note>
+两个属性默认 NO，不设置时行为不变；既有接口签名不变，依赖 `RTCEngineKit` 仍为 `>= 3.3.0`，2.6.0 接入方可直接升级。
+</Note>
+
+<Warning>
+CocoaPods 官方仓库（Trunk）已于 2026-12-02 转为只读、不再接收新版本，因此 2.7.0 没有发布到 Trunk，`pod 'MeetingKit'` 只能装到 2.6.0。请改为从分发仓按 tag 安装：`pod 'MeetingKit', :git => "https://github.com/seastart/meeting-ios-cocoapods.git", :tag => '2.7.0'`。
+</Warning>
+
 ### [2.6.0] - 2026.11.26
 
 #### 新增

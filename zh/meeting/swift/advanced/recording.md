@@ -44,7 +44,20 @@ let layout = LayoutData(
         )
     ]
 )
+
+// 语音激励格：第 0 格自动显示当前说话人，并给说话人所在格子加高亮边框
+let layout = LayoutData(
+    layout: .grids4,
+    speakerBorder: true,
+    divList: [
+        DivList(cell: [Cell(idx: 0, bindSpeaker: true, tag: Tag(type: "LB"))], uids: [])
+    ]
+)
 ```
+
+<Note>
+语音激励格与说话人边框需要服务端 rtc-backend v1.14.0、MCU 1.4.0 及以上版本。
+</Note>
 
 这些类型同时是 `Codable` 的，字段与 JSON 键的对应关系见下方表格 —— 如果你的布局配置是后端下发的 JSON，也可以直接 `JSONDecoder` 解码。
 
@@ -59,6 +72,7 @@ let layout = LayoutData(
 | `layout` | `layout` | `LayoutType` | 布局类型，例如 `auto`、`grids_4`、`right_4`、`full` |
 | `pollingDur` | `polling_dur` | `Int?` | 轮询间隔，`0` 表示不轮询 |
 | `watermark` | `watermark` | `Watermark?` | 水印配置 |
+| `speakerBorder` | `speaker_border` | `Bool?` | 说话人边框高亮，`nil` 等同 `false`：开启后正在说话的成员所在格子显示高亮边框，随说话人自动切换；所有布局（含 `auto`）都生效，可与语音激励格同时使用。自 1.15.0 起提供 |
 | `tag` | `tag` | `Tag?` | 画面标签（名条）配置 |
 | `divList` | `div_list` | `[DivList]?` | 逻辑块，把指定成员钉到指定宫格 |
 
@@ -87,10 +101,11 @@ let layout = LayoutData(
 
 | 字段 | JSON 键 | 类型 | 说明 |
 | --- | --- | --- | --- |
-| `DivList.cell` | `cell` | `[Cell]` | 这一块包含的宫格 |
-| `DivList.uids` | `uids` | `[String]` | 钉在这一块里的成员 |
+| `DivList.cell` | `cells` | `[Cell]` | 这一块包含的宫格。JSON 键自 1.15.0 起为 `cells`（与服务端一致），解码时缺省按空数组处理 |
+| `DivList.uids` | `uids` | `[String]` | 钉在这一块里的成员，解码时缺省按空数组处理 |
 | `Cell.idx` | `idx` | `Int` | 宫格序号 |
 | `Cell.bindShare` | `bind_share` | `Bool` | 是否优先绑定共享画面 |
+| `Cell.bindSpeaker` | `bind_speaker` | `Bool?` | 是否为语音激励格，`nil` 等同 `false`：该格自动显示当前正在说话的成员。只对固定布局生效（`auto` 下忽略）；一个布局最多一格；不能与 `bindShare` 标在同一格；该格无需指定成员（所在逻辑块的 `uids` 可留空）。自 1.15.0 起提供 |
 | `Cell.tag` | `tag` | `Tag` | 这一格的标签配置 |
 
 完整 `LayoutType` 枚举值见 [类型定义](/zh/meeting/swift/types#layouttype)。

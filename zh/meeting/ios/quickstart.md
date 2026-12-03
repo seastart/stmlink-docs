@@ -55,6 +55,13 @@ pod repo update
 pod 'MeetingKit', :git => "https://github.com/seastart/meeting-ios-cocoapods.git"
 ```
 
+> CocoaPods 官方仓库（Trunk）已于 2026-12-02 转为只读，MeetingKit 2.7.0 及以后的版本只在上面的分发仓发布，`pod 'MeetingKit'` 最高只能装到 2.6.0。需要新版本时请指定分发仓和 tag，例如：
+>
+
+```objectivec
+pod 'MeetingKit', :git => "https://github.com/seastart/meeting-ios-cocoapods.git", :tag => '2.7.0'
+```
+
 3、在所使用到 MeetingKit 组件的地方引入头文件。
 
 ```objectivec

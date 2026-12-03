@@ -13,6 +13,20 @@ npm info @seastart/smeeting-web-sdk version
 
 ---
 
+### v0.4.0 - 2026-12-03
+
+#### 新增
++ **合成布局支持「语音激励格」**：宫格 `Cell` 新增 `bind_speaker`，该格自动显示当前说话人。只对固定布局生效，一个布局最多一格，不能与 `bind_share` 标在同一格，该格无需指定 uid（所在逻辑块的 `uids` 可留空）。见[类型定义](/zh/meeting/web/types)。
++ **说话人边框高亮**：布局 `LayoutData` 新增 `speaker_border`，正在说话的成员所在格子显示高亮边框。
++ 以上两项需服务端 rtc-backend v1.14.0、MCU 1.4.0 及以上版本。
+
+#### 修复（破坏性类型变更）
++ 逻辑块 `DivList` 的宫格列表字段 `cell` 改名为 `cells`，与服务端一致。此前按 `cell` 设置的宫格配置（含 `bind_share`）实际从未生效。
+
+<Warning>
+升级后 TypeScript 会在用到 `cell` 的地方报错：把 `div_list` 里每一项的 `cell: [...]` 改为 `cells: [...]` 即可，其余字段不变。用 JS 未做类型检查的，也请同样改名，否则宫格配置仍不生效。
+</Warning>
+
 ### v0.3.12 - 2026-11-30
 
 #### 修复

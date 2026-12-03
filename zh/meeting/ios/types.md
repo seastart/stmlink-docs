@@ -322,6 +322,7 @@ description: "iOS SMeeting 会议 SDK 完整类型与结构体定义"
 | layout | 【字段含义】布局类型，默认 auto |
 | isPolling | 【字段含义】是否轮询，默认 NO |
 | watermark | 【字段含义】布局水印，详情参考：[SEALayoutWatermarkModel](#sealayoutwatermarkmodel) |
+| speakerBorder | 【字段含义】是否开启说话人边框高亮，默认 NO<br/>【特别说明】开启后正在说话的成员所在格子显示高亮边框，随说话人自动切换；所有布局（含 auto）都生效，可与语音激励格（bindSpeaker）同时使用。需服务端 rtc-backend v1.14.0、MCU 1.4.0 及以上。自 2.7.0 起提供 |
 | label | 【字段含义】布局标签，详情参考：[SEALayoutLabelModel](#sealayoutlabelmodel) |
 | viewLists | 【字段含义】布局视图列表，即：逻辑块, 包含宫格与用户<br/>【特别说明】布局视图列表，请参见 [SEALayoutViewListModel](#sealayoutviewlistmodel) 中的相关说明。 |
 
@@ -365,6 +366,7 @@ description: "iOS SMeeting 会议 SDK 完整类型与结构体定义"
 | --- | --- |
 | index | 【字段含义】格子序号<br/>【特别说明】排序规则按HTML中标签的顺序，默认 0 |
 | bindShare | 【字段含义】是否优先绑定会议内的共享流，默认 NO |
+| bindSpeaker | 【字段含义】是否为语音激励格，默认 NO；该格自动显示当前正在说话的成员<br/>【特别说明】只对固定布局生效（auto 下忽略）；一个布局最多一格；不能与 bindShare 标在同一格；该格无需指定成员（所在逻辑块的 userIds 可留空）。需服务端 rtc-backend v1.14.0、MCU 1.4.0 及以上。自 2.7.0 起提供 |
 | label | 【字段含义】单元格标签，详情参考：[SEALayoutLabelModel](#sealayoutlabelmodel) |
 
 

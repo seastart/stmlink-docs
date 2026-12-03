@@ -708,6 +708,12 @@ export interface Cell {
 	idx: number;
     /** 是否优先绑定会议内的共享流 */
 	bind_share: boolean;
+    /**
+     * 是否为语音激励格, 该格自动显示当前正在说话的成员, 不传等于 false。
+     * 只对固定布局生效(auto 下忽略); 一个布局最多一格; 不能与 bind_share 标在同一格; 该格无需指定 uid(所在逻辑块 uids 可留空)
+     * 需服务端 rtc-backend v1.14.0 / MCU 1.4.0 及以上, 自 0.4.0 起提供
+     */
+	bind_speaker?: boolean;
     /** 标签 */
 	tag: Tag;
 }
@@ -715,7 +721,7 @@ export interface Cell {
 /** 逻辑块 */
 export interface DivList {
     /** 宫格列表, 空表示剩余格子共用此处的用户 */
-	cell: Cell[];
+	cells: Cell[];
     /** 用户ID列表, 空表示大轮询在线剩余用户, 多个表示小轮询 */
 	uids: string[];
 }
@@ -728,6 +734,11 @@ export interface LayoutData {
 	polling_dur?: number;
     /** 水印 */
 	watermark?: Watermark;
+    /**
+     * 说话人边框高亮, 开启后正在说话的成员所在格子画一圈高亮边框, 随说话人自动切换, 不传等于 false。
+     * 所有布局(含 auto)都生效, 可与语音激励格(bind_speaker)同时使用; 需服务端 rtc-backend v1.14.0 / MCU 1.4.0 及以上, 自 0.4.0 起提供
+     */
+	speaker_border?: boolean;
     /** 标签 */
 	tag?: Tag;
     /** 逻辑块列表 */
