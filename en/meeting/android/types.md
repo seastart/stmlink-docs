@@ -484,6 +484,7 @@ Available since `2.0.48`, used by [`onHostEntered()`](/en/meeting/android/api-re
 | `watermark` | `LayoutData.Watermark?` | Watermark configuration |
 | `tag` | `LayoutData.Tag?` | Default label configuration |
 | `divList` | `List<LayoutData.Div>?` | List of logical blocks |
+| `speakerBorder` | `Boolean` | Active-speaker border, defaults to `false`: when on, the cell of the member who is speaking is shown with a highlighted border that follows the active speaker. Works in all layouts (including `auto`) and can be combined with the voice-activated cell. Available since `2.0.49` |
 
 ### LayoutData.Watermark
 
@@ -520,6 +521,7 @@ Available since `2.0.48`, used by [`onHostEntered()`](/en/meeting/android/api-re
 | `idx` | `Int` | Cell index |
 | `bindShare` | `Boolean` | Whether to prefer binding the shared stream in the meeting |
 | `tag` | `LayoutData.Tag` | Label configuration |
+| `bindSpeaker` | `Boolean` | Whether this is the voice-activated cell, defaults to `false`: the cell automatically shows the member who is currently speaking. Only takes effect in fixed layouts (ignored under `auto`); at most one such cell per layout; cannot be set on the same cell as `bindShare`; no UID is needed for this cell (the `uids` of its logical block may be empty). Available since `2.0.49` |
 
 
 ## Casting models
