@@ -294,6 +294,7 @@ MCU 合流布局，共 20 种：
 | `watermark?` | `Watermark` | 水印 |
 | `tag?` | `Tag` | 标签 |
 | `divList?` | `DivList[]` | 分区配置 |
+| `speakerBorder?` | `boolean` | 说话人边框高亮，不传等同 `false`：开启后正在说话的成员所在格子显示高亮边框，随说话人自动切换；所有布局（含 `auto`）都生效，可与语音激励格同时使用（1.11.0 起） |
 
 ### `Watermark`
 
@@ -311,7 +312,15 @@ MCU 合流布局，共 20 种：
 | --- | --- | --- |
 | `idx` | `number` | 格位序号 |
 | `bindShare` | `boolean` | 是否绑定共享画面 |
+| `bindSpeaker?` | `boolean` | 是否为语音激励格，不传等同 `false`：该格自动显示当前正在说话的成员。只对固定布局生效（`auto` 下忽略）；一个布局最多一格；不能与 `bindShare` 标在同一格；该格无需指定 uid（所在分区的 `uids` 可留空）（1.11.0 起） |
 | `tag` | `Tag` | 标签 |
+
+### `DivList`
+
+| 字段 | 类型 | 说明 |
+| --- | --- | --- |
+| `cell` | `Cell[]` | 宫格列表 |
+| `uids` | `string[]` | 绑定的用户 uid 列表 |
 
 ---
 

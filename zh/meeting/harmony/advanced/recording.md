@@ -74,6 +74,8 @@ await meeting.adminUpdateLayout(layoutData);
 
 `Cell.bindShare = true` 可以把某个格位绑定到共享画面。
 
+`Cell.bindSpeaker = true` 把某个格位设为语音激励格，自动显示当前说话人（仅固定布局，一个布局最多一格，不能与 `bindShare` 同格）；`LayoutData.speakerBorder = true` 给正在说话的人所在格子加高亮边框。这两项自 1.11.0 起提供，需服务端 rtc-backend `v1.14.0`、MCU `1.4.0` 及以上。
+
 <Note>
 `adminUpdateLayout` 影响的是**服务端合流的布局**，不是客户端本地的排版。
 本地宫格怎么摆是你自己的 UI 事。

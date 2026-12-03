@@ -3,6 +3,21 @@ title: "更新日志"
 description: "HarmonyOS SMeeting 会议 SDK 版本更新记录"
 ---
 
+### [1.11.0] - 2026.12.03
+
+制品：`https://repo.open.seastart.cn/repository/vcs-releases/smeeting-harmony-1.11.0.har`（SHA-256 `33b1bac86a6b6e74d85eff12015fd88565de5520dd795609a05393d3d747e73c`），依赖 SRTC 1.4.1（与 1.10.1 相同）。接口只新增不删改，1.10.1 的接入代码可直接编译；只需替换 `smeeting` 的 HAR 并同步模块级 `oh-package.json5` 里的文件名。
+
+#### 新增
+
++ **合成布局支持「语音激励格」**：宫格 [`Cell`](/zh/meeting/harmony/types#cell) 新增 `bindSpeaker`，该格自动显示当前说话人。只对固定布局生效，一个布局最多一格，不能与 `bindShare` 标在同一格，该格无需指定 uid。
++ **说话人边框**：[`LayoutData`](/zh/meeting/harmony/types#layoutdata) 新增 `speakerBorder`，正在说话的成员所在格子显示高亮边框。
++ 以上两项需服务端 rtc-backend `v1.14.0`、MCU `1.4.0` 及以上版本。
++ 会议详情里的 `layoutData` 现在会带回分区配置 `divList`（含 `bindSpeaker`），可用于回显当前布局。
+
+#### 修复
+
++ 修复通过 SDK 设置的分区宫格配置（含 `bindShare`）不生效的问题。对外属性名 `DivList.cell` 不变，无需改代码。
+
 ### [1.10.1] - 2026.11.30
 
 制品：`https://repo.open.seastart.cn/repository/vcs-releases/smeeting-harmony-1.10.1.har`（SHA-256 `c6e7fd832b48e1641e01bfbdd10fd697c743ab05ef1833bd220c5dc92c07e2fd`），依赖 SRTC **1.4.1**（此前 1.4.0）。接口无变化，1.10.0 的接入代码可直接编译；`srtc` 与 `smeeting` 两个 HAR 都要替换，并同步模块级与工程级 `oh-package.json5` 里的文件名。
