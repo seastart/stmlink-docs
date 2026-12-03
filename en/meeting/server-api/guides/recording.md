@@ -119,6 +119,42 @@ Typical use: "main speaker pinned to the large view, screen share pinned to one 
 }
 ```
 
+## Active speaker view and speaker highlight
+
+Two switches, both set per task (pass them when starting the task or when changing the layout mid-session). They are independent and can be used together:
+
++ **Active speaker view**: mark a view in `div_list` with `"bind_speaker": true`, and that view **automatically shows whoever is currently speaking**, switching as the speaker changes. Only works with **fixed layouts**; at most one such view per layout; it cannot be the same view as `bind_share`; no `uids` needed for it
++ **Speaker highlight**: when `layout_data.speaker_border` is `true`, the view of the person currently speaking gets a green border. Works with both automatic and fixed layouts
+
+Switching rhythm of the active speaker view (fixed, not configurable):
+
++ A person must **keep speaking for about 1.5 seconds** before being switched in; coughs and short interjections do not trigger a switch
++ Once switched in, they **stay for at least 3 seconds**; while the person in the view is still speaking, no one else can replace them
++ It usually takes **2–3 seconds** from someone starting to speak to their video appearing (a person not shown in any other view needs their video pulled first; until then the view keeps showing the previous person, so there is no black flash)
++ Before anyone has spoken, the view shows an "Active speaker" placeholder; after that it keeps the last person who spoke until the next speaker is switched in. If that person leaves the meeting, the view returns to the placeholder
++ If the speaker is also pinned to another view, both views show them; without a camera, their avatar and name are shown
+
+Typical use: "4-view grid, the first 3 views pinned to 3 guests, the 4th view automatically showing whoever is speaking, with speaker highlight on":
+
+```json
+{
+  "layout": "grids_4",
+  "speaker_border": true,
+  "div_list": [
+    { "cells": [{ "idx": 0 }], "uids": ["guest A's user_id"] },
+    { "cells": [{ "idx": 1 }], "uids": ["guest B's user_id"] },
+    { "cells": [{ "idx": 2 }], "uids": ["guest C's user_id"] },
+    { "cells": [{ "idx": 3, "bind_speaker": true }] }
+  ]
+}
+```
+
+<Note>
+Who is speaking is determined by the server from the speech levels reported by each client. Requires server v1.14.0 and compositing service 1.4.0 or later; SIP / H.323 endpoints joining through the device gateway need device gateway 1.8.0 or later to be recognized as speakers. Apps whose media route is a third-party CDN do not support these two features.
+</Note>
+
+<Warning>In a fixed layout, an invalid combination (more than one active speaker view, the same view as `bind_share`, or a view index that is negative, out of range, or repeated) returns error code `1043`. In an automatic layout `div_list` is ignored entirely, so `bind_speaker` is ignored too and no error is returned.</Warning>
+
 ## Behavior when no one is in the meeting
 
 `layout_data.nobody_text` determines what happens when no one is in the meeting:
