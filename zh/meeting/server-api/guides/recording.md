@@ -73,7 +73,7 @@ description: "会议的云端录制、合流与录音：任务类型怎么组合
 | --- | --- | --- | --- |
 | `auto` | 自动：1 人全屏；2–6 人对应 `grids_2`–`grids_6`；7–9 人 `grids_9`；10–12 人 `grids_12`；13–16 人 `grids_16`；17–20 人 `grids_20`；更多人 `grids_25`（最多显示 25 人）| 随人数 | — |
 | `full` | 全屏单画面 | 1 | 0 |
-| `grids_N` | 等分宫格，N 取 2、3、4、5、6、8、9、12、16、20、25（`grids_3` 是品字形）| N | 无，格子等大 |
+| `grids_N` | 等分宫格，N 取 2、3、4、5、6、8、9、10、12、16、20、25（`grids_3` 是品字形）| N | 无，格子等大 |
 | `right_4` | 右侧小窗：左边大画面 + 右边一列 4 个小窗 | 5 | 0 |
 | `top_4` | 顶部小窗：顶部一行 4 个小窗 + 下方大画面 | 5 | 4 |
 | `br_7` | 下 L 型：左上大画面 + 右边一列 3 个、底部一行 4 个小窗 | 8 | 0 |
@@ -82,7 +82,22 @@ description: "会议的云端录制、合流与录音：任务类型怎么组合
 | `ring_16` | 大回字型：5×5 宫格合并中间 9 格为一个大画面，外圈 16 个小窗 | 17 | 6 |
 | `ring_12` | 小回字型：4×4 宫格合并中间 4 格为一个大画面，外圈 12 个小窗 | 13 | 5 |
 
-<Warning>传了表里没有的值**不会报错**，会静默按 `auto` 处理。`grids_N` 的 N 不连续（没有 7、10、11），拼写前对一下表。</Warning>
+各固定布局的格子示意（数字即格子序号 `idx`，蓝色为大画面）：
+
+|  |  |  |  |
+| --- | --- | --- | --- |
+| ![布局 full](/zh/rtc/server-api/guides/images/mcu-layout/full.svg) | ![布局 grids_2](/zh/rtc/server-api/guides/images/mcu-layout/grids_2.svg) | ![布局 grids_3](/zh/rtc/server-api/guides/images/mcu-layout/grids_3.svg) | ![布局 grids_4](/zh/rtc/server-api/guides/images/mcu-layout/grids_4.svg) |
+| `full` | `grids_2` | `grids_3` | `grids_4` |
+| ![布局 grids_5](/zh/rtc/server-api/guides/images/mcu-layout/grids_5.svg) | ![布局 grids_6](/zh/rtc/server-api/guides/images/mcu-layout/grids_6.svg) | ![布局 grids_8](/zh/rtc/server-api/guides/images/mcu-layout/grids_8.svg) | ![布局 grids_9](/zh/rtc/server-api/guides/images/mcu-layout/grids_9.svg) |
+| `grids_5` | `grids_6` | `grids_8` | `grids_9` |
+| ![布局 grids_10](/zh/rtc/server-api/guides/images/mcu-layout/grids_10.svg) | ![布局 grids_12](/zh/rtc/server-api/guides/images/mcu-layout/grids_12.svg) | ![布局 grids_16](/zh/rtc/server-api/guides/images/mcu-layout/grids_16.svg) | ![布局 grids_20](/zh/rtc/server-api/guides/images/mcu-layout/grids_20.svg) |
+| `grids_10` | `grids_12` | `grids_16` | `grids_20` |
+| ![布局 grids_25](/zh/rtc/server-api/guides/images/mcu-layout/grids_25.svg) | ![布局 right_4](/zh/rtc/server-api/guides/images/mcu-layout/right_4.svg) | ![布局 top_4](/zh/rtc/server-api/guides/images/mcu-layout/top_4.svg) | ![布局 br_7](/zh/rtc/server-api/guides/images/mcu-layout/br_7.svg) |
+| `grids_25` | `right_4` | `top_4` | `br_7` |
+| ![布局 tl_7](/zh/rtc/server-api/guides/images/mcu-layout/tl_7.svg) | ![布局 tb_8](/zh/rtc/server-api/guides/images/mcu-layout/tb_8.svg) | ![布局 ring_12](/zh/rtc/server-api/guides/images/mcu-layout/ring_12.svg) | ![布局 ring_16](/zh/rtc/server-api/guides/images/mcu-layout/ring_16.svg) |
+| `tl_7` | `tb_8` | `ring_12` | `ring_16` |
+
+<Warning>传了表里没有的值**不会报错**，会静默按 `auto` 处理。`grids_N` 的 N 不连续（没有 7、11），拼写前对一下表。</Warning>
 
 **水印与成员名标签可以用默认值，布局不行。** `layout_data` 里没传 `watermark` / `tag` 时，
 用[录制配置](/zh/meeting/server-api/mcu#获取录制配置)里的 `watermark_type` / `window_tag_type`；但布局不从录制配置取 —— 需要固定布局，
