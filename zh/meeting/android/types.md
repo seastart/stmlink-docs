@@ -484,6 +484,7 @@ SRTC 频道属性转换得到的当前房间快照。
 | `watermark` | `LayoutData.Watermark?` | 水印配置 |
 | `tag` | `LayoutData.Tag?` | 默认标签配置 |
 | `divList` | `List<LayoutData.Div>?` | 逻辑块列表 |
+| `speakerBorder` | `Boolean` | 说话人边框高亮，默认 `false`：开启后正在说话的成员所在格子显示高亮边框，随说话人自动切换；所有布局（含 `auto`）都生效，可与语音激励格同时使用。自 `2.0.49` 起提供 |
 
 ### LayoutData.Watermark
 
@@ -520,6 +521,7 @@ SRTC 频道属性转换得到的当前房间快照。
 | `idx` | `Int` | 格子序号 |
 | `bindShare` | `Boolean` | 是否优先绑定频道内共享流 |
 | `tag` | `LayoutData.Tag` | 标签配置 |
+| `bindSpeaker` | `Boolean` | 是否为语音激励格，默认 `false`：该格自动显示当前正在说话的成员。只对固定布局生效（`auto` 下忽略）；一个布局最多一格；不能与 `bindShare` 标在同一格；该格无需指定 UID（所在逻辑块的 `uids` 可留空）。自 `2.0.49` 起提供 |
 
 
 ## 投屏模型
