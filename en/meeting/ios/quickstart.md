@@ -55,6 +55,13 @@ pod repo update
 pod 'MeetingKit', :git => "https://github.com/seastart/meeting-ios-cocoapods.git"
 ```
 
+> The official CocoaPods repository (Trunk) became read-only on 2026-12-02. MeetingKit 2.7.0 and later are published only to the distribution repository above, and `pod 'MeetingKit'` installs at most 2.6.0. To get a newer version, specify the distribution repository and a tag, for example:
+>
+
+```objectivec
+pod 'MeetingKit', :git => "https://github.com/seastart/meeting-ios-cocoapods.git", :tag => '2.7.0'
+```
+
 3\. Import the header wherever you use MeetingKit.
 
 ```objectivec

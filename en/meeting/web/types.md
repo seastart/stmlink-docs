@@ -708,6 +708,12 @@ export interface Cell {
 	idx: number;
     /** Whether to preferentially bind the meeting's shared stream */
 	bind_share: boolean;
+    /**
+     * Whether this is the active-speaker cell; the cell automatically shows the member who is currently speaking. Omitted means false.
+     * Only applies to fixed layouts (ignored for auto); at most one per layout; cannot be on the same cell as bind_share; no uid needs to be specified (the block's uids can be empty)
+     * Requires rtc-backend v1.14.0 / MCU 1.4.0 or later on the server; available since 0.4.0
+     */
+	bind_speaker?: boolean;
     /** Label */
 	tag: Tag;
 }
@@ -715,7 +721,7 @@ export interface Cell {
 /** Logical block */
 export interface DivList {
     /** List of cells; empty means the remaining cells share the users here */
-	cell: Cell[];
+	cells: Cell[];
     /** List of user IDs; empty means rotating through all remaining online users, multiple means rotating among these users */
 	uids: string[];
 }
@@ -728,6 +734,11 @@ export interface LayoutData {
 	polling_dur?: number;
     /** Watermark */
 	watermark?: Watermark;
+    /**
+     * Speaker border highlight: when enabled, the cell of the member who is speaking gets a highlight border that follows the speaker. Omitted means false.
+     * Works in all layouts (including auto) and can be combined with the active-speaker cell (bind_speaker); requires rtc-backend v1.14.0 / MCU 1.4.0 or later on the server; available since 0.4.0
+     */
+	speaker_border?: boolean;
     /** Label */
 	tag?: Tag;
     /** List of logical blocks */

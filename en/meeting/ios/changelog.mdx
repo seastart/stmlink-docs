@@ -3,6 +3,21 @@ title: "Changelog"
 description: "Release history of the iOS SMeeting SDK (Objective-C MeetingKit) from 0.0.1-alpha.1 to 2.1.0: new APIs, fixes, and RTCEngineKit dependency upgrades per version, including the 2.0.0 multi-room MeetingKitRoom refactor and the 2.1.0 iOS 16 minimum. Read before upgrading."
 ---
 
+### [2.7.0] - 2026.12.03
+
+#### Added
++ **Active-speaker cell in composite layouts**: `SEALayoutViewListCellModel` adds `bindSpeaker`; the cell automatically shows the current speaker. Only applies to fixed layouts, at most one per layout, cannot be on the same cell as `bindShare`, and no member needs to be specified. See [SEALayoutViewListCellModel](/en/meeting/ios/types#sealayoutviewlistcellmodel).
++ **Speaker border highlight**: `SEALayoutDataModel` adds `speakerBorder`; the cell of the member who is speaking gets a highlight border. See [SEALayoutDataModel](/en/meeting/ios/types#sealayoutdatamodel).
++ Both require rtc-backend v1.14.0 and MCU 1.4.0 or later on the server.
+
+<Note>
+Both properties default to NO, so behavior is unchanged if you don't set them. Existing interface signatures are unchanged and the `RTCEngineKit` dependency is still `>= 3.3.0`; 2.6.0 integrations can upgrade directly.
+</Note>
+
+<Warning>
+The official CocoaPods repository (Trunk) became read-only on 2026-12-02 and no longer accepts new versions, so 2.7.0 is not published to Trunk and `pod 'MeetingKit'` only installs up to 2.6.0. Install from the distribution repository by tag instead: `pod 'MeetingKit', :git => "https://github.com/seastart/meeting-ios-cocoapods.git", :tag => '2.7.0'`.
+</Warning>
+
 ### [2.6.0] - 2026.11.26
 
 #### Added

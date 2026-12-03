@@ -3,6 +3,20 @@ title: "Changelog"
 description: "Release history of the SMeeting Swift conferencing SDK: new APIs, fixes, and changes per version, the SRTC version each release pins, the matching srtc-swift-sdk version for the iOS full-screen sharing extension, and breaking changes such as the iOS 16 / macOS 14 minimum. Read before upgrading."
 ---
 
+### [1.15.0] - 2026.12.03
+#### Added
++ **Active-speaker cell in composite layouts**: `Cell` adds `bindSpeaker` (JSON key `bind_speaker`); the cell automatically shows the current speaker. Only applies to fixed layouts, at most one per layout, cannot be on the same cell as `bindShare`, and no member needs to be specified. See [Recording and composite layouts](/en/meeting/swift/advanced/recording#layout-fields).
++ **Speaker border highlight**: `LayoutData` adds `speakerBorder` (JSON key `speaker_border`); the cell of the member who is speaking gets a highlight border.
++ Both require rtc-backend v1.14.0 and MCU 1.4.0 or later on the server.
+
+#### Fixed
++ Grid cell settings of logical blocks (including `bindShare`) set through the SDK did not take effect: the JSON key of the `DivList` cell list is now `cells`, matching the server. The public property name `DivList.cell` is unchanged, so no code changes are needed.
++ A layout echoed back in meeting details no longer fails to decode as a whole when a logical block lacks `cells` / `uids`; missing values decode as empty arrays.
+
+<Note>
+New parameters are optional with defaults, so 1.14.x integration code compiles as is. The bundled SRTC is still 1.10.1 and the platform minimums are unchanged (iOS 16 / macOS 12.3); the `srtc-swift-sdk` dependency of the iOS full-screen sharing extension target stays at `exact: "1.10.1"`.
+</Note>
+
 ### [1.14.1] - 2026.11.30
 #### Fixed
 + The bundled SRTC is upgraded to **1.10.1**: when the same member receives the server's "user joined" message again within the same join session, an extra pair of `meeting(_:userDidExit:)` / `meeting(_:userDidEnter:)` is no longer dispatched. Previously other members saw "X joined → X left → X joined" notices.

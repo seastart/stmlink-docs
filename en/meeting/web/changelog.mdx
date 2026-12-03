@@ -13,6 +13,20 @@ npm info @seastart/smeeting-web-sdk version
 
 ---
 
+### v0.4.0 - 2026-12-03
+
+#### Added
++ **Active-speaker cell in composite layouts**: the `Cell` type adds `bind_speaker`; the cell automatically shows the current speaker. Only applies to fixed layouts, at most one per layout, cannot be on the same cell as `bind_share`, and no uid needs to be specified (the block's `uids` can be empty). See [Types](/en/meeting/web/types).
++ **Speaker border highlight**: `LayoutData` adds `speaker_border`; the cell of the member who is speaking gets a highlight border.
++ Both require rtc-backend v1.14.0 and MCU 1.4.0 or later on the server.
+
+#### Fixed (breaking type change)
++ The cell list field of the logical block `DivList` is renamed from `cell` to `cells`, matching the server. Cell settings previously set through `cell` (including `bind_share`) never actually took effect.
+
+<Warning>
+After upgrading, TypeScript reports errors wherever `cell` is used: change `cell: [...]` to `cells: [...]` in each `div_list` item; other fields are unchanged. If you use plain JS without type checking, rename it as well, otherwise the cell settings still won't take effect.
+</Warning>
+
 ### v0.3.12 - 2026-11-30
 
 #### Fixed

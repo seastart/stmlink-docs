@@ -322,6 +322,7 @@ Layout data object
 | layout | [Meaning] Layout type; default: auto |
 | isPolling | [Meaning] Whether to cycle through members (polling); default: NO |
 | watermark | [Meaning] Layout watermark. For details, see [SEALayoutWatermarkModel](#sealayoutwatermarkmodel) |
+| speakerBorder | [Meaning] Whether to enable the speaker border highlight; default: NO<br/>[Note] When enabled, the cell of the member who is speaking gets a highlight border that follows the speaker; works in all layouts (including auto) and can be combined with the active-speaker cell (bindSpeaker). Requires rtc-backend v1.14.0 and MCU 1.4.0 or later on the server. Available since 2.7.0 |
 | label | [Meaning] Layout label. For details, see [SEALayoutLabelModel](#sealayoutlabelmodel) |
 | viewLists | [Meaning] List of layout views, that is, logical blocks containing grid cells and users<br/>[Note] List of layout views. See [SEALayoutViewListModel](#sealayoutviewlistmodel). |
 
@@ -365,6 +366,7 @@ Layout view list cell object
 | --- | --- |
 | index | [Meaning] Cell index<br/>[Note] Ordered by the order of tags in the HTML; default: 0 |
 | bindShare | [Meaning] Whether to bind the meeting's sharing stream first; default: NO |
+| bindSpeaker | [Meaning] Whether this is the active-speaker cell; default: NO. The cell automatically shows the member who is currently speaking<br/>[Note] Only applies to fixed layouts (ignored for auto); at most one per layout; cannot be on the same cell as bindShare; no member needs to be specified (the block's userIds can be empty). Requires rtc-backend v1.14.0 and MCU 1.4.0 or later on the server. Available since 2.7.0 |
 | label | [Meaning] Cell label. For details, see [SEALayoutLabelModel](#sealayoutlabelmodel) |
 
 

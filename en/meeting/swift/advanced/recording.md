@@ -44,7 +44,20 @@ let layout = LayoutData(
         )
     ]
 )
+
+// Active-speaker cell: cell 0 automatically shows the current speaker, and the speaker's cell gets a highlight border
+let layout = LayoutData(
+    layout: .grids4,
+    speakerBorder: true,
+    divList: [
+        DivList(cell: [Cell(idx: 0, bindSpeaker: true, tag: Tag(type: "LB"))], uids: [])
+    ]
+)
 ```
+
+<Note>
+The active-speaker cell and the speaker border require rtc-backend v1.14.0 and MCU 1.4.0 or later on the server.
+</Note>
 
 These types are also `Codable`; the mapping between fields and JSON keys is in the tables below—if your layout configuration is JSON delivered by your backend, you can also decode it directly with `JSONDecoder`.
 
@@ -59,6 +72,7 @@ These types are also `Codable`; the mapping between fields and JSON keys is in t
 | `layout` | `layout` | `LayoutType` | Layout type, such as `auto`, `grids_4`, `right_4`, `full` |
 | `pollingDur` | `polling_dur` | `Int?` | Polling interval; `0` means no polling |
 | `watermark` | `watermark` | `Watermark?` | Watermark configuration |
+| `speakerBorder` | `speaker_border` | `Bool?` | Speaker border highlight; `nil` is the same as `false`. When enabled, the cell of the member who is speaking gets a highlight border that follows the speaker; works in all layouts (including `auto`) and can be combined with the active-speaker cell. Available since 1.15.0 |
 | `tag` | `tag` | `Tag?` | Video label (name tag) configuration |
 | `divList` | `div_list` | `[DivList]?` | Logical blocks that pin specified members to specified grid cells |
 
@@ -87,10 +101,11 @@ These types are also `Codable`; the mapping between fields and JSON keys is in t
 
 | Field | JSON key | Type | Description |
 | --- | --- | --- | --- |
-| `DivList.cell` | `cell` | `[Cell]` | Grid cells in this block |
-| `DivList.uids` | `uids` | `[String]` | Members pinned in this block |
+| `DivList.cell` | `cells` | `[Cell]` | Grid cells in this block. Since 1.15.0 the JSON key is `cells` (matching the server); missing values decode as an empty array |
+| `DivList.uids` | `uids` | `[String]` | Members pinned in this block; missing values decode as an empty array |
 | `Cell.idx` | `idx` | `Int` | Grid cell index |
 | `Cell.bindShare` | `bind_share` | `Bool` | Whether to bind the shared video first |
+| `Cell.bindSpeaker` | `bind_speaker` | `Bool?` | Whether this is the active-speaker cell; `nil` is the same as `false`. The cell automatically shows the member who is currently speaking. Only applies to fixed layouts (ignored for `auto`); at most one per layout; cannot be on the same cell as `bindShare`; no member needs to be specified (the block's `uids` can be empty). Available since 1.15.0 |
 | `Cell.tag` | `tag` | `Tag` | Label configuration for this cell |
 
 For all `LayoutType` enum values, see [Types](/en/meeting/swift/types#layouttype).
