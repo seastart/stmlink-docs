@@ -64,7 +64,7 @@ flowchart LR
 | Audio into the meeting | ✅ | ✅ | ✅ (if the device has audio) | ✅ (if the stream has audio) |
 | Receives the meeting's video and audio | ✅ | ✅ | Audio only (GB28181 voice broadcast; requires device support and broadcast enabled on the gateway) | — |
 | Video codec | H.264 | H.264 | H.264 (PS container) | H.264; H.265 is converted to H.264 automatically |
-| Audio codec | G.711A | G.711A | G.711A | Common codecs; the gateway transcodes |
+| Audio codec | G.711A / G.711U | G.711A / G.711U | G.711A | Common codecs; the gateway transcodes |
 | PTZ / preset positions | — | — | ✅ (via server API) | — |
 
 <Note>

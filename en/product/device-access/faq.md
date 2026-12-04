@@ -51,7 +51,7 @@ The endpoint sees the whole meeting composited by the MCU. Check in this order:
 
 | Check | Description |
 | --- | --- |
-| Endpoint video codec | The endpoint must use **H.264** (the default on most endpoints); audio G.711A |
+| Endpoint video codec | The endpoint must use **H.264** (the default on most endpoints); audio G.711A or G.711U (G.711U needs device gateway 1.8.1 or later) |
 | Endpoint camera and microphone | The endpoint itself isn't muted and its video isn't off; check whether the host turned off this endpoint's audio or video during the meeting |
 | Ports | Same as above: the RTP port range must be open |
 

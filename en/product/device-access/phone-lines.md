@@ -14,7 +14,7 @@ a carrier SIP trunk or the customer's existing IP-PBX connects directly.
 | Outbound | Call the server API to [invite the device](/en/rtc/server-api/guides/agents#inviting-devices-and-controlling-them-in-the-channel), and the gateway calls the number |
 | Routing by called number | The gateway routes incoming calls to different apps by called-number prefix, for example AI numbers to the AI app and the rest to the meeting app |
 | DTMF | Supports RFC 4733 (telephone-event) and SIP INFO; keypresses reach the agent as in-channel custom messages |
-| Audio codec | **G.711 A-law (PCMA) only**; select PCMA on the line side |
+| Audio codec | G.711 A-law (PCMA) or μ-law (PCMU); PCMA is used when both are offered. PCMU needs device gateway 1.8.1 or later; on earlier versions select PCMA on the line side |
 | Caller information | The caller ID is passed to your backend as the device name (`name`) |
 
 <Note>
@@ -190,7 +190,7 @@ async def on_custom_msg(transport, msg):
 | --- | --- |
 | The call never connects and the line side eventually times out | First check whether the gateway log shows an INVITE; if not, check the firewall, allowlist, and the line side's inbound address |
 | The call is rejected immediately (603) | Your backend's `agent_join` returned non-zero, or the channel name is invalid, or the callback timed out |
-| No audio after connecting | The line-side codec isn't PCMA; or the RTP port range isn't open, or `NatAddress` is wrong |
+| No audio after connecting | The line-side codec is neither PCMA nor PCMU (only PCMA before device gateway 1.8.1); or the RTP port range isn't open, or `NatAddress` is wrong |
 | The AI keeps getting interrupted | Echo or background noise from the phone's speakerphone is recognized as the user barging in. Make sure the agent subscribes only to the device uid's audio, and raise the barge-in threshold for phone scenarios |
 
 For SIP conferencing endpoint setup, see [SIP / H.323 endpoints](/en/product/device-access/sip-h323); for the AI side, see [pipecat integration](/en/rtc/python/advanced/pipecat).

@@ -14,7 +14,7 @@ description: "把运营商 SIP Trunk 或已有 IP-PBX 接到设备网关，让�
 | 呼出 | 服务端接口[邀请设备入会](/zh/rtc/server-api/guides/agents#邀请与会中操作)，网关向号码发起呼叫 |
 | 按被叫号码分流 | 网关按被叫号码前缀把来电分到不同应用，例如 AI 号码进 AI 应用、其余进会议应用 |
 | 电话按键 | 支持 RFC 4733（telephone-event）和 SIP INFO，按键以频道自定义消息送到 Agent |
-| 音频编码 | **只支持 G.711 A-law（PCMA）**，线路侧需要选 PCMA |
+| 音频编码 | G.711 A-law（PCMA）或 μ-law（PCMU），两者都有时用 PCMA。PCMU 需设备网关 1.8.1 及以上，更早的版本线路侧只能选 PCMA |
 | 主叫信息 | 主叫标识作为设备名称（`name`）带给业务后端 |
 
 <Note>
@@ -190,7 +190,7 @@ async def on_custom_msg(transport, msg):
 | --- | --- |
 | 呼叫一直不接通，线路侧最终超时 | 先看网关日志有没有收到 INVITE；没有则检查防火墙、白名单和线路侧的呼入地址 |
 | 来电立即被拒（603） | 业务后端的 `agent_join` 返回了非 0，或频道名不合法、回调超时 |
-| 接通后没有声音 | 线路侧编码不是 PCMA；或 RTP 端口段未放通、`NatAddress` 填错 |
+| 接通后没有声音 | 线路侧编码不是 PCMA / PCMU（设备网关低于 1.8.1 时只能是 PCMA）；或 RTP 端口段未放通、`NatAddress` 填错 |
 | AI 说话总被打断 | 话机免提的回声或底噪被识别成用户插话。确认 Agent 只订阅设备 uid 的音频，并为电话场景提高插话门槛 |
 
 接 SIP 会议终端的配置见 [SIP / H.323 终端](/zh/product/device-access/sip-h323)；AI 侧接入见[接入 pipecat](/zh/rtc/python/advanced/pipecat)。
