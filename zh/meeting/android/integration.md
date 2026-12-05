@@ -64,11 +64,11 @@ dependencies {
 
 ```groovy
 dependencies {
-    implementation 'cn.seastart.meeting:meeting:2.0.49'
+    implementation 'cn.seastart.meeting:meeting:2.1.0'
 }
 ```
 
-> Meeting `2.0.47` 传递依赖 RTC `2.0.40`。升级前请阅读[兼容性变更](/zh/meeting/android/changelog)。
+> Meeting `2.1.0` 传递依赖 RTC `2.1.0`。升级前请阅读[兼容性变更](/zh/meeting/android/changelog)。
 
 ## 接入说明
 

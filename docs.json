@@ -104,7 +104,8 @@
                       "zh/rtc/web/advanced/local-recording",
                       "zh/rtc/web/advanced/audio-processor",
                       "zh/rtc/web/advanced/rnnoise",
-                      "zh/rtc/web/advanced/deepfilternet"
+                      "zh/rtc/web/advanced/deepfilternet",
+                      "zh/rtc/web/advanced/virtual-background"
                     ]
                   },
                   {
@@ -134,6 +135,7 @@
                       "zh/rtc/android/advanced/audio-routing",
                       "zh/rtc/android/advanced/custom-track",
                       "zh/rtc/android/advanced/deepfilternet",
+                      "zh/rtc/android/advanced/virtual-background",
                       "zh/rtc/android/advanced/whiteboard"
                     ]
                   },
@@ -435,6 +437,7 @@
                     "pages": [
                       "zh/meeting/web/advanced/chat",
                       "zh/meeting/web/advanced/deepfilternet",
+                      "zh/meeting/web/advanced/virtual-background",
                       "zh/meeting/web/advanced/device-check"
                     ]
                   },
@@ -460,7 +463,8 @@
                     "pages": [
                       "zh/meeting/android/advanced/audio-routing",
                       "zh/meeting/android/advanced/whiteboard",
-                      "zh/meeting/android/advanced/deepfilternet"
+                      "zh/meeting/android/advanced/deepfilternet",
+                      "zh/meeting/android/advanced/virtual-background"
                     ]
                   },
                   {

@@ -5,6 +5,21 @@ description: "Android SRTC 音视频 SDK 版本更新记录"
 
 > 本页根据 `rtc-android` 仓库的版本配置和提交记录整理。可通过 `RTCEngine.version()` 获取运行中的实际 SDK 版本。
 
+### [2.1.0] - 2026.12.05
+
+#### 新增
+
++ 新增可选的视觉插件 `cn.seastart.rtc:visionkit:0.1.0`，提供虚拟背景（背景虚化 / 背景替换），与 Web、iOS 端同一份算法和模型，见 [虚拟背景](/zh/rtc/android/advanced/virtual-background)。
++ 新增 `RTCEngine.setVideoCaptureProcessor` 与 `VideoCaptureProcessor` / `VideoCaptureFrame` 接口，可在摄像头采集后接入虚拟背景、美颜等视觉处理，配置一次后开关摄像头、切换、重连都自动生效，见 [RTCEngine](/zh/rtc/android/api-reference/RTCEngine#setvideocaptureprocessor-processor) 与 [类型定义](/zh/rtc/android/types#videocaptureprocessor)。
+
+#### 变更
+
++ 虚拟背景移出 SDK 本体：`RTCEngine` 上的 `installVirtualBackground`、`uninstallVirtualBackground`、`enabledVirtualBackground`、`setVirtualBackgroundBlur`、`setVirtualBackgroundImage`、`setVirtualBackgroundInferenceInterval`、`setVirtualBackgroundMaskSync`、`isVirtualBackgroundEnabled` 已删除；不用虚拟背景的 App 包里不再带推理运行时。
+
+<Warning>
+用到虚拟背景的 App 升级后编译失败，迁移：加依赖 `cn.seastart.rtc:visionkit:0.1.0`，把上述调用改到插件对象 `VirtualBackgroundProcessor` 上（`install`、`setEnabled`、`setBlur`、`setImage`、`setInferenceInterval`、`setMaskSync`、`isEnabled`，方法一一对应），再调用 `rtcEngine.setVideoCaptureProcessor(vb)` 挂上。错误码不变，完整对照见 [虚拟背景 - 从 2.0.x 迁移](/zh/rtc/android/advanced/virtual-background#从-2-0-x-迁移)。
+</Warning>
+
 ### [2.0.41] - 2026.11.25
 
 #### 修复

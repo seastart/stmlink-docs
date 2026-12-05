@@ -304,27 +304,25 @@ srtc.defaultVideoProcessors = [myProcessor]
 
 摄像头轨道每次开摄像头都是新建的（关摄像头即销毁），只在轨道上设一次，下次开摄像头效果就没了 —— 这个属性就是为此存在。只影响**此后**新建的轨道，不追溯已存在的轨道；自定义视频轨道不受影响（那条路的帧由业务方 `pushFrame`，要不要过处理器自己决定）。
 
+切换摄像头（`switchCamera()` / `changeDeviceId(_:)`）时，SDK 会调用管线里各处理器的 `videoSourceDidChange()`（`1.11.0` 起，协议提供默认空实现），有帧间状态的处理器可在其中清理。
+
 ---
 
 ### 虚拟背景
 
-**仅 iOS**：`1.7.0` 起 macOS 上没有这组成员，双端共用的代码请包进 `#if os(iOS)`。以下方法转发到 `SRTCVirtualBackground.shared`，状态整机一份。开启后**自动作用于所有摄像头轨道**，不需要往 `videoProcessors` 里挂东西。用法与调优见 [虚拟背景](/zh/rtc/swift/advanced/virtual-background)。
+`1.11.0` 起 `SRTCEngine` 上**不再有虚拟背景接口**（`installVirtualBackground`、`enableVirtualBackground`、`setVirtualBackgroundBlur`、`virtualBackground` 等已删除）。虚拟背景改为可选插件 `SRTCVisionKit`，iOS 与 macOS 都可用：引入后把 `SRTCVirtualBackground.shared` 挂进上面的 `defaultVideoProcessors` 即可。
 
-| 成员 | 签名 | 说明 |
-| --- | --- | --- |
-| 装载 | `installVirtualBackground(modelPath: String? = nil) throws` | 加载模型 + 建推理会话，耗时百毫秒级，不要在主线程 / 采集线程调；`nil` 用内置模型 |
-| 卸载 | `uninstallVirtualBackground()` | 释放推理会话与缓冲，不清效果参数 |
-| 总开关 | `enableVirtualBackground(_ enabled: Bool) throws` | 关闭即零开销直通，不跑推理 |
-| 开关状态 | `isVirtualBackgroundEnabled: Bool` | 只读 |
-| 背景虚化 | `setVirtualBackgroundBlur(level: Int)` | `level` 取值 1~10，默认 5，超出范围收敛到边界 |
-| 背景替换 | `setVirtualBackgroundImage(_ image: SRTCNativeImage?)` | 按 cover 裁剪不拉伸；`nil` 回落到虚化。另有 `CGImage` 重载 |
-| 推理间隔 | `setVirtualBackgroundInferenceInterval(_ interval: Int)` | 分割每 N 帧跑一次（合成仍每帧跑），默认 1 |
-| 蒙版对齐 | `setVirtualBackgroundMaskSync(_ enabled: Bool)` | 默认 `false`；`interval` 为 1 时开关无区别 |
-| 实例 | `virtualBackground: SRTCVirtualBackground` | 诊断用：`droppedFrameCount`、`isInstalled`、`effect`、`inferenceIntervalMs` 等 |
+```swift
+import SRTCVisionKit
 
-**可能抛出：** `SRTCError.virtualBackgroundAlreadyInstalled`、`.virtualBackgroundNotInstalled`、`.virtualBackgroundModelNotFound(String)`、`.virtualBackgroundSessionFailed(String)`
+let vb = SRTCVirtualBackground.shared
+try vb.install()                     // 耗时百毫秒级，不要在主线程 / 采集线程调
+srtc.defaultVideoProcessors = [vb]   // 未开启时零开销直通，可以一直挂着
+vb.setBlur(level: 5)
+try vb.setEnabled(true)
+```
 
-背景虚化与背景替换互斥，后调用的生效；两者在装载前调用也会被记住，装载完成后自动生效。
+插件的完整接口、调优参数与从 1.10.x 迁移的对照表见 [虚拟背景](/zh/rtc/swift/advanced/virtual-background)。
 
 ---
 

@@ -1,37 +1,76 @@
 ---
 title: "虚拟背景"
-description: "Swift SMeeting 会议 SDK 的虚拟背景：人像分割后做背景虚化或背景替换，不需要授权密钥；本页交代它为什么是设备级配置、切换摄像头与重新开摄像头后不用自己补、低端机保帧率的两个参数，以及它只在 iOS 上提供"
+description: "Swift SMeeting 会议 SDK 的虚拟背景：1.16.0 起会议层不再提供专用接口，改为引入 SRTC 可选插件 SRTCVisionKit 后挂进 meeting.defaultVideoProcessors，iOS 与 macOS 都可用；本页交代依赖怎么声明、为什么关开摄像头不用自己补，以及从 1.15.x 迁移"
 ---
 
 虚拟背景在摄像头采集链路上做人像分割，把人像之外的区域替换成虚化或指定图片。它是自研组件，装载**不需要授权密钥**。
 
-<Note>
-接口挂在 `SMeetingEngine` 上，但状态是**设备级**的：虚拟背景作用于进程内唯一的共享摄像头采集链路，设置会同时作用于全部会议与频道。同时加入多个房间时，不存在「只给某一个房间开虚拟背景」的用法。
+`1.16.0` 起会议层**不再提供虚拟背景专用接口**：虚拟背景是音视频层 SRTC 的可选插件 `SRTCVisionKit`，业务自己引入后，把它挂进会议层的 `meeting.defaultVideoProcessors` 即可。**iOS 与 macOS 都可用**（`1.7.0` ～ `1.15.x` 仅 iOS）。不用虚拟背景的 App 不需要引入插件。
 
-会中**切换摄像头、关掉摄像头再打开、断线重连后都不需要自己补**——效果由采集链路每帧现取，轨道重建不会把它丢掉。
+<Note>
+状态是**整机一份**（用 `SRTCVirtualBackground.shared`），设置同时作用于全部会议与频道。同时加入多个房间时，不存在「只给某一个房间开虚拟背景」的用法。
+
+挂进 `meeting.defaultVideoProcessors` 后，`requestOpenCamera()` 每次新建的摄像头轨道都会自动带上，所以会中**关掉摄像头再打开不需要自己补**；切换摄像头时 SDK 会通知插件清掉帧间状态，同样不用处理。
 </Note>
 
 <Warning>
-**虚拟背景仅 iOS 提供**（iOS 16.0 及以上）。`1.7.0` 起 macOS 上的 `SMeetingEngine` 没有本页的全部接口，双端共用的代码请包进 `#if os(iOS)`；仍需要 macOS 虚拟背景的请留在 `1.6.0`（macOS 14 起）。详见 [集成方式](/zh/meeting/swift/integration)。
-
-推理运行时 `onnxruntime` 已静态链入音视频层的 `SRTC.xcframework`，你不需要额外声明任何依赖。
+**从 1.15.x 升级**：`SMeetingEngine` 上的 `installVirtualBackground` 等虚拟背景接口已删除，升级后编译失败。迁移见文末 [从 1.15.x 迁移](#从-1-15-x-迁移)。
 </Warning>
 
 ---
 
-### step 1：**装载虚拟背景组件**
+### step 1：**声明依赖**
 
-建议在需要用到虚拟背景前装载，例如进入会议页面时。`modelPath` 传 `nil` 使用 SDK 内置的人像分割模型。
+`SRTCVisionKit` 是音视频层 `srtc-swift-sdk` 的产品，而 SwiftPM 不允许使用传递依赖的产品，所以除了 SMeeting 之外要**再声明一次 `srtc-swift-sdk`**，版本与 SMeeting 内部锁定的 SRTC 一致：
 
 ```swift
+dependencies: [
+    .package(url: "https://github.com/seastart/smeeting-swift-sdk.git", from: "1.16.0"),
+    // 版本必须与 SMeeting 内部锁定的 SRTC 版本一致
+    .package(url: "https://github.com/seastart/srtc-swift-sdk.git", exact: "1.11.0"),
+],
+targets: [
+    .target(
+        name: "YourApp",
+        dependencies: [
+            .product(name: "SMeeting", package: "smeeting-swift-sdk"),
+            .product(name: "SRTCVisionKit", package: "srtc-swift-sdk"),
+        ]
+    ),
+]
+```
+
+推理运行时与人像分割模型都已打包在插件里，不需要额外拷贝资源。做 iOS 全屏屏幕共享时已经声明过的那条 `srtc-swift-sdk` 依赖可以共用，不要重复声明。SMeeting 各版本锁定的 SRTC 版本见 [更新日志](/zh/meeting/swift/changelog)。
+
+---
+
+### step 2：**装载并挂到会议层**
+
+建议在需要用到虚拟背景前装载，例如进入会议页面时。`modelPath` 传 `nil` 使用插件内置的人像分割模型。
+
+```swift
+import SMeeting
+import SRTCVisionKit
+
+let vb = SRTCVirtualBackground.shared
+
 /// 装载会加载模型并建立推理会话，耗时百毫秒级 —— 不要在主线程或采集线程调
 Task.detached(priority: .userInitiated) {
     do {
-        try meeting.installVirtualBackground()       // modelPath 传 nil 用内置模型
+        try vb.install()                          // modelPath 传 nil 用内置模型
     } catch {
         print("虚拟背景装载失败:", error.localizedDescription)
     }
 }
+
+/// 挂进会议层的默认处理器管线：此后开摄像头自动带上；未开启时零开销直通，可以一直挂着
+meeting.defaultVideoProcessors = [vb]
+```
+
+`defaultVideoProcessors` 只影响**此后新建**的摄像头轨道。挂上时摄像头已经开着的，还要把它追加到当前轨道上：
+
+```swift
+meeting.cameraTrack?.videoProcessors.append(vb)
 ```
 
 抛出的错误（来自音视频层的 `SRTCError`）：
@@ -44,37 +83,25 @@ Task.detached(priority: .userInitiated) {
 
 ---
 
-### step 2：**设置背景效果**
+### step 3：**设置效果并开启**
 
-背景虚化与背景替换**互斥，后调用的生效**。两个接口在装载前调用也会被记住，装载完成后自动生效，因此不必关心与 `installVirtualBackground()` 的先后顺序。
-
-```swift
-/// 设置背景虚化，level 取值 1~10，默认 5（超出范围会被收敛到边界值）
-meeting.setVirtualBackgroundBlur(level: 5)
-
-/// 设置背景替换，按 cover 裁剪不拉伸；传 nil 表示取消替换回到虚化
-meeting.setVirtualBackgroundImage(SRTCNativeImage(named: "background"))
-```
-
-`SRTCNativeImage` 是平台原生图片类型的别名（iOS 上是 `UIImage`、macOS 上是 `NSImage`）。
-
----
-
-### step 3：**开启或关闭虚拟背景**
-
-装载后默认**不开启**，需要显式打开。关闭后是零开销直通，不再跑推理。
+背景虚化与背景替换**互斥，后调用的生效**；在装载前调用也会被记住，装载完成后自动生效。装载后默认**不开启**，需要显式打开，关闭后是零开销直通。
 
 ```swift
-try meeting.enableVirtualBackground(true)
+/// 背景虚化，level 取值 1~10，默认 5（超出范围会被收敛到边界值）
+vb.setBlur(level: 5)
 
-/// 查询开启状态
-let enabled = meeting.isVirtualBackgroundEnabled
+/// 或背景替换，按 cover 裁剪不拉伸；传 nil 表示取消替换回到虚化
+vb.setBackgroundImage(SRTCNativeImage(named: "background"))
+
+/// 总开关；组件未装载时抛 virtualBackgroundNotInstalled
+try vb.setEnabled(true)
 ```
 
-组件未装载时调用开关会抛 `virtualBackgroundNotInstalled`。关闭时会清掉帧间状态，下次开启从首帧重新收敛，不会闪出过期蒙版。
+`SRTCNativeImage` 是平台原生图片类型的别名（iOS 上是 `UIImage`、macOS 上是 `NSImage`），来自 `SRTC` 模块。
 
 <Note>
-虚拟背景是本地预处理，与会议状态无关：**入会前、入会后都能设**，也不受主持人静音/关摄像头等权限动作影响。摄像头没开时设置同样会被记住，开了摄像头就能看到效果。
+虚拟背景是本地预处理，与会议状态无关：**入会前、入会后都能设**，也不受主持人静音 / 关摄像头等权限动作影响。摄像头没开时设置同样会被记住，开了摄像头就能看到效果。
 </Note>
 
 ---
@@ -84,43 +111,30 @@ let enabled = meeting.isVirtualBackgroundEnabled
 默认每帧都跑一次人像分割。低端机上可以调大推理间隔，用蒙版复用换帧率；此时再按需打开蒙版对齐消除拖影。
 
 ```swift
-/// 分割每 N 帧跑一次（合成仍每帧跑），默认 1
-meeting.setVirtualBackgroundInferenceInterval(2)
-
-/// 蒙版对齐，默认 false
-meeting.setVirtualBackgroundMaskSync(true)
+vb.inferenceInterval = 2      // 分割每 N 帧跑一次（合成仍每帧跑），默认 1
+vb.maskSync = true            // 蒙版对齐，默认 false；推理间隔为 1 时开不开没有区别
 ```
 
-| **参数** | **默认值** | **说明** |
-| --- | :---: | --- |
-| `inferenceInterval` | `1` | 每 N 帧跑一次分割，小于 1 按 1 处理。调大可降低推理开销，代价是快速运动时蒙版跟随变慢 |
-| `maskSync` | `false` | 开启后非推理帧不重新合成，画面与蒙版永远同一时刻，消除挥手时的错位拖影，代价是画面更新率降到蒙版率 |
-
-<Note>
-`inferenceInterval` 为 `1` 时，`setVirtualBackgroundMaskSync(_:)` 开与不开没有任何区别——它只在调大推理间隔后才起作用。
-</Note>
+参数含义与按时间节流的 `inferenceIntervalMs` 见音视频层的 [虚拟背景](/zh/rtc/swift/advanced/virtual-background) 第 5 步。
 
 ---
 
-### step 5：**卸载虚拟背景组件**
+### step 5：**卸载**
 
 不再使用时卸载，释放推理会话与相关缓冲。已设置的效果参数不会被清掉，下次装载后仍然生效。
 
 ```swift
-meeting.uninstallVirtualBackground()
+vb.uninstall()
+meeting.defaultVideoProcessors = []   // 需要时把它从管线摘掉
 ```
 
 ---
 
 ### 出错时丢帧，不会闪出真实背景
 
-分割失败或输出缓冲池被耗尽时，SDK **丢掉这一帧**，而不是把未处理的摄像头原始画面送出去——那会把真实背景闪给其它成员。代价是对端看到画面短暂卡顿。
+分割失败或输出缓冲池被耗尽时，插件**丢掉这一帧**，而不是把未处理的摄像头原始画面送出去——那会把真实背景闪给其它成员。代价是对端看到画面短暂卡顿。
 
-丢帧计数与只读状态都在 `meeting.virtualBackground` 上（`droppedFrameCount`、`isInstalled`、`isEnabled`、`effect`、`blurLevel`），可用于把面板控件回填成 SDK 的真实状态：
-
-```swift
-print(meeting.virtualBackground.droppedFrameCount)
-```
+丢帧计数与只读状态都在 `SRTCVirtualBackground.shared` 上（`droppedFrameCount`、`isInstalled`、`isEnabled`、`effect`、`blurLevel`），可用于把面板控件回填成插件的真实状态。
 
 ---
 
@@ -132,8 +146,30 @@ print(meeting.virtualBackground.droppedFrameCount)
 
 ---
 
+### 从 1.15.x 迁移
+
+1. 按 step 1 声明 `srtc-swift-sdk` 依赖并给 App target 加上 `SRTCVisionKit`，代码里 `import SRTCVisionKit`
+2. 按下表把调用改到 `SRTCVirtualBackground.shared` 上
+3. 把它挂进 `meeting.defaultVideoProcessors`（以前开启后自动作用于摄像头，不需要这一步）
+
+| **1.15.x（`SMeetingEngine` 上）** | **1.16.0 起（`SRTCVirtualBackground.shared` 上）** |
+| --- | --- |
+| `installVirtualBackground(modelPath:)` | `install(modelPath:)` |
+| `uninstallVirtualBackground()` | `uninstall()` |
+| `enableVirtualBackground(_:)` | `setEnabled(_:)` |
+| `isVirtualBackgroundEnabled` | `isEnabled` |
+| `setVirtualBackgroundBlur(level:)` | `setBlur(level:)` |
+| `setVirtualBackgroundImage(_:)` | `setBackgroundImage(_:)` |
+| `setVirtualBackgroundInferenceInterval(_:)` | `inferenceInterval` 属性 |
+| `setVirtualBackgroundMaskSync(_:)` | `maskSync` 属性 |
+| `virtualBackground` | `SRTCVirtualBackground.shared` |
+
+错误类型与取值不变。以前为 macOS 加的 `#if os(iOS)` 可以去掉。
+
+---
+
 ### 相关页面
 
 + [集成方式](/zh/meeting/swift/integration) —— 系统要求与集成步骤
-+ [SMeetingEngine](/zh/meeting/swift/api-reference/SMeetingEngine#虚拟背景) —— 完整签名与参数
-+ [音视频层的虚拟背景](/zh/rtc/swift/advanced/virtual-background) —— 诊断信息与自定义轨道用法
++ [SMeetingEngine](/zh/meeting/swift/api-reference/SMeetingEngine#defaultvideoprocessors) —— `defaultVideoProcessors` 的说明
++ [音视频层的虚拟背景](/zh/rtc/swift/advanced/virtual-background) —— 插件完整接口、诊断信息与自定义轨道用法

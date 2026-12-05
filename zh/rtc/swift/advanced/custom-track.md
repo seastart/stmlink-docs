@@ -112,6 +112,10 @@ try await channel.publishLocalTrack(cameraTrack)
 + 返回新的 `VideoFrame`，继续流转
 + 返回 `nil`，这一帧会被丢弃
 
+处理器若有帧间状态（如时域平滑），可实现 `videoSourceDidChange()`：摄像头轨道切换前后摄、换设备时 SDK 会调用它，`1.11.0` 起提供，默认空实现。
+
+摄像头轨道的处理器建议配在 `srtc.defaultVideoProcessors` 上：摄像头轨道每次开摄像头都会新建，配在那里之后新建的轨道自动带上。虚拟背景就是这样接入的，见 [虚拟背景](/zh/rtc/swift/advanced/virtual-background)。
+
 这更适合：
 
 + 美颜

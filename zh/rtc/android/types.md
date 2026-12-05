@@ -209,6 +209,32 @@ description: "Android 音视频 SDK 的频道、用户、轨道与摄像头能�
 
 取值 `false` 表示要求关闭；`true` 或 `null` 表示不干预，沿用 SDK 默认配置。
 
+## VideoCaptureProcessor
+
+包路径：`cn.seastart.rtc.video.VideoCaptureProcessor`，自 2.1.0 起提供。摄像头采集处理器，通过 `RTCEngine.setVideoCaptureProcessor(...)` 挂载，在 SDK 采集帧线程上逐帧处理摄像头画面，处理位置在本地预览与编码推流分叉之前。官方实现是虚拟背景插件的 `VirtualBackgroundProcessor`，见 [虚拟背景](/zh/rtc/android/advanced/virtual-background)。
+
+| 成员 | 说明 |
+| --- | --- |
+| `process(frame: VideoCaptureFrame): VideoCaptureFrame` | 处理一帧，在采集帧线程同步调用，耗时直接决定帧率。返回的帧宽高、朝向须与输入一致，不处理时原样返回 `frame`。抛出的异常会被 SDK 捕获并记录，该帧按原样发送。 |
+| `releaseOnProcessThread()` | 在采集帧线程上释放建在该线程上的资源（EGL 上下文、推理会话等）。处理器被替换或清除后、以及采集帧线程退出前（`releaseSDK()`）调用；之后若再收到 `process`，按需重建即可。 |
+
+`process` 与 `releaseOnProcessThread` 总在同一条采集帧线程上调用；采集帧线程会随 `releaseSDK()` 退出、随 `initSDK()` 重建，所以同一个处理器先后可能跑在不同线程上。
+
+## VideoCaptureFrame
+
+包路径：`cn.seastart.rtc.video.VideoCaptureFrame`，自 2.1.0 起提供。交给 `VideoCaptureProcessor` 处理的一帧摄像头画面，格式固定为 I420，画面是**未旋转**的传感器原始方向。缓冲区由 SDK 逐帧复用，只能在 `process` 返回前读取，不要持有 `data`。
+
+| 属性名称 | 数据类型 | 说明 |
+| --- | --- | --- |
+| data | ByteArray | I420 数据，依次为 Y 平面（`strideY * height` 字节）、U 平面（`strideU * height / 2`）、V 平面（`strideV * height / 2`）。 |
+| width | Int | 画面宽度（像素，未旋转）。 |
+| height | Int | 画面高度（像素，未旋转）。 |
+| strideY | Int | Y 平面行跨度（字节）。 |
+| strideU | Int | U 平面行跨度（字节）。 |
+| strideV | Int | V 平面行跨度（字节）。 |
+| rotation | Int | 显示时需要顺时针旋转的角度：0 / 90 / 180 / 270。 |
+| timestampNs | Long | 采集时间戳（纳秒），输出帧应原样带回。 |
+
 ## NetworkCheckOptions
 
 包路径：`cn.seastart.rtc.netcheck.NetworkCheckOptions`，自 2.0.40 起提供。[会前网络检测](/zh/rtc/android/api-reference/RTCEngine#networkcheck-options-listener) 的入参。服务器信息二选一：直接给 `appId` + `serverUrl`，或给一个入会 / IM token 由 SDK 解出；两种都给时以 `appId` / `serverUrl` 为准。检测本身不使用 token 鉴权。

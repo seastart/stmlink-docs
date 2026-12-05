@@ -3,6 +3,22 @@ title: "更新日志"
 description: "Swift SRTC 音视频 SDK 版本更新记录"
 ---
 
+### [1.11.0] - 2026.12.05
+#### 新增
++ **视觉插件 `SRTCVisionKit`**：同一个包里新增的可选产品，提供虚拟背景（人像分割 + 背景虚化 / 替换），与 Web、Android 端同一份算法和模型。**iOS 与 macOS 都可用**（`1.7.0` ～ `1.10.x` 仅 iOS），不用虚拟背景的 App 无需引入。见 [虚拟背景](/zh/rtc/swift/advanced/virtual-background)。
++ `VideoProcessor` 新增 `videoSourceDidChange()`：摄像头轨道切换前后摄、换设备时调用，供有帧间状态的处理器清理；有默认空实现，已有处理器无需修改。
+
+#### 变更（破坏性）
++ 虚拟背景移出 SDK 本体：`SRTCEngine` 上的 `installVirtualBackground`、`uninstallVirtualBackground`、`enableVirtualBackground`、`isVirtualBackgroundEnabled`、`setVirtualBackgroundBlur`、`setVirtualBackgroundImage`、`setVirtualBackgroundInferenceInterval`、`setVirtualBackgroundMaskSync`、`virtualBackground` 已删除，开启后也不再自动作用于摄像头轨道。
+
+<Warning>
+用到虚拟背景的工程升级后编译失败，迁移三步：App target 加上 `SRTCVisionKit` 产品并 `import SRTCVisionKit`；把调用改到 `SRTCVirtualBackground.shared` 上（`install(modelPath:)`、`setEnabled(_:)`、`setBlur(level:)`、`setBackgroundImage(_:)`、`inferenceInterval`、`maskSync` 等，方法一一对应）；再把它挂进 `srtc.defaultVideoProcessors`。完整对照见 [虚拟背景 - 从 1.10.x 迁移](/zh/rtc/swift/advanced/virtual-background#从-1-10-x-迁移)。错误类型与取值不变。
+</Warning>
+
+<Note>
+平台下限不变（iOS 16 / macOS 12.3）。不用虚拟背景的工程无需改代码。`SRTCBroadcastKit` 本次为 **1.0.25**，代码无变化，仅随 SDK 同步递增版本号。
+</Note>
+
 ### [1.10.1] - 2026.11.30
 #### 修复
 + 同一用户在**同一次入会**期间重复收到服务端的「用户加入」消息时，现在按用户信息更新处理，只派发 `channel(_:userDidUpdate:)`。此前会先派发一次 `userDidLeave`（`reason` 为 `error`）再派发 `userDidJoin`，其它成员的界面上会出现「X 加入 → X 离开 → X 加入」，并把该用户的音视频退订后重新订阅一遍。

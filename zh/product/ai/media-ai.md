@@ -31,7 +31,7 @@ description: "终端本地运行的音视频 AI 处理：AI 降噪（RNNoise、D
 | AI 降噪 · RNNoise | [✅](/zh/rtc/web/advanced/rnnoise) | | | | | |
 | AI 降噪 · DeepFilterNet | [✅](/zh/rtc/web/advanced/deepfilternet) | [✅](/zh/rtc/android/advanced/deepfilternet) | | [✅](/zh/rtc/swift/advanced/deepfilternet) | | |
 | AI 降噪（SDK 内置模式） | | | | | [✅](/zh/rtc/windows/api-reference/IRTCChannelSetting) 降噪模式可选 AI / AI + 声学 | |
-| 虚拟背景 | | [✅](/zh/rtc/android/api-reference/RTCEngine#虚拟背景) | [✅](/zh/rtc/ios/advanced/virtual-background) | [✅](/zh/rtc/swift/advanced/virtual-background) 仅 iOS | | |
+| 虚拟背景 | [✅](/zh/rtc/web/advanced/virtual-background) 插件目前为试用版 | [✅](/zh/rtc/android/advanced/virtual-background) | [✅](/zh/rtc/ios/advanced/virtual-background) | [✅](/zh/rtc/swift/advanced/virtual-background) | | |
 | 美颜 | | | [✅](/zh/rtc/ios/advanced/beauty) | | | [✅](/zh/rtc/wechat-miniprogram/api-reference/streaming) 微信推流组件自带 |
 
 ### SMeeting 会议 SDK
@@ -40,10 +40,10 @@ description: "终端本地运行的音视频 AI 处理：AI 降噪（RNNoise、D
 | --- | --- | --- | --- | --- | --- |
 | AI 降噪 · DeepFilterNet | [✅](/zh/meeting/web/advanced/deepfilternet) | [✅](/zh/meeting/android/advanced/deepfilternet) | | [✅](/zh/meeting/swift/advanced/deepfilternet) | |
 | AI 降噪（SDK 内置模式） | | | | | [✅](/zh/meeting/windows/api-reference/smeeting-settings) 降噪模式 |
-| 虚拟背景 | | [✅](/zh/meeting/android/api-reference/MeetingEngine#虚拟背景) | [✅](/zh/meeting/ios/advanced/virtual-background) | [✅](/zh/meeting/swift/advanced/virtual-background) 仅 iOS | |
+| 虚拟背景 | [✅](/zh/meeting/web/advanced/virtual-background) 插件目前为试用版 | [✅](/zh/meeting/android/advanced/virtual-background) | [✅](/zh/meeting/ios/advanced/virtual-background) | [✅](/zh/meeting/swift/advanced/virtual-background) | |
 
 <Note>
-Web 端的降噪以独立 npm 插件提供（`@seastart/srtc-plugin-rnnoise`、`@seastart/srtc-plugin-deepfilternet`），模型和 wasm 文件需要随网站一起托管，见各自页面。
+Web 端的降噪与虚拟背景以独立 npm 插件提供（`@seastart/srtc-plugin-rnnoise`、`@seastart/srtc-plugin-deepfilternet`、`@seastart/srtc-plugin-visionkit`），模型和 wasm 文件需要随网站一起托管，见各自页面。Android、Swift 的 AI 降噪与虚拟背景同样是可选插件，不用的 App 不需要引入。
 挂处理器的通用机制见 [音频处理器](/zh/rtc/web/advanced/audio-processor)。
 </Note>
 

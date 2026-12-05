@@ -367,6 +367,17 @@ SMeeting是绝大多数操作的入口。
      */
     switchCamera(deviceId?: string): Promise<void>;
     /**
+     * 设置摄像头视频处理器（如虚拟背景插件 `@seastart/srtc-plugin-visionkit` 的 `VisionKitProcessor`），
+     * 传 `undefined` 清除。传数组时按顺序串联。自 0.4.1 起提供，仅 Web 端。
+     *
+     * 入会前后都可以调用：摄像头已开时立即挂上（替换旧处理器，已发布时对端无感切换），之后每次开摄像头
+     * 自动挂上、关摄像头时卸下，离会后设置仍保留；切换摄像头时自动用新画面重建。同一个实例可以反复使用。
+     * 只作用于摄像头，不影响高拍仪与屏幕共享。开摄像头时挂载失败不影响开摄像头，只记录警告；
+     * 摄像头已开时调用，失败会直接抛出。用法见「虚拟背景」进阶实践页。
+     * @param processor 视频处理器；`undefined` 表示清除
+     */
+    setVideoProcessor(processor?: VideoTrackProcessor | VideoTrackProcessor[]): Promise<void>;
+    /**
      * 打开麦克风
      *
      * publish 为 false 时只采集（设备检测、会中试音）：不请求会控、不发布、不发麦克风状态事件，

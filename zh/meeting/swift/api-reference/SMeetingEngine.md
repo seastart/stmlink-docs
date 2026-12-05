@@ -519,23 +519,7 @@ if result.status == .fail {
 
 ### 虚拟背景
 
-**仅 iOS**：`1.7.0` 起 macOS 上没有这组成员，双端共用的代码请包进 `#if os(iOS)`。属**设备级配置**（作用于进程内唯一的共享摄像头采集链路），设置同时作用于全部会议。会中切换摄像头、关掉摄像头再打开、断线重连后都不需要业务层重新下发。用法与调优见 [虚拟背景](/zh/meeting/swift/advanced/virtual-background)。
-
-| 成员 | 签名 | 说明 |
-| --- | --- | --- |
-| 装载 | `installVirtualBackground(modelPath: String? = nil) throws` | 加载模型 + 建推理会话，耗时百毫秒级，不要在主线程 / 采集线程调；`nil` 用内置模型 |
-| 卸载 | `uninstallVirtualBackground()` | 释放推理会话与缓冲，不清效果参数 |
-| 总开关 | `enableVirtualBackground(_ enabled: Bool) throws` | 关闭即零开销直通，不跑推理 |
-| 开关状态 | `isVirtualBackgroundEnabled: Bool` | 只读 |
-| 背景虚化 | `setVirtualBackgroundBlur(level: Int)` | `level` 取值 1~10，默认 5，超出范围收敛到边界 |
-| 背景替换 | `setVirtualBackgroundImage(_ image: SRTCNativeImage?)` | 按 cover 裁剪不拉伸；`nil` 回落到虚化 |
-| 推理间隔 | `setVirtualBackgroundInferenceInterval(_ interval: Int)` | 分割每 N 帧跑一次（合成仍每帧跑），默认 1 |
-| 蒙版对齐 | `setVirtualBackgroundMaskSync(_ enabled: Bool)` | 默认 `false`；`interval` 为 1 时开关无区别 |
-| 实例 | `virtualBackground: SRTCVirtualBackground` | 诊断用只读状态与丢帧计数 |
-
-**可能抛出：** `SRTCError.virtualBackgroundAlreadyInstalled`、`.virtualBackgroundNotInstalled`、`.virtualBackgroundModelNotFound(String)`、`.virtualBackgroundSessionFailed(String)`
-
-这一组是对音视频层的转发，会议层不另存一份状态。
+`1.16.0` 起会议层**不再有虚拟背景接口**（`installVirtualBackground`、`enableVirtualBackground`、`setVirtualBackgroundBlur`、`virtualBackground` 等已删除）。虚拟背景是音视频层的可选插件 `SRTCVisionKit`（iOS 与 macOS 都可用），引入后把 `SRTCVirtualBackground.shared` 挂进下面的 [`defaultVideoProcessors`](#defaultvideoprocessors)。依赖声明、用法与迁移对照见 [虚拟背景](/zh/meeting/swift/advanced/virtual-background)。
 
 ---
 
@@ -559,13 +543,18 @@ meeting.audioCaptureProcessor = processor
 
 #### `defaultVideoProcessors`
 
-引擎级默认视频处理器（美颜等），类型 `[VideoProcessor]`，对**此后新建**的摄像头轨道自动生效。
+引擎级默认视频处理器（虚拟背景、美颜等），类型 `[VideoProcessor]`，对**此后新建**的摄像头轨道自动生效。
 
 ```swift
-meeting.defaultVideoProcessors = [beautyProcessor]
+import SRTCVisionKit
+
+let vb = SRTCVirtualBackground.shared       // 虚拟背景插件，见「虚拟背景」进阶页
+try vb.install()
+meeting.defaultVideoProcessors = [vb]       // 未开启时零开销直通，可以一直挂着
+try vb.setEnabled(true)
 ```
 
-摄像头轨道每次开摄像头都是新建的，只挂在 `cameraTrack?.videoProcessors` 上的话下次开摄像头就没了，「配一次」的处理器放这里。
+摄像头轨道每次开摄像头都是新建的，只挂在 `cameraTrack?.videoProcessors` 上的话下次开摄像头就没了，「配一次」的处理器放这里。设置时摄像头已经开着的，要再追加到 `meeting.cameraTrack?.videoProcessors` 上。
 
 ---
 

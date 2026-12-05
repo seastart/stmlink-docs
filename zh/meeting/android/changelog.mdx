@@ -1,9 +1,24 @@
 ---
 title: "更新日志"
-description: "Android SMeeting SDK 从 2.0.27-alpha.7 到 2.0.49 的新增能力、修复、依赖升级与兼容性说明"
+description: "Android SMeeting SDK 从 2.0.27-alpha.7 到 2.1.0 的新增能力、修复、依赖升级与兼容性说明"
 ---
 
 > 本页记录 Android SMeeting SDK 的主要版本变化。依赖版本见[集成](/zh/meeting/android/integration)，运行时可通过 `MeetingEngine.version()` 查询实际版本。
+
+## 2.1.0（2026-12-05）
+
+### 新增
+
++ 新增 [`MeetingEngine.setVideoCaptureProcessor()`](/zh/meeting/android/api-reference/MeetingEngine#setvideocaptureprocessor-processor)，与 RTC 层同名同参：挂上摄像头采集处理器（如虚拟背景插件 `cn.seastart.rtc:visionkit`）后，会前预览、会中发布、切换摄像头、断线重连都自动生效，见[虚拟背景](/zh/meeting/android/advanced/virtual-background)。
+
+### 变更
+
++ 删除会议层虚拟背景专用接口 `installVirtualBackground`、`uninstallVirtualBackground`、`enabledVirtualBackground`、`setVirtualBackgroundBlur`、`setVirtualBackgroundImage`、`setVirtualBackgroundInferenceInterval`、`setVirtualBackgroundMaskSync`、`isVirtualBackgroundEnabled`，改用插件 + `setVideoCaptureProcessor()`。
++ 依赖的 RTC 升级到 `2.1.0`。
+
+<Warning>
+用到虚拟背景的 App 升级后编译失败，迁移：加依赖 `cn.seastart.rtc:visionkit:0.1.0`，把上述调用改到插件对象 `VirtualBackgroundProcessor` 上（`setVirtualBackgroundXxx` → `setXxx`，`enabledVirtualBackground` → `setEnabled`，`isVirtualBackgroundEnabled` → `isEnabled`），再调用 `meetingEngine.setVideoCaptureProcessor(vb)` 挂上。完整对照见[虚拟背景 - 从 2.0.x 迁移](/zh/meeting/android/advanced/virtual-background#从-2-0-x-迁移)。
+</Warning>
 
 ## 2.0.49（2026-12-03）
 

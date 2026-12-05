@@ -121,12 +121,12 @@ srtc.language = "en"   // 进程级全局设置，建议在 joinChannel / enable
 
 | 错误 | 低位码 | 说明 | 建议处理 |
 | --- | :---: | --- | --- |
-| `virtualBackgroundAlreadyInstalled` | `027` | 组件已装载，本次指令被丢弃 | 通常可忽略，或先判 `virtualBackground.isInstalled` |
-| `virtualBackgroundNotInstalled` | `028` | 组件未装载就调开关 | 先 `installVirtualBackground()` |
+| `virtualBackgroundAlreadyInstalled` | `027` | 组件已装载，本次指令被丢弃 | 通常可忽略，或先判 `SRTCVirtualBackground.shared.isInstalled` |
+| `virtualBackgroundNotInstalled` | `028` | 组件未装载就调开关 | 先 `SRTCVirtualBackground.shared.install()` |
 | `virtualBackgroundModelNotFound(String)` | `029` | 模型文件不存在 | 检查 `modelPath`；传 `nil` 用内置模型 |
 | `virtualBackgroundSessionFailed(String)` | `030` | 推理会话创建失败 | 属运行环境问题，结合日志排查 |
 
-虚拟背景仅 iOS 提供，这四个错误只会在 iOS 上抛出；`1.7.0` 起 macOS 不再有虚拟背景接口，但错误码保留、两端都能引用。用法见 [虚拟背景](/zh/rtc/swift/advanced/virtual-background)。
+这四个错误由虚拟背景插件 `SRTCVisionKit` 抛出（`1.11.0` 起插件 iOS 与 macOS 都可用；`1.7.0` ～ `1.10.x` 只在 iOS 上抛出），类型仍是 `SRTCError`，低位码不变。用法见 [虚拟背景](/zh/rtc/swift/advanced/virtual-background)。
 
 ---
 
