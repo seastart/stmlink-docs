@@ -519,23 +519,7 @@ The first three are SRTC-layer errors passed through, with the same codes as whe
 
 ### Virtual background
 
-**iOS only**: starting with `1.7.0`, these members don't exist on macOS; wrap code shared by both platforms in `#if os(iOS)`. This is a **device-level setting** (it applies to the single shared camera capture pipeline in the process), and it applies to all meetings at once. After switching cameras, turning the camera off and on again, or reconnecting after a disconnect during the meeting, your app doesn't need to apply it again. For usage and tuning, see [Virtual background](/en/meeting/swift/advanced/virtual-background).
-
-| Member | Signature | Description |
-| --- | --- | --- |
-| Install | `installVirtualBackground(modelPath: String? = nil) throws` | Loads the model + creates the inference session, taking hundreds of milliseconds; don't call it on the main thread / capture thread; `nil` uses the built-in model |
-| Uninstall | `uninstallVirtualBackground()` | Releases the inference session and buffers; doesn't clear effect parameters |
-| Master switch | `enableVirtualBackground(_ enabled: Bool) throws` | When off, frames pass straight through with zero overhead and no inference runs |
-| Switch state | `isVirtualBackgroundEnabled: Bool` | Read-only |
-| Background blur | `setVirtualBackgroundBlur(level: Int)` | `level` ranges from 1 to 10, default 5; out-of-range values are clamped to the boundary |
-| Background replacement | `setVirtualBackgroundImage(_ image: SRTCNativeImage?)` | Cropped to cover without stretching; `nil` falls back to blur |
-| Inference interval | `setVirtualBackgroundInferenceInterval(_ interval: Int)` | Runs segmentation every N frames (compositing still runs every frame); default 1 |
-| Mask sync | `setVirtualBackgroundMaskSync(_ enabled: Bool)` | Default `false`; when `interval` is 1, the switch makes no difference |
-| Instance | `virtualBackground: SRTCVirtualBackground` | Read-only state and dropped-frame count for diagnostics |
-
-**Throws:** `SRTCError.virtualBackgroundAlreadyInstalled`, `.virtualBackgroundNotInstalled`, `.virtualBackgroundModelNotFound(String)`, `.virtualBackgroundSessionFailed(String)`
-
-This group forwards to the audio and video layer, and the meeting layer doesn't keep a separate copy of the state.
+Starting with `1.16.0`, the meeting layer **no longer has virtual background APIs** (`installVirtualBackground`, `enableVirtualBackground`, `setVirtualBackgroundBlur`, `virtualBackground`, and the rest have been removed). Virtual background is `SRTCVisionKit`, an optional plugin of the audio and video layer (available on both iOS and macOS); add it, then put `SRTCVirtualBackground.shared` in [`defaultVideoProcessors`](#defaultvideoprocessors) below. For declaring the dependency, usage, and the migration mapping, see [Virtual background](/en/meeting/swift/advanced/virtual-background).
 
 ---
 
@@ -559,13 +543,18 @@ meeting.audioCaptureProcessor = processor
 
 #### `defaultVideoProcessors`
 
-Engine-level default video processors (beauty filters and so on), of type `[VideoProcessor]`. They apply automatically to camera tracks created **from then on**.
+Engine-level default video processors (virtual background, beauty filters, and so on), of type `[VideoProcessor]`. They apply automatically to camera tracks created **from then on**.
 
 ```swift
-meeting.defaultVideoProcessors = [beautyProcessor]
+import SRTCVisionKit
+
+let vb = SRTCVirtualBackground.shared       // Virtual background plugin; see the "Virtual background" guide
+try vb.install()
+meeting.defaultVideoProcessors = [vb]       // Zero-overhead passthrough when not enabled, so you can leave it attached
+try vb.setEnabled(true)
 ```
 
-A new camera track is created every time the camera is turned on, so processors attached only to `cameraTrack?.videoProcessors` are gone the next time; put "set it once" processors here.
+A new camera track is created every time the camera is turned on, so processors attached only to `cameraTrack?.videoProcessors` are gone the next time; put "set it once" processors here. If the camera is already on when you set this, also append the processor to `meeting.cameraTrack?.videoProcessors`.
 
 ---
 

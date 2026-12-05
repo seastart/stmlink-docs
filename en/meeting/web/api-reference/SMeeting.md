@@ -368,6 +368,17 @@ SMeeting is the entry point for most operations.
      */
     switchCamera(deviceId?: string): Promise<void>;
     /**
+     * Sets the camera video processor (such as `VisionKitProcessor` from the virtual background plugin `@seastart/srtc-plugin-visionkit`);
+     * pass `undefined` to clear it. Pass an array to chain processors in order. Available since 0.4.1, Web only.
+     *
+     * Can be called before or after entering a meeting: if the camera is already on, it's attached immediately (replacing the old processor; seamless to the remote side if published).
+     * After that it's attached every time the camera opens and detached when it closes, and the setting is kept after you leave; when the camera switches, it's rebuilt with the new picture. The same instance can be reused.
+     * Camera only; the document camera and screen sharing aren't affected. A failed attach when opening the camera doesn't stop the camera from opening and only logs a warning;
+     * when called while the camera is already on, a failure is thrown directly. For usage, see the "Virtual background" guide.
+     * @param processor Video processor; `undefined` clears it
+     */
+    setVideoProcessor(processor?: VideoTrackProcessor | VideoTrackProcessor[]): Promise<void>;
+    /**
      * Open the mic
      *
      * When publish is false, it only captures (device checks, testing the mic during a meeting): it doesn't ask the meeting for permission,

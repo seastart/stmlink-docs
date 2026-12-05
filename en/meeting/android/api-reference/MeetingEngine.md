@@ -2617,96 +2617,22 @@ fun cancelNetworkCheck()
 
 Cancels the running network check; the cancelled check calls `onFailure(102026)`. Does nothing when no check is running. No parameters; returns `Unit`.
 
-## Virtual background
+## Video capture processing
 
-Supported since `2.0.39`. First initialize the SDK and install the person segmentation model, then set blur or a background image, and finally turn the effect on. After camera capture or a switch succeeds, or after a successful reconnection, the meeting layer reapplies the cached configuration; `release()` clears the cache and releases the underlying resources.
-
-### installVirtualBackground(modelData)
+### setVideoCaptureProcessor(processor)
 
 ```kotlin
-fun installVirtualBackground(modelData: ByteArray): Int
+fun setVideoCaptureProcessor(processor: VideoCaptureProcessor?)
 ```
 
-Installs the virtual background module; no license key is required.
+Sets the camera capture processor; pass `null` to clear it. Available since `2.1.0`, with the same name and parameters as the RTC layer's [`RTCEngine.setVideoCaptureProcessor`](/en/rtc/android/api-reference/RTCEngine#setvideocaptureprocessor-processor). The most common use is attaching `VirtualBackgroundProcessor` from the virtual background plugin `cn.seastart.rtc:visionkit`; see [Virtual background](/en/meeting/android/advanced/virtual-background).
 
 | Parameter | Type | Required | Description |
 | --- | --- | --- | --- |
-| modelData | `ByteArray` | Yes | Contents of the selfie_segmenter ONNX model read by your app; the meeting layer holds the array reference directly without copying it |
+| processor | `cn.seastart.rtc.video.VideoCaptureProcessor?` | Yes | Camera capture processor; `null` clears it |
 
-Returns: `0` on success; `MeetingErrorCode.INVALID_STATE` when the SDK isn't ready; other errors pass through RTC's `102xxx` error codes. Check the result before turning the effect on.
+Returns: `Unit`. You can call it at any time, before or after `init` and before or after entering a meeting: set it once, and it applies automatically every time the camera turns on (pre-meeting preview or in-meeting publishing), the camera switches, or the connection is restored, with no need to reattach. It processes only the camera picture (the local preview matches what remote users see), not screen sharing. The SDK holds a strong reference; the setting is kept after `release()` and reattached automatically on the next initialization, so pass `null` when you no longer need it.
 
-### uninstallVirtualBackground()
-
-```kotlin
-fun uninstallVirtualBackground()
-```
-
-Uninstalls the model and GPU resources, and clears the model, background image, mode, and on/off state cached by the meeting layer; nothing is reinstalled automatically afterward. No parameters; returns `Unit`.
-
-### enabledVirtualBackground(enabled)
-
-```kotlin
-fun enabledVirtualBackground(enabled: Boolean): Int
-```
-
-| Parameter | Type | Required | Description |
-| --- | --- | --- | --- |
-| enabled | `Boolean` | Yes | true turns it on; false turns it off and passes the original captured video through |
-
-Returns: `0` on success; `MeetingErrorCode.INVALID_STATE` when the SDK isn't ready; other errors pass through the RTC return value. Turning the effect off doesn't uninstall the model.
-
-### setVirtualBackgroundBlur(level)
-
-```kotlin
-fun setVirtualBackgroundBlur(level: Int)
-```
-
-| Parameter | Type | Required | Description |
-| --- | --- | --- | --- |
-| level | `Int` | Yes | Blur strength 1–10, default 5; out-of-range values are clamped to the bounds |
-
-Returns: `Unit`. Mutually exclusive with background image mode; whichever mode is set last takes effect. Setting the strength doesn't turn on the main switch automatically.
-
-### setVirtualBackgroundImage(image)
-
-```kotlin
-fun setVirtualBackgroundImage(image: Bitmap?)
-```
-
-| Parameter | Type | Required | Description |
-| --- | --- | --- | --- |
-| image | `android.graphics.Bitmap?` | Yes | Background image, cropped to cover without stretching; null cancels the image replacement and returns to passthrough |
-
-Returns: `Unit`. Mutually exclusive with blur mode; whichever mode is set last takes effect. Your app must first decode the image URI or file into a Bitmap; the meeting layer caches this object for configuration replay, so don't recycle it while it's in use. Setting the image doesn't turn on the main switch automatically.
-
-### setVirtualBackgroundInferenceInterval(interval)
-
-```kotlin
-fun setVirtualBackgroundInferenceInterval(interval: Int)
-```
-
-| Parameter | Type | Required | Description |
-| --- | --- | --- | --- |
-| interval | `Int` | Yes | Run segmentation once every N frames, default 1; values less than 1 are treated as 1 |
-
-Returns: `Unit`. For your app to configure according to device performance; we don't recommend exposing it directly to end users.
-
-### setVirtualBackgroundMaskSync(on)
-
-```kotlin
-fun setVirtualBackgroundMaskSync(on: Boolean)
-```
-
-| Parameter | Type | Required | Description |
-| --- | --- | --- | --- |
-| on | `Boolean` | Yes | Whether to enable mask alignment, default false |
-
-Returns: `Unit`. Makes a difference only when the inference interval is greater than 1; it reduces mask misalignment trailing during fast motion.
-
-### isVirtualBackgroundEnabled()
-
-```kotlin
-fun isVirtualBackgroundEnabled(): Boolean
-```
-
-No parameters. Returns: The RTC's current virtual background on/off state; falls back to the value cached by the meeting layer when RTC hasn't been created yet. This state doesn't mean model inference or the video effect has been verified to work.
+<Warning>
+Starting with `2.1.0`, the meeting layer's `installVirtualBackground`, `uninstallVirtualBackground`, `enabledVirtualBackground`, `setVirtualBackgroundBlur`, `setVirtualBackgroundImage`, `setVirtualBackgroundInferenceInterval`, `setVirtualBackgroundMaskSync`, and `isVirtualBackgroundEnabled` have been removed in favor of this method + the plugin. To migrate, see [Virtual background](/en/meeting/android/advanced/virtual-background#migrating-from-2-0-x).
+</Warning>

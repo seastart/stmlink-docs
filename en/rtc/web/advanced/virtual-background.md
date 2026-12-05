@@ -1,0 +1,139 @@
+---
+title: "Virtual background plugin"
+description: "Turn on virtual background (background blur / replacement) for the camera with @seastart/srtc-plugin-visionkit: installation, hosting the model and onnxruntime static assets, attaching with setProcessor and switching effects at runtime, low-end device settings, and the limits of the current trial build."
+---
+
+### Overview
+
+`@seastart/srtc-plugin-visionkit` is the SRTC vision plugin. It currently provides **virtual background**: person segmentation on the camera picture (onnxruntime-web inference), then WebGL2 compositing for background blur or background replacement. It implements the SDK's `VideoTrackProcessor` interface, takes effect once attached to the camera track, and uses the same algorithm and model as the Android and iOS SDKs.
+
+The SDK itself doesn't depend on this plugin, so apps that don't use virtual background don't bundle anything extra. Requires `@seastart/srtc-web-sdk` `0.7.10` or later.
+
+<Warning>
+The `@seastart/visionkit-web` package this plugin depends on is currently a **trial build**: it initializes only on `localhost` / `127.0.0.1`, the output picture carries a "SeaStart 试用版" (SeaStart trial) watermark, and it **expires on 2027-01-30**. Using it on a production domain without the watermark requires a formal license; contact SeaStart.
+</Warning>
+
+---
+
+### Installation
+
+```bash
+npm i @seastart/srtc-web-sdk @seastart/srtc-plugin-visionkit
+```
+
+The algorithm package `@seastart/visionkit-web` and the inference runtime `onnxruntime-web` are installed automatically as dependencies.
+
+---
+
+### Host static assets
+
+At runtime the plugin loads two kinds of static assets, which you need to copy to your site:
+
+| Asset | Source | Description |
+| --- | --- | --- |
+| `selfie_segmenter_fixed.onnx` | `node_modules/@seastart/visionkit-web/dist/` | Person segmentation model; pass its URL in the `model` option |
+| `*.wasm` / `*.mjs` | `node_modules/onnxruntime-web/dist/` | Inference runtime; point the `ort.wasmPaths` option at its directory |
+
+```bash
+mkdir -p public/visionkit/ort
+cp node_modules/@seastart/visionkit-web/dist/selfie_segmenter_fixed.onnx public/visionkit/
+cp node_modules/onnxruntime-web/dist/*.wasm node_modules/onnxruntime-web/dist/*.mjs public/visionkit/ort/
+```
+
+<Warning>
+`ort.wasmPaths` must be an **absolute URL resolved against the page**, such as `new URL("/visionkit/ort/", location.href).href`. A relative path is resolved against the bundled SDK script's URL and always ends in a 404.
+</Warning>
+
+Old Chromium cores below version 100 (such as the built-in browser of some UnionTech UOS versions) need an older runtime deployed in addition. Use `VisionKitProcessor.isLegacyEngineNeeded()` to check; for how to deploy it, see the README inside the `@seastart/visionkit-web` package.
+
+---
+
+### Usage
+
+```typescript
+import { SRTC } from "@seastart/srtc-web-sdk";
+import { VisionKitProcessor } from "@seastart/srtc-plugin-visionkit";
+
+const srtc = new SRTC();
+
+// 1. Create and capture the camera
+const camera = srtc.createLocalCameraTrack();
+await camera.startCapture();
+
+// 2. Create the processor (one is enough; the SDK rebuilds it automatically when capture restarts or the camera switches)
+const vk = new VisionKitProcessor({
+  model: "/visionkit/selfie_segmenter_fixed.onnx",
+  ort: { wasmPaths: new URL("/visionkit/ort/", location.href).href },
+  background: { type: "blur", level: 5 },
+});
+
+// 3. Attach it to the camera track: the first attach loads the model, taking about 1 second
+await camera.setProcessor(vk);
+camera.addPlayView(previewEl);          // both the preview and the published stream show the processed picture
+
+// 4. Publish
+await srtc.publishLocalTrack(camera);
+```
+
+Switch effects at runtime without reattaching:
+
+```typescript
+await vk.setBackground({ type: "image", source: "/bg.jpg" }); // background replacement
+await vk.setBackground({ type: "blur", level: 8 });           // background blur, level 1–10
+await vk.setBackground({ type: "none" });                     // passthrough (no processing)
+```
+
+Turn off virtual background and restore the raw camera picture (seamless to the remote side if already published):
+
+```typescript
+await camera.removeProcessor();
+```
+
+---
+
+### Lifecycle
+
++ **It follows capture**: when capture stops (including the automatic stop when you leave the channel) or the camera switches, the SDK releases the processor's internal inference engine but keeps it attached; on the next `startCapture` it reinitializes with the new picture. It uses no compute while the camera is off, and you don't need to call `setProcessor` again. Requires `@seastart/srtc-web-sdk` `0.7.10` or later.
++ **Settings are kept**: parameters adjusted at runtime (`setBackground` and so on) are stored on the processor and restored automatically after the engine is rebuilt, so the same instance can be reused.
++ You can attach or detach on a track that's already published; the SDK switches without renegotiation, invisible to the remote side.
+
+---
+
+### Options
+
+| Option | Type | Default | Description |
+| --- | --- | --- | --- |
+| `model` | `string \| ArrayBuffer` | Required | URL or bytes of the person segmentation model |
+| `ort.wasmPaths` | `string` | — | Directory of the inference runtime; must be an absolute URL |
+| `background` | `BackgroundConfig` | `{ type: "none" }` | Initial effect: `none` / `blur` (`level` 1–10) / `image` (`source`) |
+| `outputFrameRate` | `number` | `30` | Output frame rate cap; `15` is recommended on low-end devices |
+| `inferenceIntervalMs` | `number` | `0` | Minimum interval between two inferences (milliseconds); can be set to `66` on low-end devices |
+| `maskSync` | `boolean` | `false` | Mask sync: removes motion trails, at the cost of the frame rate dropping to the mask frame rate |
+| `onEvent` | `(code, message) => void` | — | Compatibility events (runtime fallback, self-recovery, and so on); we recommend routing them to your app logs |
+
+---
+
+### Runtime methods
+
+| Method / property | Description |
+| --- | --- |
+| `setBackground(bg)` | Switches the effect; returns a `Promise` |
+| `setOutputFrameRate(fps)` | Output frame rate cap |
+| `setInferenceIntervalMs(ms)` | Minimum interval between two inferences |
+| `setMaskSync(on)` | Mask sync |
+| `setMaskEdge(lo, hi)` | Mask edge thresholds (0–1): lower keeps more of the person, higher gives cleaner edges |
+| `setTemporalAlpha(alpha)` | Temporal smoothing coefficient (0–1); higher is steadier but trails more |
+| `setMaskRefine(opt)` | Mask post-processing parameters (denoising, hole filling, feathering) |
+| `stats` | Runtime statistics such as inference time and render frame rate; `undefined` when not capturing |
+| `engineInfo` | Information about the engine actually in use (whether the older runtime is used, number of inference threads, and so on); `undefined` when not capturing |
+| `VisionKitProcessor.isLegacyEngineNeeded()` | Static method: whether the current browser core needs the older runtime |
+
+---
+
+### Notes
+
+- Video tracks only, usually the camera track; it can also be attached to a screen sharing or custom video track.
+- Must run over HTTPS (or on localhost), and the browser must support WebGL2.
+- On low-end devices, test with the default settings first; if the frame rate isn't enough, lower `outputFrameRate` and raise `inferenceIntervalMs`.
+- It can be chained with other video processors; see [Audio and video processors](/en/rtc/web/advanced/audio-processor#chaining-multiple-processors).
+- When using it with the meeting layer (SMeeting Web SDK), you don't touch the camera track directly; see [Virtual background](/en/meeting/web/advanced/virtual-background) for SMeeting.

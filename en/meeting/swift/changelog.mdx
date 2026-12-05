@@ -3,6 +3,19 @@ title: "Changelog"
 description: "Release history of the SMeeting Swift conferencing SDK: new APIs, fixes, and changes per version, the SRTC version each release pins, the matching srtc-swift-sdk version for the iOS full-screen sharing extension, and breaking changes such as the iOS 16 / macOS 14 minimum. Read before upgrading."
 ---
 
+### [1.16.0] - 2026.12.05
+#### Changed (breaking)
++ The meeting layer removes its dedicated virtual background APIs: `installVirtualBackground`, `uninstallVirtualBackground`, `enableVirtualBackground`, `isVirtualBackgroundEnabled`, `setVirtualBackgroundBlur`, `setVirtualBackgroundImage`, `setVirtualBackgroundInferenceInterval`, `setVirtualBackgroundMaskSync`, and `virtualBackground` on `SMeetingEngine` have been removed. Virtual background is now `SRTCVisionKit`, an optional plugin of the audio and video layer, attached through the existing `defaultVideoProcessors`.
++ The bundled SRTC is upgraded to **1.11.0**: virtual background is available on both iOS and macOS (`1.7.0` – `1.15.x` were iOS only). See [Virtual background](/en/meeting/swift/advanced/virtual-background).
+
+<Warning>
+Projects that use virtual background fail to compile after upgrading. To migrate: declare an additional `srtc-swift-sdk` dependency (`exact: "1.11.0"`) and add `SRTCVisionKit` to your app target; move your calls to `SRTCVirtualBackground.shared` (`install(modelPath:)`, `setEnabled(_:)`, `setBlur(level:)`, `setBackgroundImage(_:)`, `inferenceInterval`, `maskSync`, and so on, one-to-one); then add it to `meeting.defaultVideoProcessors`. For the full mapping, see [Virtual background - Migrating from 1.15.x](/en/meeting/swift/advanced/virtual-background#migrating-from-1-15-x).
+</Warning>
+
+<Note>
+The platform minimums are unchanged (iOS 16 / macOS 12.3). Projects that don't use virtual background need no code changes; if you implement iOS full-screen sharing or use the AI noise suppression plugin, change the `srtc-swift-sdk` dependency of the extension / app target to `exact: "1.11.0"` as well; otherwise dependency resolution fails.
+</Note>
+
 ### [1.15.0] - 2026.12.03
 #### Added
 + **Active-speaker cell in composite layouts**: `Cell` adds `bindSpeaker` (JSON key `bind_speaker`); the cell automatically shows the current speaker. Only applies to fixed layouts, at most one per layout, cannot be on the same cell as `bindShare`, and no member needs to be specified. See [Recording and composite layouts](/en/meeting/swift/advanced/recording#layout-fields).

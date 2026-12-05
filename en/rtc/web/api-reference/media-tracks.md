@@ -314,15 +314,15 @@ getSimulcastTrack(opt: VideoPublishOptions, owidth?: number, oheight?: number): 
 
 #### setProcessor
 
-Attaches a video processor (such as a beauty filter or background blur). Call it after `startCapture` has produced a track; when you pass an array, the processors are chained in order. Published tracks can also have processors attached, and the SDK switches without renegotiation; after a device switch, processors are reattached automatically. See [Audio/video processors](/en/rtc/web/advanced/audio-processor).
+Attaches a video processor (such as virtual background or a beauty filter). Call it after `startCapture` has produced a track; when you pass an array, the processors are chained in order. Published tracks can also have processors attached, and the SDK switches without renegotiation; after a device switch, processors are reattached automatically. When capture stops (including the automatic stop when you leave the channel), the SDK releases the processor but keeps it attached, and reinitializes it automatically on the next `startCapture` (since v0.7.10). For virtual background, see [Virtual background plugin](/en/rtc/web/advanced/virtual-background); for how processors work, see [Audio/video processors](/en/rtc/web/advanced/audio-processor).
 
 ```typescript
-setProcessor(processor: TrackProcessor | TrackProcessor[]): Promise<void>
+setProcessor(processor: VideoTrackProcessor | VideoTrackProcessor[]): Promise<void>
 ```
 
 | Parameter | Type | Required | Description |
 | --- | --- | :---: | --- |
-| `processor` | `TrackProcessor \| TrackProcessor[]` | Yes | A processor instance, or an array of processors chained in order |
+| `processor` | `VideoTrackProcessor \| VideoTrackProcessor[]` | Yes | A video processor instance, or an array of processors chained in order. `VideoTrackProcessor` extends `TrackProcessor` and currently has no extra members (exported since v0.7.10) |
 
 #### removeProcessor
 

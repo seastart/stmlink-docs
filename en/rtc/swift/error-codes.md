@@ -121,12 +121,12 @@ srtc.language = "en"   // Process-wide global setting; set it before joinChannel
 
 | Error | Low code | Description | Suggested handling |
 | --- | :---: | --- | --- |
-| `virtualBackgroundAlreadyInstalled` | `027` | The component is already installed; this call was discarded | Usually safe to ignore, or check `virtualBackground.isInstalled` first |
-| `virtualBackgroundNotInstalled` | `028` | The toggle was called before the component was installed | Call `installVirtualBackground()` first |
+| `virtualBackgroundAlreadyInstalled` | `027` | The component is already installed; this call was discarded | Usually safe to ignore, or check `SRTCVirtualBackground.shared.isInstalled` first |
+| `virtualBackgroundNotInstalled` | `028` | The toggle was called before the component was installed | Call `SRTCVirtualBackground.shared.install()` first |
 | `virtualBackgroundModelNotFound(String)` | `029` | The model file doesn't exist | Check `modelPath`; pass `nil` to use the built-in model |
 | `virtualBackgroundSessionFailed(String)` | `030` | Failed to create the inference session | A runtime environment issue; investigate with the logs |
 
-Virtual background is available on iOS only, so these four errors are thrown only on iOS. Starting with `1.7.0`, macOS no longer has the virtual background APIs, but the error codes are kept and can be referenced on both platforms. For usage, see [Virtual background](/en/rtc/swift/advanced/virtual-background).
+These four errors are thrown by the virtual background plugin `SRTCVisionKit` (since `1.11.0` the plugin is available on both iOS and macOS; `1.7.0` – `1.10.x` threw them only on iOS). The type is still `SRTCError`, and the low-order codes are unchanged. For usage, see [Virtual background](/en/rtc/swift/advanced/virtual-background).
 
 ---
 

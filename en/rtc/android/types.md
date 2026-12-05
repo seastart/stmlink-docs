@@ -209,6 +209,32 @@ Package path: `cn.seastart.rtc.audio.AudioProcessingConstraints`, available sinc
 
 `false` requires the feature off; `true` or `null` leaves the SDK default unchanged.
 
+## VideoCaptureProcessor
+
+Package path: `cn.seastart.rtc.video.VideoCaptureProcessor`, available since 2.1.0. A camera capture processor attached with `RTCEngine.setVideoCaptureProcessor(...)`. It processes each camera frame on the SDK capture frame thread, at a point before the local preview and the encoding/publishing paths split. The official implementation is the virtual background plugin's `VirtualBackgroundProcessor`; see [Virtual background](/en/rtc/android/advanced/virtual-background).
+
+| Member | Description |
+| --- | --- |
+| `process(frame: VideoCaptureFrame): VideoCaptureFrame` | Processes one frame, called synchronously on the capture frame thread; its duration directly determines the frame rate. The returned frame must have the same width, height, and orientation as the input; return `frame` as is if you don't process it. Exceptions thrown are caught and logged by the SDK, and that frame is sent unchanged. |
+| `releaseOnProcessThread()` | Releases resources created on the capture frame thread (EGL context, inference session, and so on), called on that thread. Called after the processor is replaced or cleared, and before the capture frame thread exits (`releaseSDK()`); if `process` is called again afterward, recreate them as needed. |
+
+`process` and `releaseOnProcessThread` are always called on the same capture frame thread. The capture frame thread exits with `releaseSDK()` and is recreated with `initSDK()`, so the same processor may run on different threads over time.
+
+## VideoCaptureFrame
+
+Package path: `cn.seastart.rtc.video.VideoCaptureFrame`, available since 2.1.0. One camera frame passed to `VideoCaptureProcessor`, always in I420 format, in the sensor's **unrotated** original orientation. The SDK reuses the buffer frame by frame: read it only before `process` returns, and don't keep `data`.
+
+| Property | Data type | Description |
+| --- | --- | --- |
+| data | ByteArray | I420 data: the Y plane (`strideY * height` bytes), then the U plane (`strideU * height / 2`), then the V plane (`strideV * height / 2`). |
+| width | Int | Frame width (pixels, unrotated). |
+| height | Int | Frame height (pixels, unrotated). |
+| strideY | Int | Y plane row stride (bytes). |
+| strideU | Int | U plane row stride (bytes). |
+| strideV | Int | V plane row stride (bytes). |
+| rotation | Int | Clockwise rotation needed for display: 0 / 90 / 180 / 270. |
+| timestampNs | Long | Capture timestamp (nanoseconds); the output frame should carry it back unchanged. |
+
 ## NetworkCheckOptions
 
 Package path: `cn.seastart.rtc.netcheck.NetworkCheckOptions`, available since 2.0.40. Input for the [pre-call network check](/en/rtc/android/api-reference/RTCEngine#networkcheck-options-listener). Provide the server information in one of two ways: pass `appId` + `serverUrl` directly, or pass a join / IM token for the SDK to extract them from. If both are given, `appId` / `serverUrl` take precedence. The check itself doesn't use the token for authentication.

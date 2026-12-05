@@ -19,6 +19,12 @@ npm info @seastart/srtc-web-sdk version
 
 ### Recent updates
 
+### v0.7.10 - 2026-12-05
+
++ **New virtual background plugin `@seastart/srtc-plugin-visionkit`**: background blur / background replacement for the camera, using the same algorithm and model as the Android and iOS SDKs; the SDK itself doesn't depend on it. It's currently a trial build (works only on localhost, with a watermark on the picture); for usage, see [Virtual background plugin](/en/rtc/web/advanced/virtual-background)
++ **New video processor type `VideoTrackProcessor`**: `LocalVideoTrack.setProcessor` now takes this type; existing `TrackProcessor` implementations need no changes
++ **Video processors are released automatically when capture stops**: after capture stops (including leaving the channel), the processor stays attached but no longer uses compute, and it reinitializes automatically on the next capture without calling `setProcessor` again
+
 ### v0.7.9 - 2026-11-30
 
 + **Fixed remote participants hearing their own echo when older browsers play through speakers**: on Chrome / Edge below major version 129 (e.g. Chrome 109, Edge 107), the browser's echo cancellation doesn't cover remote audio that the SDK mixes before playback, so people on the other end heard themselves. These browsers now play each remote user's audio separately, so echo cancellation works as expected. Version 129 and later, Firefox and Safari are unaffected. No API changes; just upgrade

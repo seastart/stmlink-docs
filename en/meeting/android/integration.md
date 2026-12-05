@@ -64,11 +64,11 @@ The currently released version is:
 
 ```groovy
 dependencies {
-    implementation 'cn.seastart.meeting:meeting:2.0.49'
+    implementation 'cn.seastart.meeting:meeting:2.1.0'
 }
 ```
 
-> Meeting `2.0.47` transitively depends on RTC `2.0.40`. Read the [compatibility changes](/en/meeting/android/changelog) before upgrading.
+> Meeting `2.1.0` transitively depends on RTC `2.1.0`. Read the [compatibility changes](/en/meeting/android/changelog) before upgrading.
 
 ## Integration notes
 

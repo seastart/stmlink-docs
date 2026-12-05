@@ -1,9 +1,24 @@
 ---
 title: "Changelog"
-description: "New features, fixes, dependency upgrades, and compatibility notes for the Android SMeeting SDK from 2.0.27-alpha.7 to 2.0.49, including breaking API changes. Read this before upgrading the SDK."
+description: "New features, fixes, dependency upgrades, and compatibility notes for the Android SMeeting SDK from 2.0.27-alpha.7 to 2.1.0, including breaking API changes. Read this before upgrading the SDK."
 ---
 
 > This page records the main version changes of the Android SMeeting SDK. For dependency versions, see [Integration](/en/meeting/android/integration); at runtime, you can query the actual version with `MeetingEngine.version()`.
+
+## 2.1.0 (2026-12-05)
+
+### Added
+
++ Added [`MeetingEngine.setVideoCaptureProcessor()`](/en/meeting/android/api-reference/MeetingEngine#setvideocaptureprocessor-processor), with the same name and parameters as the RTC layer: once you attach a camera capture processor (such as the virtual background plugin `cn.seastart.rtc:visionkit`), it applies automatically to pre-meeting preview, in-meeting publishing, camera switches, and reconnects. See [Virtual background](/en/meeting/android/advanced/virtual-background).
+
+### Changed
+
++ Removed the meeting layer's dedicated virtual background APIs `installVirtualBackground`, `uninstallVirtualBackground`, `enabledVirtualBackground`, `setVirtualBackgroundBlur`, `setVirtualBackgroundImage`, `setVirtualBackgroundInferenceInterval`, `setVirtualBackgroundMaskSync`, and `isVirtualBackgroundEnabled`; use the plugin + `setVideoCaptureProcessor()` instead.
++ The RTC dependency is upgraded to `2.1.0`.
+
+<Warning>
+Apps that use virtual background fail to compile after upgrading. To migrate: add the dependency `cn.seastart.rtc:visionkit:0.1.0`, move the calls above to the plugin object `VirtualBackgroundProcessor` (`setVirtualBackgroundXxx` → `setXxx`, `enabledVirtualBackground` → `setEnabled`, `isVirtualBackgroundEnabled` → `isEnabled`), then call `meetingEngine.setVideoCaptureProcessor(vb)` to attach it. For the full mapping, see [Virtual background - Migrating from 2.0.x](/en/meeting/android/advanced/virtual-background#migrating-from-2-0-x).
+</Warning>
 
 ## 2.0.49 (2026-12-03)
 

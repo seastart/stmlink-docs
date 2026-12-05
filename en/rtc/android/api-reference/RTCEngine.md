@@ -364,82 +364,23 @@ fun switchMicDevice(deviceId: String)
 
 Description: Switches the input device used by shared microphone capture. `deviceId` comes from `getMicDevices()` and is valid only while that device stays connected; switching during capture rebuilds the recording pipeline. You can also use the method of the same name on `LocalMicTrack`.
 
-## Virtual background
+## Video capture processing
 
-Performs local person segmentation on camera capture, supporting background blur and background image replacement. The local preview matches what remote users see.
-
-Call order: `installVirtualBackground` → `setVirtualBackgroundBlur` or `setVirtualBackgroundImage` → `enabledVirtualBackground(true)`; call `uninstallVirtualBackground` when no longer needed.
-
-### installVirtualBackground(modelData)
+### setVideoCaptureProcessor(processor)
 
 ```kotlin
-fun installVirtualBackground(modelData: ByteArray): Int
+fun setVideoCaptureProcessor(processor: VideoCaptureProcessor?)
 ```
 
-Description: Installs the virtual background module. The virtual background is an in-house module that doesn't need a license key, only a person segmentation model.  
-Parameters: `modelData` is the content of the selfie_segmenter onnx model, read from assets by your app and passed in.  
-Returns: An error code; `0` means success. If the model is empty or invalid, it returns `VIRTUAL_BACKGROUND_MODEL_INVALID`; see [Error codes](/en/rtc/android/error-codes).
+Description: Sets the camera capture processor; pass `null` to clear it. Available since 2.1.0. It is Engine-level and can be called before or after joining: set it once, and it applies automatically every time the camera turns on, the front and back cameras switch, or the track is republished after a reconnect, with no need to reattach. It processes only the camera picture (the local preview matches what's published), not screen sharing or custom video. Only one processor can be attached at a time. The SDK holds a strong reference; `releaseSDK()` doesn't clear it, and it stays in effect after `initSDK()` again, so pass `null` when you no longer need it. An old processor that's replaced or cleared receives `releaseOnProcessThread()` on the capture frame thread.
 
-### uninstallVirtualBackground()
+Parameters: `processor`, a processor implementing [`VideoCaptureProcessor`](/en/rtc/android/types#videocaptureprocessor), such as the virtual background plugin's `VirtualBackgroundProcessor`; see [Virtual background](/en/rtc/android/advanced/virtual-background).
 
-```kotlin
-fun uninstallVirtualBackground()
-```
+Returns: None (`Unit`).
 
-Description: Uninstalls the virtual background module and releases the model and GPU resources.
-
-### enabledVirtualBackground(enabled)
-
-```kotlin
-fun enabledVirtualBackground(enabled: Boolean): Int
-```
-
-Description: Master switch for the virtual background. When off, the capture pipeline passes through with zero overhead—no inference or compositing.  
-Parameters: `enabled` is `true` to turn it on, `false` to turn it off.  
-Returns: An error code; `0` means success. If the module isn't installed, it returns `VIRTUAL_BACKGROUND_NOT_INSTALL`.
-
-### setVirtualBackgroundBlur(level)
-
-```kotlin
-fun setVirtualBackgroundBlur(level: Int)
-```
-
-Description: Sets the background blur strength. Mutually exclusive with `setVirtualBackgroundImage`; whichever is called last takes effect.  
-Parameters: `level` is in the range `1`–`10`; default `5`.
-
-### setVirtualBackgroundImage(image)
-
-```kotlin
-fun setVirtualBackgroundImage(image: Bitmap?)
-```
-
-Description: Sets the background replacement image, cropped in cover mode without stretching. Mutually exclusive with `setVirtualBackgroundBlur`; whichever is called last takes effect.  
-Parameters: `image` is the background image; pass `null` to cancel the replacement.
-
-### setVirtualBackgroundInferenceInterval(interval)
-
-```kotlin
-fun setVirtualBackgroundInferenceInterval(interval: Int)
-```
-
-Description: Sets the segmentation inference interval: person segmentation runs once every `interval` frames; default `1`. Used to reduce overhead on low-end devices. We recommend that your app set it per device model rather than exposing it to end users.  
-Parameters: `interval` is at least `1`.
-
-### setVirtualBackgroundMaskSync(on)
-
-```kotlin
-fun setVirtualBackgroundMaskSync(on: Boolean)
-```
-
-Description: Sets the mask alignment switch; default `false`. Used to eliminate misaligned trailing artifacts when waving quickly; it only makes a difference when the inference interval is greater than `1`.
-
-### isVirtualBackgroundEnabled()
-
-```kotlin
-fun isVirtualBackgroundEnabled(): Boolean
-```
-
-Description: Queries whether the virtual background is currently on.
+<Warning>
+Starting with 2.1.0, virtual background moves to the optional plugin `cn.seastart.rtc:visionkit`, and `installVirtualBackground`, `uninstallVirtualBackground`, `enabledVirtualBackground`, `setVirtualBackgroundBlur`, `setVirtualBackgroundImage`, `setVirtualBackgroundInferenceInterval`, `setVirtualBackgroundMaskSync`, and `isVirtualBackgroundEnabled` on `RTCEngine` have been removed. To migrate, see [Virtual background](/en/rtc/android/advanced/virtual-background#migrating-from-2-0-x).
+</Warning>
 
 ## Getting tracks
 

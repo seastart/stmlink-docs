@@ -31,7 +31,7 @@ In the tables, ✅ links to the corresponding integration guide; platforms not l
 | AI noise suppression · RNNoise | [✅](/en/rtc/web/advanced/rnnoise) | | | | | |
 | AI noise suppression · DeepFilterNet | [✅](/en/rtc/web/advanced/deepfilternet) | [✅](/en/rtc/android/advanced/deepfilternet) | | [✅](/en/rtc/swift/advanced/deepfilternet) | | |
 | AI noise suppression (built-in SDK mode) | | | | | [✅](/en/rtc/windows/api-reference/IRTCChannelSetting) noise suppression mode can be AI / AI + acoustic | |
-| Virtual background | | [✅](/en/rtc/android/api-reference/RTCEngine#virtual-background) | [✅](/en/rtc/ios/advanced/virtual-background) | [✅](/en/rtc/swift/advanced/virtual-background) iOS only | | |
+| Virtual background | [✅](/en/rtc/web/advanced/virtual-background) plugin is currently a trial build | [✅](/en/rtc/android/advanced/virtual-background) | [✅](/en/rtc/ios/advanced/virtual-background) | [✅](/en/rtc/swift/advanced/virtual-background) | | |
 | Beauty filter | | | [✅](/en/rtc/ios/advanced/beauty) | | | [✅](/zh/rtc/wechat-miniprogram/api-reference/streaming) (Chinese) built into the WeChat live-pusher component |
 
 ### SMeeting Conferencing SDK
@@ -40,10 +40,10 @@ In the tables, ✅ links to the corresponding integration guide; platforms not l
 | --- | --- | --- | --- | --- | --- |
 | AI noise suppression · DeepFilterNet | [✅](/en/meeting/web/advanced/deepfilternet) | [✅](/en/meeting/android/advanced/deepfilternet) | | [✅](/en/meeting/swift/advanced/deepfilternet) | |
 | AI noise suppression (built-in SDK mode) | | | | | [✅](/en/meeting/windows/api-reference/smeeting-settings) noise suppression mode |
-| Virtual background | | [✅](/en/meeting/android/api-reference/MeetingEngine#virtual-background) | [✅](/en/meeting/ios/advanced/virtual-background) | [✅](/en/meeting/swift/advanced/virtual-background) iOS only | |
+| Virtual background | [✅](/en/meeting/web/advanced/virtual-background) plugin is currently a trial build | [✅](/en/meeting/android/advanced/virtual-background) | [✅](/en/meeting/ios/advanced/virtual-background) | [✅](/en/meeting/swift/advanced/virtual-background) | |
 
 <Note>
-On Web, noise suppression comes as standalone npm plugins (`@seastart/srtc-plugin-rnnoise`, `@seastart/srtc-plugin-deepfilternet`), and the model and wasm files must be hosted with your website; see each page.
+On Web, noise suppression and virtual background come as standalone npm plugins (`@seastart/srtc-plugin-rnnoise`, `@seastart/srtc-plugin-deepfilternet`, `@seastart/srtc-plugin-visionkit`), and the model and wasm files must be hosted with your website; see each page. On Android and Swift, AI noise suppression and virtual background are optional plugins as well, so apps that don't use them don't need to add them.
 For the general mechanism of attaching processors, see [Audio processors](/en/rtc/web/advanced/audio-processor).
 </Note>
 

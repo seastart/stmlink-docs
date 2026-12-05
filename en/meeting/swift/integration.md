@@ -6,12 +6,12 @@ description: "Requirements (iOS 16 / macOS 14, Xcode 15, Swift 5.9), adding the 
 The SMeeting Swift SDK is a conferencing SDK delivered as a `Swift Package`, with the public module name `SMeeting`. It currently supports:
 
 + iOS 16.0 and later
-+ macOS 12.3 and later (since `1.7.0`; virtual background is iOS only)
++ macOS 12.3 and later (since `1.7.0`)
 + Xcode 15 and later
 + Swift 5.9 and later
 
 <Warning>
-**Starting with `1.7.0`, the macOS minimum is lowered from 14 to 12.3, and virtual background is no longer available on macOS.** The iOS minimum is still 16, and virtual background on iOS is unchanged. Projects that call the virtual background APIs on macOS fail to compile after upgrading to 1.7.0; if you still need virtual background on macOS, stay on `1.6.0`.
+**Starting with `1.16.0`, the meeting layer no longer provides virtual background APIs.** Instead, add the audio and video layer's optional `SRTCVisionKit` plugin and attach it to `meeting.defaultVideoProcessors`. Projects that use virtual background need to migrate after upgrading; see [Virtual background](/en/meeting/swift/advanced/virtual-background#migrating-from-1-15-x). The plugin is available on both iOS and macOS (`1.7.0` – `1.15.x` had no virtual background on macOS).
 
 The minimums follow the audio and video layer, SRTC—SwiftPM's `platforms:` is package-wide, and a dependent package can only be equal to or higher than its dependency. Projects below these minimums get a dependency resolution failure, not a compile error. Versions `1.3.0` – `1.6.0` require iOS 16 / macOS 14; projects that still need to support iOS 13 / macOS 10.15 should stay on `1.2.1`.
 </Warning>
@@ -37,7 +37,7 @@ The meeting layer is built on top of the audio and video layer, but you only nee
 ```swift
 // Package.swift
 dependencies: [
-    .package(url: "https://github.com/seastart/smeeting-swift-sdk.git", from: "1.15.0"),
+    .package(url: "https://github.com/seastart/smeeting-swift-sdk.git", from: "1.16.0"),
 ],
 targets: [
     .target(
@@ -57,22 +57,22 @@ If you use an Xcode project rather than a pure SPM project:
 + Enter `https://github.com/seastart/smeeting-swift-sdk.git`
 + Check `SMeeting` for your target
 
-#### Exception: iOS full-screen sharing needs one more dependency
+#### Exception: iOS full-screen sharing and virtual background need one more dependency
 
-You need this step only for **iOS full-screen screen sharing** (sharing the entire system screen, not just your app's content). The extension must link `SRTCBroadcastKit`—the second product of the audio and video layer's `srtc-swift-sdk` (it doesn't include WebRTC)—and because SwiftPM doesn't allow using products of transitive dependencies, you must declare it explicitly:
+You need this step only for **iOS full-screen screen sharing** (sharing the entire system screen, not just your app's content) or **virtual background**. Full-screen sharing requires the extension to link `SRTCBroadcastKit`, and virtual background requires adding `SRTCVisionKit` to the app target—both are products of the audio and video layer's `srtc-swift-sdk`—and because SwiftPM doesn't allow using products of transitive dependencies, you must declare it explicitly:
 
 ```swift
 dependencies: [
-    .package(url: "https://github.com/seastart/smeeting-swift-sdk.git", from: "1.15.0"),
+    .package(url: "https://github.com/seastart/smeeting-swift-sdk.git", from: "1.16.0"),
     // The version must match the SRTC version pinned inside SMeeting
-    .package(url: "https://github.com/seastart/srtc-swift-sdk.git", exact: "1.10.1"),
+    .package(url: "https://github.com/seastart/srtc-swift-sdk.git", exact: "1.11.0"),
 ],
 ```
 
 <Warning>
 **Add `SRTCBroadcastKit` only to the Broadcast Upload Extension target**, not to the app target as well—`SRTC` on the app side already statically contains the same code, and linking it twice puts two copies of the same types into one process. The reverse doesn't work either: linking `SMeeting` / `SRTC` into the extension pulls WebRTC into an extension process that has a 50 MB memory limit.
 
-For the full integration steps, see [Screen sharing](/en/meeting/swift/advanced/screen-sharing).
+For the full integration steps, see [Screen sharing](/en/meeting/swift/advanced/screen-sharing); for virtual background, see [Virtual background](/en/meeting/swift/advanced/virtual-background).
 </Warning>
 
 Each SMeeting version pins a fixed SRTC version (pinned with `exact:` to guarantee a combination we have tested); you can find the mapping in the [Changelog](/en/meeting/swift/changelog).
@@ -102,7 +102,7 @@ import SRTC
 | Choose a sharing source on macOS | `ScreenCaptureSources`, `DisplaySource`, `WindowSource` |
 | Full-screen sharing on iOS | `SRTCBroadcastPicker` (brings up the system broadcast picker) |
 | Audio routing on iOS | `AudioRoute`, `AudioRouteTarget`, `AudioRouteInfo`, `AudioCallState` |
-| Virtual background | `SRTCNativeImage` (the background image, an alias of `UIImage` / `NSImage`), `SRTCVirtualBackgroundEffect` (iOS only) |
+| Video preprocessing | `VideoProcessor` (the element type of `defaultVideoProcessors`), `SRTCNativeImage` (the background image, an alias of `UIImage` / `NSImage`); the virtual background plugin also needs `import SRTCVisionKit` |
 | Call quality events | `QualityReport`, `ConnectionQualityChange`, `LocalQualitySnapshot`, `ActiveSpeakersSnapshot`, `LayerSwitchedInfo` |
 | Disconnect reason | `DisconnectReason` |
 

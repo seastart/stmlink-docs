@@ -112,6 +112,10 @@ Processors run serially in array order:
 + Return a new `VideoFrame` to pass it on
 + Return `nil` to drop the frame
 
+If a processor keeps inter-frame state (such as temporal smoothing), it can implement `videoSourceDidChange()`: the SDK calls it when a camera track switches between the front and back cameras or changes devices. Available since `1.11.0`, with an empty default implementation.
+
+We recommend configuring camera track processors in `srtc.defaultVideoProcessors`: a camera track is created anew every time the camera turns on, and tracks created afterward pick up what's configured there automatically. Virtual background is integrated this way; see [Virtual background](/en/rtc/swift/advanced/virtual-background).
+
 This is better suited for:
 
 + Beauty filters

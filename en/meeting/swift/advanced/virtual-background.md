@@ -1,37 +1,76 @@
 ---
 title: "Virtual background"
-description: "Virtual background in the SMeeting Swift SDK: person segmentation for background blur or replacement, no license key needed. Covers why it's a device-level setting, why camera switches and restarts need no re-apply, two frame-rate parameters for low-end devices, and why it's available on iOS only."
+description: "Virtual background in the SMeeting Swift SDK: since 1.16.0 the meeting layer has no dedicated APIs; add the optional SRTC plugin SRTCVisionKit and attach it via meeting.defaultVideoProcessors, on iOS and macOS. How to declare the dependency, why turning the camera off and on needs no extra work, and migrating from 1.15.x."
 ---
 
-Virtual background performs person segmentation in the camera capture pipeline and replaces everything outside the person with blur or a specified image. It's an in-house component, and installing it **doesn't require a license key**.
+Virtual background runs person segmentation in the camera capture pipeline and replaces everything outside the person with a blur or a specified image. It's an in-house component, and installing it **doesn't require a license key**.
+
+Starting with `1.16.0`, the meeting layer **no longer provides dedicated virtual background APIs**: virtual background is `SRTCVisionKit`, an optional plugin of the SRTC audio and video layer. Add it yourself and attach it to the meeting layer's `meeting.defaultVideoProcessors`. It's **available on both iOS and macOS** (`1.7.0` through `1.15.x` were iOS only). Apps that don't use virtual background don't need to add the plugin.
 
 <Note>
-The APIs are on `SMeetingEngine`, but the state is **device-level**: virtual background applies to the single shared camera capture pipeline in the process, so the setting applies to all meetings and channels at once. When you're in multiple rooms at the same time, there's no way to "turn on virtual background for just one room."
+There's **a single process-wide state** (use `SRTCVirtualBackground.shared`), and the settings apply to all meetings and channels at once. When you're in several rooms at the same time, there's no way to "enable virtual background for only one room".
 
-During the meeting, **you don't need to re-apply anything after switching cameras, turning the camera off and on again, or reconnecting after a disconnect**—the capture pipeline reads the effect for every frame, so rebuilding the track doesn't lose it.
+Once it's in `meeting.defaultVideoProcessors`, every camera track that `requestOpenCamera()` creates picks it up automatically, so **you don't need to reapply anything after turning the camera off and on** during a meeting. When the camera switches, the SDK tells the plugin to clear its inter-frame state, so nothing to handle there either.
 </Note>
 
 <Warning>
-**Virtual background is available on iOS only** (iOS 16.0 and later). Starting with `1.7.0`, `SMeetingEngine` on macOS has none of the APIs on this page; wrap code shared by both platforms in `#if os(iOS)`. If you still need virtual background on macOS, stay on `1.6.0` (macOS 14 and later). For details, see [Integration](/en/meeting/swift/integration).
-
-The inference runtime `onnxruntime` is statically linked into the audio and video layer's `SRTC.xcframework`, so you don't need to declare any extra dependencies.
+**Upgrading from 1.15.x**: the virtual background APIs on `SMeetingEngine`, such as `installVirtualBackground`, have been removed, so your code no longer compiles after the upgrade. See [Migrating from 1.15.x](#migrating-from-1-15-x) at the end of this page.
 </Warning>
 
 ---
 
-### Step 1: **Install the virtual background component**
+### Step 1: **Declare the dependency**
 
-We recommend installing it before you need virtual background, for example when entering the meeting page. Pass `nil` for `modelPath` to use the SDK's built-in person segmentation model.
+`SRTCVisionKit` is a product of the audio and video layer package `srtc-swift-sdk`, and SwiftPM doesn't allow using products of transitive dependencies, so in addition to SMeeting you need to **declare `srtc-swift-sdk` again**, pinned to the SRTC version that SMeeting locks internally:
 
 ```swift
-/// Installing loads the model and creates an inference session, taking hundreds of milliseconds—don't call it on the main thread or the capture thread
+dependencies: [
+    .package(url: "https://github.com/seastart/smeeting-swift-sdk.git", from: "1.16.0"),
+    // Must match the SRTC version locked inside SMeeting
+    .package(url: "https://github.com/seastart/srtc-swift-sdk.git", exact: "1.11.0"),
+],
+targets: [
+    .target(
+        name: "YourApp",
+        dependencies: [
+            .product(name: "SMeeting", package: "smeeting-swift-sdk"),
+            .product(name: "SRTCVisionKit", package: "srtc-swift-sdk"),
+        ]
+    ),
+]
+```
+
+The inference runtime and the person segmentation model are bundled in the plugin, so you don't need to copy any resources. If you already declared `srtc-swift-sdk` for iOS full-screen screen sharing, reuse that declaration; don't declare it twice. The SRTC version locked by each SMeeting release is listed in the [Changelog](/en/meeting/swift/changelog).
+
+---
+
+### Step 2: **Install it and attach it to the meeting layer**
+
+We recommend installing it before you need virtual background, for example when the meeting screen opens. Pass `nil` for `modelPath` to use the plugin's built-in person segmentation model.
+
+```swift
+import SMeeting
+import SRTCVisionKit
+
+let vb = SRTCVirtualBackground.shared
+
+/// Installing loads the model and creates an inference session, taking hundreds of milliseconds — don't call it on the main thread or the capture thread
 Task.detached(priority: .userInitiated) {
     do {
-        try meeting.installVirtualBackground()       // Pass nil for modelPath to use the built-in model
+        try vb.install()                          // pass nil for modelPath to use the built-in model
     } catch {
         print("Failed to install virtual background:", error.localizedDescription)
     }
 }
+
+/// Add it to the meeting layer's default processor pipeline: it's attached whenever the camera opens; zero-overhead passthrough when not enabled, so you can leave it attached
+meeting.defaultVideoProcessors = [vb]
+```
+
+`defaultVideoProcessors` only affects camera tracks **created afterward**. If the camera is already on when you attach it, also append it to the current track:
+
+```swift
+meeting.cameraTrack?.videoProcessors.append(vb)
 ```
 
 Errors thrown (`SRTCError` from the audio and video layer):
@@ -40,100 +79,97 @@ Errors thrown (`SRTCError` from the audio and video layer):
 | --- | --- |
 | `virtualBackgroundAlreadyInstalled` | The component is already installed; this call is discarded |
 | `virtualBackgroundModelNotFound(String)` | The model file doesn't exist; check `modelPath` |
-| `virtualBackgroundSessionFailed(String)` | Failed to create the inference session; this is a runtime environment problem |
+| `virtualBackgroundSessionFailed(String)` | Failed to create the inference session; this is a runtime environment issue |
 
 ---
 
-### Step 2: **Set the background effect**
+### Step 3: **Set the effect and enable it**
 
-Background blur and background replacement are **mutually exclusive; the later call wins**. Both APIs are remembered even if called before installation and take effect automatically once installation completes, so you don't need to care about their order relative to `installVirtualBackground()`.
-
-```swift
-/// Set background blur; level ranges from 1 to 10, default 5 (out-of-range values are clamped to the boundary)
-meeting.setVirtualBackgroundBlur(level: 5)
-
-/// Set background replacement, cropped to cover without stretching; pass nil to cancel replacement and go back to blur
-meeting.setVirtualBackgroundImage(SRTCNativeImage(named: "background"))
-```
-
-`SRTCNativeImage` is an alias for the platform's native image type (`UIImage` on iOS, `NSImage` on macOS).
-
----
-
-### Step 3: **Turn virtual background on or off**
-
-After installation, it's **off** by default and must be turned on explicitly. When off, frames pass straight through with zero overhead, and no inference runs.
+Background blur and background replacement are **mutually exclusive; the last call wins**. Calls made before installation are remembered and take effect once installation completes. After installation it's **not enabled** by default; turn it on explicitly. When disabled, it's a zero-overhead passthrough.
 
 ```swift
-try meeting.enableVirtualBackground(true)
+/// Background blur; level ranges from 1 to 10, default 5 (out-of-range values are clamped to the bounds)
+vb.setBlur(level: 5)
 
-/// Query whether it's on
-let enabled = meeting.isVirtualBackgroundEnabled
+/// Or background replacement, cropped to cover without stretching; pass nil to cancel replacement and go back to blur
+vb.setBackgroundImage(SRTCNativeImage(named: "background"))
+
+/// Master switch; throws virtualBackgroundNotInstalled if the component isn't installed
+try vb.setEnabled(true)
 ```
 
-Calling the switch before the component is installed throws `virtualBackgroundNotInstalled`. Turning it off clears the inter-frame state, so the next time it's turned on it converges again from the first frame and doesn't flash a stale mask.
+`SRTCNativeImage` is an alias for the platform's native image type (`UIImage` on iOS, `NSImage` on macOS), from the `SRTC` module.
 
 <Note>
-Virtual background is local preprocessing and has nothing to do with meeting state: **you can set it before or after entering the meeting**, and it isn't affected by permission actions such as the host muting you or turning off your camera. Settings made while the camera is off are also remembered, and you see the effect once the camera is on.
+Virtual background is local preprocessing and has nothing to do with meeting state: **you can set it before or after entering a meeting**, and it isn't affected by host actions such as muting or turning off your camera. Settings made while the camera is off are remembered too, and the effect shows up once the camera is on.
 </Note>
 
 ---
 
 ### Step 4: **Keep the frame rate up on low-end devices (optional)**
 
-By default, person segmentation runs on every frame. On low-end devices, you can increase the inference interval, trading mask reuse for frame rate; then turn on mask sync as needed to eliminate trailing artifacts.
+By default, person segmentation runs on every frame. On low-end devices you can raise the inference interval to trade mask reuse for frame rate; then turn on mask sync as needed to remove trailing artifacts.
 
 ```swift
-/// Run segmentation every N frames (compositing still runs every frame); default 1
-meeting.setVirtualBackgroundInferenceInterval(2)
-
-/// Mask sync; default false
-meeting.setVirtualBackgroundMaskSync(true)
+vb.inferenceInterval = 2      // run segmentation every N frames (compositing still runs every frame), default 1
+vb.maskSync = true            // mask sync, default false; makes no difference when the inference interval is 1
 ```
 
-| **Parameter** | **Default** | **Description** |
-| --- | :---: | --- |
-| `inferenceInterval` | `1` | Run segmentation every N frames; values below 1 are treated as 1. Increasing it lowers inference overhead, at the cost of the mask following more slowly during fast motion |
-| `maskSync` | `false` | When on, non-inference frames aren't recomposited, so the video and the mask always come from the same moment, eliminating misaligned trails when waving; the cost is that the video update rate drops to the mask rate |
-
-<Note>
-When `inferenceInterval` is `1`, turning `setVirtualBackgroundMaskSync(_:)` on or off makes no difference at all—it only takes effect after you increase the inference interval.
-</Note>
+For what these settings mean and for time-based throttling with `inferenceIntervalMs`, see step 5 of [Virtual background](/en/rtc/swift/advanced/virtual-background) in the audio and video layer.
 
 ---
 
-### Step 5: **Uninstall the virtual background component**
+### Step 5: **Uninstall**
 
-Uninstall it when no longer needed to release the inference session and related buffers. Effect parameters you've set aren't cleared and still apply after the next installation.
+Uninstall it when you no longer need it to release the inference session and related buffers. The effect settings you've made aren't cleared and still apply after the next install.
 
 ```swift
-meeting.uninstallVirtualBackground()
+vb.uninstall()
+meeting.defaultVideoProcessors = []   // remove it from the pipeline if needed
 ```
 
 ---
 
 ### Frames are dropped on errors, so the real background never flashes
 
-When segmentation fails or the output buffer pool is exhausted, the SDK **drops that frame** instead of sending the unprocessed raw camera frame—which would flash your real background to other members. The cost is a brief stutter in the video others see.
+When segmentation fails or the output buffer pool is exhausted, the plugin **drops that frame** instead of sending the unprocessed raw camera frame — that would flash your real background to other members. The trade-off is a brief freeze on the remote side.
 
-The dropped-frame count and read-only state are on `meeting.virtualBackground` (`droppedFrameCount`, `isInstalled`, `isEnabled`, `effect`, `blurLevel`), which you can use to populate panel controls with the SDK's actual state:
-
-```swift
-print(meeting.virtualBackground.droppedFrameCount)
-```
+The dropped frame count and read-only state are all on `SRTCVirtualBackground.shared` (`droppedFrameCount`, `isInstalled`, `isEnabled`, `effect`, `blurLevel`), which you can use to repopulate panel controls with the plugin's actual state.
 
 ---
 
-### Consistency between local preview and the published stream
+### Local preview matches what's published
 
-When virtual background is on, the local preview shows the processed video, which is the same data other members see; when it's off, the local preview goes back to the raw camera video.
+When virtual background is on, the local preview shows the processed picture, the same data other members see. When it's off, the local preview goes back to the raw camera picture.
 
 For lower-level usage (attaching virtual background to a custom video track, clearing inter-frame state when you take over capture yourself), see [Virtual background](/en/rtc/swift/advanced/virtual-background) in the audio and video layer.
 
 ---
 
+### Migrating from 1.15.x
+
+1. Declare the `srtc-swift-sdk` dependency as in Step 1, add `SRTCVisionKit` to your app target, and `import SRTCVisionKit` in code
+2. Move your calls to `SRTCVirtualBackground.shared` according to the table below
+3. Add it to `meeting.defaultVideoProcessors` (previously it applied to the camera automatically once enabled, so this step wasn't needed)
+
+| **1.15.x (on `SMeetingEngine`)** | **1.16.0 and later (on `SRTCVirtualBackground.shared`)** |
+| --- | --- |
+| `installVirtualBackground(modelPath:)` | `install(modelPath:)` |
+| `uninstallVirtualBackground()` | `uninstall()` |
+| `enableVirtualBackground(_:)` | `setEnabled(_:)` |
+| `isVirtualBackgroundEnabled` | `isEnabled` |
+| `setVirtualBackgroundBlur(level:)` | `setBlur(level:)` |
+| `setVirtualBackgroundImage(_:)` | `setBackgroundImage(_:)` |
+| `setVirtualBackgroundInferenceInterval(_:)` | `inferenceInterval` property |
+| `setVirtualBackgroundMaskSync(_:)` | `maskSync` property |
+| `virtualBackground` | `SRTCVirtualBackground.shared` |
+
+The error type and values are unchanged. Any `#if os(iOS)` you added for macOS can be removed.
+
+---
+
 ### Related pages
 
-+ [Integration](/en/meeting/swift/integration)—system requirements and integration steps
-+ [SMeetingEngine](/en/meeting/swift/api-reference/SMeetingEngine#virtual-background)—full signatures and parameters
-+ [Virtual background in the audio and video layer](/en/rtc/swift/advanced/virtual-background)—diagnostics and custom track usage
++ [Integration](/en/meeting/swift/integration) — system requirements and integration steps
++ [SMeetingEngine](/en/meeting/swift/api-reference/SMeetingEngine#defaultvideoprocessors) — description of `defaultVideoProcessors`
++ [Virtual background in the audio and video layer](/en/rtc/swift/advanced/virtual-background) — full plugin API, diagnostics, and custom track usage

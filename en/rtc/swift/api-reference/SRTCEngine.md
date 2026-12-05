@@ -304,27 +304,25 @@ srtc.defaultVideoProcessors = [myProcessor]
 
 A camera track is created anew every time the camera is turned on (turning the camera off destroys it), so if you set processors only on the track, the effect is gone the next time the camera is turned on—this property exists for exactly that reason. It affects only tracks created **afterward** and doesn't apply retroactively to existing tracks; custom video tracks aren't affected (frames on that path are pushed by you via `pushFrame`, so you decide whether they go through processors).
 
+When the camera switches (`switchCamera()` / `changeDeviceId(_:)`), the SDK calls `videoSourceDidChange()` on every processor in the pipeline (since `1.11.0`; the protocol provides an empty default implementation), so processors with inter-frame state can clear it there.
+
 ---
 
 ### Virtual background
 
-**iOS only**: starting with `1.7.0`, these members don't exist on macOS; wrap code shared by both platforms in `#if os(iOS)`. The following methods forward to `SRTCVirtualBackground.shared`, with a single process-wide state. Once enabled, it **automatically applies to all camera tracks**, and you don't need to add anything to `videoProcessors`. For usage and tuning, see [Virtual background](/en/rtc/swift/advanced/virtual-background).
+Starting with `1.11.0`, `SRTCEngine` **no longer has virtual background APIs** (`installVirtualBackground`, `enableVirtualBackground`, `setVirtualBackgroundBlur`, `virtualBackground`, and the rest have been removed). Virtual background is now the optional `SRTCVisionKit` plugin, available on both iOS and macOS: add it, then put `SRTCVirtualBackground.shared` in `defaultVideoProcessors` above.
 
-| Member | Signature | Description |
-| --- | --- | --- |
-| Install | `installVirtualBackground(modelPath: String? = nil) throws` | Loads the model + creates the inference session, taking hundreds of milliseconds; don't call it on the main thread / capture thread; `nil` uses the built-in model |
-| Uninstall | `uninstallVirtualBackground()` | Releases the inference session and buffers; doesn't clear effect parameters |
-| Master switch | `enableVirtualBackground(_ enabled: Bool) throws` | When off, it's a zero-overhead pass-through with no inference |
-| Switch state | `isVirtualBackgroundEnabled: Bool` | Read-only |
-| Background blur | `setVirtualBackgroundBlur(level: Int)` | `level` ranges 1–10, default 5; out-of-range values are clamped to the bounds |
-| Background replacement | `setVirtualBackgroundImage(_ image: SRTCNativeImage?)` | Scaled to cover (cropped, not stretched); `nil` falls back to blur. There's also a `CGImage` overload |
-| Inference interval | `setVirtualBackgroundInferenceInterval(_ interval: Int)` | Segmentation runs once every N frames (compositing still runs every frame); default 1 |
-| Mask sync | `setVirtualBackgroundMaskSync(_ enabled: Bool)` | Default `false`; makes no difference when `interval` is 1 |
-| Instance | `virtualBackground: SRTCVirtualBackground` | For diagnostics: `droppedFrameCount`, `isInstalled`, `effect`, `inferenceIntervalMs`, and more |
+```swift
+import SRTCVisionKit
 
-**Throws:** `SRTCError.virtualBackgroundAlreadyInstalled`, `.virtualBackgroundNotInstalled`, `.virtualBackgroundModelNotFound(String)`, `.virtualBackgroundSessionFailed(String)`
+let vb = SRTCVirtualBackground.shared
+try vb.install()                     // takes hundreds of milliseconds; don't call it on the main thread / capture thread
+srtc.defaultVideoProcessors = [vb]   // zero-overhead passthrough when not enabled, so you can leave it attached
+vb.setBlur(level: 5)
+try vb.setEnabled(true)
+```
 
-Background blur and background replacement are mutually exclusive, and the later call wins; both are also remembered if called before installing, and take effect automatically once installation completes.
+For the plugin's full API, tuning settings, and the mapping table for migrating from 1.10.x, see [Virtual background](/en/rtc/swift/advanced/virtual-background).
 
 ---
 
