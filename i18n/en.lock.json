@@ -1298,8 +1298,8 @@
   "en/rtc/python/changelog": {
     "reviewed": false,
     "source": "zh/rtc/python/changelog.mdx",
-    "zh_blob": "0778357faea02b91aab0a29382b7f1038df42f23",
-    "zh_commit": "5cc4ec34898e3757080903d98fe3df21b108a613"
+    "zh_blob": "ed55bf82276da79c472bcddbf9cf1fd3d49bc2a0",
+    "zh_commit": "8347cd0dc2a6d32aef5eb92773175d113bd335da"
   },
   "en/rtc/python/error-codes": {
     "reviewed": false,

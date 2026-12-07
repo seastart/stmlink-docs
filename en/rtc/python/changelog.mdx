@@ -3,6 +3,12 @@ title: "Changelog"
 description: "Release history of the SRTC Python SDK (PyPI package srtc): what each version added or changed, and whether you can upgrade directly. Read before upgrading."
 ---
 
+### [0.2.5] - 2026.12.07
+Bundled C library upgraded to 0.5.3. **No API or behavior changes; you can upgrade directly.**
+
+#### Changes
++ The bundled C library is synced to the latest version, including the internal improvements made to the C SDK since 0.4.0 (such as smoothed video sending). The Python SDK publishes audio only, so these improvements have no noticeable effect on existing usage; upgrading keeps it on the same underlying version as the C SDK, which makes troubleshooting easier
+
 ### [0.2.4] - 2026.11.24
 The bundled C library is upgraded to 0.4.0. **No API changes, so you can upgrade directly.**
 
