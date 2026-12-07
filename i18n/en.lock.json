@@ -1278,10 +1278,10 @@
     "zh_commit": "c24389c2fe2b294a03c7d9f1ef39446e9290bfda"
   },
   "en/rtc/python/api-reference/audio": {
-    "reviewed": true,
+    "reviewed": false,
     "source": "zh/rtc/python/api-reference/audio.md",
-    "zh_blob": "597833c9f6003097fac49c6e41f7e52e0b73fe86",
-    "zh_commit": "c24389c2fe2b294a03c7d9f1ef39446e9290bfda"
+    "zh_blob": "cb1955c4822eb4ce6a4e2260e508d77c98fa5d2a",
+    "zh_commit": "ebf1be657c4e4cbab9144fe0082d557a7ff91cb5"
   },
   "en/rtc/python/api-reference/channel": {
     "reviewed": false,
@@ -1298,8 +1298,8 @@
   "en/rtc/python/changelog": {
     "reviewed": false,
     "source": "zh/rtc/python/changelog.mdx",
-    "zh_blob": "ed55bf82276da79c472bcddbf9cf1fd3d49bc2a0",
-    "zh_commit": "8347cd0dc2a6d32aef5eb92773175d113bd335da"
+    "zh_blob": "c5b70cc55fd10db24cd305026e6756b57d06aff0",
+    "zh_commit": "ebf1be657c4e4cbab9144fe0082d557a7ff91cb5"
   },
   "en/rtc/python/error-codes": {
     "reviewed": false,

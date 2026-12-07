@@ -3,6 +3,12 @@ title: "Changelog"
 description: "Release history of the SRTC Python SDK (PyPI package srtc): what each version added or changed, and whether you can upgrade directly. Read before upgrading."
 ---
 
+### [0.2.6] - 2026.12.07
+Bundled C library is still 0.5.3. **No API changes; you can upgrade directly.**
+
+#### Added
++ **Your AI now shows up in the active speaker list while it talks**: `AudioTrack` computes the volume of each frame from the PCM you write and sends it along with the audio, so the "speaking" indicator on web, app and other participants, as well as `on_active_speakers`, recognize your AI. Previously, audio published by the Python SDK carried no volume, so the AI never appeared in the speaker list. No code changes required
+
 ### [0.2.5] - 2026.12.07
 Bundled C library upgraded to 0.5.3. **No API or behavior changes; you can upgrade directly.**
 

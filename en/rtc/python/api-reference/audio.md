@@ -25,6 +25,8 @@ PCM format. All PCM sent and received by the SDK is **S16LE, interleaved**.
 
 The local audio track returned by `Channel.publish_audio`.
 
+The SDK computes the volume of each frame from the PCM you write and sends it along with the audio (since 0.2.6), so other participants see your AI as speaking in the active speaker list. No extra call is needed.
+
 ### write
 
 ```python
