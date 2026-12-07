@@ -25,6 +25,8 @@ PCM 格式。SDK 收发的 PCM 一律是 **S16LE、交错排列**。
 
 `Channel.publish_audio` 返回的本地音频轨道。
 
+SDK 会按写入的 PCM 逐帧计算音量并随音频发出（0.2.6 起），频道里其他人能在说话人列表中看到你的 AI 正在说话，无需额外调用。
+
 ### write
 
 ```python
