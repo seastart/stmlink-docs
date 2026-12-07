@@ -1,7 +1,16 @@
 ---
 title: "Changelog"
-description: "Release history of the C SDK (librtc), including the 0.5.2 audio level setting (lets other members see this track speaking), the 0.5.1 package fixes, the 0.4.0 automatic log upload, the 0.3.0 per-instance device type setting, the 0.2.0 content-time sample writing and connection leak fixes, the 0.1.1 fix for event callback ordering, the 0.1.0 error code renumbering, the 0.0.9 removal of rtc_user_info_t.link_id that requires recompiling, and the 0.0.11 rtc_destroy callback fixes. Read this page before upgrading the C SDK."
+description: "Release history of the C SDK (librtc), including the 0.5.3 smoothed video sending, the 0.5.2 audio level setting (lets other members see this track speaking), the 0.5.1 package fixes, the 0.4.0 automatic log upload, the 0.3.0 per-instance device type setting, the 0.2.0 content-time sample writing and connection leak fixes, the 0.1.1 fix for event callback ordering, the 0.1.0 error code renumbering, the 0.0.9 removal of rtc_user_info_t.link_id that requires recompiling, and the 0.0.11 rtc_destroy callback fixes. Read this page before upgrading the C SDK."
 ---
+
+### [0.5.3] - 2026.12.07
+
+#### Changes
++ **Smoothed video sending**: previously, after a video frame was written, the SDK sent all the RTP packets it was split into at once. A keyframe (hundreds of packets) often went out within 1 ms, so network hops with small buffers tended to drop packets in bursts, showing up as corrupted video on the remote side and repeated keyframe requests. Video packets are now sent evenly at a controlled rate, and every frame (keyframes included) is fully sent within 30 ms; ordinary small frames are barely affected. Audio and retransmissions are still sent immediately
+
+<Note>
+APIs and structs are identical to 0.5.2; just replace the library files, no code changes needed. `rtc_write_sample` still writes at the pace you call it; smoothing applies only to sending over the network.
+</Note>
 
 ### [0.5.2] - 2026.12.03
 

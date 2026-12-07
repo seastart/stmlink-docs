@@ -129,7 +129,7 @@ The SDK copies the data you pass in, so you can reuse or free the `data` buffer 
 </Note>
 
 <Warning>
-**The SDK doesn't control send pacing**—each frame is sent as soon as it's written. When your data source is faster than real time (reading a file, TTS synthesis), you must write at the pace of the frame duration (for example, one audio packet every 20 ms). Otherwise several seconds of data go out in an instant, the remote jitter buffer can't hold it and drops some, and it sounds like swallowed words or sped-up audio.
+**The SDK doesn't control the pace of writes**: audio is sent as soon as it's written; the packets of a video frame are sent evenly within 30 ms (since 0.5.3), but the pace between frames is still up to you. When your data source is faster than real time (reading a file, TTS synthesis), you must write at the pace of the frame duration (for example, one audio packet every 20 ms). Otherwise several seconds of data go out in an instant, the remote jitter buffer can't hold it and drops some, and it sounds like swallowed words or sped-up audio.
 </Warning>
 
 ---

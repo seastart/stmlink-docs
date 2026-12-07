@@ -1106,8 +1106,8 @@
   "en/rtc/capi/api-reference/publish": {
     "reviewed": false,
     "source": "zh/rtc/capi/api-reference/publish.md",
-    "zh_blob": "a412a8abaa68e171b0ab29c5e959ff8bf17aaf3a",
-    "zh_commit": "546dc3c0d7450ab423e62b12c596983d23b55d03"
+    "zh_blob": "407b88a616b67d1aac4e7a87183c4f474fdeaef3",
+    "zh_commit": "0d97e4c151869e87c34e258ddc4d466a0b13e113"
   },
   "en/rtc/capi/api-reference/subscribe": {
     "reviewed": true,
@@ -1124,8 +1124,8 @@
   "en/rtc/capi/changelog": {
     "reviewed": false,
     "source": "zh/rtc/capi/changelog.mdx",
-    "zh_blob": "536af427664d624ea497082cf0eb9c5267fd16f3",
-    "zh_commit": "546dc3c0d7450ab423e62b12c596983d23b55d03"
+    "zh_blob": "ed8bd9d1891f24595950944edc5b8f3bb7321398",
+    "zh_commit": "0d97e4c151869e87c34e258ddc4d466a0b13e113"
   },
   "en/rtc/capi/error-codes": {
     "reviewed": false,
