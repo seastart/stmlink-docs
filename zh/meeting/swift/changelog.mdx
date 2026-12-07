@@ -3,6 +3,14 @@ title: "更新日志"
 description: "Swift SMeeting 会议 SDK 版本更新记录"
 ---
 
+### [1.16.1] - 2026.12.07
+#### 修复
++ 依赖的 SRTC 升级到 **1.11.1**：修复多处同时开始、停止播放同一成员的远端视频（`startPlayRemoteVideo` / 取消订阅）时可能崩溃的问题，以及连续取消订阅两次后再订阅、画面约 2 秒后变黑的问题。
+
+<Note>
+API 无变化，1.16.0 的接入代码可直接编译，平台下限不变（iOS 16 / macOS 12.3）。做 iOS 全屏屏幕共享、用 AI 降噪或虚拟背景插件的，那条 `srtc-swift-sdk` 依赖请一起改为 `exact: "1.11.1"`，否则依赖解析失败。
+</Note>
+
 ### [1.16.0] - 2026.12.05
 #### 变更（破坏性）
 + 会议层删除虚拟背景专用接口：`SMeetingEngine` 上的 `installVirtualBackground`、`uninstallVirtualBackground`、`enableVirtualBackground`、`isVirtualBackgroundEnabled`、`setVirtualBackgroundBlur`、`setVirtualBackgroundImage`、`setVirtualBackgroundInferenceInterval`、`setVirtualBackgroundMaskSync`、`virtualBackground` 已删除。虚拟背景改为音视频层的可选插件 `SRTCVisionKit`，挂到已有的 `defaultVideoProcessors` 上使用。
