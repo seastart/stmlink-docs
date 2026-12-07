@@ -3,6 +3,14 @@ title: "Changelog"
 description: "Release history of the SMeeting Swift conferencing SDK: new APIs, fixes, and changes per version, the SRTC version each release pins, the matching srtc-swift-sdk version for the iOS full-screen sharing extension, and breaking changes such as the iOS 16 / macOS 14 minimum. Read before upgrading."
 ---
 
+### [1.16.1] - 2026.12.07
+#### Fixed
++ The bundled SRTC is upgraded to **1.11.1**: fixes a possible crash when several places start and stop playing the same member's remote video at the same time (`startPlayRemoteVideo` / unsubscribe), and video going black about 2 seconds after subscribing when it had just been unsubscribed twice in a row.
+
+<Note>
+No API changes, so 1.16.0 integration code compiles as is, and the platform minimums are unchanged (iOS 16 / macOS 12.3). If you use iOS full-screen sharing, the AI noise suppression plugin, or the virtual background plugin, change that `srtc-swift-sdk` dependency to `exact: "1.11.1"` as well, or dependency resolution fails.
+</Note>
+
 ### [1.16.0] - 2026.12.05
 #### Changed (breaking)
 + The meeting layer removes its dedicated virtual background APIs: `installVirtualBackground`, `uninstallVirtualBackground`, `enableVirtualBackground`, `isVirtualBackgroundEnabled`, `setVirtualBackgroundBlur`, `setVirtualBackgroundImage`, `setVirtualBackgroundInferenceInterval`, `setVirtualBackgroundMaskSync`, and `virtualBackground` on `SMeetingEngine` have been removed. Virtual background is now `SRTCVisionKit`, an optional plugin of the audio and video layer, attached through the existing `defaultVideoProcessors`.
