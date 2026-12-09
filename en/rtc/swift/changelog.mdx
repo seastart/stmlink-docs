@@ -3,6 +3,16 @@ title: "Changelog"
 description: "Release history of the SRTC Swift SDK and its SRTCBroadcastKit companion: new features, behavior changes, fixes, breaking changes, and system requirement bumps for each version. Read before upgrading to see what changed and whether your code needs updates."
 ---
 
+### [1.11.2] - 2026.12.09
+#### Fixed
++ Fixed signaling never reconnecting after the network came back when the network dropped more than 5 minutes after joining: after `channelIsReconnecting(_:)`, neither `channel(_:didReconnect:)` nor a disconnect was ever delivered. The SDK now requests fresh connection credentials from the server before every reconnect attempt, then re-establishes the signaling connection.
++ Reconnects right after the network recovers: the retry interval now grows 1, 2, 4, 8 seconds and is capped at 8 seconds (previously it started at 3 seconds, doubled, and went up to 128 seconds), and the SDK retries immediately when the system network becomes available again.
++ When the network has been down so long that the server has already ended the session, the SDK no longer retries forever. It delivers `channel(_:didDisconnect:error:)` with `reason` set to `error`, so your app can tell the user and leave.
+
+<Note>
+No API changes, so 1.11.1 integration code compiles as is, and the platform minimums are unchanged (iOS 16 / macOS 12.3). `channelIsReconnecting(_:)` is now delivered once per disconnection (previously once per retry). `SRTCBroadcastKit` is **1.0.27** in this release; its code is unchanged and only its version number is bumped along with the SDK.
+</Note>
+
 ### [1.11.1] - 2026.12.07
 #### Fixed
 + Fixed a possible crash (`EXC_BAD_ACCESS`) when multiple Tasks subscribe to and unsubscribe from remote video at the same time. The typical case is a UI transition where one view unsubscribes from a member's video while another subscribes to the same member (for example, switching from the stage area to a video wall).
