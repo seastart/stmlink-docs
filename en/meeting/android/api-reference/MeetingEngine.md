@@ -28,6 +28,22 @@ Parameters: `language` is `RtcLanguage`: `SYSTEM`, `ZH_CN`, or `EN`. See [SRTC e
 
 Returns: None (`Unit`).
 
+### setIgnoreSslVerify(ignore)
+
+```kotlin
+fun setIgnoreSslVerify(ignore: Boolean)
+```
+
+Description: Available since 2.1.1. Sets whether to skip HTTPS certificate verification (neither the certificate chain nor the hostname is checked). Defaults to `false`. Use it for private deployments that use an IP address with a self-signed certificate when the App cannot trust the root certificate through `network_security_config`. It applies to all meeting-layer HTTP requests (APIs, file upload and download, and network checks). Call it before `initSdk()`; a later change takes effect at the next `initSdk()`. The setting lasts for the process lifetime and is not reset by `release()`.
+
+<Warning>
+When enabled, man-in-the-middle attacks cannot be prevented, so login credentials and meeting data may be intercepted, and app security scanners flag it as high risk. If the App can trust the server's root certificate, prefer that approach.
+</Warning>
+
+Parameters: when `ignore` is `true`, certificates are not verified; when `false`, they are verified according to the system and the App's network security configuration.
+
+Returns: None (`Unit`).
+
 ### create(app)
 
 ```kotlin

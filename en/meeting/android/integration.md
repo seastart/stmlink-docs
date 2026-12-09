@@ -64,7 +64,7 @@ The currently released version is:
 
 ```groovy
 dependencies {
-    implementation 'cn.seastart.meeting:meeting:2.1.0'
+    implementation 'cn.seastart.meeting:meeting:2.1.1'
 }
 ```
 
