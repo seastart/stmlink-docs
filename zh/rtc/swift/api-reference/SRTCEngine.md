@@ -51,6 +51,36 @@ srtc.language = "en"
 
 错误码与处理方式见 [错误码](/zh/rtc/swift/error-codes)。
 
+#### `trustDeployCa`
+
+是否额外信任公司私有化部署根证书（seastart development CA）签发的服务端证书，类型 `Bool`，**静态属性**，默认 `true`。自 1.12.0 起提供。
+
+SDK 内置这张根证书的公钥证书，开启时在系统信任的证书之外多信任它，私有化环境以 IP + 该证书部署时无需在设备上安装证书。证书链、有效期与主机名照常校验，不是忽略证书校验；使用公网正规证书的服务器不受影响。作用于入会、媒体服务器连接 / 发布 / 订阅等请求；进程级全局设置，SMeeting 也读它。不想信任时，在 `joinChannel` / `enableIm` 之前设为 `false`：
+
+```swift
+SRTCEngine.trustDeployCa = false
+```
+
+<Note>
+**iOS 宿主 App 还要在 Info.plist 里加 ATS 例外。** App 默认开着 ATS（App Transport Security），系统不认识的证书会在交给 SDK 之前就被拒绝（错误 `-1200`）。为 SDK 会访问的每个私有化服务器地址加一项例外（证书仍由 SDK 校验）：
+
+```xml
+<key>NSAppTransportSecurity</key>
+<dict>
+    <key>NSExceptionDomains</key>
+    <dict>
+        <!-- 每个服务器地址各写一项，IP 或域名都可以 -->
+        <key>192.168.1.100</key>
+        <dict>
+            <key>NSExceptionAllowsInsecureHTTPLoads</key>
+            <true/>
+        </dict>
+    </dict>
+</dict>
+```
+</Note>
+
+
 #### `audioCaptureProcessor`
 
 麦克风采集后的音频处理器（`AudioProcessor?`），可用于变声、降噪等处理。全局只有一个，SDK 自身的本端电平计量串在它之后，两者互不影响。自 1.6.0 起不需要再用它算自己的音量，见 `activeSpeakerOptions`。

@@ -1,9 +1,19 @@
 ---
 title: "更新日志"
-description: "Android SMeeting SDK 从 2.0.27-alpha.7 到 2.1.1 的新增能力、修复、依赖升级与兼容性说明"
+description: "Android SMeeting SDK 从 2.0.27-alpha.7 到 2.1.2 的新增能力、修复、依赖升级与兼容性说明"
 ---
 
 > 本页记录 Android SMeeting SDK 的主要版本变化。依赖版本见[集成](/zh/meeting/android/integration)，运行时可通过 `MeetingEngine.version()` 查询实际版本。
+
+## 2.1.2（2026-12-09）
+
+### 新增
+
++ SDK 内置公司私有化部署根证书，默认信任它签发的服务端证书：私有化环境以 IP + 该证书部署时，App 无需再配置 `network_security_config`。证书链、有效期与主机名照常校验，使用公网正规证书的服务器不受影响。可用 [`MeetingEngine.setTrustDeployCa()`](/zh/meeting/android/api-reference/MeetingEngine#settrustdeployca-trust) 关闭。
+
+### 变更
+
++ `MeetingEngine.setIgnoreSslVerify()` 已废弃，调用不再有任何效果，可直接删除；改为上面的默认信任。
 
 ## 2.1.1（2026-12-09）
 

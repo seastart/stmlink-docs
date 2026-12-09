@@ -28,19 +28,26 @@ fun setLanguage(language: RtcLanguage)
 
 返回值说明：无（`Unit`）。
 
+### setTrustDeployCa(trust)
+
+```kotlin
+fun setTrustDeployCa(trust: Boolean)
+```
+
+方法说明：自 2.1.2 起提供。设置是否额外信任公司私有化部署根证书（seastart development CA）签发的服务端证书，默认 `true`。SDK 内置这张根证书的公钥证书，开启时在系统及 App 网络安全配置信任的证书之外多信任它；证书链、有效期与主机名照常校验，不是忽略证书校验，使用公网正规证书的服务器不受影响。作用于会议层的全部 HTTP 请求（接口、文件上传下载、网络检测）。必须在 `initSdk()` 之前调用，之后修改要到下一次 `initSdk()` 才生效；进程内一直有效，`release()` 不重置。
+
+参数说明：`trust` 为 `true` 时额外信任部署根证书，为 `false` 时只按系统及 App 的网络安全配置校验。
+
+返回值说明：无（`Unit`）。
+
 ### setIgnoreSslVerify(ignore)
 
 ```kotlin
+@Deprecated
 fun setIgnoreSslVerify(ignore: Boolean)
 ```
 
-方法说明：自 2.1.1 起提供。设置是否忽略 HTTPS 证书校验（证书链和主机名都不校验），默认 `false`。用于私有化环境以 IP + 自签证书部署、App 又无法通过 `network_security_config` 信任其根证书的场景。作用于会议层的全部 HTTP 请求（接口、文件上传下载、网络检测）。必须在 `initSdk()` 之前调用，之后修改要到下一次 `initSdk()` 才生效；进程内一直有效，`release()` 不重置。
-
-<Warning>
-开启后无法防范中间人攻击，登录凭据和会议数据可能被截获，且应用安全检测会将其标记为高危。能让 App 信任服务端根证书时，优先采用那种方式。
-</Warning>
-
-参数说明：`ignore` 为 `true` 时不校验证书，为 `false` 时按系统及 App 的网络安全配置校验。
+方法说明：2.1.1 提供，**2.1.2 起已废弃，调用不再有任何效果**。私有化部署证书改由 SDK 默认信任，见 [`setTrustDeployCa()`](#settrustdeployca-trust)。
 
 返回值说明：无（`Unit`）。
 

@@ -3,6 +3,14 @@ title: "更新日志"
 description: "HarmonyOS SMeeting 会议 SDK 版本更新记录"
 ---
 
+### [1.12.1] - 2026.12.09
+
+制品：`https://repo.open.seastart.cn/repository/vcs-releases/smeeting-harmony-1.12.1.har`（SHA-256 `a78a379dd7e979b6be7858d6e697f4afe3b1c5649464559d7febd519c68ce1b7`），依赖 SRTC 1.5.1。1.11.1 的接入代码可直接编译；替换 `smeeting` 与 `srtc` 两个 HAR，并同步模块级与工程级 `oh-package.json5` 里的文件名。
+
+#### 新增
++ SDK 内置公司私有化部署根证书，默认信任它签发的服务端证书：私有化环境以 IP + 该证书部署时，会议接口（登录、入会、文件下载等）与音视频请求无需在设备上安装证书。证书链与主机名照常校验。可用 [`SMeetingEngine.setTrustDeployCa(false)`](/zh/meeting/harmony/api-reference/SMeetingEngine#证书信任) 关闭。
++ 依赖的 SRTC 升级到 **1.5.1**。
+
 ### [1.11.1] - 2026.12.09
 
 制品：`https://repo.open.seastart.cn/repository/vcs-releases/smeeting-harmony-1.11.1.har`（SHA-256 `1ef5fe54dd4e609ee7d13df6b673b4a7034dbe3520a68c532f087a81f494f6eb`），依赖 SRTC 1.4.2。接口无变化，1.11.0 的接入代码可直接编译；替换 `smeeting` 与 `srtc` 两个 HAR，并同步模块级与工程级 `oh-package.json5` 里的文件名。

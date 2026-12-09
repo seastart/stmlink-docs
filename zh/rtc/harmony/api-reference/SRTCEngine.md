@@ -65,6 +65,23 @@ static get language(): string
 
 当前生效的 SDK 语言。优先级：`setLanguage()` 设置的值 > 系统语言 > `'zh'`。
 
+### `SRTC.setTrustDeployCa(trust)`
+
+> 1.5.1 起
+
+```typescript
+static setTrustDeployCa(trust: boolean): void
+static get trustDeployCa(): boolean
+```
+
+| 参数 | 类型 | 必填 | 说明 |
+| --- | --- | --- | --- |
+| `trust` | `boolean` | 是 | 是否额外信任公司私有化部署根证书（seastart development CA）签发的服务端证书，默认 `true` |
+
+SDK 内置这张根证书的公钥证书，开启时在系统预置证书之外多信任它，私有化环境以 IP + 该证书部署时无需在设备上安装证书。证书链与主机名照常校验，不是忽略证书校验；使用公网正规证书的服务器不受影响。作用于入会、媒体服务器连接 / 发布 / 订阅等请求，SMeeting 鸿蒙版的会议接口也读这一个值。
+
+进程级全局设置。不想信任时请在入会之前设为 `false`：系统会复用已建立的 HTTPS 连接，中途修改对已有连接不一定立即生效。
+
 ---
 
 ## `SRTCEngine`

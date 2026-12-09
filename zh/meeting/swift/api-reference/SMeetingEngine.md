@@ -51,6 +51,36 @@ meeting.language = "en"
 
 错误码与处理方式见 [错误处理](/zh/meeting/swift/error-codes)。
 
+#### `trustDeployCa`
+
+是否额外信任公司私有化部署根证书（seastart development CA）签发的服务端证书，类型 `Bool`，**静态属性**，默认 `true`。自 1.17.0 起提供。
+
+SDK 内置这张根证书的公钥证书，开启时在系统信任的证书之外多信任它，私有化环境以 IP + 该证书部署时无需在设备上安装证书。证书链、有效期与主机名照常校验，不是忽略证书校验；使用公网正规证书的服务器不受影响。与 SRTC 层的 `SRTCEngine.trustDeployCa` 是同一个进程级开关，作用于会议接口（登录、入会、文件上传下载等）与音视频请求。不想信任时，在 `login` 之前设为 `false`：
+
+```swift
+SMeetingEngine.trustDeployCa = false
+```
+
+<Note>
+**iOS 宿主 App 还要在 Info.plist 里加 ATS 例外。** App 默认开着 ATS（App Transport Security），系统不认识的证书会在交给 SDK 之前就被拒绝（错误 `-1200`）。为 SDK 会访问的每个私有化服务器地址加一项例外（证书仍由 SDK 校验）：
+
+```xml
+<key>NSAppTransportSecurity</key>
+<dict>
+    <key>NSExceptionDomains</key>
+    <dict>
+        <!-- 每个服务器地址各写一项，IP 或域名都可以 -->
+        <key>192.168.1.100</key>
+        <dict>
+            <key>NSExceptionAllowsInsecureHTTPLoads</key>
+            <true/>
+        </dict>
+    </dict>
+</dict>
+```
+</Note>
+
+
 #### `delegates`
 
 事件委托集合，类型 `MulticastDelegate<SMeetingDelegate>`。弱引用多播，支持多个观察者。

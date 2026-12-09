@@ -64,6 +64,23 @@ SMeetingEngine.setLanguage('en');   // 建议在 login 之前设置
 
 ---
 
+### 证书信任
+
+```typescript
+static setTrustDeployCa(trust: boolean): void
+static get trustDeployCa(): boolean
+```
+
+1.12.1 起提供。是否额外信任公司私有化部署根证书（seastart development CA）签发的服务端证书，默认 `true`。
+
+SDK 内置这张根证书的公钥证书，开启时在系统预置证书之外多信任它，私有化环境以 IP + 该证书部署时无需在设备上安装证书。证书链与主机名照常校验，不是忽略证书校验；使用公网正规证书的服务器不受影响。它直接透传给 SRTC 的 `SRTC.setTrustDeployCa`，**会议层与 RTC 层共用这一个进程级设置**。不想信任时请在 `login` 之前设为 `false`：
+
+```typescript
+SMeetingEngine.setTrustDeployCa(false);
+```
+
+---
+
 ### 登录
 
 ```typescript

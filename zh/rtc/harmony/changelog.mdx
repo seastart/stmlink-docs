@@ -3,6 +3,13 @@ title: "更新日志"
 description: "HarmonyOS SRTC 音视频 SDK 版本更新记录"
 ---
 
+### [1.5.1] - 2026.12.09
+
+制品：`https://repo.open.seastart.cn/repository/vcs-releases/srtc-harmony-1.5.1.har`（212KB，SHA-256 `3239225a50a9ca456fbdc29f846f6d7dfff74a8ad19751dd4d5fdcb2a942994e`）。1.4.2 的接入代码可直接编译，最低系统版本不变（HarmonyOS 5.0.3 / API 15）；替换 HAR 并同步 `oh-package.json5` 里的文件名即可。
+
+#### 新增
++ SDK 内置公司私有化部署根证书，默认信任它签发的服务端证书：私有化环境以 IP + 该证书部署时，入会与媒体服务器连接 / 发布 / 订阅等请求无需在设备上安装证书。证书链与主机名照常校验，使用公网正规证书的服务器不受影响。可用 [`SRTC.setTrustDeployCa(false)`](/zh/rtc/harmony/api-reference/SRTCEngine#srtc-settrustdeployca-trust) 关闭。
+
 ### [1.4.2] - 2026.12.09
 
 制品：`https://repo.open.seastart.cn/repository/vcs-releases/srtc-harmony-1.4.2.har`（208KB，SHA-256 `a0cc84502e77fdc72ae93dd1bd36452ba5dcf39fc25d6640fac4d6112211cf10`）。接口无变化，1.4.1 的接入代码可直接编译，最低系统版本不变（HarmonyOS 5.0.3 / API 15）；替换 HAR 并同步 `oh-package.json5` 里的文件名即可。

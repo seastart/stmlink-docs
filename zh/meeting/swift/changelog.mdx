@@ -3,6 +3,15 @@ title: "更新日志"
 description: "Swift SMeeting 会议 SDK 版本更新记录"
 ---
 
+### [1.17.0] - 2026.12.09
+#### 新增
++ SDK 内置公司私有化部署根证书，默认信任它签发的服务端证书：会议接口（登录、入会、文件上传下载等）与音视频请求在私有化环境以 IP + 该证书部署时，无需在设备上安装证书。证书链、有效期与主机名照常校验。iOS 宿主 App 需在 Info.plist 里为服务器地址加 ATS 例外；可用 `SMeetingEngine.trustDeployCa = false` 关闭，详见 [SMeetingEngine](/zh/meeting/swift/api-reference/SMeetingEngine#trustdeployca)。
++ 依赖的 SRTC 升级到 **1.12.0**。
+
+<Note>
+平台下限不变（iOS 16 / macOS 12.3）。做 iOS 全屏屏幕共享、用 AI 降噪或虚拟背景插件的，那条 `srtc-swift-sdk` 依赖请一起改为 `exact: "1.12.0"`，否则依赖解析失败。
+</Note>
+
 ### [1.16.2] - 2026.12.09
 #### 修复
 + 依赖的 SRTC 升级到 **1.11.2**：修复入会超过 5 分钟后断网，网络恢复后一直停在「重连中」（`meetingIsReconnecting` 之后既不回调 `meetingDidReconnect` 也不回调断开）的问题；网络恢复后立即重连（重连间隔封顶 8 秒，原为最长 128 秒）。断线过久、服务端已结束本次会话时回调 `meeting(_:didDisconnect:)`（`reason` 为 `error`），不再无限重试。
