@@ -28,6 +28,22 @@ fun setLanguage(language: RtcLanguage)
 
 返回值说明：无（`Unit`）。
 
+### setIgnoreSslVerify(ignore)
+
+```kotlin
+fun setIgnoreSslVerify(ignore: Boolean)
+```
+
+方法说明：自 2.1.1 起提供。设置是否忽略 HTTPS 证书校验（证书链和主机名都不校验），默认 `false`。用于私有化环境以 IP + 自签证书部署、App 又无法通过 `network_security_config` 信任其根证书的场景。作用于会议层的全部 HTTP 请求（接口、文件上传下载、网络检测）。必须在 `initSdk()` 之前调用，之后修改要到下一次 `initSdk()` 才生效；进程内一直有效，`release()` 不重置。
+
+<Warning>
+开启后无法防范中间人攻击，登录凭据和会议数据可能被截获，且应用安全检测会将其标记为高危。能让 App 信任服务端根证书时，优先采用那种方式。
+</Warning>
+
+参数说明：`ignore` 为 `true` 时不校验证书，为 `false` 时按系统及 App 的网络安全配置校验。
+
+返回值说明：无（`Unit`）。
+
 ### create(app)
 
 ```kotlin
