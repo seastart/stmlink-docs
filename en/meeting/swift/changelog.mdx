@@ -3,6 +3,15 @@ title: "Changelog"
 description: "Release history of the SMeeting Swift conferencing SDK: new APIs, fixes, and changes per version, the SRTC version each release pins, the matching srtc-swift-sdk version for the iOS full-screen sharing extension, and breaking changes such as the iOS 16 / macOS 14 minimum. Read before upgrading."
 ---
 
+### [1.17.0] - 2026.12.09
+#### Added
++ The SDK now ships with the company's private-deployment root certificate and trusts server certificates it issues by default: meeting requests (login, entering a meeting, file upload and download, and so on) and audio/video requests no longer need a certificate installed on the device when a private deployment is served on an IP address with such a certificate. The certificate chain, validity period, and host name are still verified. The iOS host app must add an ATS exception for the server addresses in Info.plist; turn it off with `SMeetingEngine.trustDeployCa = false`. See [SMeetingEngine](/en/meeting/swift/api-reference/SMeetingEngine#trustdeployca).
++ The bundled SRTC is upgraded to **1.12.0**.
+
+<Note>
+The platform minimums are unchanged (iOS 16 / macOS 12.3). If you use iOS full-screen sharing, the AI noise suppression plugin, or the virtual background plugin, change that `srtc-swift-sdk` dependency to `exact: "1.12.0"` as well, or dependency resolution fails.
+</Note>
+
 ### [1.16.2] - 2026.12.09
 #### Fixed
 + The bundled SRTC is upgraded to **1.11.2**: fixes the meeting staying in "reconnecting" forever after the network came back when it dropped more than 5 minutes after joining (after `meetingIsReconnecting`, neither `meetingDidReconnect` nor a disconnect was delivered), and reconnects right after the network recovers (retry interval capped at 8 seconds, previously up to 128 seconds). When the network has been down so long that the server has already ended the session, `meeting(_:didDisconnect:)` is delivered with `reason` set to `error` instead of retrying forever.

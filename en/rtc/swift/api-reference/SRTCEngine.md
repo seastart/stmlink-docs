@@ -51,6 +51,36 @@ The language actually in effect, of type `String`, read-only: `language` if it's
 
 For error codes and how to handle them, see [Error codes](/en/rtc/swift/error-codes).
 
+#### `trustDeployCa`
+
+Whether to additionally trust server certificates issued by the company's private-deployment root certificate (seastart development CA). Type `Bool`, **static property**, default `true`. Available since 1.12.0.
+
+The SDK ships with this root certificate's public certificate. When enabled, it is trusted in addition to the certificates the system trusts, so private deployments served on an IP address with such a certificate don't need a certificate installed on the device. The certificate chain, validity period, and host name are still verified, so this does not skip certificate verification, and servers with publicly trusted certificates are unaffected. It applies to joining and to connecting / publishing / subscribing on the media server; it is a process-wide setting that SMeeting also reads. To stop trusting it, set it to `false` before `joinChannel` / `enableIm`:
+
+```swift
+SRTCEngine.trustDeployCa = false
+```
+
+<Note>
+**The iOS host app must also add an ATS exception in Info.plist.** ATS (App Transport Security) is on by default, and the system rejects certificates it does not recognize before the SDK ever sees them (error `-1200`). Add an exception for every private-deployment server address the SDK talks to (the SDK still verifies the certificate):
+
+```xml
+<key>NSAppTransportSecurity</key>
+<dict>
+    <key>NSExceptionDomains</key>
+    <dict>
+        <!-- One entry per server address; an IP address or a domain both work -->
+        <key>192.168.1.100</key>
+        <dict>
+            <key>NSExceptionAllowsInsecureHTTPLoads</key>
+            <true/>
+        </dict>
+    </dict>
+</dict>
+```
+</Note>
+
+
 #### `audioCaptureProcessor`
 
 Audio processor applied after microphone capture (`AudioProcessor?`), usable for voice changing, noise suppression, and similar processing. There is one globally; the SDK's own local level metering runs after it, and the two don't interfere. Since 1.6.0 you no longer need it to compute your own volume—see `activeSpeakerOptions`.

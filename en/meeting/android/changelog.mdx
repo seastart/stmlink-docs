@@ -1,9 +1,19 @@
 ---
 title: "Changelog"
-description: "New features, fixes, dependency upgrades, and compatibility notes for the Android SMeeting SDK from 2.0.27-alpha.7 to 2.1.1, including breaking API changes. Read this before upgrading the SDK."
+description: "New features, fixes, dependency upgrades, and compatibility notes for the Android SMeeting SDK from 2.0.27-alpha.7 to 2.1.2, including breaking API changes. Read this before upgrading the SDK."
 ---
 
 > This page records the main version changes of the Android SMeeting SDK. For dependency versions, see [Integration](/en/meeting/android/integration); at runtime, you can query the actual version with `MeetingEngine.version()`.
+
+## 2.1.2 (2026-12-09)
+
+### Added
+
++ The SDK now ships with the company's private-deployment root certificate and trusts server certificates it issues by default: private deployments that use an IP address with such a certificate no longer need `network_security_config` in the App. The certificate chain, validity period, and hostname are still verified, and servers with publicly trusted certificates are unaffected. Turn it off with [`MeetingEngine.setTrustDeployCa()`](/en/meeting/android/api-reference/MeetingEngine#settrustdeployca-trust).
+
+### Changed
+
++ `MeetingEngine.setIgnoreSslVerify()` is deprecated and no longer has any effect; you can remove the call. The default trust above replaces it.
 
 ## 2.1.1 (2026-12-09)
 

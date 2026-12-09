@@ -3,6 +3,15 @@ title: "Changelog"
 description: "Release history of the SRTC Swift SDK and its SRTCBroadcastKit companion: new features, behavior changes, fixes, breaking changes, and system requirement bumps for each version. Read before upgrading to see what changed and whether your code needs updates."
 ---
 
+### [1.12.0] - 2026.12.09
+#### Added
++ The SDK now ships with the company's private-deployment root certificate and trusts server certificates it issues by default, so private deployments served on an IP address with such a certificate don't need a certificate installed on the device. The certificate chain, validity period, and host name are still verified, and servers with publicly trusted certificates are unaffected. The iOS host app must add an ATS exception for the server addresses in Info.plist; turn it off with `SRTCEngine.trustDeployCa = false`. See [SRTCEngine](/en/rtc/swift/api-reference/SRTCEngine#trustdeployca).
++ Added `SRTCEngine.handleServerTrust(_:completionHandler:)` so your own `URLSession` can reuse the same trust rules.
+
+<Note>
+The platform minimums are unchanged (iOS 16 / macOS 12.3). `SRTCBroadcastKit` is **1.0.28** in this release; its code is unchanged and only its version number is bumped along with the SDK.
+</Note>
+
 ### [1.11.2] - 2026.12.09
 #### Fixed
 + Fixed signaling never reconnecting after the network came back when the network dropped more than 5 minutes after joining: after `channelIsReconnecting(_:)`, neither `channel(_:didReconnect:)` nor a disconnect was ever delivered. The SDK now requests fresh connection credentials from the server before every reconnect attempt, then re-establishes the signaling connection.
