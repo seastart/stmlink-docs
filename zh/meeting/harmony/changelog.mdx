@@ -3,6 +3,13 @@ title: "更新日志"
 description: "HarmonyOS SMeeting 会议 SDK 版本更新记录"
 ---
 
+### [1.11.1] - 2026.12.09
+
+制品：`https://repo.open.seastart.cn/repository/vcs-releases/smeeting-harmony-1.11.1.har`（SHA-256 `1ef5fe54dd4e609ee7d13df6b673b4a7034dbe3520a68c532f087a81f494f6eb`），依赖 SRTC 1.4.2。接口无变化，1.11.0 的接入代码可直接编译；替换 `smeeting` 与 `srtc` 两个 HAR，并同步模块级与工程级 `oh-package.json5` 里的文件名。
+
+#### 修复
++ 依赖的 SRTC 升级到 **1.4.2**：修复入会超过 5 分钟后断网，网络恢复后一直停在「重连中」的问题；重连间隔封顶 8 秒；断线过久、服务端已结束本次会话时按 `error` 断开，不再无限重试。
+
 ### [1.11.0] - 2026.12.03
 
 制品：`https://repo.open.seastart.cn/repository/vcs-releases/smeeting-harmony-1.11.0.har`（SHA-256 `33b1bac86a6b6e74d85eff12015fd88565de5520dd795609a05393d3d747e73c`），依赖 SRTC 1.4.1（与 1.10.1 相同）。接口只新增不删改，1.10.1 的接入代码可直接编译；只需替换 `smeeting` 的 HAR 并同步模块级 `oh-package.json5` 里的文件名。

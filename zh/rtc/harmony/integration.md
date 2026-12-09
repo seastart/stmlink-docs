@@ -25,22 +25,22 @@ SDK 的视频预设统一使用 H264，底层的 H264 / H265 编解码只走设�
 SDK 以预编译 HAR 分发，从制品仓下载：
 
 ```bash
-curl -O https://repo.open.seastart.cn/repository/vcs-releases/srtc-harmony-1.4.1.har
+curl -O https://repo.open.seastart.cn/repository/vcs-releases/srtc-harmony-1.4.2.har
 ```
 
-下载后可以核对 SHA-256，应为 `4d9c717747951ae540d8b4fad5909c5f6116d5c4794b2f83ef5fb71c6703920a`：
+下载后可以核对 SHA-256，应为 `a0cc84502e77fdc72ae93dd1bd36452ba5dcf39fc25d6640fac4d6112211cf10`：
 
 ```bash
-shasum -a 256 srtc-harmony-1.4.1.har
+shasum -a 256 srtc-harmony-1.4.2.har
 ```
 
-把下载到的文件放进模块的 `libs/` 目录，并重命名为 `srtc-1.4.1.har`：
+把下载到的文件放进模块的 `libs/` 目录，并重命名为 `srtc-1.4.2.har`：
 
 ```
 your-project/
 └── entry/
     ├── libs/
-    │   └── srtc-1.4.1.har
+    │   └── srtc-1.4.2.har
     ├── oh-package.json5
     └── src/main/module.json5
 ```
@@ -58,7 +58,7 @@ HarmonyOS 的 ohpm 没有按 Git tag 解析版本的机制，SDK 通过 `file:` 
 ```json5
 {
   "dependencies": {
-    "srtc": "file:./libs/srtc-1.4.1.har"
+    "srtc": "file:./libs/srtc-1.4.2.har"
   }
 }
 ```
