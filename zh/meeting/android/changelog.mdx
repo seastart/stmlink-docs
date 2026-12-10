@@ -1,9 +1,15 @@
 ---
 title: "更新日志"
-description: "Android SMeeting SDK 从 2.0.27-alpha.7 到 2.1.2 的新增能力、修复、依赖升级与兼容性说明"
+description: "Android SMeeting SDK 从 2.0.27-alpha.7 到 2.1.3 的新增能力、修复、依赖升级与兼容性说明"
 ---
 
 > 本页记录 Android SMeeting SDK 的主要版本变化。依赖版本见[集成](/zh/meeting/android/integration)，运行时可通过 `MeetingEngine.version()` 查询实际版本。
+
+## 2.1.3（2026-12-10）
+
+### 修复
+
++ 修复 2.1.2 在 App 的 `network_security_config` 含 `domain-config` 时，会议层所有 HTTPS 请求失败（登录报网络异常）的问题。使用 2.1.2 的 App 请升级。
 
 ## 2.1.2（2026-12-09）
 

@@ -64,7 +64,7 @@ dependencies {
 
 ```groovy
 dependencies {
-    implementation 'cn.seastart.meeting:meeting:2.1.2'
+    implementation 'cn.seastart.meeting:meeting:2.1.3'
 }
 ```
 
