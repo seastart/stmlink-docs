@@ -402,6 +402,19 @@ getConnectionQuality(): QualityEvaluation | undefined
 主动查询当前连接质量。做 UI 指示器更建议监听 `onConnectionQualityChange`，
 它已经做过等级判定与抖动抑制。
 
+```typescript
+getLocalQuality(): LocalQualitySnapshot | undefined
+```
+
+> 1.6.0 起
+
+读最近一次**本端网络质量**采样，返回 [`LocalQualitySnapshot`](/zh/rtc/harmony/types#localqualitysnapshot)。SDK 在本端按 WebRTC 统计约每 2 秒采一轮，每轮同时回调 `onLocalQualityUpdate`；进入网络状态界面时先读一次，避免要等下一轮才有显示。入会后第一轮采样（约 2 秒）完成前、或离会后返回 `undefined`。
+
+| | 来源 | 覆盖范围 |
+| --- | --- | --- |
+| `getConnectionQuality()` / `onConnectionQualityChange` | SFU 通过控制面下发 | **只有 SeaStart 引擎** |
+| `getLocalQuality()` / `onLocalQualityUpdate` | 本端 WebRTC 统计 | **两条引擎都有**，网宿 CDN 频道做信号塔只能用它 |
+
 ### 本端采集电平
 
 > 1.2.0 起
@@ -410,7 +423,7 @@ getConnectionQuality(): QualityEvaluation | undefined
 getLocalAudioLevel(track: LocalAudioTrack): Promise<number | undefined>
 ```
 
-读一条**已发布**本地音频轨道当前的采集电平（0~1，线性值），用来画「我」的音柱。`onActiveSpeakersChange` 只含远端，自己的音量要用它读。
+读一条**已发布**本地音频轨道当前的采集电平（0~1，线性值），用来画「我」的音柱。1.6.0 起 `onActiveSpeakersChange` 的快照已含本端条目（`isLocal: true`，与远端同口径），一般不必再轮询本方法；需要连续的原始电平（如音量条动画）时再用它。
 
 + 读的是送进编码器之前的电平：`mute()` 后归零，与对端听到的一致。
 + 未发布的轨道没有发送统计，返回 `undefined`。

@@ -55,7 +55,7 @@ getLocalAudioLevel(): Promise<number | undefined>
 高频操作用 `setMicMuted`，不要每次都 `closeMic` + `requestOpenMic`。
 
 `getLocalAudioLevel()`（1.4.0 起）读一次本端麦克风的采集电平（0~1，线性），用来画「我」的音量条 ——
-SFU 的 `onActiveSpeakers` 只含远端。未开麦 / 不在会中时返回 `undefined`；`setMicMuted(true)` 后归零。
+1.13.0 起 `onActiveSpeakersChange` 的快照已含本端条目（`isLocal: true`，与远端同为 1/8 档口径），只做「谁在说话」不必再轮询它；1.12.x 及以前只含远端。未开麦 / 不在会中时返回 `undefined`；`setMicMuted(true)` 后归零。
 每次调用是一次统计采集，**轮询别超过 10Hz**，平滑与分档由业务层做。
 </Note>
 

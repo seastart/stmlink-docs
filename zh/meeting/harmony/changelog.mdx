@@ -3,6 +3,23 @@ title: "更新日志"
 description: "HarmonyOS SMeeting 会议 SDK 版本更新记录"
 ---
 
+### [1.13.0] - 2026.12.11
+
+制品：`https://repo.open.seastart.cn/repository/vcs-releases/smeeting-harmony-1.13.0.har`（SHA-256 `4ee38941c558c34035a00c48d9c8a644ecb4e6f0607b5303e54295670fec13e7`），依赖 SRTC 1.6.0。接口只新增不删改，1.12.1 的接入代码可直接编译；替换 `smeeting` 与 `srtc` 两个 HAR，并同步模块级与工程级 `oh-package.json5` 里的文件名。
+
+#### 新增
++ **业务自定义广播透传**：SDK 不认识的频道广播 action 不再丢弃，原样经 `onCustomMessage` 交给业务层，[`RoomCustomMsgEventData`](/zh/meeting/harmony/events#消息) 新增 `action: string`（广播名），`msg` 为原始 content（JSON 字符串），与 Swift / Windows 端一致。
++ **成员涂鸦禁用**：主持人调用 [`adminUpdateUserDrawDisabled(targetId, drawDisable)`](/zh/meeting/harmony/api-reference/admin-actions#成员管理) 禁止 / 允许某成员在白板上涂鸦，全房间收到 `onUserDrawDisabledChange`（`uid`、`drawDisabled`、`opUid?`）；[`MeetingUserInfo`](/zh/meeting/harmony/types#meetinguserinfo) 新增 `drawDisabled`，事件派发前已更新。
++ **本端网络质量**：转发 SRTC 1.6.0 的本端网络质量采样，`SMeetingDelegate.onLocalQualityUpdate` 约每 2 秒回调一次 `LocalQualitySnapshot`，[`SMeetingEngine.getLocalQuality()`](/zh/meeting/harmony/api-reference/SMeetingEngine#统计) 读最近一次采样。SeaStart 与网宿（CDN）会议都有，CDN 会议做信号塔只能用它。
++ 依赖的 SRTC 升级到 **1.6.0**：`onActiveSpeakersChange` 的快照含本端条目（`isLocal: true`），网宿远端的 `level` 改为与 SFU 同口径的 1/8 档；修复退订防抖期内重订远端音频后声音被退掉。
+
+<Warning>
+按此前网宿峰值定过「正在说话」阈值的业务需要重新调整；把说话人快照里每一条都当远端处理的代码请用 `isLocal` 区分自己。
+</Warning>
+
+#### 修复
++ 修复 `SMeetingRemoteVideoView` 在订阅完成晚于首次渲染时远端画面一直黑屏的问题。
+
 ### [1.12.1] - 2026.12.09
 
 制品：`https://repo.open.seastart.cn/repository/vcs-releases/smeeting-harmony-1.12.1.har`（SHA-256 `a78a379dd7e979b6be7858d6e697f4afe3b1c5649464559d7febd519c68ce1b7`），依赖 SRTC 1.5.1。1.11.1 的接入代码可直接编译；替换 `smeeting` 与 `srtc` 两个 HAR，并同步模块级与工程级 `oh-package.json5` 里的文件名。

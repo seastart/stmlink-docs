@@ -112,13 +112,20 @@ UI 上的「网络异常」提示应当同时接这两条线：只接信令那�
 | --- | --- | --- |
 | `onQualityReport` | `report: QualityReport` | 周期性上报的原始质量采样 |
 | `onConnectionQualityChange` | `change: ConnectionQualityChange` | 连接质量**等级**发生变化 |
-| `onActiveSpeakersChange` | `snapshot: ActiveSpeakersSnapshot` | 活跃说话人集合变化（只含远端；1.2.0 起网宿引擎也触发） |
+| `onActiveSpeakersChange` | `snapshot: ActiveSpeakersSnapshot` | 活跃说话人集合变化（1.2.0 起网宿引擎也触发；1.6.0 起含本端条目，见下文） |
+| `onLocalQualityUpdate` | `snapshot: LocalQualitySnapshot` | 本端网络质量采样，约每 2 秒一次，两条引擎都触发（1.6.0 起） |
 | `onLayerSwitched` | `info: LayerSwitchedInfo` | Simulcast 大小流发生切换 |
 
 <Note>
 做 UI 指示器请用 `onConnectionQualityChange`（已经做过等级判定与抖动抑制），
 `onQualityReport` 是原始采样，适合上报到自己的监控系统。
 细节见[通话质量](/zh/rtc/harmony/advanced/call-quality)。
+
+`onQualityReport` / `onConnectionQualityChange` 由 SFU 下发，**只有 SeaStart 引擎**触发；网宿 CDN 频道要做信号塔、网络详情面板，用 `onLocalQualityUpdate`（本端按 WebRTC 统计计算，上下行分档、`overall` 取较差一档），进界面时可先读 `channel.getLocalQuality()`。
+</Note>
+
+<Note>
+**`onActiveSpeakersChange` 1.6.0 起含本端。** 本频道在发布麦克风、未静音且确实在说话时，快照里会有自己的一条（`ActiveSpeakerInfo.isLocal` 为 `true`，`trackId` 是本端麦克风轨），SFU 回传的自己那一路已被滤掉。所有条目的 `level` 都是 SFU 的 RMS 1/8 档口径（0.125、0.25 …），网宿远端与本端由 SDK 近似换算到同一口径，业务侧一个阈值即可。1.5.x 及以前网宿远端的 `level` 是统计峰值（约大两三倍），升级时需调整阈值；按 uid 去成员列表查人的代码请先用 `isLocal` 区分。
 </Note>
 
 ---

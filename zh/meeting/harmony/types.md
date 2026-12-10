@@ -241,6 +241,7 @@ MCU 合流布局，共 20 种：
 | `cameraState` | `CameraState` | 摄像头状态 |
 | `shareState` | `number` | 共享状态 |
 | `chatDisabled` | `boolean` | 是否被禁言 |
+| `drawDisabled` | `boolean` | 是否被主持人禁止涂鸦（1.13.0 起）；管理员不受它约束，能否涂鸦由业务叠加角色判断 |
 | `isKickout` | `boolean` | 是否已被移出 |
 | `deviceType` / `deviceId` / `version` | `string` | 端信息 |
 | `joinAt` | `number` | 入会时间 |
@@ -280,6 +281,17 @@ MCU 合流布局，共 20 种：
 | `ParticipantInfo` | `id`、`userId`、`nickname`、`enterAt`、`exitAt` |
 | `OnlineMemberInfo` | `userId`、`nickname`、`deviceType`、`joinAt` |
 | `NoEnterUserInfo` | `id`、`nickname`、`mobile`、`avatar`、`role`、`relUid` |
+
+---
+
+### 事件数据（1.13.0 新增 / 变更）
+
+完整事件与字段见[事件参考](/zh/meeting/harmony/events)，这里只列 1.13.0 新增或改动的两个。
+
+| 接口 | 字段 | 说明 |
+| --- | --- | --- |
+| `UserDrawDisabledChangeEventData` | `uid: string`、`drawDisabled: boolean`、`opUid?: string` | `onUserDrawDisabledChange` 的数据；`opUid` 是操作者 |
+| `RoomCustomMsgEventData` | `action: string`（1.13.0 起）、`msg: string`、`uid?: string`、`isPrivate: boolean` | `onCustomMessage` 的数据；`action` 为原始广播名，SDK 不认识的广播 `msg` 为原始 content（JSON 字符串） |
 
 ---
 

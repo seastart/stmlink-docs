@@ -324,7 +324,7 @@
 - [枚举类型](https://docs.stmlink.com/zh/meeting/android/enums.md): Android SMeeting 的会议、成员、设备、消息、共享、录制、点名与外部设备枚举
 - [媒体质量](https://docs.stmlink.com/zh/meeting/android/media-quality.md): 通过 SMeeting Android 的本地质量快照、按需详细统计和 FY 服务端报告观察当前会议的音视频质量
 - [错误码](https://docs.stmlink.com/zh/meeting/android/error-codes.md): SMeeting Android SDK 的错误来源、202xxx 常量与应用处理原则
-- [更新日志](https://docs.stmlink.com/zh/meeting/android/changelog.md): Android SMeeting SDK 从 2.0.27-alpha.7 到 2.1.2 的新增能力、修复、依赖升级与兼容性说明
+- [更新日志](https://docs.stmlink.com/zh/meeting/android/changelog.md): Android SMeeting SDK 从 2.0.27-alpha.7 到 2.1.3 的新增能力、修复、依赖升级与兼容性说明
 
 ## SMeeting 会议 SDK · Android SDK · 进阶实践
 
@@ -451,7 +451,7 @@
 - [集成方式](https://docs.stmlink.com/zh/meeting/harmony/integration.md): SMeeting HarmonyOS SDK 的环境要求、HAR 集成方式与权限配置
 - [快速开始](https://docs.stmlink.com/zh/meeting/harmony/quickstart.md): 在 HarmonyOS 应用中用 SMeeting 完成登录、创建会议、入会、开麦开摄像头的最小流程
 - [核心概念](https://docs.stmlink.com/zh/meeting/harmony/key-concepts.md): 理解 SMeeting HarmonyOS SDK 的对象模型、与 SRTC 的分层关系、角色与会控体系
-- [事件参考](https://docs.stmlink.com/zh/meeting/harmony/events.md): SMeeting HarmonyOS SDK 的全部 52 个事件回调与各自的数据结构字段
+- [事件参考](https://docs.stmlink.com/zh/meeting/harmony/events.md): SMeeting HarmonyOS SDK 的全部 61 个事件回调与各自的数据结构字段
 - [类型定义](https://docs.stmlink.com/zh/meeting/harmony/types.md): SMeeting HarmonyOS SDK 的枚举、数据模型与请求参数完整清单
 - [错误码](https://docs.stmlink.com/zh/meeting/harmony/error-codes.md): SMeeting HarmonyOS SDK 的错误类型 SMeetingError、数字错误码表与处理建议
 - [更新日志](https://docs.stmlink.com/zh/meeting/harmony/changelog.md): HarmonyOS SMeeting 会议 SDK 版本更新记录
@@ -836,7 +836,7 @@
 - [Enums](https://docs.stmlink.com/en/meeting/android/enums.md): Meeting, member, device, message, sharing, recording, roll call, and external device enums of Android SMeeting, with values and meanings, plus where to find the SRTC enums Meeting uses directly. Read this when mapping enum values in events and models.
 - [Media quality](https://docs.stmlink.com/en/meeting/android/media-quality.md): Monitor current-meeting audio and video quality through SMeeting Android local quality snapshots, on-demand detailed statistics, and FY server reports.
 - [Error codes](https://docs.stmlink.com/en/meeting/android/error-codes.md): Where SMeeting Android SDK errors come from (Meeting SDK, SRTC SDK, librtc, server, HTTP), the full list of 202xxx MeetingErrorCode constants, passed-through RTC camera errors, and how your app should handle them. Read this when handling onFailure / onError.
-- [Changelog](https://docs.stmlink.com/en/meeting/android/changelog.md): New features, fixes, dependency upgrades, and compatibility notes for the Android SMeeting SDK from 2.0.27-alpha.7 to 2.1.2, including breaking API changes. Read this before upgrading the SDK.
+- [Changelog](https://docs.stmlink.com/en/meeting/android/changelog.md): New features, fixes, dependency upgrades, and compatibility notes for the Android SMeeting SDK from 2.0.27-alpha.7 to 2.1.3, including breaking API changes. Read this before upgrading the SDK.
 
 ## [EN] SMeeting Conferencing SDK · Android SDK · Advanced
 

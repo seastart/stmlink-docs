@@ -1,6 +1,6 @@
 ---
 title: "事件参考"
-description: "SMeeting HarmonyOS SDK 的全部 52 个事件回调与各自的数据结构字段"
+description: "SMeeting HarmonyOS SDK 的全部 61 个事件回调与各自的数据结构字段"
 ---
 
 会议 SDK 的事件全部走一个接口 `SMeetingDelegate`，注册在引擎上：
@@ -74,6 +74,7 @@ aboutToDisappear(): void {
 | `onUserNameChange` | `uid`, `nickname`, `byAdmin`, `opUid?` | 成员改名 |
 | `onUserRoleChange` | `uid`, `role: Role`, `opUid?` | 角色变化（主持人 / 联席 / 普通） |
 | `onUserChatDisabledChange` | `uid`, `chatDisabled`, `opUid?` | 某成员被禁言 / 解禁 |
+| `onUserDrawDisabledChange` | `uid`, `drawDisabled`, `opUid?` | 某成员被禁止 / 允许涂鸦（1.13.0 起，`UserDrawDisabledChangeEventData`）；全房间都会收到，按 `uid` 判断是不是自己 |
 
 <Note>
 带 `byAdmin` 与 `opUid?` 的事件表示"是谁操作的"：`byAdmin` 为 `true` 时
@@ -145,12 +146,14 @@ UI 上"开麦"按钮的可用性要同时看这两个字段。摄像头同理。
 | 事件 | 数据字段 | 触发时机 |
 | --- | --- | --- |
 | `onChatMessage` | `msgType: ChatMsgType`, `msg`, `uid?`, `isPrivate`, `action`, `isSystem` | 收到聊天消息 |
-| `onCustomMessage` | `msg`, `uid?`, `isPrivate` | 收到自定义消息 |
+| `onCustomMessage` | `action`, `msg`, `uid?`, `isPrivate` | 收到自定义消息（`RoomCustomMsgEventData`） |
 
 `ChatMsgType`：`text` / `file` / `pic` / `sound`。`isPrivate` 为 `true` 表示私聊。
 `action` 是原始广播名（1.4.0 起）：成员消息为 `user_send_room_chat_message`，主持人后台下发的系统消息为 `admin_send_room_chat_message`，后者 `isSystem` 为 `true`。
 
 `msg` 统一是**字符串** —— 结构化内容（文件、图片元信息）需要自己 `JSON.parse`。
+
+`onCustomMessage` 的 `action`（1.13.0 起）是原始广播名。SDK 不认识的频道广播不再丢弃，原样从这里透传：`action` 为广播名、`msg` 为原始 content（JSON 字符串），业务自定义的信令按 `action` 分发即可（与 Swift / Windows 一致）；未知类型的聊天消息也走这里，此时 `msg` 是消息文本。
 
 ---
 
@@ -254,7 +257,8 @@ await meeting.requestShare(shareType, preset, /* byAdmin */ true, /* adminUid */
 | --- | --- | --- |
 | `onConnectionQualityChange` | `ConnectionQualityChange` | 连接质量**等级**变化 |
 | `onQualityReport` | `QualityReport` | 周期性原始采样 |
-| `onActiveSpeakersChange` | `ActiveSpeakersSnapshot` | 活跃说话人变化 |
+| `onActiveSpeakersChange` | `ActiveSpeakersSnapshot` | 活跃说话人变化（1.13.0 起含本端条目，`isLocal: true`） |
+| `onLocalQualityUpdate` | `LocalQualitySnapshot` | 本端网络质量采样，约每 2 秒一次，SeaStart / 网宿都有（1.13.0 起） |
 | `onReceiveStreamStatusChange` | `ReceiveStreamStatus` | 某一路远端视频收流超时 / 恢复（1.3.0 起） |
 | `onLayerSwitched` | `LayerSwitchedInfo` | Simulcast 层切换 |
 
@@ -262,7 +266,9 @@ await meeting.requestShare(shareType, preset, /* byAdmin */ true, /* adminUid */
 [SRTC 类型定义](/zh/rtc/harmony/types)与[通话质量](/zh/rtc/harmony/advanced/call-quality)。
 
 做 UI 指示器用 `onConnectionQualityChange`（已做等级判定与抖动抑制），
-`onQualityReport` 是原始采样、适合上报监控。
+`onQualityReport` 是原始采样、适合上报监控。这两个由 SFU 下发，**只有 SeaStart 引擎有**；网宿 CDN 会议做信号塔、网络详情用 `onLocalQualityUpdate`（本端按 WebRTC 统计计算），进界面时可先读 `getLocalQuality()`。
+
+`onActiveSpeakersChange` 1.13.0 起（SRTC 1.6.0）快照里含自己的一条（`isLocal` 为 `true`，发布麦克风且在说话时出现），所有条目的 `level` 都是 SFU 的 1/8 档口径；此前网宿远端是统计峰值，约大两三倍，按旧值定过阈值的需要调整。
 
 `onReceiveStreamStatusChange`（1.3.0 起，透传 SRTC 1.2.0 的同名事件）按**轨道**判定，用来开关某一格画面上的「加载中」指示：订阅后首帧到达会先收到一次 `timedOut = false`，之后约 3 秒收不到帧报超时、恢复再报一次。**只报跳变**，初始状态按 SRTC `RemoteVideoTrack.isReceiveTimedOut` 现判。不要用 `onConnectionQualityChange` 代替——那是整条链路的档位，不是这一路画面的卡顿。
 

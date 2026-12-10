@@ -441,14 +441,53 @@ SDK 能上报你现在走的是它们，但**不能主动切到某个具体外�
 | `QualityEvaluation` | `uplink` / `downlink` / `overall`（均为 `ConnectionQuality`）、`mos`、`timestamp` |
 | `ConnectionQualityChange` | `evaluation: QualityEvaluation`、`previous: ConnectionQuality` |
 
+### `LocalQualitySnapshot`
+
+本端网络质量的一轮采样（1.6.0 起），由 `onLocalQualityUpdate` 抛出、`channel.getLocalQuality()` 读取。SDK 在本端按 WebRTC 统计约每 2 秒计算一次，SeaStart / 网宿两种引擎都有；网宿路径的往返时延取自选中的 candidate-pair。
+
+| 字段 | 类型 | 说明 |
+| --- | --- | --- |
+| `timestamp` | `number` | 采样完成时的 Unix 毫秒时间戳 |
+| `uplink` | `LocalDirectionQuality` | 上行（本端发布） |
+| `downlink` | `LocalDirectionQuality` | 下行（本端订阅） |
+| `overall` | `LocalQualityLevel` | 上下行较差的一档；一侧为 `unknown`（例如没发布任何轨道）时取另一侧，两侧都没有才是 `unknown` |
+| `rttMs?` | `number` | 上下行往返时延中可得的较大值，毫秒；都没有时为 `undefined` |
+| `lossRate?` | `number` | 上下行丢包率中可得的较大值，0~1 的**比例** |
+
+#### `LocalDirectionQuality`
+
+单方向的本端质量。数值不可得时为 `undefined`，不会用 0 冒充实测值。
+
+| 字段 | 类型 | 说明 |
+| --- | --- | --- |
+| `level` | `LocalQualityLevel` | 方向内各连接的最差档 |
+| `rttMs?` | `number` | 往返时延，毫秒，方向内取最大 |
+| `lossRate?` | `number` | 本轮采样窗口的丢包率，0~1，方向内取单轨最大 |
+| `jitterMs?` | `number` | 抖动，毫秒，方向内取最大 |
+
+#### `LocalQualityLevel`
+
+| 成员 | 含义 |
+| --- | --- |
+| `unknown` | 没有可靠判定：该方向没有已连通的连接，或这一轮拿不到数值 |
+| `excellent` | 往返时延 < 100ms 且丢包 < 2% |
+| `good` | 往返时延 < 200ms 且丢包 < 5% |
+| `poor` | 往返时延 < 400ms 且丢包 < 15% |
+| `bad` | 往返时延 ≥ 400ms 或丢包 ≥ 15% |
+| `lost` | 该方向有连接断开（ICE 失败）；主动关闭不算，记为 `unknown` |
+
+成员值与名字相同（字符串枚举）。配套函数：`worseLocalQuality(a, b)` 取较差一档（`unknown` 不会盖过有效档位）、`localQualitySeverity(level)` 返回由好到差的序号（`unknown` 为 0）。快照对象请以 SDK 回调 / `getLocalQuality()` 返回的为准，不要自己拼。
+
 ### 活跃说话人
 
 | 接口 | 字段 |
 | --- | --- |
-| `ActiveSpeakerInfo` | `uid`、`trackId`、`level` |
+| `ActiveSpeakerInfo` | `uid`、`trackId`、`level`、`isLocal`（1.6.0 起） |
 | `ActiveSpeakersSnapshot` | `ts`、`speakers: ActiveSpeakerInfo[]` |
 | `ActiveSpeakerDelta` | `uid`、`trackId`、`level`、`active` |
 | `ActiveSpeakersDeltaMessage` | `ts`、`speakers: ActiveSpeakerDelta[]` |
+
+`level` 是 0~1 的线性音量，按 1/8 分档（0.125、0.25 …），与 SFU 下发同一口径；1.6.0 起网宿远端与本端条目也由 SDK 近似换算到这一口径。`isLocal` 为 `true` 表示本端（自己）那一条，只在发布麦克风、未静音且在说话时出现。`isLocal` 是必填字段，自己构造 `ActiveSpeakerInfo`（如单测）的代码要补上。
 
 ### `LayerSwitchedInfo`
 

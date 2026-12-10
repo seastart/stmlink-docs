@@ -3,6 +3,24 @@ title: "更新日志"
 description: "HarmonyOS SRTC 音视频 SDK 版本更新记录"
 ---
 
+### [1.6.0] - 2026.12.11
+
+制品：`https://repo.open.seastart.cn/repository/vcs-releases/srtc-harmony-1.6.0.har`（224KB，SHA-256 `7084ca1de57b7207fba94373bb57c08aec6e41ba058340134d1d805df886b7cf`）。API 只新增不删改，1.5.1 的接入代码可直接编译（唯一例外：`ActiveSpeakerInfo` 新增必填字段 `isLocal`，自己构造该对象的代码需补上），最低系统版本不变（HarmonyOS 5.0.3 / API 15）；替换 HAR 并同步 `oh-package.json5` 里的文件名即可。
+
+#### 新增
++ **本端网络质量 `onLocalQualityUpdate`**：SDK 在本端按 WebRTC 统计计算上下行的往返时延、丢包、抖动和档位，约每 2 秒回调一次 [`LocalQualitySnapshot`](/zh/rtc/harmony/types#localqualitysnapshot)，`overall` 取上下行较差的一档（口径与 Swift 一致）。**SeaStart 与网宿（CDN）两种引擎都有**，网宿频道此前拿不到任何网络质量数据，现在可以做信号塔与网络详情面板。[`Channel.getLocalQuality()`](/zh/rtc/harmony/api-reference/SRTCEngine#质量) 可读最近一次采样。新增类型 `LocalQualitySnapshot`、`LocalDirectionQuality`、`LocalQualityLevel`（`unknown` / `excellent` / `good` / `poor` / `bad` / `lost`）。
++ **自己的音量也走 `onActiveSpeakersChange`**：快照里新增本端那一条，[`ActiveSpeakerInfo.isLocal`](/zh/rtc/harmony/types#活跃说话人) 为 `true`，`trackId` 是本端发布的麦克风轨。只在发布麦克风、没有静音且确实在说话时出现。画「我」的音柱不必再轮询 `getLocalAudioLevel`。
+
+#### 变更
++ 网宿引擎下远端说话人的 `level` 改为与 SFU 同口径的 RMS 1/8 档近似（0.125、0.25 …），此前是 WebRTC 统计里的峰值，数值约大两三倍。本端条目同样按这个口径。两种引擎、本端与远端现在可以共用一个阈值。
+
+<Warning>
+按此前网宿峰值定过「正在说话」阈值的业务需要重新调整。快照默认多了自己这一条：若业务把快照里的每个人都当远端处理（例如按 uid 去成员列表查人），请用 `isLocal` 区分。
+</Warning>
+
+#### 修复
++ 修复退订防抖期内再次订阅同一路远端音频后，到期的退订仍把音频退掉、对端声音消失的问题。现在订阅前会取消该轨道待执行的退订。
+
 ### [1.5.1] - 2026.12.09
 
 制品：`https://repo.open.seastart.cn/repository/vcs-releases/srtc-harmony-1.5.1.har`（212KB，SHA-256 `3239225a50a9ca456fbdc29f846f6d7dfff74a8ad19751dd4d5fdcb2a942994e`）。1.4.2 的接入代码可直接编译，最低系统版本不变（HarmonyOS 5.0.3 / API 15）；替换 HAR 并同步 `oh-package.json5` 里的文件名即可。

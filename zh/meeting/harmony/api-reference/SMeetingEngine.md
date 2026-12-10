@@ -283,6 +283,14 @@ getStats(): Promise<RtcStatsSnapshot>
 与「会中查询」那一组不同，**不在会中时 `getStats()` 返回空快照而不抛错** —— 诊断能力不该让业务流程失败。
 </Note>
 
+```typescript
+getLocalQuality(): LocalQualitySnapshot | undefined
+```
+
+1.13.0 起提供。读最近一次**本端网络质量**采样（上下行往返时延、丢包、抖动与档位，`overall` 取较差一档），类型见 [SRTC 类型定义 · LocalQualitySnapshot](/zh/rtc/harmony/types#localqualitysnapshot)。SDK 约每 2 秒采一轮并回调 `onLocalQualityUpdate`，进入会中界面时先读一次、之后跟随事件更新即可。未入会、入会后第一轮采样（约 2 秒）完成前或已离会时返回 `undefined`，不抛错。
+
+`onQualityReport` / `onConnectionQualityChange` 只有 SeaStart 引擎有；网宿 CDN 会议的信号塔只能用这一组。
+
 ---
 
 ### 会前网络检测

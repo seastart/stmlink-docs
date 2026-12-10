@@ -31,7 +31,7 @@ SMeetingEngine        会议业务：账号、会议 CRUD、会控、等候室�
 ### 对象模型
 
 + `SMeetingEngine`：唯一入口。账号、会议、媒体、会控全在它上面
-+ `SMeetingDelegate`：**所有** 52 个事件的统一回调接口
++ `SMeetingDelegate`：**所有** 61 个事件的统一回调接口
 + `SMeetingRemoteVideoView`：远端画面组件（替你管订阅生命周期）
 + `MeetingUserInfo` / `RoomInfo` / `MeetingInfo`：成员、房间、会议的数据模型
 
@@ -211,7 +211,7 @@ MCU 同时也是录制的基础，见[录制](/zh/meeting/harmony/advanced/recor
 
 ### 事件模型
 
-**52 个事件全在一个 `SMeetingDelegate` 接口上**，只实现关心的那几个。
+**61 个事件全在一个 `SMeetingDelegate` 接口上**，只实现关心的那几个。
 所有回调第一个参数都是引擎实例，第二个是该事件的数据对象。
 
 ```typescript

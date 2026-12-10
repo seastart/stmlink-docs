@@ -54,6 +54,7 @@ await meeting.adminUpdateRoomMicState(false, false);
 adminUpdateUserName(targetId: string, nickname: string): Promise<void>
 adminUpdateUserRole(targetId: string, role: Role): Promise<void>
 adminUpdateUserChatDisabled(targetId: string, chatDisabled: boolean): Promise<void>
+adminUpdateUserDrawDisabled(targetId: string, drawDisable: boolean): Promise<void>
 adminMoveHost(targetId: string): Promise<void>
 adminKickUserOut(targetId: string, joinDisabled?: boolean): Promise<void>
 ```
@@ -63,6 +64,7 @@ adminKickUserOut(targetId: string, joinDisabled?: boolean): Promise<void>
 | `adminUpdateUserName` | 改某成员的会中昵称 |
 | `adminUpdateUserRole` | 设为联席主持人 / 降为普通成员 |
 | `adminUpdateUserChatDisabled` | 单独禁言某人 |
+| `adminUpdateUserDrawDisabled` | 禁止 / 允许某人在白板上涂鸦（1.13.0 起）；全房间收到 `onUserDrawDisabledChange`，`MeetingUserInfo.drawDisabled` 随之更新。管理员不受它约束，能否涂鸦由业务叠加角色判断 |
 | `adminMoveHost` | **移交主持人**，调用后自己变成普通成员 |
 | `adminKickUserOut` | 移出会议；`joinDisabled=true` 时禁止其再次加入 |
 
