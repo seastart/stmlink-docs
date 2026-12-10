@@ -1,9 +1,15 @@
 ---
 title: "Changelog"
-description: "New features, fixes, dependency upgrades, and compatibility notes for the Android SMeeting SDK from 2.0.27-alpha.7 to 2.1.2, including breaking API changes. Read this before upgrading the SDK."
+description: "New features, fixes, dependency upgrades, and compatibility notes for the Android SMeeting SDK from 2.0.27-alpha.7 to 2.1.3, including breaking API changes. Read this before upgrading the SDK."
 ---
 
 > This page records the main version changes of the Android SMeeting SDK. For dependency versions, see [Integration](/en/meeting/android/integration); at runtime, you can query the actual version with `MeetingEngine.version()`.
+
+## 2.1.3 (2026-12-10)
+
+### Fixed
+
++ Fixed an issue in 2.1.2 where all meeting-layer HTTPS requests failed (login reported a network error) when the App's `network_security_config` contained a `domain-config`. Apps on 2.1.2 should upgrade.
 
 ## 2.1.2 (2026-12-09)
 

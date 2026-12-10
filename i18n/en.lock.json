@@ -146,8 +146,8 @@
   "en/meeting/android/changelog": {
     "reviewed": false,
     "source": "zh/meeting/android/changelog.mdx",
-    "zh_blob": "6e164585870276f69100ba70170d665df940036e",
-    "zh_commit": "184e96033c7e2c7f19ae535553bf49f2cba04e05"
+    "zh_blob": "d69e4b5d37899770214b4adbdda0aca9c8ce3bb6",
+    "zh_commit": "e02ef68c6a1dec4992eac1bdd8e1aca5ead63b84"
   },
   "en/meeting/android/enums": {
     "reviewed": false,
@@ -164,8 +164,8 @@
   "en/meeting/android/integration": {
     "reviewed": false,
     "source": "zh/meeting/android/integration.md",
-    "zh_blob": "04f7e0ae1f51480b846fd9cd17fce92d08b900fb",
-    "zh_commit": "184e96033c7e2c7f19ae535553bf49f2cba04e05"
+    "zh_blob": "513eca0d365193650a6b7ce2d33fd9c6543b7932",
+    "zh_commit": "e02ef68c6a1dec4992eac1bdd8e1aca5ead63b84"
   },
   "en/meeting/android/media-quality": {
     "reviewed": false,
