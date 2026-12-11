@@ -35,6 +35,12 @@ Example:
 srtc.logLevel = .debug
 ```
 
+`logLevel` only controls local output (the Xcode console / system log). Starting with 1.13.0, after joining a channel the SDK also uploads logs at debug level and above to the server-side log center (its address comes with the join token, so private deployments work too), where you can look them up by uid in the operations console. **Uploading is not affected by `logLevel`.** When the network is unavailable, logs are cached locally and uploaded the next time the same channel is joined. To turn uploading off:
+
+```swift
+SRTCLogger.shared.uploadToLogCenter = false   // defaults to true
+```
+
 #### `language`
 
 SDK language, of type `String?` (a BCP 47 language tag such as `"en"` or `"zh-CN"`). Defaults to `nil`, which follows the system language. Available since 1.5.0.

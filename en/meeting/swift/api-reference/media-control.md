@@ -411,7 +411,7 @@ Same parameters as above. Returns silently when the track doesn't exist.
 
 #### `toggleRemoteAudioMute(_:)`
 
-The master switch for remote audio playback; it only toggles playback and doesn't change subscriptions.
+The master switch for remote audio playback (the **speaker switch**: whether you hear others; to turn off your own microphone, use `closeMic()`); it only toggles playback and doesn't change subscriptions. It stays in effect for the rest of the meeting, so members who enter later are muted too (from 1.18.0; earlier versions did not apply it to remote audio subscribed afterwards).
 
 ```swift
 meeting.toggleRemoteAudioMute(true)   // Mute

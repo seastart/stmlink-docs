@@ -3,6 +3,18 @@ title: "Changelog"
 description: "Release history of the SMeeting Swift conferencing SDK: new APIs, fixes, and changes per version, the SRTC version each release pins, the matching srtc-swift-sdk version for the iOS full-screen sharing extension, and breaking changes such as the iOS 16 / macOS 14 minimum. Read before upgrading."
 ---
 
+### [1.18.0] - 2026.12.11
+#### Added
++ Log upload to the log center: after entering a meeting, the SDK automatically uploads meeting-layer and audio/video-layer logs at debug level and above to the server-side log center (its address comes with the join token, so private deployments work too). You can look them up by uid in the operations console, so troubleshooting an on-site issue no longer requires the user to capture logs through Xcode. When the network is unavailable, logs are cached locally and uploaded the next time you enter a meeting.
++ The bundled SRTC is upgraded to **1.13.0**.
+
+#### Fixed
++ Fixed remote audio still playing after `toggleRemoteAudioMute(true)` (speaker off) when it came from members who entered later or was resubscribed after a reconnect. The speaker switch now also applies to people who enter later in the same meeting.
+
+<Note>
+`toggleRemoteAudioMute(_:)` is the **speaker switch** (whether you hear others); it does not mute your own microphone. To turn off your microphone, use `closeMic()`. No APIs were removed; code written against 1.17.0 compiles as is, and the platform minimums are unchanged (iOS 16 / macOS 12.3). If you use iOS full-screen sharing, the AI noise suppression plugin, or the virtual background plugin, change that `srtc-swift-sdk` dependency to `exact: "1.13.0"` as well, or dependency resolution fails.
+</Note>
+
 ### [1.17.0] - 2026.12.09
 #### Added
 + The SDK now ships with the company's private-deployment root certificate and trusts server certificates it issues by default: meeting requests (login, entering a meeting, file upload and download, and so on) and audio/video requests no longer need a certificate installed on the device when a private deployment is served on an IP address with such a certificate. The certificate chain, validity period, and host name are still verified. The iOS host app must add an ATS exception for the server addresses in Info.plist; turn it off with `SMeetingEngine.trustDeployCa = false`. See [SMeetingEngine](/en/meeting/swift/api-reference/SMeetingEngine#trustdeployca).
