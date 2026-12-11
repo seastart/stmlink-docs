@@ -35,6 +35,12 @@ let srtc = SRTCEngine()
 srtc.logLevel = .debug
 ```
 
+`logLevel` 只控制本地输出（Xcode 控制台 / 系统日志）。自 1.13.0 起，入会后 SDK 还会把 debug 及以上的日志上传到服务端日志中心（地址随入会 token 下发，私有化环境同样生效），运营后台可按 uid 查看，**上传不受 `logLevel` 影响**。网络不通时日志先缓存在本地，下次进入同一频道时补传。不需要上传时可关闭：
+
+```swift
+SRTCLogger.shared.uploadToLogCenter = false   // 默认 true
+```
+
 #### `language`
 
 SDK 语言，类型 `String?`（BCP 47 语言标签，如 `"en"`、`"zh-CN"`），默认 `nil` = 跟随系统语言。自 1.5.0 起提供。

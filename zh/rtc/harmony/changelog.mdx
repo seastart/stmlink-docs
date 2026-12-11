@@ -3,6 +3,13 @@ title: "更新日志"
 description: "HarmonyOS SRTC 音视频 SDK 版本更新记录"
 ---
 
+### [1.6.1] - 2026.12.11
+
+制品：`https://repo.open.seastart.cn/repository/vcs-releases/srtc-harmony-1.6.1.har`（224KB，SHA-256 `dce85926c38c885a25f7bc11c962e3e4beb6857b70761ca408f536c0a3a5b9a8`）。接口无变化，1.6.0 的接入代码可直接编译，最低系统版本不变（HarmonyOS 5.0.3 / API 15）；替换 HAR 并同步 `oh-package.json5` 里的文件名即可。
+
+#### 修复
++ 修复关闭扬声器（`setRemoteAudioPlayback(false)`）或按人静音（`setUserAudioPlayback(uid, false)`）后，之后才加入的成员、或断线重连后重新订阅的远端音频仍然出声的问题。现在这两个开关对之后订阅的远端音频同样生效。
+
 ### [1.6.0] - 2026.12.11
 
 制品：`https://repo.open.seastart.cn/repository/vcs-releases/srtc-harmony-1.6.0.har`（224KB，SHA-256 `7084ca1de57b7207fba94373bb57c08aec6e41ba058340134d1d805df886b7cf`）。API 只新增不删改，1.5.1 的接入代码可直接编译（唯一例外：`ActiveSpeakerInfo` 新增必填字段 `isLocal`，自己构造该对象的代码需补上），最低系统版本不变（HarmonyOS 5.0.3 / API 15）；替换 HAR 并同步 `oh-package.json5` 里的文件名即可。

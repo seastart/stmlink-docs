@@ -411,7 +411,7 @@ let track = try await meeting.subscribeRemoteVideoTrack(uid: uid, trackDesc: .ca
 
 #### `toggleRemoteAudioMute(_:)`
 
-远端音频播放总开关，只切播放不改订阅关系。
+远端音频播放总开关（**扬声器开关**，决定听不听得到别人；关自己的麦克风请用 `closeMic()`），只切播放不改订阅关系。在本次会议内一直有效，之后入会的成员同样不出声（1.18.0 起；更早版本对之后订阅的远端音频不生效）。
 
 ```swift
 meeting.toggleRemoteAudioMute(true)   // 静音

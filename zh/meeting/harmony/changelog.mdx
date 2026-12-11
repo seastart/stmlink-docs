@@ -3,6 +3,13 @@ title: "更新日志"
 description: "HarmonyOS SMeeting 会议 SDK 版本更新记录"
 ---
 
+### [1.13.1] - 2026.12.11
+
+制品：`https://repo.open.seastart.cn/repository/vcs-releases/smeeting-harmony-1.13.1.har`（SHA-256 `f2a559ffeaa9462bb2e5ee1c5f7e1ae0799846b06ee00a5d200b4158396af1ba`），依赖 SRTC 1.6.1。接口无变化，1.13.0 的接入代码可直接编译；替换 `smeeting` 与 `srtc` 两个 HAR，并同步模块级与工程级 `oh-package.json5` 里的文件名。
+
+#### 修复
++ 依赖的 SRTC 升级到 **1.6.1**：修复 `toggleRemoteAudioMute(true)`（关闭扬声器）或 `toggleUserAudioMute(uid, true)` 后，之后才入会的成员、或断线重连后重新订阅的远端音频仍然出声的问题。
+
 ### [1.13.0] - 2026.12.11
 
 制品：`https://repo.open.seastart.cn/repository/vcs-releases/smeeting-harmony-1.13.0.har`（SHA-256 `4ee38941c558c34035a00c48d9c8a644ecb4e6f0607b5303e54295670fec13e7`），依赖 SRTC 1.6.0。接口只新增不删改，1.12.1 的接入代码可直接编译；替换 `smeeting` 与 `srtc` 两个 HAR，并同步模块级与工程级 `oh-package.json5` 里的文件名。

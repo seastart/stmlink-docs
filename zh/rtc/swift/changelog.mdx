@@ -3,6 +3,17 @@ title: "更新日志"
 description: "Swift SRTC 音视频 SDK 版本更新记录"
 ---
 
+### [1.13.0] - 2026.12.11
+#### 新增
++ 日志上传到日志中心：入会后 SDK 自动把 debug 及以上级别的日志上传到服务端日志中心（地址随入会 token 下发，私有化环境同样生效），运营后台可按 uid 查看，排查现场问题不必再让用户连 Xcode 抓日志。上传不受 `logLevel` 影响（`logLevel` 只管本地输出）；网络不通时先缓存在本地，下次进入同一频道时补传。可用 `SRTCLogger.shared.uploadToLogCenter = false` 关闭，见 [SRTCEngine](/zh/rtc/swift/api-reference/SRTCEngine#loglevel)。
+
+#### 修复
++ 修复关闭扬声器（`Channel.setRemoteAudioPlayback(enabled: false)`）后，之后才加入的成员、或断线重连后重新订阅的远端音频仍然出声的问题。现在扬声器开关对之后订阅的远端音频同样生效。
+
+<Note>
+API 只新增不删改，1.12.0 的接入代码可直接编译，平台下限不变（iOS 16 / macOS 12.3）。`SRTCBroadcastKit` 本次为 **1.0.29**，代码无变化，仅随 SDK 同步递增版本号。
+</Note>
+
 ### [1.12.0] - 2026.12.09
 #### 新增
 + SDK 内置公司私有化部署根证书，默认信任它签发的服务端证书：私有化环境以 IP + 该证书部署时，无需在设备上安装证书。证书链、有效期与主机名照常校验，使用公网正规证书的服务器不受影响。iOS 宿主 App 需在 Info.plist 里为服务器地址加 ATS 例外；可用 `SRTCEngine.trustDeployCa = false` 关闭，详见 [SRTCEngine](/zh/rtc/swift/api-reference/SRTCEngine#trustdeployca)。
