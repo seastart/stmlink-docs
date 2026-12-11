@@ -102,7 +102,14 @@ srtc.logLevel = LogLevel.info;
 | `defaultChannel` | `Channel \| undefined` | 只读 | 最早加入的频道 |
 | `deviceId` | `string` | 只读 | 本机设备 ID（上报用） |
 | `deviceType` | `DeviceType` | 只读 | 恒为 `DeviceType.harmonyOS`（`8`） |
-| `logLevel` | `LogLevel` | 读写 | 日志级别 |
+| `logLevel` | `LogLevel` | 读写 | 本地日志（hilog）级别，不影响日志中心上传 |
+
+入会后 SDK 会把 debug 及以上的日志上传到频道 Token 指定的日志中心（1.7.0 起），运营后台按 uid 查看，与 `logLevel` 无关。不想上传：
+
+```typescript
+import { SRTCLogger } from 'srtc';
+SRTCLogger.shared.uploadToLogCenter = false;
+```
 
 <Note>
 `SRTCEngine` **没有** `dispose()`。要释放资源就 `leaveChannel()` 并把注册过的

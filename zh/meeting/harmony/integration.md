@@ -29,8 +29,8 @@ HarmonyOS 的 HAR 没有依赖传递性，SMeeting 把 `srtc` 声明为 `peerDep
 两个包都从制品仓下载：
 
 ```bash
-curl -O https://repo.open.seastart.cn/repository/vcs-releases/srtc-harmony-1.6.1.har
-curl -O https://repo.open.seastart.cn/repository/vcs-releases/smeeting-harmony-1.13.1.har
+curl -O https://repo.open.seastart.cn/repository/vcs-releases/srtc-harmony-1.7.0.har
+curl -O https://repo.open.seastart.cn/repository/vcs-releases/smeeting-harmony-1.14.0.har
 ```
 
 放进模块的 `libs/` 目录，去掉文件名里的 `-harmony`：
@@ -39,16 +39,16 @@ curl -O https://repo.open.seastart.cn/repository/vcs-releases/smeeting-harmony-1
 your-project/
 └── entry/
     ├── libs/
-    │   ├── srtc-1.6.1.har
-    │   └── smeeting-1.13.1.har
+    │   ├── srtc-1.7.0.har
+    │   └── smeeting-1.14.0.har
     ├── oh-package.json5
     └── src/main/module.json5
 ```
 
 <Note>
-两个 SDK **独立编号**，版本号不需要对齐。当前 SMeeting 1.13.1 依赖 SRTC 1.6.1（HAR 里以 `peerDependencies` 钉住 `srtc@1.6.1`），请搭配使用；升级 SMeeting 时请按本页说明确认它对应的 SRTC 版本。
+两个 SDK **独立编号**，版本号不需要对齐。当前 SMeeting 1.14.0 依赖 SRTC 1.7.0（HAR 里以 `peerDependencies` 钉住 `srtc@1.7.0`），请搭配使用；升级 SMeeting 时请按本页说明确认它对应的 SRTC 版本。
 
-SMeeting 1.13.1 的 HAR 校验值（sha256）：`f2a559ffeaa9462bb2e5ee1c5f7e1ae0799846b06ee00a5d200b4158396af1ba`，可用 `shasum -a 256 smeeting-harmony-1.13.1.har` 核对；SRTC 1.6.1 为 `dce85926c38c885a25f7bc11c962e3e4beb6857b70761ca408f536c0a3a5b9a8`。
+SMeeting 1.14.0 的 HAR 校验值（sha256）：`9fbffff304ee4517f2243f889b5c9a2d995d63132723ffffe1e3163d705b562a`，可用 `shasum -a 256 smeeting-harmony-1.14.0.har` 核对；SRTC 1.7.0 为 `a246eb538d3735d40bd60788c1199b2b1ce7eea5c398a57d99cba732df6e38aa`。
 </Note>
 
 ---
@@ -60,8 +60,8 @@ SMeeting 1.13.1 的 HAR 校验值（sha256）：`f2a559ffeaa9462bb2e5ee1c5f7e1ae
 ```json5
 {
   "dependencies": {
-    "smeeting": "file:./libs/smeeting-1.13.1.har",
-    "srtc": "file:./libs/srtc-1.6.1.har"
+    "smeeting": "file:./libs/smeeting-1.14.0.har",
+    "srtc": "file:./libs/srtc-1.7.0.har"
   }
 }
 ```
@@ -71,7 +71,7 @@ SMeeting 1.13.1 的 HAR 校验值（sha256）：`f2a559ffeaa9462bb2e5ee1c5f7e1ae
 ```json5
 {
   "dependencies": {
-    "srtc": "file:./entry/libs/srtc-1.6.1.har"
+    "srtc": "file:./entry/libs/srtc-1.7.0.har"
   }
 }
 ```

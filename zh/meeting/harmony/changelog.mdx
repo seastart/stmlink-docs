@@ -3,6 +3,13 @@ title: "更新日志"
 description: "HarmonyOS SMeeting 会议 SDK 版本更新记录"
 ---
 
+### [1.14.0] - 2026.12.11
+
+制品：`https://repo.open.seastart.cn/repository/vcs-releases/smeeting-harmony-1.14.0.har`（SHA-256 `9fbffff304ee4517f2243f889b5c9a2d995d63132723ffffe1e3163d705b562a`），依赖 SRTC 1.7.0。接口无破坏性变化，1.13.x 的接入代码可直接编译；替换 `smeeting` 与 `srtc` 两个 HAR，并同步模块级与工程级 `oh-package.json5` 里的文件名。
+
+#### 新增
++ 依赖的 SRTC 升级到 **1.7.0**：入会后 SDK 日志自动上传到日志中心，会议层日志标为 `meeting.log`、RTC 层为 `rtc.log`，运营后台按 uid 查看；不受 `logLevel` 影响。不想上传时设 `SRTCLogger.shared.uploadToLogCenter = false`（`SRTCLogger` 从 `srtc` 导入）。
+
 ### [1.13.1] - 2026.12.11
 
 制品：`https://repo.open.seastart.cn/repository/vcs-releases/smeeting-harmony-1.13.1.har`（SHA-256 `f2a559ffeaa9462bb2e5ee1c5f7e1ae0799846b06ee00a5d200b4158396af1ba`），依赖 SRTC 1.6.1。接口无变化，1.13.0 的接入代码可直接编译；替换 `smeeting` 与 `srtc` 两个 HAR，并同步模块级与工程级 `oh-package.json5` 里的文件名。

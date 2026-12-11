@@ -3,6 +3,14 @@ title: "更新日志"
 description: "HarmonyOS SRTC 音视频 SDK 版本更新记录"
 ---
 
+### [1.7.0] - 2026.12.11
+
+制品：`https://repo.open.seastart.cn/repository/vcs-releases/srtc-harmony-1.7.0.har`（230KB，SHA-256 `a246eb538d3735d40bd60788c1199b2b1ce7eea5c398a57d99cba732df6e38aa`）。API 只新增不删改，1.6.x 的接入代码可直接编译，最低系统版本不变（HarmonyOS 5.0.3 / API 15）；替换 HAR 并同步 `oh-package.json5` 里的文件名即可。
+
+#### 新增
++ **日志上传到日志中心**：入会后 SDK 把 debug 及以上的日志缓存、每 60 秒上传到频道 Token 指定的日志中心（与 Web / Android / iOS 一致），离会或入会失败时补传一次，运营后台可按 uid 查看，排查现场问题不必再让用户连调试线抓日志。上传**不受 `logLevel` 影响**（`logLevel` 只管本地 hilog 输出）。App 异常退出没传完的日志缓存在应用 `filesDir/srtc-logcenter/`，下次进入同一频道时补传。
++ [`SRTCLogger.shared.uploadToLogCenter`](/zh/rtc/harmony/api-reference/SRTCEngine#srtcengine)（默认 `true`）：设为 `false` 不再上传。
+
 ### [1.6.1] - 2026.12.11
 
 制品：`https://repo.open.seastart.cn/repository/vcs-releases/srtc-harmony-1.6.1.har`（224KB，SHA-256 `dce85926c38c885a25f7bc11c962e3e4beb6857b70761ca408f536c0a3a5b9a8`）。接口无变化，1.6.0 的接入代码可直接编译，最低系统版本不变（HarmonyOS 5.0.3 / API 15）；替换 HAR 并同步 `oh-package.json5` 里的文件名即可。
