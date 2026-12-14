@@ -58,6 +58,7 @@ Content-Type: application/json; charset=utf-8
 | `device_invite_failed` | 平台邀请的设备没能入会（终端忙、拒接、无应答、呼不通、拉流失败、入会被拒等） |
 | `user_online` | 用户上线：真人建立 IM 连接，或设备注册到设备网关 / 探测可达，与是否在会无关 |
 | `user_offline` | 用户下线：真人 IM 断开，或设备注销 / 心跳超时 / 探测不可达，与是否在会无关 |
+| `user_invite` | 平台邀请真人入会（呼叫、提醒入会、强制入会），供你用自己的 IM 通知被邀请人 |
 
 <Note>
   订阅即生效：服务端会按你在[设置事件通知](/zh/meeting/server-api/meet#设置事件通知)时订阅的 `events` 自动开启所需的底层事件，无需部署方配置。
@@ -353,6 +354,49 @@ Content-Type: application/json; charset=utf-8
   SMeeting 服务端 v1.8.0 之前的版本，还需要部署方在服务端配置的 `rtc.callback_events` 里追加
   `im_connect`、`im_disconnect`（真人上下线）以及 `agent_online`、`agent_offline`（设备上下线）；只要真人或只要设备时，追加对应的两项即可。
 </Warning>
+
+### `user_invite` — 邀请真人入会
+
+会中邀请成员、提醒入会、[邀请人员](/zh/meeting/server-api/guides/invite-and-kickout#邀请人员：call-users)（`call-users`）、预约会议开始前的自动提醒，都会推送本事件。
+
+呼叫和提醒默认只发到我们的客户端，被邀请人要开着我们的 App / Web 才收得到。把会议页嵌进自己的 IM / OA
+（见[服务端集成](/zh/meeting/ui-sdk/server-integration)）时，用户平时不开我们的客户端，就靠本事件：收到后用你自己的 IM 通知被邀请人，
+对方同意后，[换免登录 token](/zh/meeting/ui-sdk/server-integration#第-2-步：换免登录-token) 并[拉起会议页](/zh/meeting/ui-sdk/server-integration#第-3-步：拉起会议页)即可。
+
+```json
+{
+  "invite_type": 1,
+  "meeting_id": "sny038",
+  "room_no": "021890611",
+  "title": "周例会",
+  "from_user_id": "1001",
+  "from_nickname": "张三",
+  "user_ids": ["1002", "1003"],
+  "expire_at": 1765700000,
+  "ts_ms": 1765699880000
+}
+```
+
+| 字段 | 类型 | 说明 |
+| --- | --- | --- |
+| `invite_type` | integer | 邀请方式：`1` 呼叫入会（应弹来电提示）、`2` 提醒入会（会议已开始或即将开始）、`3` 强制入会（不弹窗，直接拉起会议页） |
+| `meeting_id` | string | 会议 ID |
+| `room_no` | string | 房间号，拉起会议页时用 |
+| `title` | string | 会议标题 |
+| `from_user_id` | string | 邀请人的用户 ID；由服务端接口、平台后台或预约自动提醒发起时为空 |
+| `from_nickname` | string | 邀请人昵称；服务端接口、平台后台发起时为「管理员」，预约自动提醒为空 |
+| `user_ids` | string[] | 这次被邀请的全部用户 ID |
+| `expire_at` | integer | 有效期，秒级时间戳（推送后 2 分钟）。过期后不要再弹来电、响铃，可以只当普通消息展示 |
+| `ts_ms` | integer | 邀请时间，毫秒 |
+
++ **额外推送**：我们的客户端照常收到呼叫 / 提醒，本事件是另推给你的；同一个人如果同时开着我们的客户端，会收到两次提醒，从哪边进都可以
++ **进会不用另外授权**：邀请时被邀请人已加进参会人员，并在 30 分钟内免会议密码，拿 token 拉起会议页就能进
++ 提醒入会会去掉已经在会里的人和发起人自己；呼叫不做这层过滤
++ 一次邀请推一条，`user_ids` 里可能有多人；投屏邀请会议室大屏不推送
+
+<Note>
+  本事件在 SMeeting 服务端 v1.12.0 起提供，通过[设置事件通知](/zh/meeting/server-api/meet#设置事件通知)订阅即可，不依赖任何底层事件。
+</Note>
 
 ## 幂等与重试
 

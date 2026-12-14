@@ -222,10 +222,29 @@ https://<你的域名>/meeting/stm/ui/outer?token=<第2步的token>&room_no=<第
 | `m` | 否 | 入会时麦克风：`1` 开、`2` 关，默认 `2` |
 | `c` | 否 | 入会时摄像头：`1` 开、`2` 关，默认 `2` |
 | `s` | 否 | 入会时扬声器：`1` 开、`2` 关，默认 `2` |
+| `embed` | 否 | 带了 `room_no` 时默认按嵌入模式处理（见下文）；传 `0` 关闭 |
 
 `nickname` 里如果有中文或特殊字符，记得做 URL 编码。
 
 不传 `m` / `c` / `s` 时，进入会议后**麦克风、摄像头、扬声器都是关闭的**，由用户自己在会中打开。1 对 1 语音通话这类「一进来就要能说话」的场景，拼上 `&m=1&c=2&s=1`（开麦、关摄像头、开扬声器）。账号被禁用摄像头、或语音会议时，`c=1` 不生效。
+
+### 嵌入模式：离会后跳到结束页
+
+带 `room_no` 打开会议页时，默认按「嵌在你自己的窗口里」处理：离开会议、会议结束、被移出时，**不回到我们的会议首页**，
+而是跳到固定的结束页 `/meeting/stm/ui/ended`，只显示「已离开会议，可以关闭此窗口」。
+
+在自己的客户端里用新窗口（WebView）打开会议页时，监听窗口的页面跳转，地址里出现 `/stm/ui/ended` 就关闭这个窗口，即可做到离会自动关窗。
+各类 WebView 都能监听：Tauri 的 `on_navigation`、Electron 的 `did-navigate`、WebView2 的 `NavigationStarting`、
+iOS 的 `decidePolicyFor navigationAction`、Android 的 `shouldOverrideUrlLoading`。结束页自己也会调用一次 `window.close()`，
+由脚本打开的浏览器窗口会直接关闭。
+
+在普通浏览器标签页里打开、希望离会后回到会议首页的，拼上 `&embed=0`。
+
+### 邀请别人入会
+
+会中「邀请成员」默认只通知到我们的客户端。用户平时只开你自己的 IM 时，订阅
+[`user_invite` 回调](/zh/meeting/server-api/guides/callbacks#user_invite-—-邀请真人入会)，收到后用你的 IM 通知被邀请人，
+对方同意后照第 2、3 步换 token、拉起会议页。
 
 ## 完整时序
 

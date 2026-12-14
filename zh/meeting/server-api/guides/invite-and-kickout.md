@@ -32,7 +32,8 @@ description: "从你的业务后端把人员（App / Web 用户）或会议室�
 ```
 
 + 被叫人会被同步进参会人员（白名单），并收到一条呼叫；`is_additional=true` 表示追加，不覆盖原有的参会人员
-+ 被叫人要**登录着**某一端 App / Web（即时通讯在线）才收得到呼叫
++ 被叫人要**登录着**某一端 App / Web（即时通讯在线）才收得到呼叫；用自己的 IM 通知被叫人时，订阅
+  [`user_invite` 回调](/zh/meeting/server-api/guides/callbacks#user_invite-—-邀请真人入会)
 + 返回 `data.offline_user_ids`：呼叫当时即时通讯不在线、一定收不到这次呼叫的人。都在线时为空数组；
   在线状态暂时查不到时按在线处理，不会误报
 
