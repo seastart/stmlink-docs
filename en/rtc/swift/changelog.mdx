@@ -3,6 +3,21 @@ title: "Changelog"
 description: "Release history of the SRTC Swift SDK and its SRTCBroadcastKit companion: new features, behavior changes, fixes, breaking changes, and system requirement bumps for each version. Read before upgrading to see what changed and whether your code needs updates."
 ---
 
+### [1.14.0] - 2026.12.15
+#### Added
++ Added the software automatic gain control switch `SRTCEngine.softwareAutoGainControl` (off by default): adds WebRTC's software automatic gain control on top of the system voice processing, for cases where the microphone's raw level is low and others hear you too quietly. See [SRTCEngine](/en/rtc/swift/api-reference/SRTCEngine#softwareautogaincontrol).
++ Added microphone diagnostic logs: when the mic is turned on or the headset or input device changes, the SDK logs the current audio route, sample rate, system input volume, and automatic gain state; while the mic is on, it periodically logs the level actually sent. You can look them up by uid in the log center, which helps troubleshoot "the other side hears me too quietly".
+
+#### Fixed
++ Fixed the microphone not being muted again after leaving a channel, which could send microphone audio along with it when you later published only non-microphone audio such as screen audio.
++ Fixed a capture processor (such as the AI noise suppression plugin) not being initialized, and therefore having no effect, when it was set after capture had already started.
++ Lowered the local speech detection threshold, so your own volume indicator also appears when you speak softly.
++ iOS full-screen screen sharing: the extension no longer mistakes a briefly busy host app for a lost connection and ends sharing.
+
+<Note>
+The API only gains additions; code written against 1.13.0 compiles as is, and the platform minimums are unchanged (iOS 16 / macOS 12.3). `SRTCBroadcastKit` is **1.0.30** in this release; if you implement iOS full-screen screen sharing, upgrade the extension target's dependency as well.
+</Note>
+
 ### [1.13.0] - 2026.12.11
 #### Added
 + Log upload to the log center: after joining a channel, the SDK automatically uploads logs at debug level and above to the server-side log center (its address comes with the join token, so private deployments work too). You can look them up by uid in the operations console, so troubleshooting an on-site issue no longer requires the user to capture logs through Xcode. Uploading is not affected by `logLevel` (`logLevel` only controls local output). When the network is unavailable, logs are cached locally and uploaded the next time the same channel is joined. Turn it off with `SRTCLogger.shared.uploadToLogCenter = false`; see [SRTCEngine](/en/rtc/swift/api-reference/SRTCEngine#loglevel).

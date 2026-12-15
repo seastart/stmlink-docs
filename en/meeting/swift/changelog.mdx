@@ -3,6 +3,15 @@ title: "Changelog"
 description: "Release history of the SMeeting Swift conferencing SDK: new APIs, fixes, and changes per version, the SRTC version each release pins, the matching srtc-swift-sdk version for the iOS full-screen sharing extension, and breaking changes such as the iOS 16 / macOS 14 minimum. Read before upgrading."
 ---
 
+### [1.19.0] - 2026.12.15
+#### Added
++ Added the software automatic gain control switch `SMeetingEngine.softwareAutoGainControl` (off by default), for cases where the microphone's raw level is low and others hear you too quietly. See [SMeetingEngine](/en/meeting/swift/api-reference/SMeetingEngine#softwareautogaincontrol).
++ The bundled SRTC is upgraded to **1.14.0**: adds microphone diagnostic logs and fixes issues such as the microphone not being muted again after leaving, and the AI noise suppression plugin having no effect when set after capture had started. For details, see the [SRTC changelog](/en/rtc/swift/changelog).
+
+<Note>
+No APIs were changed or removed; code written against 1.18.0 compiles as is, and the platform minimums are unchanged (iOS 16 / macOS 12.3). If you use iOS full-screen sharing, the AI noise suppression plugin, or the virtual background plugin, change that `srtc-swift-sdk` dependency to `exact: "1.14.0"` as well, or dependency resolution fails.
+</Note>
+
 ### [1.18.0] - 2026.12.11
 #### Added
 + Log upload to the log center: after entering a meeting, the SDK automatically uploads meeting-layer and audio/video-layer logs at debug level and above to the server-side log center (its address comes with the join token, so private deployments work too). You can look them up by uid in the operations console, so troubleshooting an on-site issue no longer requires the user to capture logs through Xcode. When the network is unavailable, logs are cached locally and uploaded the next time you enter a meeting.

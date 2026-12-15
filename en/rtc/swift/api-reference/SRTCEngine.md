@@ -93,6 +93,20 @@ Audio processor applied after microphone capture (`AudioProcessor?`), usable for
 
 The SDK holds the processor **weakly**, so your code must keep the instance; otherwise it is released immediately after being set. If the processor also conforms to `AudioProcessingDeclaring` (since 1.8.0), the SDK adjusts WebRTC's built-in 3A according to its declared [`AudioProcessingConstraints`](/en/rtc/swift/types#audioprocessingconstraints) when it's set, and restores the defaults when it's replaced or cleared. For the official AI noise suppression plugin, see [AI noise suppression](/en/rtc/swift/advanced/deepfilternet).
 
+#### `softwareAutoGainControl`
+
+Software automatic gain control switch, of type `Bool`, default `false`. Available since 1.14.0.
+
+On Apple platforms, capture by default relies on the system voice processing (Voice-Processing I/O) for echo cancellation, noise suppression, and automatic gain control. When enabled, the SDK adds WebRTC's software automatic gain control on top of it, for cases where the microphone's raw level is low (for example, some headset microphones) and others hear you too quietly. It is a process-wide global setting that you can set before or after joining a channel, and it applies immediately to the microphone being captured; setting or removing `audioCaptureProcessor` doesn't change it. If the processor declares `autoGainControl: false`, the processor takes precedence.
+
+```swift
+srtc.softwareAutoGainControl = true
+```
+
+<Warning>
+With two layers of automatic gain stacked, ambient background noise during pauses in speech may be amplified as well. Compare how it sounds with the switch on and off on real devices before deciding whether to enable it by default.
+</Warning>
+
 #### `activeSpeakerOptions`
 
 `ActiveSpeakerOptions`, parameters for your own entry in the `didChangeActiveSpeakers` snapshot, available since 1.6.0: `includeLocal` (default `true`), `interval` (local sampling interval, default 0.5 s, read when joining a channel), and `silenceThreshold` (default 0.01). See [Call quality and active speakers](/en/rtc/swift/advanced/call-quality).

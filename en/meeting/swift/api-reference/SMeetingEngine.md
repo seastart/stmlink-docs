@@ -81,6 +81,16 @@ SMeetingEngine.trustDeployCa = false
 </Note>
 
 
+#### `softwareAutoGainControl`
+
+Software automatic gain control switch, of type `Bool`, default `false`. Available since 1.19.0; it reads and writes [`SRTCEngine.softwareAutoGainControl`](/en/rtc/swift/api-reference/SRTCEngine#softwareautogaincontrol) in the SRTC layer directly.
+
+Adds WebRTC's software automatic gain control on top of the system voice processing, for cases where the microphone's raw level is low (for example, some headset microphones) and others hear you too quietly. You can set it before or after entering a meeting, and it takes effect immediately. With two layers of automatic gain stacked, background noise during pauses may be amplified, so compare both settings on real devices before deciding whether to turn it on.
+
+```swift
+meeting.softwareAutoGainControl = true
+```
+
 #### `delegates`
 
 The collection of event delegates, of type `MulticastDelegate<SMeetingDelegate>`. A weak-reference multicast that supports multiple observers.

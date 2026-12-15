@@ -350,8 +350,8 @@
   "en/meeting/swift/advanced/deepfilternet": {
     "reviewed": false,
     "source": "zh/meeting/swift/advanced/deepfilternet.md",
-    "zh_blob": "df8258fd1e78c369027250ded0dd715838abadd5",
-    "zh_commit": "1838d0787a198666e4c8aa0194c86f70973329e5"
+    "zh_blob": "90fa58c59f1ad5a6ed699031487cfbbf8774d1de",
+    "zh_commit": "795d787bd45c48e2e6b79155c85ed6736abef0fc"
   },
   "en/meeting/swift/advanced/device-check": {
     "reviewed": false,
@@ -410,8 +410,8 @@
   "en/meeting/swift/advanced/screen-sharing": {
     "reviewed": false,
     "source": "zh/meeting/swift/advanced/screen-sharing.md",
-    "zh_blob": "a143703161098350d98d86d79cc8551ffd0357c9",
-    "zh_commit": "1838d0787a198666e4c8aa0194c86f70973329e5"
+    "zh_blob": "659ceaae851107bcdfbe818fe1ad5a1bba06bba2",
+    "zh_commit": "795d787bd45c48e2e6b79155c85ed6736abef0fc"
   },
   "en/meeting/swift/advanced/sign-in": {
     "reviewed": false,
@@ -434,8 +434,8 @@
   "en/meeting/swift/advanced/virtual-background": {
     "reviewed": false,
     "source": "zh/meeting/swift/advanced/virtual-background.md",
-    "zh_blob": "3e3239cb9ef404787a73d0c448db413d86ad1cac",
-    "zh_commit": "1838d0787a198666e4c8aa0194c86f70973329e5"
+    "zh_blob": "00892c532ba917f55a2175acc258bd9a6e8c76ea",
+    "zh_commit": "795d787bd45c48e2e6b79155c85ed6736abef0fc"
   },
   "en/meeting/swift/advanced/waiting-room": {
     "reviewed": false,
@@ -446,8 +446,8 @@
   "en/meeting/swift/api-reference/SMeetingEngine": {
     "reviewed": false,
     "source": "zh/meeting/swift/api-reference/SMeetingEngine.md",
-    "zh_blob": "f891920de2c2491cd95af05ca7e1b161020adc7d",
-    "zh_commit": "184e96033c7e2c7f19ae535553bf49f2cba04e05"
+    "zh_blob": "7bf433875934216ab2496aa4a61d046271cb9042",
+    "zh_commit": "795d787bd45c48e2e6b79155c85ed6736abef0fc"
   },
   "en/meeting/swift/api-reference/SMeetingRemoteVideoView": {
     "reviewed": true,
@@ -476,8 +476,8 @@
   "en/meeting/swift/changelog": {
     "reviewed": false,
     "source": "zh/meeting/swift/changelog.mdx",
-    "zh_blob": "75f4d04ec56519342ff2ab21717a6c5a4680a90e",
-    "zh_commit": "1838d0787a198666e4c8aa0194c86f70973329e5"
+    "zh_blob": "8adfb07dc0280e5de96791c21326872a3aa98f9f",
+    "zh_commit": "795d787bd45c48e2e6b79155c85ed6736abef0fc"
   },
   "en/meeting/swift/error-codes": {
     "reviewed": false,
@@ -494,8 +494,8 @@
   "en/meeting/swift/integration": {
     "reviewed": false,
     "source": "zh/meeting/swift/integration.md",
-    "zh_blob": "63f3757b3b2c9bebeb00a4a3f37bb5d4e051cba9",
-    "zh_commit": "1838d0787a198666e4c8aa0194c86f70973329e5"
+    "zh_blob": "57b4d74514749bb8d5afff435414bd2969f1523b",
+    "zh_commit": "795d787bd45c48e2e6b79155c85ed6736abef0fc"
   },
   "en/meeting/swift/key-concepts": {
     "reviewed": false,
@@ -1424,8 +1424,8 @@
   "en/rtc/swift/api-reference/SRTCEngine": {
     "reviewed": false,
     "source": "zh/rtc/swift/api-reference/SRTCEngine.md",
-    "zh_blob": "25a8539ceda3cb2285f8afeb27aed05cd07688ee",
-    "zh_commit": "1838d0787a198666e4c8aa0194c86f70973329e5"
+    "zh_blob": "bb717e3bd3cccb99aaac4ddd4741b9ca893f100f",
+    "zh_commit": "795d787bd45c48e2e6b79155c85ed6736abef0fc"
   },
   "en/rtc/swift/api-reference/media-tracks": {
     "reviewed": false,
@@ -1436,8 +1436,8 @@
   "en/rtc/swift/changelog": {
     "reviewed": false,
     "source": "zh/rtc/swift/changelog.mdx",
-    "zh_blob": "04d8cad790456956bc736c06be081c91c7bdde86",
-    "zh_commit": "1838d0787a198666e4c8aa0194c86f70973329e5"
+    "zh_blob": "80042b58cad1a2cb0ea86ed1362f3fabeef4228c",
+    "zh_commit": "795d787bd45c48e2e6b79155c85ed6736abef0fc"
   },
   "en/rtc/swift/error-codes": {
     "reviewed": false,
@@ -1454,8 +1454,8 @@
   "en/rtc/swift/integration": {
     "reviewed": false,
     "source": "zh/rtc/swift/integration.md",
-    "zh_blob": "e01421f951503b6a32ba1e000146c06fc9a4e0cd",
-    "zh_commit": "1838d0787a198666e4c8aa0194c86f70973329e5"
+    "zh_blob": "53957a1487b91af11ea662137bedd2925fdba147",
+    "zh_commit": "795d787bd45c48e2e6b79155c85ed6736abef0fc"
   },
   "en/rtc/swift/key-concepts": {
     "reviewed": true,
