@@ -81,6 +81,16 @@ SMeetingEngine.trustDeployCa = false
 </Note>
 
 
+#### `softwareAutoGainControl`
+
+软件自动增益开关，类型 `Bool`，默认 `false`。自 1.19.0 起提供，直接读写 SRTC 层的 [`SRTCEngine.softwareAutoGainControl`](/zh/rtc/swift/api-reference/SRTCEngine#softwareautogaincontrol)。
+
+在系统语音处理之上再叠加 WebRTC 的软件自动增益，用于麦克风原始音量偏低（如部分耳机麦克风）导致对方听着声音小的场景。入会前后都可以设置，设置后立即生效；两层自动增益叠加时停顿期间的底噪可能被放大，建议先实测对比再决定是否开启。
+
+```swift
+meeting.softwareAutoGainControl = true
+```
+
 #### `delegates`
 
 事件委托集合，类型 `MulticastDelegate<SMeetingDelegate>`。弱引用多播，支持多个观察者。

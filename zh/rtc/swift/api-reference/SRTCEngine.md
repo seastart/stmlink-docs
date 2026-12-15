@@ -93,6 +93,20 @@ SRTCEngine.trustDeployCa = false
 
 SDK 对处理器是**弱引用**，业务要自己持有实例，否则设置后会被立即释放。处理器若同时遵循 `AudioProcessingDeclaring`（1.8.0 起），设置时 SDK 按它声明的 [`AudioProcessingConstraints`](/zh/rtc/swift/types#audioprocessingconstraints) 调整 WebRTC 自带的 3A，换掉或清空时恢复。官方 AI 降噪插件见 [AI 降噪](/zh/rtc/swift/advanced/deepfilternet)。
 
+#### `softwareAutoGainControl`
+
+软件自动增益开关，类型 `Bool`，默认 `false`。自 1.14.0 起提供。
+
+苹果平台的采集默认由系统语音处理（Voice-Processing I/O）做回声消除、降噪和自动增益。打开后，SDK 在此之上再叠加 WebRTC 的软件自动增益，用于麦克风原始音量偏低（如部分耳机麦克风）导致对方听着声音小的场景。进程级全局设置，入会前后都可以设置，设置后立即作用于正在采集的麦克风；挂上或摘掉 `audioCaptureProcessor` 不会改变它。处理器声明了 `autoGainControl: false` 时以处理器为准。
+
+```swift
+srtc.softwareAutoGainControl = true
+```
+
+<Warning>
+两层自动增益叠加时，说话停顿期间的环境底噪可能被一起放大。建议先在实际设备上对比开、关两种情况的听感，再决定是否默认开启。
+</Warning>
+
 #### `activeSpeakerOptions`
 
 `ActiveSpeakerOptions`，`didChangeActiveSpeakers` 快照里「自己」那一条的参数，自 1.6.0 起提供：`includeLocal`（默认 `true`）、`interval`（本端采样间隔，默认 0.5 秒，加入频道时读取）、`silenceThreshold`（默认 0.01）。详见 [通话质量与活跃说话人](/zh/rtc/swift/advanced/call-quality)。
