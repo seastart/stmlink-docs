@@ -466,6 +466,8 @@
   "数据记录未找到": "Record not found",
   "整场云端录制、点播地址与合流（合成画面发布回频道）；合成画面的拉流与推流见「媒体输出」，按说话人分轨的录音见「语音录制」": "Cloud recording of the entire channel, VOD URLs, and stream mixing (the composite video published back to the channel); for pulling and pushing the composite video, see \"Media output\"; for per-speaker voice recording, see \"Per-speaker voice recording\"",
   "整场云端录制、点播地址与直播推流；按说话人分轨的录音是另一套接口，见「语音录制」": "Cloud recording of the entire channel, VOD URLs, and live streaming; per-speaker voice recording is a separate set of endpoints, see \"Per-speaker voice recording\"",
+  "断流重连次数，0~100，不传或 0 表示不重连。入会时拉不到流、会中断流都会按此重连，重连期间设备不离会，重新拉到流后次数清零": "Number of reconnect attempts when the stream drops, 0–100. Omit or pass 0 to disable reconnecting. Applies both when the stream cannot be pulled on joining and when it drops mid-session; the device stays in the channel while reconnecting, and the count resets once the stream is pulled again",
+  "断流重连间隔（秒），1~60，默认 3": "Interval between reconnect attempts in seconds, 1–60, default 3",
   "新增设备": "Add a device",
   "新增设备的 ID，后续修改、删除、查详情都用它": "ID of the new device, used later to update, delete, and query details",
   "方向(度)": "Heading (degrees)",

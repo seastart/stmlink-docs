@@ -242,6 +242,16 @@ Request example:
   Example: `TCP`
 </ParamField>
 
+<ParamField body="retry_count" type="integer">
+  Number of reconnect attempts when the stream drops, 0–100. Omit or pass 0 to disable reconnecting. Applies both when the stream cannot be pulled on joining and when it drops mid-session; the device stays in the channel while reconnecting, and the count resets once the stream is pulled again
+  Example: `5`
+</ParamField>
+
+<ParamField body="retry_interval" type="integer">
+  Interval between reconnect attempts in seconds, 1–60, default 3
+  Example: `3`
+</ParamField>
+
 <ParamField body="gw" type="string" required>
   Device gateway. For values, see "List device gateways" (max length 60)
   Example: `devgw-1`
@@ -260,6 +270,8 @@ Request example:
   "display_name": "Lobby camera",
   "gw": "devgw-1",
   "remark": "Lobby entrance",
+  "retry_count": 5,
+  "retry_interval": 3,
   "transport_type": "TCP",
   "uri": "rtsp://192.168.1.70:554/stream1"
 }
@@ -553,6 +565,16 @@ Request example:
   Example: `TCP`
 </ParamField>
 
+<ParamField body="retry_count" type="integer">
+  Number of reconnect attempts when the stream drops, 0–100. Omit or pass 0 to disable reconnecting. Applies both when the stream cannot be pulled on joining and when it drops mid-session; the device stays in the channel while reconnecting, and the count resets once the stream is pulled again
+  Example: `5`
+</ParamField>
+
+<ParamField body="retry_interval" type="integer">
+  Interval between reconnect attempts in seconds, 1–60, default 3
+  Example: `3`
+</ParamField>
+
 <ParamField body="gw" type="string" required>
   Device gateway. For values, see "List device gateways" (max length 60)
   Example: `devgw-1`
@@ -572,6 +594,8 @@ Request example:
   "gw": "devgw-1",
   "id": "sw8kjx",
   "remark": "Lobby entrance",
+  "retry_count": 5,
+  "retry_interval": 3,
   "transport_type": "TCP",
   "uri": "rtsp://192.168.1.70:554/stream1"
 }

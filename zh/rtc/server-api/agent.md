@@ -242,6 +242,16 @@ description: "SIP / H323 / GB28181 监控等设备的接入与会中操作"
   示例：`TCP`
 </ParamField>
 
+<ParamField body="retry_count" type="integer">
+  断流重连次数，0~100，不传或 0 表示不重连。入会时拉不到流、会中断流都会按此重连，重连期间设备不离会，重新拉到流后次数清零
+  示例：`5`
+</ParamField>
+
+<ParamField body="retry_interval" type="integer">
+  断流重连间隔（秒），1~60，默认 3
+  示例：`3`
+</ParamField>
+
 <ParamField body="gw" type="string" required>
   设备网关，取值见「设备网关列表」（最大长度 60）
   示例：`devgw-1`
@@ -260,6 +270,8 @@ description: "SIP / H323 / GB28181 监控等设备的接入与会中操作"
   "display_name": "大厅监控",
   "gw": "devgw-1",
   "remark": "大厅入口",
+  "retry_count": 5,
+  "retry_interval": 3,
   "transport_type": "TCP",
   "uri": "rtsp://192.168.1.70:554/stream1"
 }
@@ -553,6 +565,16 @@ description: "SIP / H323 / GB28181 监控等设备的接入与会中操作"
   示例：`TCP`
 </ParamField>
 
+<ParamField body="retry_count" type="integer">
+  断流重连次数，0~100，不传或 0 表示不重连。入会时拉不到流、会中断流都会按此重连，重连期间设备不离会，重新拉到流后次数清零
+  示例：`5`
+</ParamField>
+
+<ParamField body="retry_interval" type="integer">
+  断流重连间隔（秒），1~60，默认 3
+  示例：`3`
+</ParamField>
+
 <ParamField body="gw" type="string" required>
   设备网关，取值见「设备网关列表」（最大长度 60）
   示例：`devgw-1`
@@ -572,6 +594,8 @@ description: "SIP / H323 / GB28181 监控等设备的接入与会中操作"
   "gw": "devgw-1",
   "id": "sw8kjx",
   "remark": "大厅入口",
+  "retry_count": 5,
+  "retry_interval": 3,
   "transport_type": "TCP",
   "uri": "rtsp://192.168.1.70:554/stream1"
 }
