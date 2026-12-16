@@ -33,6 +33,28 @@ fun buildTime(): String
 参数说明：无。  
 返回值说明：`String`，构建时间字符串。
 
+### serverUrl()
+
+```kotlin
+fun serverUrl(): String
+```
+
+获取 SDK 当前连接的 SRTC 服务器地址，自 2.1.2 起提供。取最近一次加入频道所用 token 里的 `client_api`，未加入过频道时为空串。供授权插件自动取用，业务一般不需要调用。
+
+返回值：`String`
+
+### addServerUrlListener(listener)
+
+```kotlin
+fun addServerUrlListener(listener: (String) -> Unit): () -> Unit
+```
+
+监听 `serverUrl()` 的变化，自 2.1.2 起提供。回调在调用 `join` 的线程执行。
+
+参数说明：`listener`，新的服务器地址。
+
+返回值：取消监听的函数。
+
 ### create(app, enableLocalLog, engineEvent, localLogPath, version)
 ```kotlin
 fun create(

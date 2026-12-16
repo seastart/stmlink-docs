@@ -1,9 +1,9 @@
 ---
-title: "虚拟背景"
-description: "Swift SMeeting 会议 SDK 的虚拟背景：1.16.0 起会议层不再提供专用接口，改为引入 SRTC 可选插件 SRTCVisionKit 后挂进 meeting.defaultVideoProcessors，iOS 与 macOS 都可用；本页交代依赖怎么声明、为什么关开摄像头不用自己补，以及从 1.15.x 迁移"
+title: "虚拟背景与人像打码"
+description: "Swift SMeeting 会议 SDK 的虚拟背景与人像打码：引入 SRTC 可选插件 SRTCVisionKit 后挂进 meeting.defaultVideoProcessors，iOS 与 macOS 都可用；本页交代依赖怎么声明、设置授权码、打码场景下确认生效后再开摄像头、为什么关开摄像头不用自己补，以及从 1.15.x 迁移"
 ---
 
-虚拟背景在摄像头采集链路上做人像分割，把人像之外的区域替换成虚化或指定图片。它是自研组件，装载**不需要授权密钥**。
+虚拟背景在摄像头采集链路上做人像分割，把人像之外的区域替换成虚化或指定图片；人像打码则反过来，给人像打上马赛克或高斯模糊。两项都是收费功能，需要授权码，见 [功能授权](/zh/rtc/feature-license)。
 
 `1.16.0` 起会议层**不再提供虚拟背景专用接口**：虚拟背景是音视频层 SRTC 的可选插件 `SRTCVisionKit`，业务自己引入后，把它挂进会议层的 `meeting.defaultVideoProcessors` 即可。**iOS 与 macOS 都可用**（`1.7.0` ～ `1.15.x` 仅 iOS）。不用虚拟背景的 App 不需要引入插件。
 
@@ -17,6 +17,10 @@ description: "Swift SMeeting 会议 SDK 的虚拟背景：1.16.0 起会议层不
 **从 1.15.x 升级**：`SMeetingEngine` 上的 `installVirtualBackground` 等虚拟背景接口已删除，升级后编译失败。迁移见文末 [从 1.15.x 迁移](#从-1-15-x-迁移)。
 </Warning>
 
+<Warning>
+**升级到 `1.20.0`**：虚拟背景和人像打码需要授权码，没有授权码时画面右下角有「SeaStart 未授权」水印，见 [功能授权](/zh/rtc/feature-license)。暂不升级请把依赖用 `exact` 固定在 SMeeting `1.19.0`、SRTC `1.14.0`。
+</Warning>
+
 ---
 
 ### step 1：**声明依赖**
@@ -25,9 +29,9 @@ description: "Swift SMeeting 会议 SDK 的虚拟背景：1.16.0 起会议层不
 
 ```swift
 dependencies: [
-    .package(url: "https://github.com/seastart/smeeting-swift-sdk.git", from: "1.16.0"),
+    .package(url: "https://github.com/seastart/smeeting-swift-sdk.git", from: "1.20.0"),
     // 版本必须与 SMeeting 内部锁定的 SRTC 版本一致
-    .package(url: "https://github.com/seastart/srtc-swift-sdk.git", exact: "1.14.0"),
+    .package(url: "https://github.com/seastart/srtc-swift-sdk.git", exact: "1.15.0"),
 ],
 targets: [
     .target(
@@ -53,6 +57,7 @@ import SMeeting
 import SRTCVisionKit
 
 let vb = SRTCVirtualBackground.shared
+vb.setLicense("SKL1.xxxx")                        // 装载前后都可以设置
 
 /// 装载会加载模型并建立推理会话，耗时百毫秒级 —— 不要在主线程或采集线程调
 Task.detached(priority: .userInitiated) {
@@ -85,7 +90,7 @@ meeting.cameraTrack?.videoProcessors.append(vb)
 
 ### step 3：**设置效果并开启**
 
-背景虚化与背景替换**互斥，后调用的生效**；在装载前调用也会被记住，装载完成后自动生效。装载后默认**不开启**，需要显式打开，关闭后是零开销直通。
+背景虚化、背景替换与人像打码**互斥，后调用的生效**；在装载前调用也会被记住，装载完成后自动生效。装载后默认**不开启**，需要显式打开，关闭后是零开销直通。
 
 ```swift
 /// 背景虚化，level 取值 1~10，默认 5（超出范围会被收敛到边界值）
@@ -94,7 +99,10 @@ vb.setBlur(level: 5)
 /// 或背景替换，按 cover 裁剪不拉伸；传 nil 表示取消替换回到虚化
 vb.setBackgroundImage(SRTCNativeImage(named: "background"))
 
-/// 总开关；组件未装载时抛 virtualBackgroundNotInstalled
+/// 或人像打码：默认马赛克、强度 5、只打人像
+vb.setAnonymize()
+
+/// 总开关；组件未装载时开启会抛 virtualBackgroundNotInstalled
 try vb.setEnabled(true)
 ```
 
@@ -103,6 +111,10 @@ try vb.setEnabled(true)
 <Note>
 虚拟背景是本地预处理，与会议状态无关：**入会前、入会后都能设**，也不受主持人静音 / 关摄像头等权限动作影响。摄像头没开时设置同样会被记住，开了摄像头就能看到效果。
 </Note>
+
+<Warning>
+**没有装载、正在装载、或还没有 `setEnabled(true)` 时，画面是原始画面。** 不能露出本人的场景，请等 `install()`、`setAnonymize()`、`setEnabled(true)` 全部成功并挂进 `defaultVideoProcessors` 后，再调用 `requestOpenCamera()`；任何一步抛错都不要打开摄像头。打码的参数与保密规则见音视频层的 [人像打码](/zh/rtc/swift/advanced/virtual-background#人像打码)。
+</Warning>
 
 ---
 

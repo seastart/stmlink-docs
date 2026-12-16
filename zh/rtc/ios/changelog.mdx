@@ -3,6 +3,30 @@ title: "更新日志"
 description: "iOS SRTC 音视频 SDK 版本更新记录"
 ---
 
+### [3.4.0] - 2026.12.16
+
+#### 新增
++ **人像打码**：`RTCEngineKit` 新增 `setVirtualBackgroundAnonymize:level:target:`，给人像或整个画面打马赛克、高斯模糊，见 [虚拟背景与人像打码](/zh/rtc/ios/advanced/virtual-background#人像打码)。
++ **授权码接口**：新增 `setVirtualBackgroundLicense:`、`virtualBackgroundLicenseStatus:`，见 [RTCEngineKit](/zh/rtc/ios/api-reference/RTCEngineKit#虚拟背景接口函数)。
+
+#### 变更
++ 虚拟背景组件未装载时，调用 `enabledVirtualBackground:NO` 返回成功，不再返回未装载错误。
+
+<Warning>
+**虚拟背景从本版起需要授权码。** 没有授权码时虚拟背景照常工作，但画面右下角会出现「SeaStart 未授权」水印，见 [功能授权](/zh/rtc/feature-license)。授权码请联系 SeaStart 获取，拿到之前可先留在 3.3.0。
+</Warning>
+
+<Warning>
+CocoaPods 官方仓库（Trunk）已转为只读，本版只能从分发仓按 tag 安装：
+
+```ruby
+pod 'RTCEngineKit', :git => "https://github.com/seastart/rtc-ios-cocoapods.git", :tag => '3.4.0'
+pod 'AFNetworking', :git => "https://github.com/seastart/afnetworking-ios-cocoapods.git"
+```
+
+SDK 依赖的 AFNetworking 官方版 4.0.1 在新版 Xcode（如 26.6）上编译不过，所以示例里一并指定了可以编译的 AFNetworking 来源。
+</Warning>
+
 ### [3.3.0] - 2026.11.25
 
 #### 新增

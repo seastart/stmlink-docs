@@ -579,7 +579,7 @@ RTC 所有用户在使用 SDK 提供的美颜、滤镜等视频处理功能时�
 <Note>
 虚拟背景与美颜作用于同一条共享摄像头采集链路，设置对全部频道实例同时生效。两者同时开启时顺序固定为美颜在前、虚拟背景在后。
 
-虚拟背景是自研组件，**装载不需要授权密钥**；使用前请确认工程已满足 iOS 16.0 与 `onnxruntime` 依赖，详见 [集成方式](/zh/rtc/ios/integration)与[虚拟背景](/zh/rtc/ios/advanced/virtual-background)。
+虚拟背景与人像打码需要授权码（`3.4.0` 起），见 [功能授权](/zh/rtc/feature-license)；使用前请确认工程已满足 iOS 16.0 与 `onnxruntime` 依赖，详见 [集成方式](/zh/rtc/ios/integration)与[虚拟背景](/zh/rtc/ios/advanced/virtual-background)。
 </Note>
 
 ### installVirtualBackground:()
@@ -616,7 +616,7 @@ RTC 所有用户在使用 SDK 提供的美颜、滤镜等视频处理功能时�
 
 虚拟背景功能开关
 
-组件未装载时调用返回`RTCEngineErrorVirtualBackgroundNotInstalled`（`3.2.0` 起，此前为`RTCEngineErrorConflict`）。关闭后为零开销直通，不再进行推理，并清除帧间状态，下次开启从首帧重新收敛。
+组件未装载时开启返回`RTCEngineErrorVirtualBackgroundNotInstalled`（`3.2.0` 起，此前为`RTCEngineErrorConflict`）。关闭后为零开销直通，不再进行推理，并清除帧间状态，下次开启从首帧重新收敛。
 
 **参数**
 
@@ -647,6 +647,47 @@ RTC 所有用户在使用 SDK 提供的美颜、滤镜等视频处理功能时�
 **参数**
 
 | image | 背景图片，按 cover 裁剪不拉伸；传 nil 表示取消替换回到背景虚化 |
+| --- | --- |
+
+
+### setVirtualBackgroundAnonymize:level:target:()
+`- (void)setVirtualBackgroundAnonymize:(RTCAnonymizeStyle)style level:(NSInteger)level target:(RTCAnonymizeTarget)target`
+
+设置人像打码（`3.4.0` 起）
+
+与虚化、背景替换互斥，后调用的生效。装载前调用也会被记住。还没识别出人像时打整个画面；组件未装载或未开启时画面是原始画面，开启顺序见 [人像打码](/zh/rtc/ios/advanced/virtual-background#人像打码)。
+
+**参数**
+
+| style | 打码样式，见 [RTCAnonymizeStyle](/zh/rtc/ios/types#rtcanonymizestyle) |
+| --- | --- |
+| level | 打码强度，取值范围 1-10，超出范围收敛到边界值 |
+| target | 打码范围，见 [RTCAnonymizeTarget](/zh/rtc/ios/types#rtcanonymizetarget) |
+
+
+### setVirtualBackgroundLicense:()
+`- (void)setVirtualBackgroundLicense:(nullable NSString *)license`
+
+设置虚拟背景与人像打码的授权码（`3.4.0` 起）
+
+装载前后都可以调用。未授权时功能照常工作，画面右下角有「SeaStart 未授权」水印，见 [功能授权](/zh/rtc/feature-license)。
+
+**参数**
+
+| license | `SKL1.` 开头的授权码，传 nil 清除 |
+| --- | --- |
+
+
+### virtualBackgroundLicenseStatus:()
+`- (NSInteger)virtualBackgroundLicenseStatus:(NSString *)feature`
+
+查询授权状态（`3.4.0` 起）
+
+返回 `0` 表示有效，组件未装载时返回 `1`，全部取值见 [RTCVirtualBackgroundLicenseStatus](/zh/rtc/ios/types#rtcvirtualbackgroundlicensestatus)。
+
+**参数**
+
+| feature | `@"vb"` 虚拟背景，`@"anon"` 人像打码 |
 | --- | --- |
 
 

@@ -73,4 +73,4 @@ denoiser?.setEnabled(true)         // 恢复降噪，同时清除算力不足导
 
 ## 5. 自定义采集处理器
 
-`setAudioCaptureProcessor` 接受任何实现 RTC `AudioCaptureProcessor` 接口的处理器，变声、自研降噪都可以挂，接口约定见 SRTC 文档 [自定义采集处理器](/zh/rtc/android/advanced/deepfilternet#6-自定义采集处理器)。同一时刻只能挂一个处理器。
+`setAudioCaptureProcessor` 接受任何实现 RTC `AudioCaptureProcessor` 接口的处理器，自研降噪等都可以挂；变声有现成的 [插件](/zh/meeting/android/advanced/voice-changer)。接口约定见 SRTC 文档 [自定义采集处理器](/zh/rtc/android/advanced/deepfilternet#6-自定义采集处理器)。同一时刻只能挂一个处理器，多个用 `AudioCaptureProcessorChain` 串联（RTC `2.1.2` 起）。

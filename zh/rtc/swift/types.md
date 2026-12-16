@@ -463,6 +463,19 @@ SDK 只能控制「内置扬声器还是听筒」。`asRoute` 可映射回 `Audi
 
 ---
 
+### AudioProcessorChain
+
+把多个采集处理器按顺序串成一个，1.15.0 起提供，用于同时挂 AI 降噪与变声等。赋给 `SRTCEngine.audioCaptureProcessor` 使用。
+
+| 成员 | 说明 |
+| --- | --- |
+| `init(_ processors: [AudioProcessor])` | 按处理顺序传入处理器，降噪放前、变声放最后 |
+| `processors: [AudioProcessor]` | 链上的处理器，只读；要换组合就新建一条链重新挂 |
+
+SDK 对链是弱引用，业务要持有链；链会持有里面的处理器。任一处理器声明关闭某项 3A，整条链就关闭该项。用法见 [变声](/zh/rtc/swift/advanced/voice-changer#与-ai-降噪串联)。
+
+---
+
 ### NetworkCheckResult
 
 会前网络检测的结果（1.10.0 起），由 [`networkCheck`](/zh/rtc/swift/api-reference/SRTCEngine#会前网络检测) 返回。本节各类型均 `Codable`，`JSONEncoder` 编码后的字段名与其它端一致，可直接上报或打日志。

@@ -86,12 +86,12 @@ AI 降噪需要一定的 CPU 算力，SDK 分两层处理：
 - 模型在后台加载（通常不到 1 秒），加载完成前音频原样通过，不会卡住采集。
 - 只在 48kHz 单声道采集下工作，其它采集格式原样通过。
 - 本端音量（`getVolume`、说话人电平）反映的是降噪前的音量。
-- `setAudioCaptureProcessor` 全局只有一个处理器，作用于所有频道；`releaseSDK()` 不会清除它。
+- `setAudioCaptureProcessor` 全局只有一个处理器，作用于所有频道；同时使用变声时用 `AudioCaptureProcessorChain` 串联，见 [变声](/zh/rtc/android/advanced/voice-changer#5-与-ai-降噪串联)。`releaseSDK()` 不会清除它。
 - 许可：DeepFilterNet 本体为 Apache-2.0/MIT；模型权重的授权请在分发前自行核实。
 
 ## 6. 自定义采集处理器
 
-插件实现的 `AudioCaptureProcessor` 接口也可以用来接入自己的音频算法（降噪、变声等）。处理器在 SDK 采集线程上原地处理每一帧 PCM，处理后的数据再分发给所有频道，本地音频帧回调拿到的也是处理后的数据。
+插件实现的 `AudioCaptureProcessor` 接口也可以用来接入自己的音频算法（降噪等；变声有现成的 [插件](/zh/rtc/android/advanced/voice-changer)）。处理器在 SDK 采集线程上原地处理每一帧 PCM，处理后的数据再分发给所有频道，本地音频帧回调拿到的也是处理后的数据。
 
 ```kotlin
 class MyProcessor : AudioCaptureProcessor {

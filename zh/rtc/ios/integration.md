@@ -60,8 +60,13 @@ libz.tbd
 在 `Podfile` 文件中加入`RTCEngineKit`
 
 ```objectivec
-pod 'RTCEngineKit'
+pod 'RTCEngineKit', :git => "https://github.com/seastart/rtc-ios-cocoapods.git", :tag => '3.4.0'
+pod 'AFNetworking', :git => "https://github.com/seastart/afnetworking-ios-cocoapods.git"
 ```
+
+> SDK 依赖的 AFNetworking 官方版 4.0.1 在新版 Xcode（如 26.6）上编译不过，所以示例里一并指定了可以编译的 AFNetworking 来源。
+
+> CocoaPods 官方仓库（Trunk）已于 2026-12-02 转为只读，RTCEngineKit 3.4.0 及以后的版本只在上面的分发仓发布，`pod 'RTCEngineKit'` 最高只能装到 3.3.0。
 
 安装
 

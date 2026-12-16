@@ -500,7 +500,7 @@ SEAError code = [[MeetingKit sharedInstance] networkCheck:nil onItem:^(SEANetwor
 调用该接口，SDK 会通过该接口返回是否存在蓝牙耳机设备。
 
 ## 虚拟背景接口
-虚拟背景作用于进程内唯一的共享摄像头采集链路，属设备级能力，设置会同时作用于全部房间。会中切换摄像头、断线重连后 SDK 会自动把当前配置重新应用，调用方不必自己补。用法详见 [虚拟背景](/zh/meeting/ios/advanced/virtual-background)。
+虚拟背景作用于进程内唯一的共享摄像头采集链路，属设备级能力，设置会同时作用于全部房间。会中切换摄像头、断线重连后 SDK 会自动把当前配置重新应用，调用方不必自己补。虚拟背景与人像打码需要授权码（`2.8.0` 起），见 [功能授权](/zh/rtc/feature-license)。用法详见 [虚拟背景与人像打码](/zh/meeting/ios/advanced/virtual-background)。
 
 ### installVirtualBackground:()
 `- (SEAError)installVirtualBackground:(nullable NSString *)modelPath`
@@ -533,7 +533,7 @@ SEAError code = [[MeetingKit sharedInstance] networkCheck:nil onItem:^(SEANetwor
 
 虚拟背景功能开关
 
-装载后默认不开启，需要显式打开。关闭后是零开销直通，不再跑推理。组件未装载时调用返回 `SEAErrorVirtualBackgroundNotInstalled`（`103028`；`2.2.0` 之前为 `SEAErrorConflict`）。
+装载后默认不开启，需要显式打开。关闭后是零开销直通，不再跑推理。组件未装载时开启返回 `SEAErrorVirtualBackgroundNotInstalled`（`103028`；`2.2.0` 之前为 `SEAErrorConflict`）。
 
 | 参数 | 描述 |
 | :--- | --- |
@@ -562,6 +562,44 @@ SEAError code = [[MeetingKit sharedInstance] networkCheck:nil onItem:^(SEANetwor
 | 参数 | 描述 |
 | :--- | --- |
 | image | 背景图片，按 cover 裁剪不拉伸；传 `nil` 表示取消替换回到虚化 |
+
+
+### setVirtualBackgroundAnonymize:level:target:()
+`- (void)setVirtualBackgroundAnonymize:(SEAAnonymizeStyle)style level:(NSInteger)level target:(SEAAnonymizeTarget)target`
+
+设置人像打码（`2.8.0` 起）
+
+与虚化、背景替换互斥，后调用的生效。装载前调用也会被记住。还没识别出人像时打整个画面；组件未装载或未开启时画面是原始画面，开启顺序见 [人像打码](/zh/meeting/ios/advanced/virtual-background#人像打码)。
+
+| 参数 | 描述 |
+| :--- | --- |
+| style | 打码样式，见 [SEAAnonymizeStyle](/zh/meeting/ios/types#seaanonymizestyle) |
+| level | 打码强度，取值范围 1-10，超出范围收敛到边界值 |
+| target | 打码范围，见 [SEAAnonymizeTarget](/zh/meeting/ios/types#seaanonymizetarget) |
+
+
+### setVirtualBackgroundLicense:()
+`- (void)setVirtualBackgroundLicense:(nullable NSString *)license`
+
+设置虚拟背景与人像打码的授权码（`2.8.0` 起）
+
+装载前后都可以调用。未授权时功能照常工作，画面右下角有「SeaStart 未授权」水印，见 [功能授权](/zh/rtc/feature-license)。
+
+| 参数 | 描述 |
+| :--- | --- |
+| license | `SKL1.` 开头的授权码，传 nil 清除 |
+
+
+### virtualBackgroundLicenseStatus:()
+`- (NSInteger)virtualBackgroundLicenseStatus:(NSString *)feature`
+
+查询授权状态（`2.8.0` 起）
+
+返回 `0` 表示有效，组件未装载时返回 `1`，全部取值见 [SEAVirtualBackgroundLicenseStatus](/zh/meeting/ios/types#seavirtualbackgroundlicensestatus)。
+
+| 参数 | 描述 |
+| :--- | --- |
+| feature | `@"vb"` 虚拟背景，`@"anon"` 人像打码 |
 
 
 ### setVirtualBackgroundInferenceInterval:()

@@ -5,6 +5,27 @@ description: "Android SRTC 音视频 SDK 版本更新记录"
 
 > 本页根据 `rtc-android` 仓库的版本配置和提交记录整理。可通过 `RTCEngine.version()` 获取运行中的实际 SDK 版本。
 
+### [2.1.2] - 2026.12.16
+
+#### 新增
+
++ 视觉插件 `cn.seastart.rtc:visionkit:0.2.0` 新增人像打码：给人像或整个画面打马赛克、高斯模糊，见 [虚拟背景与人像打码](/zh/rtc/android/advanced/virtual-background#人像打码)。
++ 新增可选的变声插件 `cn.seastart.rtc:voicechanger:0.1.0`，实时改变音高与音色、隐藏说话人原声，见 [变声](/zh/rtc/android/advanced/voice-changer)。
++ 新增 `AudioCaptureProcessorChain`，可把 AI 降噪与变声等多个采集处理器串联使用，见 [类型定义](/zh/rtc/android/types#audiocaptureprocessorchain)。
++ 新增静态方法 `RTCEngine.serverUrl()`、`RTCEngine.addServerUrlListener()`，供授权插件自动取服务器地址，业务一般不需要用。
+
+#### 修复
+
++ 修复偶尔看不到其他端（如鸿蒙）共享画面的问题。
+
+<Warning>
+visionkit `0.2.0` 起，虚拟背景和人像打码需要授权码；没有授权码时功能照常工作，但画面右下角有「SeaStart 未授权」水印，见 [功能授权](/zh/rtc/feature-license)。暂时拿不到授权码的 App 可先留在 visionkit `0.1.0`，它与 RTC `2.1.2` 可以一起使用。
+</Warning>
+
+<Note>
+两个插件都要求 RTC `2.1.2` 及以上。会议 SDK 不需要升级，加上插件依赖即可使用，见会议 SDK 的 [虚拟背景与人像打码](/zh/meeting/android/advanced/virtual-background)、[变声](/zh/meeting/android/advanced/voice-changer)。
+</Note>
+
 ### [2.1.0] - 2026.12.05
 
 #### 新增

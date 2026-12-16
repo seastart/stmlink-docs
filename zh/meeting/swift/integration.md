@@ -37,7 +37,7 @@ SDK 以预编译 XCFramework 形式分发，包含 iOS 真机、iOS 模拟器、
 ```swift
 // Package.swift
 dependencies: [
-    .package(url: "https://github.com/seastart/smeeting-swift-sdk.git", from: "1.19.0"),
+    .package(url: "https://github.com/seastart/smeeting-swift-sdk.git", from: "1.20.0"),
 ],
 targets: [
     .target(
@@ -57,22 +57,22 @@ targets: [
 + 填入 `https://github.com/seastart/smeeting-swift-sdk.git`
 + 在目标 Target 中勾选 `SMeeting`
 
-#### 例外：iOS 全屏共享、虚拟背景需要再加一条依赖
+#### 例外：iOS 全屏共享、虚拟背景、AI 降噪、变声需要再加一条依赖
 
-只有要做 **iOS 全屏屏幕共享**（共享整个系统屏幕，而非仅本 App 画面）或用到**虚拟背景**时才需要这一步。全屏共享的扩展侧要链接 `SRTCBroadcastKit`、虚拟背景要给 App target 加 `SRTCVisionKit` —— 两者都是音视频层 `srtc-swift-sdk` 的产物，而 SwiftPM 不允许使用传递依赖的产品，所以要显式再声明一次：
+只有要做 **iOS 全屏屏幕共享**（共享整个系统屏幕，而非仅本 App 画面）或用到**虚拟背景、人像打码、AI 降噪、变声**插件时才需要这一步。全屏共享的扩展侧要链接 `SRTCBroadcastKit`、虚拟背景与人像打码要给 App target 加 `SRTCVisionKit`、AI 降噪加 `SRTCDeepFilterNet`、变声加 `SRTCVoiceChanger` —— 它们都是音视频层 `srtc-swift-sdk` 的产物，而 SwiftPM 不允许使用传递依赖的产品，所以要显式再声明一次：
 
 ```swift
 dependencies: [
-    .package(url: "https://github.com/seastart/smeeting-swift-sdk.git", from: "1.19.0"),
+    .package(url: "https://github.com/seastart/smeeting-swift-sdk.git", from: "1.20.0"),
     // 版本必须与 SMeeting 内部锁定的 SRTC 版本一致
-    .package(url: "https://github.com/seastart/srtc-swift-sdk.git", exact: "1.14.0"),
+    .package(url: "https://github.com/seastart/srtc-swift-sdk.git", exact: "1.15.0"),
 ],
 ```
 
 <Warning>
 `SRTCBroadcastKit` **只能加到 Broadcast Upload Extension 的 target 上**，不要同时加到 App target —— App 侧的 `SRTC` 里已经静态含有同一份代码，重复链接会让一个进程里出现两份同名类型。反过来让扩展去链 `SMeeting` / `SRTC` 同样不行：那会把 WebRTC 拉进只有 50MB 内存上限的扩展进程。
 
-完整接入步骤见 [屏幕共享](/zh/meeting/swift/advanced/screen-sharing)；虚拟背景见 [虚拟背景](/zh/meeting/swift/advanced/virtual-background)。
+完整接入步骤见 [屏幕共享](/zh/meeting/swift/advanced/screen-sharing)；插件见 [虚拟背景与人像打码](/zh/meeting/swift/advanced/virtual-background)、[AI 降噪](/zh/meeting/swift/advanced/deepfilternet)、[变声](/zh/meeting/swift/advanced/voice-changer)。
 </Warning>
 
 SMeeting 每个版本锁定的 SRTC 版本是固定的（用 `exact:` 钉住，保证是我们测过的组合），可以在 [更新日志](/zh/meeting/swift/changelog) 里查到对应关系。

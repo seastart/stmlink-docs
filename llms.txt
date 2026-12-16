@@ -18,6 +18,7 @@
 - [多网络线路](https://docs.stmlink.com/zh/rtc/network-line.md): 接入 RTC 服务时的多网络线路（内网/外网）说明：channel/grant 的 net 参数如何决定客户端拿到的服务地址，以及接入方服务端如何判断该填哪个线路
 - [电子白板](https://docs.stmlink.com/zh/rtc/whiteboard.md): 白板是一个内嵌的 H5 页面：会中用户直接用加入频道返回的地址打开，会外用户由业务后端签发授权码；含 URL 参数、共享状态同步、WebView 宿主接口与销毁时机
 - [错误码规则与总表](https://docs.stmlink.com/zh/rtc/error-codes.md): SRTC 错误码的编号规则与跨端统一码表：从一个错误码看出它来自服务端还是哪个平台的 SDK，低 3 位码各端同义；含 language 参数说明、各端按新码发版的进度与旧码 → 新码对照。遇到不认识的错误码或升级 SDK 时读。
+- [功能授权（虚拟背景 / 人像打码 / 变声）](https://docs.stmlink.com/zh/rtc/feature-license.md): 虚拟背景、人像打码、变声三项收费功能的授权码（SKL1.）说明：绑定什么、怎么设置、未授权时的水印与提示音、授权状态码 0~6、永久授权的免费升级截止日与演示授权。画面出现「SeaStart 未授权」水印、变声有提示音，或升级视觉插件前读
 - [用 AI 辅助接入](https://docs.stmlink.com/zh/ai.md): 把 SRTC / SMeeting 文档接进 Claude Code、Cursor 等 AI 编程工具：一条命令安装能力说明，或接入文档 MCP 服务
 
 ## SRTC 音视频 SDK · Web SDK
@@ -45,7 +46,8 @@
 - [音视频处理器（插件）](https://docs.stmlink.com/zh/rtc/web/advanced/audio-processor.md): 通过 TrackProcessor 接口为本地音视频轨道挂载降噪、变声等处理插件
 - [RNN 降噪插件](https://docs.stmlink.com/zh/rtc/web/advanced/rnnoise.md): 使用 @seastart/srtc-plugin-rnnoise 为麦克风轨道开启 AI 降噪
 - [DeepFilterNet 降噪插件](https://docs.stmlink.com/zh/rtc/web/advanced/deepfilternet.md): 使用 @seastart/srtc-plugin-deepfilternet 为麦克风轨道开启可调强度的 AI 降噪
-- [虚拟背景插件](https://docs.stmlink.com/zh/rtc/web/advanced/virtual-background.md): 使用 @seastart/srtc-plugin-visionkit 给摄像头开启虚拟背景（背景虚化 / 背景替换）：安装、托管模型与 onnxruntime 静态资源、setProcessor 挂载与运行时切换效果、低端机参数，以及试用版的使用限制
+- [虚拟背景与人像打码插件](https://docs.stmlink.com/zh/rtc/web/advanced/virtual-background.md): 使用 @seastart/srtc-plugin-visionkit 给摄像头开启虚拟背景（背景虚化 / 背景替换）或人像打码：安装、托管模型与 onnxruntime 静态资源、setProcessor 挂载与切换效果、授权码、低端机参数，以及打码场景下保证不露出原始画面的发布顺序
+- [变声插件](https://docs.stmlink.com/zh/rtc/web/advanced/voice-changer.md): 用 @seastart/srtc-plugin-voicechanger 给麦克风实时变声、隐藏说话人原声：安装与挂载、低沉 / 明亮预设、音高与共振峰范围、随机参数、与降噪串联的顺序、出错静音，以及初始化失败时不要发布麦克风。匿名评审、保护发言人身份等场景读
 
 ## SRTC 音视频 SDK · Web SDK · 接口文档
 
@@ -69,7 +71,8 @@
 - [音频路由](https://docs.stmlink.com/zh/rtc/android/advanced/audio-routing.md): Android SRTC 音视频 SDK 通过 AudioRouterManager 管理扬声器、听筒、有线耳机与蓝牙耳机的音频路由
 - [自定义推流](https://docs.stmlink.com/zh/rtc/android/advanced/custom-track.md): Android SRTC 音视频 SDK 通过 LocalCustomVideoTrack 把外部画面（白板、画布、播放器、第三方采集源）作为视频流发布到频道
 - [AI 降噪（DeepFilterNet）](https://docs.stmlink.com/zh/rtc/android/advanced/deepfilternet.md): 用可选插件 cn.seastart.rtc:denoise 给麦克风开启可调强度的 AI 降噪：依赖引入、开关与强度调节、设备不支持与算力不足的处理，以及自定义采集处理器 AudioCaptureProcessor 的用法
-- [虚拟背景](https://docs.stmlink.com/zh/rtc/android/advanced/virtual-background.md): 用可选插件 cn.seastart.rtc:visionkit 给摄像头开启虚拟背景（背景虚化 / 背景替换），不需要授权密钥：依赖引入、用 RTCEngine.setVideoCaptureProcessor 挂载、低端机保帧率参数、从 2.0.x 的 RTCEngine 接口迁移，以及自己实现 VideoCaptureProcessor
+- [虚拟背景与人像打码](https://docs.stmlink.com/zh/rtc/android/advanced/virtual-background.md): 用可选插件 cn.seastart.rtc:visionkit 给摄像头开启虚拟背景（背景虚化 / 背景替换）或人像打码：依赖引入、用 RTCEngine.setVideoCaptureProcessor 挂载、授权码、打码场景下确认生效后再发布、低端机保帧率参数、从 2.0.x 的 RTCEngine 接口迁移，以及自己实现 VideoCaptureProcessor
+- [变声](https://docs.stmlink.com/zh/rtc/android/advanced/voice-changer.md): 用可选插件 cn.seastart.rtc:voicechanger 给麦克风实时变声、隐藏说话人原声：依赖引入、低沉 / 明亮预设、音高与共振峰范围、随机参数、用 AudioCaptureProcessorChain 与 AI 降噪串联、出错静音，以及创建失败时不要打开麦克风
 - [白板接入](https://docs.stmlink.com/zh/rtc/android/advanced/whiteboard.md): 白板是一个 H5 页面，由 SRTC 在加入频道成功时通过 onJoinSucceed 下发链接；接入方用 WebView 加载并处理约定的交互事件。读它了解链接来源、WebView 配置、JS Bridge 与导出/插图等系统回调的处理
 
 ## SRTC 音视频 SDK · Android SDK · 接口文档
@@ -148,8 +151,9 @@
 - [设备管理](https://docs.stmlink.com/zh/rtc/swift/advanced/device-management.md): 使用 DeviceManager 枚举摄像头与音频设备、切换设备，并处理热插拔和中断恢复；iOS 的输出路由控制见音频路由页
 - [音频路由（iOS）](https://docs.stmlink.com/zh/rtc/swift/advanced/audio-routing.md): iOS 上用 AudioRouteSession 控制声音从扬声器还是听筒出，理解持久/临时两层设置、外设为何不可主动切换，以及入会即申请麦克风权限的原因
 - [屏幕共享](https://docs.stmlink.com/zh/rtc/swift/advanced/screen-sharing.md): SRTC Swift SDK 在 macOS 与 iOS 上的屏幕共享接入方式与平台差异
-- [虚拟背景](https://docs.stmlink.com/zh/rtc/swift/advanced/virtual-background.md): Swift SRTC 音视频 SDK 的虚拟背景：1.11.0 起是可选插件 SRTCVisionKit，iOS 与 macOS 都可用，不需要授权密钥；本页交代如何引入插件、挂进 defaultVideoProcessors、切摄像头不用自己补、低端机保帧率的参数，以及从 1.10.x 的 SRTCEngine 接口迁移
+- [虚拟背景与人像打码](https://docs.stmlink.com/zh/rtc/swift/advanced/virtual-background.md): Swift SRTC 音视频 SDK 的虚拟背景与人像打码：可选插件 SRTCVisionKit，iOS 与 macOS 都可用；本页交代如何引入插件、挂进 defaultVideoProcessors、设置授权码、打码场景下确认生效后再开摄像头、低端机保帧率的参数，以及从 1.10.x 的 SRTCEngine 接口迁移
 - [AI 降噪（DeepFilterNet）](https://docs.stmlink.com/zh/rtc/swift/advanced/deepfilternet.md): 用 SRTCDeepFilterNet 插件给麦克风开启可调强度的 AI 降噪：集成、开关、强度调节、设备不支持与算力不足的处理，以及自定义采集处理器如何声明关闭自带降噪
+- [变声](https://docs.stmlink.com/zh/rtc/swift/advanced/voice-changer.md): 用可选插件 SRTCVoiceChanger 给麦克风实时变声、隐藏说话人原声，iOS 与 macOS 都可用：集成、低沉 / 明亮预设、音高与共振峰范围、随机参数、用 AudioProcessorChain 与 AI 降噪串联、出错静音，以及处理器必须由业务持有
 - [多频道](https://docs.stmlink.com/zh/rtc/swift/advanced/multi-channel.md): 同时加入多个频道：轨道如何跨频道复用、采集何时回收、以及多频道发布音频的硬约束
 - [通话质量与活跃说话人](https://docs.stmlink.com/zh/rtc/swift/advanced/call-quality.md): 读取网络质量数值与等级、做「网络不佳」提示与主动降级、渲染说话人高亮，以及大小流主动切层
 - [自定义推流](https://docs.stmlink.com/zh/rtc/swift/advanced/custom-track.md): 使用自定义音视频轨道、视频处理器和音频处理器扩展 Swift SDK 的采集能力
@@ -173,7 +177,7 @@
 
 - [屏幕录制](https://docs.stmlink.com/zh/rtc/ios/advanced/screen-recording.md): iOS SRTC 音视频 SDK 屏幕录制功能配置指南
 - [视频美颜](https://docs.stmlink.com/zh/rtc/ios/advanced/beauty.md): iOS SRTC 音视频 SDK 视频渲染与美颜组件集成
-- [虚拟背景](https://docs.stmlink.com/zh/rtc/ios/advanced/virtual-background.md): iOS SRTC 音视频 SDK 的虚拟背景：人像分割后做背景虚化或背景替换，不需要授权密钥；本页交代与美颜的先后顺序、低端机保帧率的两个参数、真机实测的单帧耗时与 CPU 占用，以及必须补上的 onnxruntime 依赖
+- [虚拟背景与人像打码](https://docs.stmlink.com/zh/rtc/ios/advanced/virtual-background.md): iOS SRTC 音视频 SDK 的虚拟背景与人像打码：人像分割后做背景虚化、背景替换或给人像打马赛克；本页交代授权码怎么设置、打码场景下确认生效后再开摄像头、与美颜的先后顺序、低端机保帧率的两个参数、真机实测的单帧耗时与 CPU 占用，以及必须补上的 onnxruntime 依赖
 
 ## SRTC 音视频 SDK · iOS SDK · 接口文档
 
@@ -309,7 +313,8 @@
 
 - [聊天与文件消息](https://docs.stmlink.com/zh/meeting/web/advanced/chat.md): 会中群聊 / 私聊、发送聊天文件（presignedPutObject 换签名地址 → 自己 PUT 上传 → sendRoomChatMessage 发 key）、文件消息的 JSON 格式、收消息与下载（presignedGetObject）、拉历史消息 roomChatMsgList
 - [AI 降噪（DeepFilterNet）](https://docs.stmlink.com/zh/meeting/web/advanced/deepfilternet.md): 在 Web 会议里给麦克风开启 AI 降噪：安装 @seastart/srtc-plugin-deepfilternet，用 setAudioProcessor 交给会议层，开麦自动挂载、关麦自动卸载
-- [虚拟背景](https://docs.stmlink.com/zh/meeting/web/advanced/virtual-background.md): 在 Web 会议里给摄像头开启虚拟背景（背景虚化 / 背景替换）：安装 @seastart/srtc-plugin-visionkit，用 setVideoProcessor 交给会议层，开摄像头自动挂载、关摄像头自动卸载；以及插件试用版的使用限制
+- [虚拟背景与人像打码](https://docs.stmlink.com/zh/meeting/web/advanced/virtual-background.md): 在 Web 会议里给摄像头开启虚拟背景（背景虚化 / 背景替换）或人像打码：安装 @seastart/srtc-plugin-visionkit，用 setVideoProcessor 交给会议层，开摄像头自动挂载、关摄像头自动卸载；以及打码场景下确认生效后再发布的安全开摄像头写法
+- [变声](https://docs.stmlink.com/zh/meeting/web/advanced/voice-changer.md): 在 Web 会议里给麦克风实时变声、隐藏说话人原声：安装 @seastart/srtc-plugin-voicechanger，用 setAudioProcessor 交给会议层；以及先以 publish: false 采集、确认变声挂上后再发布的安全开麦写法
 - [设备检测（会前 / 会中预览）](https://docs.stmlink.com/zh/meeting/web/advanced/device-check.md): 在入会前或会中做摄像头、麦克风、扬声器检测：getDevices 枚举设备，requestOpenCamera / requestOpenMic 传 publish: false 只采集不推流，getVolume 读麦克风音量，isCameraOpened / isMicOpened 判断要不要关，扬声器用 <audio> + setSinkId 试听
 
 ## SMeeting 会议 SDK · Web SDK · 接口文档
@@ -331,7 +336,8 @@
 - [音频路由使用](https://docs.stmlink.com/zh/meeting/android/advanced/audio-routing.md): Android SMeeting 会议 SDK 音频路由管理（扬声器/听筒/有线耳机/蓝牙耳机）
 - [白板共享](https://docs.stmlink.com/zh/meeting/android/advanced/whiteboard.md): 会议里怎么开白板：用 requestShareBoard() 拿到白板地址并用 WebView 承载，处理他人共享与中途入会，以及 WebView 需要的 JS 接口
 - [AI 降噪（DeepFilterNet）](https://docs.stmlink.com/zh/meeting/android/advanced/deepfilternet.md): 在会议里给麦克风开启 AI 降噪：引入 cn.seastart.rtc:denoise 插件，用 MeetingEngine.setAudioCaptureProcessor 挂载，以及设备不支持、算力不足和自定义采集处理器的处理方式
-- [虚拟背景](https://docs.stmlink.com/zh/meeting/android/advanced/virtual-background.md): 在会议里给摄像头开启虚拟背景（背景虚化 / 背景替换）：引入 SRTC 可选插件 cn.seastart.rtc:visionkit，用 MeetingEngine.setVideoCaptureProcessor 挂载，配置一次后开关摄像头、切换、重连都不用补；以及从 2.0.x 的会议层虚拟背景接口迁移
+- [虚拟背景与人像打码](https://docs.stmlink.com/zh/meeting/android/advanced/virtual-background.md): 在会议里给摄像头开启虚拟背景（背景虚化 / 背景替换）或人像打码：引入 SRTC 可选插件 cn.seastart.rtc:visionkit，用 MeetingEngine.setVideoCaptureProcessor 挂载，配置一次后开关摄像头、切换、重连都不用补；以及从 2.0.x 的会议层虚拟背景接口迁移
+- [变声](https://docs.stmlink.com/zh/meeting/android/advanced/voice-changer.md): 在会议里给麦克风实时变声、隐藏说话人原声：引入 cn.seastart.rtc:voicechanger 插件，用 MeetingEngine.setAudioCaptureProcessor 挂载，与 AI 降噪串联，以及创建失败时不要打开麦克风
 
 ## SMeeting 会议 SDK · Android SDK · 接口文档
 
@@ -402,8 +408,9 @@
 - [媒体控制](https://docs.stmlink.com/zh/meeting/swift/advanced/media-control.md): SMeeting Swift SDK 中摄像头、麦克风、扬声器的开关与切换，以及房间媒体策略的影响
 - [视频渲染](https://docs.stmlink.com/zh/meeting/swift/advanced/video-rendering.md): 在 SwiftUI 与 UIKit / AppKit 中渲染 SMeeting 的本端画面、远端画面与合屏画面
 - [屏幕共享](https://docs.stmlink.com/zh/meeting/swift/advanced/screen-sharing.md): SMeeting Swift SDK 的屏幕共享接入：默认采集、macOS 指定共享源、iOS 全屏共享（Broadcast Upload Extension）、白板共享与共享事件
-- [虚拟背景](https://docs.stmlink.com/zh/meeting/swift/advanced/virtual-background.md): Swift SMeeting 会议 SDK 的虚拟背景：1.16.0 起会议层不再提供专用接口，改为引入 SRTC 可选插件 SRTCVisionKit 后挂进 meeting.defaultVideoProcessors，iOS 与 macOS 都可用；本页交代依赖怎么声明、为什么关开摄像头不用自己补，以及从 1.15.x 迁移
+- [虚拟背景与人像打码](https://docs.stmlink.com/zh/meeting/swift/advanced/virtual-background.md): Swift SMeeting 会议 SDK 的虚拟背景与人像打码：引入 SRTC 可选插件 SRTCVisionKit 后挂进 meeting.defaultVideoProcessors，iOS 与 macOS 都可用；本页交代依赖怎么声明、设置授权码、打码场景下确认生效后再开摄像头、为什么关开摄像头不用自己补，以及从 1.15.x 迁移
 - [AI 降噪（DeepFilterNet）](https://docs.stmlink.com/zh/meeting/swift/advanced/deepfilternet.md): 在会议里给麦克风开启 AI 降噪：加 srtc-swift-sdk 的 SRTCDeepFilterNet 产品，赋给 SMeetingEngine.audioCaptureProcessor，以及处理器的持有、设备不支持、算力不足和自定义采集处理器
+- [变声](https://docs.stmlink.com/zh/meeting/swift/advanced/voice-changer.md): 在会议里给麦克风实时变声、隐藏说话人原声：加 srtc-swift-sdk 的 SRTCVoiceChanger 产品，赋给 SMeetingEngine.audioCaptureProcessor，与 AI 降噪串联，以及处理器必须由业务持有
 - [外设管理](https://docs.stmlink.com/zh/meeting/swift/advanced/device-management.md): SMeeting Swift SDK 中摄像头、麦克风、扬声器的枚举与切换，以及设备插拔事件处理
 - [设备检测（会前 / 会中预览）](https://docs.stmlink.com/zh/meeting/swift/advanced/device-check.md): 在入会前或会中做摄像头、麦克风、扬声器检测：枚举设备、requestOpenCamera(publish: false) 只预览不推流、isCameraOpened 判断要不要关、麦克风音量与扬声器试听在苹果平台上的限制与做法
 - [音频路由（iOS）](https://docs.stmlink.com/zh/meeting/swift/advanced/audio-routing.md): 会议中控制声音从扬声器还是听筒出：持久默认与临时切换两层、外设为什么不能主动切、以及入会即申请麦克风权限的原因
@@ -436,7 +443,7 @@
 ## SMeeting 会议 SDK · iOS SDK · 进阶实践
 
 - [屏幕录制](https://docs.stmlink.com/zh/meeting/ios/advanced/screen-recording.md): iOS SMeeting 会议 SDK 屏幕录制功能配置指南
-- [虚拟背景](https://docs.stmlink.com/zh/meeting/ios/advanced/virtual-background.md): iOS SMeeting 会议 SDK 的虚拟背景：人像分割后做背景虚化或背景替换，不需要授权密钥；本页交代它为什么是设备级配置、切换摄像头与断线重连后不用自己补，以及低端机保帧率的两个参数
+- [虚拟背景与人像打码](https://docs.stmlink.com/zh/meeting/ios/advanced/virtual-background.md): iOS SMeeting 会议 SDK 的虚拟背景与人像打码：人像分割后做背景虚化、背景替换或给人像打马赛克；本页交代授权码怎么设置、打码场景下确认生效后再开摄像头、它为什么是设备级配置、切换摄像头与断线重连后不用自己补，以及低端机保帧率的两个参数
 
 ## SMeeting 会议 SDK · iOS SDK · 接口列表
 
@@ -522,12 +529,12 @@
 
 ## 产品与部署 · AI 能力
 
-- [AI 能力概览](https://docs.stmlink.com/zh/product/ai/overview.md): 一页看懂平台的全部 AI 能力：实时字幕与转写、实时翻译、会议纪要、同声传译、AI 语音客服、自研智能体、AI 降噪与虚拟背景。每项能做什么、依赖哪类模型、在哪配置，以及两个前提：可完全私有化离线部署、大模型可以用客户自己的。售前选型先读这页
+- [AI 能力概览](https://docs.stmlink.com/zh/product/ai/overview.md): 一页看懂平台的全部 AI 能力：实时字幕与转写、实时翻译、会议纪要、同声传译、AI 语音客服、自研智能体、AI 降噪、虚拟背景、人像打码与变声。每项能做什么、依赖哪类模型、在哪配置，以及两个前提：可完全私有化离线部署、大模型可以用客户自己的。售前选型先读这页
 - [实时字幕与转写](https://docs.stmlink.com/zh/product/ai/transcription.md): 会中实时字幕与语音转写：按说话人分开识别、中文边说边出字幕、英文整句出、抗背景音、实时翻译字幕、应用级热词、会后查看整场转写原文，以及谁来开启、在哪配置、各端怎么拿到结果。评估字幕与转写需求时读这页
 - [会议纪要](https://docs.stmlink.com/zh/product/ai/summary.md): 会后自动生成会议纪要：转写结束后用客户自己的大模型把整场逐字稿整理成 Markdown 纪要（概要、讨论要点、决议、待办），纪要模板可自定义，一个转写场次一份、可重新生成，谁能查看、在哪查看，以及需要配置哪些东西。评估纪要需求时读这页
 - [同声传译](https://docs.stmlink.com/zh/product/ai/interpretation.md): 会中同声传译：主持人一键开启，每人设「我的语言」，听到的是别人讲话的译音、原声自动压低，可选只听原声；目前中英互译、仅 Web 端可听。讲清工作原理、实测延迟、需要配置的模型与反向代理、各端支持情况和已知限制。客户要「会议同传」时先读这页
 - [AI 语音客服与智能体](https://docs.stmlink.com/zh/product/ai/voice-agent.md): 让 AI 在通话里和人实时语音对话的三条路：媒体网关内置的 AI 语音客服（开箱即用、网页体验页、在运营后台配提示词 / 开场白 / 音色、可插话打断、抗背景音与智能降噪、并发与时长上限）、用 Python SDK 或 pipecat 自己开发智能体、把电话线路接给 AI。做 AI 客服、AI 助手、AI 电话前读这页选路线
-- [音视频 AI 处理](https://docs.stmlink.com/zh/product/ai/media-ai.md): 终端本地运行的音视频 AI 处理：AI 降噪（RNNoise、DeepFilterNet）、虚拟背景（背景虚化 / 替换）、美颜，各自在哪些端、哪个 SDK 提供，一张能力 × 端的支持表，附各端接入文档链接；网页会议客户端现成的「AI 降噪」开关与部署默认值。回答客户「某端能不能降噪 / 换背景」时查这页
+- [音视频 AI 处理](https://docs.stmlink.com/zh/product/ai/media-ai.md): 终端本地运行的音视频 AI 处理：AI 降噪（RNNoise、DeepFilterNet）、虚拟背景（背景虚化 / 替换）、人像打码、变声、美颜，各自在哪些端、哪个 SDK 提供，一张能力 × 端的支持表，附各端接入文档链接；网页会议客户端现成的「AI 降噪」开关与部署默认值。回答客户「某端能不能降噪 / 换背景」时查这页
 - [AI 服务与方案（模型接入）](https://docs.stmlink.com/zh/product/ai/models.md): 管理后台「AI 服务与方案」怎么用：AI 服务登记语音识别 / 大模型 / 语音合成（接入方式、一键模板、测试与试听、密钥加密存储），AI 方案把服务组合起来（按语言选识别与音色、语速、同传原声音量、语音客服提示词），应用选方案；支持哪些接入方式，以及内置的开源离线模型和许可证。部署配置 AI 前读这页
 - [AI 部署与资源规划](https://docs.stmlink.com/zh/product/ai/deploy.md): 私有化部署 AI 能力要装哪些服务、各占多少 CPU 和内存、用什么端口：中文 / 英文 FunASR 语音识别、离线语音合成、客户自备的大模型，CPU 即可、GPU 可选；离线包怎么提供、服务之间谁访问谁、反向代理要放行的路径、常用部署配置项（识别抗背景音、语音客服留档、网页会议 AI 降噪默认值）、Redis 余量与版本要求。做 AI 部署规划和开墙申请前读这页
 

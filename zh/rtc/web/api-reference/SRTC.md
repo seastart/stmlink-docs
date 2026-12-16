@@ -21,6 +21,24 @@ constructor(initParams: SdkInitParams)
 
 ---
 
+### SRTC.serverUrl
+
+静态只读属性：SDK 当前连接的 SRTC 服务器地址，取最近一次成功加入频道所用 token 里的 `client_api`，未加入过频道时为空串。供授权插件自动取用，业务一般不需要读（v0.7.11 起）。
+
+```typescript
+static get serverUrl(): string
+```
+
+### SRTC.onServerUrlChange
+
+静态方法：监听 `SRTC.serverUrl` 的变化，返回取消监听的函数（v0.7.11 起）。
+
+```typescript
+static onServerUrlChange(cb: (url: string) => void): () => void
+```
+
+---
+
 ### buildInfo
 
 获取 SDK 编译信息。

@@ -197,6 +197,19 @@ description: "Android 音视频 SDK 的频道、用户、轨道与摄像头能�
 | `process(data: ByteArray, offset: Int, length: Int)` | 原地处理一帧 16bit 小端 PCM（交错声道），默认 48kHz 单声道 10ms 即 960 字节。每 10ms 同步调用一次，须在几毫秒内返回；返回后缓冲会被复用，不要持有 `data`。抛出的异常会被 SDK 捕获，该帧按原样发送。 |
 | `release()` | 处理器被替换或清空时调用，之后不会再收到 `process`。 |
 
+## AudioCaptureProcessorChain
+
+包路径：`cn.seastart.rtc.audio.AudioCaptureProcessorChain`，自 2.1.2 起提供。把多个采集处理器按顺序串成一个，用于同时挂 AI 降噪与变声等，用法见 [变声](/zh/rtc/android/advanced/voice-changer#5-与-ai-降噪串联)。
+
+| 成员 | 说明 |
+| --- | --- |
+| `AudioCaptureProcessorChain(vararg processors)` / `AudioCaptureProcessorChain(processors: List)` | 按处理顺序传入，降噪放前、变声放最后；至少一个，否则抛 `IllegalArgumentException`。 |
+| `processors: List<AudioCaptureProcessor>` | 链上的处理器，只读。 |
+
+- 某一级抛异常时只跳过这一级，后面的照常处理。
+- 任一级声明关闭某项自带 3A，整条链就关闭该项。
+- 链被替换或清除时会释放全部成员，释放后不能再用；临时关闭某一级请用它自己的 `setEnabled(false)`。
+
 ## AudioProcessingConstraints
 
 包路径：`cn.seastart.rtc.audio.AudioProcessingConstraints`，自 2.0.39 起提供。采集处理器对自带音频前处理（3A）的要求，与 Web、Swift SDK 的同名类型含义一致。
@@ -211,7 +224,7 @@ description: "Android 音视频 SDK 的频道、用户、轨道与摄像头能�
 
 ## VideoCaptureProcessor
 
-包路径：`cn.seastart.rtc.video.VideoCaptureProcessor`，自 2.1.0 起提供。摄像头采集处理器，通过 `RTCEngine.setVideoCaptureProcessor(...)` 挂载，在 SDK 采集帧线程上逐帧处理摄像头画面，处理位置在本地预览与编码推流分叉之前。官方实现是虚拟背景插件的 `VirtualBackgroundProcessor`，见 [虚拟背景](/zh/rtc/android/advanced/virtual-background)。
+包路径：`cn.seastart.rtc.video.VideoCaptureProcessor`，自 2.1.0 起提供。摄像头采集处理器，通过 `RTCEngine.setVideoCaptureProcessor(...)` 挂载，在 SDK 采集帧线程上逐帧处理摄像头画面，处理位置在本地预览与编码推流分叉之前。官方实现是视觉插件的 `VirtualBackgroundProcessor`，见 [虚拟背景与人像打码](/zh/rtc/android/advanced/virtual-background)。
 
 | 成员 | 说明 |
 | --- | --- |

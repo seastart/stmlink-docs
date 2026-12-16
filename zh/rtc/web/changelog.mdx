@@ -19,6 +19,17 @@ npm info @seastart/srtc-web-sdk version
 
 ### 近期更新
 
+### v0.7.11 - 2026-12-16
+
++ **视觉插件 `@seastart/srtc-plugin-visionkit` 0.2.0**：新增人像打码（马赛克 / 高斯模糊，可只打人像或整个画面），结束试用，正式域名可用。要求 SDK 0.7.11 及以上，见 [虚拟背景与人像打码插件](/zh/rtc/web/advanced/virtual-background)
++ **新增变声插件 `@seastart/srtc-plugin-voicechanger` 0.1.0**：实时改变音高与音色、隐藏说话人原声，见 [变声插件](/zh/rtc/web/advanced/voice-changer)
++ **虚拟背景、人像打码、变声需要授权码**：没有授权码时功能照常工作，画面带水印、变声每 30 秒一声提示音，见 [功能授权](/zh/rtc/feature-license)
++ 新增静态成员 `SRTC.serverUrl`、`SRTC.onServerUrlChange`，供授权插件自动取服务器地址，业务一般不需要用，见 [SRTC](/zh/rtc/web/api-reference/SRTC#srtc-serverurl)
+
+<Note>
+SDK 接口只新增不删改，可直接升级。会议 SDK（`@seastart/smeeting-web-sdk` 0.4.1）不需要发新版，把 `@seastart/srtc-web-sdk` 更新到 0.7.11 即可使用以上插件。
+</Note>
+
 ### v0.7.10 - 2026-12-05
 
 + **新增虚拟背景插件 `@seastart/srtc-plugin-visionkit`**：给摄像头开启背景虚化 / 背景替换，与 Android、iOS 端同一份算法和模型，SDK 本体不依赖它。当前为试用版（仅 localhost 可用、画面带水印），用法见 [虚拟背景插件](/zh/rtc/web/advanced/virtual-background)

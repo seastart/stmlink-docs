@@ -541,3 +541,34 @@ description: "iOS SRTC 音视频 SDK 完整类型与结构体定义"
 | RTCStreamQualityLevelPoor | `3` | 较差（`poor`） |
 | RTCStreamQualityLevelLost | `4` | 已断流（`lost`） |
 
+
+### RTCAnonymizeStyle
+人像打码样式（`3.4.0` 起）
+
+| **枚举名** | **枚举值** | **说明** |
+| --- | :---: | --- |
+| RTCAnonymizeStyleMosaic | `0` | 马赛克 |
+| RTCAnonymizeStyleBlur | `1` | 高斯模糊 |
+
+
+### RTCAnonymizeTarget
+人像打码范围（`3.4.0` 起）
+
+| **枚举名** | **枚举值** | **说明** |
+| --- | :---: | --- |
+| RTCAnonymizeTargetPerson | `0` | 只打人像，背景保留 |
+| RTCAnonymizeTargetFrame | `1` | 整个画面 |
+
+
+### RTCVirtualBackgroundLicenseStatus
+虚拟背景与人像打码的授权状态（`3.4.0` 起），含义与处理建议见 [功能授权](/zh/rtc/feature-license#状态码)
+
+| **枚举名** | **枚举值** | **说明** |
+| --- | :---: | --- |
+| RTCVirtualBackgroundLicenseStatusValid | `0` | 有效 |
+| RTCVirtualBackgroundLicenseStatusNone | `1` | 未设置授权码 |
+| RTCVirtualBackgroundLicenseStatusInvalid | `2` | 格式或签名无效 |
+| RTCVirtualBackgroundLicenseStatusBindingMismatch | `3` | 绑定不符 |
+| RTCVirtualBackgroundLicenseStatusExpired | `4` | 演示授权已到期 |
+| RTCVirtualBackgroundLicenseStatusUpdateExpired | `5` | SDK 版本晚于免费升级截止日 |
+| RTCVirtualBackgroundLicenseStatusFeatureNotLicensed | `6` | 不含当前功能 |

@@ -61,4 +61,4 @@ await meeting.setAudioProcessor(undefined);
 + **同一个实例可以反复使用**：关麦时处理器会被销毁、下次开麦重新初始化，不需要业务每次新建。
 + **开麦时挂载失败不影响开麦**（例如静态资源加载失败），麦克风照常打开、发出未降噪的声音，SDK 只在控制台记录警告；麦克风已开着时调用 `setAudioProcessor`，失败会直接抛错。
 + 降噪插件会自动关闭浏览器自带的降噪，避免两道降噪叠加；这依赖 SRTC Web `0.7.3` 及以上，`0.3.4` 已经依赖该版本。
-+ 传数组时按顺序串联多个处理器，例如先降噪再变声，规则见 SRTC 文档 [音频处理器](/zh/rtc/web/advanced/audio-processor)。
++ 传数组时按顺序串联多个处理器，例如先降噪再[变声](/zh/meeting/web/advanced/voice-changer)，规则见 SRTC 文档 [音频处理器](/zh/rtc/web/advanced/audio-processor)。

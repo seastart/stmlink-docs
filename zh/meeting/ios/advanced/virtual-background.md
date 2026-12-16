@@ -1,9 +1,9 @@
 ---
-title: "虚拟背景"
-description: "iOS SMeeting 会议 SDK 的虚拟背景：人像分割后做背景虚化或背景替换，不需要授权密钥；本页交代它为什么是设备级配置、切换摄像头与断线重连后不用自己补，以及低端机保帧率的两个参数"
+title: "虚拟背景与人像打码"
+description: "iOS SMeeting 会议 SDK 的虚拟背景与人像打码：人像分割后做背景虚化、背景替换或给人像打马赛克；本页交代授权码怎么设置、打码场景下确认生效后再开摄像头、它为什么是设备级配置、切换摄像头与断线重连后不用自己补，以及低端机保帧率的两个参数"
 ---
 
-虚拟背景在摄像头采集链路上做人像分割，把人像之外的区域替换成虚化或指定图片。它是自研组件，装载不需要授权密钥。
+虚拟背景在摄像头采集链路上做人像分割，把人像之外的区域替换成虚化或指定图片；人像打码则反过来，给人像打上马赛克或高斯模糊。两项都是收费功能，需要授权码，见 [授权](#授权)。
 
 <Note>
 接口挂在全局单例 `MeetingKit` 上，不在 `MeetingKitRoom` 上——虚拟背景作用于进程内唯一的共享摄像头采集链路，**属设备级配置，设置会同时作用于全部房间**。同时加入多个房间时，不存在「只给某一个房间开虚拟背景」的用法。
@@ -13,6 +13,10 @@ description: "iOS SMeeting 会议 SDK 的虚拟背景：人像分割后做背景
 
 <Warning>
 `2.1.0` 起最低系统要求为 **iOS 16.0**。虚拟背景依赖 `onnxruntime`，使用 CocoaPods 集成时由 `RTCEngineKit` 的 podspec 传递引入，`Podfile` 中不需要显式声明，详见 [快速开始](/zh/meeting/ios/quickstart)。
+</Warning>
+
+<Warning>
+**升级到 `2.8.0`**：虚拟背景和人像打码需要授权码，没有授权码时画面右下角有「SeaStart 未授权」水印，见 [授权](#授权)。暂不升级请固定在 MeetingKit `2.7.0`、RTCEngineKit `3.3.0`。
 </Warning>
 
 ### step 1：**装载虚拟背景组件**
@@ -36,7 +40,7 @@ SEAError error = [[MeetingKit sharedInstance] installVirtualBackground:nil];
 
 ### step 2：**设置背景效果**
 
-背景虚化与背景替换**互斥，后调用的生效**。两个接口在装载前调用也会被记住，装载完成后自动生效，因此不必关心与 `installVirtualBackground:` 的先后顺序。
+背景虚化、背景替换与[人像打码](#人像打码)**互斥，后调用的生效**。这些接口在装载前调用也会被记住，装载完成后自动生效，因此不必关心与 `installVirtualBackground:` 的先后顺序。
 
 ```objectivec
 /// 设置背景虚化
@@ -61,7 +65,7 @@ SEAError error = [[MeetingKit sharedInstance] installVirtualBackground:nil];
 BOOL enabled = [[MeetingKit sharedInstance] isVirtualBackgroundEnabled];
 ```
 
-组件未装载时调用开关会返回 `SEAErrorVirtualBackgroundNotInstalled`（`103028`；`2.2.0` 之前为 `SEAErrorConflict`）。关闭时会清掉帧间状态，下次开启从首帧重新收敛，不会闪出过期蒙版。
+组件未装载时开启会返回 `SEAErrorVirtualBackgroundNotInstalled`（`103028`；`2.2.0` 之前为 `SEAErrorConflict`）。关闭时会清掉帧间状态，下次开启从首帧重新收敛，不会闪出过期蒙版。
 
 ### step 4：**低端机保帧率（可选）**
 
@@ -94,6 +98,62 @@ BOOL enabled = [[MeetingKit sharedInstance] isVirtualBackgroundEnabled];
 /// 卸载虚拟背景组件
 [[MeetingKit sharedInstance] uninstallVirtualBackground];
 ```
+
+### 人像打码
+
+给画面中的人打上马赛克或高斯模糊，背景保持清晰，用于匿名评审、保护出镜人身份等场景。自 `2.8.0` 起提供，同样需要装载并开启：
+
+```objectivec
+/// 设置人像打码
+/// @param style 打码样式
+/// @param level 打码强度，取值范围 1-10，建议 5
+/// @param target 打码范围
+[[MeetingKit sharedInstance] setVirtualBackgroundAnonymize:SEAAnonymizeStyleMosaic level:5 target:SEAAnonymizeTargetPerson];
+```
+
+| **参数** | **取值** | **说明** |
+| --- | --- | --- |
+| style | `SEAAnonymizeStyleMosaic` / `SEAAnonymizeStyleBlur` | 马赛克或高斯模糊 |
+| level | 1 ~ 10 | 打码强度，越大色块越大、越模糊。低于 3 时仍可能辨认出本人 |
+| target | `SEAAnonymizeTargetPerson` / `SEAAnonymizeTargetFrame` | 只打人像（轮廓外扩一圈），或整个画面 |
+
+为了不露出本人，打码模式下：
+
++ **还没识别出人像时打整个画面**：刚开启、或人像识别停顿约 1 秒以上时，自动改为整画面打码，恢复后再回到只打人像。
++ **处理不了的帧直接丢弃**，不会退回原始画面。
++ **装载失败时输出黑色画面**，直到重新装载成功、改用虚化或背景图，或关闭开关。
+
+<Warning>
+**没有装载、或还没有开启时，画面是原始画面。** 打码场景请等下面的步骤全部成功后，再打开摄像头和发布：
+
+```objectivec
+/// 返回 NO 时打码没有生效，不要打开摄像头
+- (BOOL)enableAnonymize {
+    SEAError error = [[MeetingKit sharedInstance] installVirtualBackground:nil];
+    if (error != SEAErrorOK && error != SEAErrorVirtualBackgroundAlreadyInstalled) {
+        return NO;
+    }
+    [[MeetingKit sharedInstance] setVirtualBackgroundAnonymize:SEAAnonymizeStyleMosaic level:5 target:SEAAnonymizeTargetPerson];
+    return [[MeetingKit sharedInstance] enabledVirtualBackground:YES] == SEAErrorOK;
+}
+```
+
+关闭开关、卸载组件会回到原始画面；`setVirtualBackgroundBlur:`、`setVirtualBackgroundImage:` 会退出打码。
+</Warning>
+
+### 授权
+
+虚拟背景（`vb`）和人像打码（`anon`）分别授权，同一个授权码可以同时包含两项。授权码的获取、绑定规则与状态码见 [功能授权](/zh/rtc/feature-license)。
+
+```objectivec
+/// 设置授权码，装载前后都可以调用；传 nil 清除
+[[MeetingKit sharedInstance] setVirtualBackgroundLicense:@"SKL1.xxxx"];
+
+/// 查询授权状态，0 为有效；未装载时为 1
+NSInteger status = [[MeetingKit sharedInstance] virtualBackgroundLicenseStatus:@"vb"];   // 或 @"anon"
+```
+
+SDK 自动使用当前连接的 SRTC 服务器地址校验，入会前设置的，入会后自动重新校验。
 
 ### 本地预览与推流的一致性
 

@@ -253,6 +253,23 @@ srtc:
   - zh: 人像分割
     en: person segmentation
     note: 不写 portrait segmentation（portrait 与横竖屏的「竖屏」撞词）
+  - zh: 人像打码 / 打码
+    en: person masking / mask
+    note: 给人像打马赛克或高斯模糊。不写 anonymization（那是 API 名 anonymize 的含义，正文用 masking）、也不写 portrait masking；名词「蒙版」已用 segmentation mask，两者同段出现时把蒙版写全
+  - zh: 马赛克 / 高斯模糊
+    en: mosaic / Gaussian blur
+  - zh: 变声
+    en: voice changer
+    note: 功能名、插件名用 voice changer；动词写 change / disguise the voice
+  - zh: 音高 / 共振峰 / 半音
+    en: pitch / formant / semitone
+  - zh: 原声 / 原始画面
+    en: original voice / original video
+  - zh: 功能授权 / 授权码（虚拟背景、人像打码、变声）
+    en: feature license / license code
+    note: 指 SKL1. 开头的码，与服务端部署用的 license file（授权文件）不是一回事；未授权 = unlicensed。水印文字「SeaStart 未授权」是界面真实文字，保留原文并括注 *SeaStart unlicensed*
+  - zh: 免费升级截止日 / 演示授权
+    en: free-upgrade cutoff date / demo license
   - zh: 美颜
     en: beauty filter
   - zh: 降噪

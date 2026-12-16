@@ -2648,7 +2648,7 @@ fun cancelNetworkCheck()
 fun setVideoCaptureProcessor(processor: VideoCaptureProcessor?)
 ```
 
-设置摄像头采集处理器，传 `null` 清除。自 `2.1.0` 起提供，与 RTC 层 [`RTCEngine.setVideoCaptureProcessor`](/zh/rtc/android/api-reference/RTCEngine#setvideocaptureprocessor-processor) 同名同参。最常见的用法是挂虚拟背景插件 `cn.seastart.rtc:visionkit` 的 `VirtualBackgroundProcessor`，见 [虚拟背景](/zh/meeting/android/advanced/virtual-background)。
+设置摄像头采集处理器，传 `null` 清除。自 `2.1.0` 起提供，与 RTC 层 [`RTCEngine.setVideoCaptureProcessor`](/zh/rtc/android/api-reference/RTCEngine#setvideocaptureprocessor-processor) 同名同参。最常见的用法是挂虚拟背景插件 `cn.seastart.rtc:visionkit` 的 `VirtualBackgroundProcessor`，见 [虚拟背景与人像打码](/zh/meeting/android/advanced/virtual-background)。
 
 | 参数 | 类型 | 必填 | 说明 |
 | --- | --- | --- | --- |

@@ -1,16 +1,16 @@
 ---
-title: "虚拟背景插件"
-description: "使用 @seastart/srtc-plugin-visionkit 给摄像头开启虚拟背景（背景虚化 / 背景替换）：安装、托管模型与 onnxruntime 静态资源、setProcessor 挂载与运行时切换效果、低端机参数，以及试用版的使用限制"
+title: "虚拟背景与人像打码插件"
+description: "使用 @seastart/srtc-plugin-visionkit 给摄像头开启虚拟背景（背景虚化 / 背景替换）或人像打码：安装、托管模型与 onnxruntime 静态资源、setProcessor 挂载与切换效果、授权码、低端机参数，以及打码场景下保证不露出原始画面的发布顺序"
 ---
 
 ### 概述
 
-`@seastart/srtc-plugin-visionkit` 是 SRTC 的视觉插件，当前提供**虚拟背景**：对摄像头画面做人像分割（onnxruntime-web 推理），再用 WebGL2 合成背景虚化或背景替换。它实现了 SDK 的 `VideoTrackProcessor` 接口，挂到摄像头轨道上即生效，与 Android、iOS 端使用同一份算法和模型。
+`@seastart/srtc-plugin-visionkit` 是 SRTC 的视觉插件，提供**虚拟背景**和**人像打码**：对摄像头画面做人像分割（onnxruntime-web 推理），再用 WebGL2 合成背景虚化、背景替换或人像打码。它实现了 SDK 的 `VideoTrackProcessor` 接口，挂到摄像头轨道上即生效，与 Android、iOS 端使用同一份算法和模型。
 
-SDK 本体不依赖本插件，不用虚拟背景的业务不会多打包任何东西。要求 `@seastart/srtc-web-sdk` `0.7.10` 及以上。
+SDK 本体不依赖本插件，不用这些功能的业务不会多打包任何东西。插件 `0.2.0` 要求 `@seastart/srtc-web-sdk` `0.7.11` 及以上。
 
 <Warning>
-当前插件依赖的 `@seastart/visionkit-web` 为**试用版**：只在 `localhost` / `127.0.0.1` 下可以初始化，输出画面带「SeaStart 试用版」水印，**2027-01-30 到期**。用于正式域名、去除水印需要正式授权，请联系 SeaStart。
+虚拟背景和人像打码是收费功能，需要授权码。未授权时功能照常工作，画面右下角有「SeaStart 未授权」水印，见 [授权](#授权)。
 </Warning>
 
 ---
@@ -65,6 +65,7 @@ const vk = new VisionKitProcessor({
   model: "/visionkit/selfie_segmenter_fixed.onnx",
   ort: { wasmPaths: new URL("/visionkit/ort/", location.href).href },
   background: { type: "blur", level: 5 },
+  license: "SKL1.xxxx",
 });
 
 // 3. 挂到摄像头轨道：首次挂载会加载模型，约 1 秒
@@ -80,6 +81,7 @@ await srtc.publishLocalTrack(camera);
 ```typescript
 await vk.setBackground({ type: "image", source: "/bg.jpg" }); // 背景替换
 await vk.setBackground({ type: "blur", level: 8 });           // 背景虚化，level 1~10
+await vk.setBackground({ type: "anonymize" });                // 人像打码
 await vk.setBackground({ type: "none" });                     // 直通（不处理）
 ```
 
@@ -88,6 +90,75 @@ await vk.setBackground({ type: "none" });                     // 直通（不处
 ```typescript
 await camera.removeProcessor();
 ```
+
+---
+
+### 人像打码
+
+给画面中的人打上马赛克或高斯模糊，背景保持清晰，用于匿名评审、保护出镜人身份等场景。自插件 `0.2.0` 起提供：
+
+```typescript
+await vk.setBackground({
+  type: "anonymize",
+  style: "mosaic",
+  level: 5,
+  target: "person",
+});
+```
+
+| 字段 | 取值 | 默认 | 说明 |
+| --- | --- | --- | --- |
+| `style` | `"mosaic"` / `"blur"` | `"mosaic"` | 马赛克或高斯模糊 |
+| `level` | 1 ~ 10 | `5` | 打码强度，越大色块越大、越模糊。低于 3 时仍可能辨认出本人 |
+| `target` | `"person"` / `"frame"` | `"person"` | 只打人像（轮廓外扩一圈），或整个画面 |
+
+预览、对端和录制看到的都是打码后的画面。为了不露出本人，打码模式下：
+
++ **还没识别出人像时打整个画面**：刚开启、或人像识别停顿约 1 秒以上时，自动改为整画面打码，恢复后再回到只打人像。
++ **挂载失败时轨道仍是原始画面**：`setProcessor` 抛错（模型加载失败、浏览器不支持 WebGL2 等）时不要发布。
+
+```typescript
+await camera.startCapture();
+try {
+  await camera.setProcessor(vk);            // vk 的 background 已设为 anonymize
+  await srtc.publishLocalTrack(camera);     // 确认打码生效后再发布
+} catch (e) {
+  camera.stopCapture();                     // 失败：不发布原始画面
+  throw e;
+}
+```
+
+<Warning>
+切换摄像头、重新采集时，SDK 在后台用新画面重建处理器；**重建完成前，以及重建失败时，轨道是原始画面**。打码场景请先停止发布，换好并确认挂载成功后再发布：
+
+```typescript
+await srtc.unpublishLocalTrack(camera);
+await camera.removeProcessor();
+await camera.changeDeviceId(deviceId);
+await camera.setProcessor(vk);              // 失败会抛错，此时不要发布
+await srtc.publishLocalTrack(camera);
+```
+
+`setBackground({ type: "none" })` 和 `removeProcessor()` 会回到原始画面，已发布时对端能立即看到。
+</Warning>
+
+---
+
+### 授权
+
+虚拟背景（`vb`）和人像打码（`anon`）分别授权，同一个授权码可以同时包含两项。授权码的获取、绑定规则与状态码见 [功能授权](/zh/rtc/feature-license)。
+
+```typescript
+const vk = new VisionKitProcessor({ /* ... */ license: "SKL1.xxxx" });
+
+vk.setLicense("SKL1.yyyy");     // 也可以运行时设置或更换
+vk.licenseStatus("vb");         // 0 有效；其它取值见状态码
+vk.licenseStatus("anon");
+```
+
+插件自动使用 SDK 当前连接的 SRTC 服务器地址校验，入会前挂上的，入会后自动重新校验。
+
+从 `0.1.x` 升级：`0.1.x` 只能在 `localhost` 下试用，`0.2.0` 起正式域名可用；没有授权码时画面带水印，请先联系 SeaStart 获取授权码再上线。
 
 ---
 
@@ -105,7 +176,8 @@ await camera.removeProcessor();
 | --- | --- | --- | --- |
 | `model` | `string \| ArrayBuffer` | 必填 | 人像分割模型的 URL 或字节 |
 | `ort.wasmPaths` | `string` | — | 推理运行时所在目录，须为绝对地址 |
-| `background` | `BackgroundConfig` | `{ type: "none" }` | 初始效果：`none` / `blur`（`level` 1~10）/ `image`（`source`） |
+| `background` | `BackgroundConfig` | `{ type: "none" }` | 初始效果：`none` / `blur`（`level` 1~10）/ `image`（`source`）/ `anonymize`（见 [人像打码](#人像打码)） |
+| `license` | `string` | — | 授权码，见 [授权](#授权) |
 | `outputFrameRate` | `number` | `30` | 输出帧率上限，低端机建议 `15` |
 | `inferenceIntervalMs` | `number` | `0` | 两次推理之间的最小间隔（毫秒），低端机可设 `66` |
 | `maskSync` | `boolean` | `false` | 蒙版对齐：消除运动拖影，代价是帧率降到蒙版帧率 |
@@ -118,6 +190,8 @@ await camera.removeProcessor();
 | 方法 / 属性 | 说明 |
 | --- | --- |
 | `setBackground(bg)` | 切换效果，返回 `Promise` |
+| `setLicense(license)` | 设置或更换授权码 |
+| `licenseStatus(feature)` | 授权状态，`feature` 为 `"vb"` 或 `"anon"`，未采集时返回 `1` |
 | `setOutputFrameRate(fps)` | 输出帧率上限 |
 | `setInferenceIntervalMs(ms)` | 两次推理之间的最小间隔 |
 | `setMaskSync(on)` | 蒙版对齐 |
@@ -136,4 +210,4 @@ await camera.removeProcessor();
 - 需在 HTTPS（或 localhost）环境运行，浏览器需支持 WebGL2。
 - 低端设备先用默认参数实测，帧率不够再调低 `outputFrameRate`、调大 `inferenceIntervalMs`。
 - 可与其他视频处理器串联，详见[音视频处理器](/zh/rtc/web/advanced/audio-processor#多处理器串联)。
-- 在会议层（SMeeting Web SDK）中使用时不用直接操作摄像头轨道，见 SMeeting 的[虚拟背景](/zh/meeting/web/advanced/virtual-background)。
+- 在会议层（SMeeting Web SDK）中使用时不用直接操作摄像头轨道，见 SMeeting 的[虚拟背景与人像打码](/zh/meeting/web/advanced/virtual-background)。

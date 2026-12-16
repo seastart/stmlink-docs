@@ -1,9 +1,9 @@
 ---
-title: "虚拟背景"
-description: "iOS SRTC 音视频 SDK 的虚拟背景：人像分割后做背景虚化或背景替换，不需要授权密钥；本页交代与美颜的先后顺序、低端机保帧率的两个参数、真机实测的单帧耗时与 CPU 占用，以及必须补上的 onnxruntime 依赖"
+title: "虚拟背景与人像打码"
+description: "iOS SRTC 音视频 SDK 的虚拟背景与人像打码：人像分割后做背景虚化、背景替换或给人像打马赛克；本页交代授权码怎么设置、打码场景下确认生效后再开摄像头、与美颜的先后顺序、低端机保帧率的两个参数、真机实测的单帧耗时与 CPU 占用，以及必须补上的 onnxruntime 依赖"
 ---
 
-虚拟背景在摄像头采集链路上做人像分割，把人像之外的区域替换成虚化或指定图片。它是自研组件，**与美颜不同，装载不需要授权密钥**。
+虚拟背景在摄像头采集链路上做人像分割，把人像之外的区域替换成虚化或指定图片；人像打码则反过来，给人像打上马赛克或高斯模糊。两项都是收费功能，需要授权码，见 [授权](#授权)；它与美颜的授权密钥不是同一个。
 
 <Note>
 虚拟背景与美颜作用于同一条共享摄像头采集链路，设置对全部频道实例同时生效。
@@ -13,6 +13,10 @@ description: "iOS SRTC 音视频 SDK 的虚拟背景：人像分割后做背景�
 
 <Warning>
 虚拟背景依赖 `onnxruntime`，SDK 内部只保留其未定义符号，由接入 App 在链接期解决。使用 CocoaPods 集成时依赖会自动带入，最低系统要求为 iOS 16.0，详见 [集成方式](/zh/rtc/ios/integration)。
+</Warning>
+
+<Warning>
+**升级到 `3.4.0`**：虚拟背景和人像打码需要授权码，没有授权码时画面右下角有「SeaStart 未授权」水印，见 [授权](#授权)。暂不升级请固定在 `3.3.0`。
 </Warning>
 
 ### step 1：**装载虚拟背景组件**
@@ -40,7 +44,7 @@ RTCEngineError error = [[RTCEngineKit sharedEngine] installVirtualBackground:nil
 
 ### step 2：**设置背景效果**
 
-背景虚化与背景替换**互斥，后调用的生效**。两个接口在装载前调用也会被记住，装载完成后自动生效，因此不必关心与 `installVirtualBackground:` 的先后顺序。
+背景虚化、背景替换与[人像打码](#人像打码)**互斥，后调用的生效**。这些接口在装载前调用也会被记住，装载完成后自动生效，因此不必关心与 `installVirtualBackground:` 的先后顺序。
 
 ```objectivec
 /// 设置背景虚化
@@ -65,7 +69,7 @@ RTCEngineError error = [[RTCEngineKit sharedEngine] installVirtualBackground:nil
 BOOL enabled = [[RTCEngineKit sharedEngine] isVirtualBackgroundEnabled];
 ```
 
-组件未装载时调用开关会返回 `RTCEngineErrorVirtualBackgroundNotInstalled`（`103028`，`3.1.x` 中为 `RTCEngineErrorConflict`）。关闭时会清掉帧间状态，下次开启从首帧重新收敛，不会闪出过期蒙版。
+组件未装载时开启会返回 `RTCEngineErrorVirtualBackgroundNotInstalled`（`103028`，`3.1.x` 中为 `RTCEngineErrorConflict`）。关闭时会清掉帧间状态，下次开启从首帧重新收敛，不会闪出过期蒙版。
 
 ### step 4：**低端机保帧率（可选）**
 
@@ -117,6 +121,62 @@ iPhone XS Max / iOS 18.7.9 实测（720p@25fps 采集，300 帧均值，`inferen
 
 引擎销毁时会自动卸载，无需重复调用。
 
+### 人像打码
+
+给画面中的人打上马赛克或高斯模糊，背景保持清晰，用于匿名评审、保护出镜人身份等场景。自 `3.4.0` 起提供，同样需要装载并开启：
+
+```objectivec
+/// 设置人像打码
+/// @param style 打码样式
+/// @param level 打码强度，取值范围 1-10，建议 5
+/// @param target 打码范围
+[[RTCEngineKit sharedEngine] setVirtualBackgroundAnonymize:RTCAnonymizeStyleMosaic level:5 target:RTCAnonymizeTargetPerson];
+```
+
+| **参数** | **取值** | **说明** |
+| --- | --- | --- |
+| style | `RTCAnonymizeStyleMosaic` / `RTCAnonymizeStyleBlur` | 马赛克或高斯模糊 |
+| level | 1 ~ 10 | 打码强度，越大色块越大、越模糊。低于 3 时仍可能辨认出本人 |
+| target | `RTCAnonymizeTargetPerson` / `RTCAnonymizeTargetFrame` | 只打人像（轮廓外扩一圈），或整个画面 |
+
+为了不露出本人，打码模式下：
+
++ **还没识别出人像时打整个画面**：刚开启、或人像识别停顿约 1 秒以上时，自动改为整画面打码，恢复后再回到只打人像。
++ **处理不了的帧直接丢弃**，不会退回原始画面。
++ **装载失败时输出黑色画面**，直到重新装载成功、改用虚化或背景图，或关闭开关。
+
+<Warning>
+**没有装载、或还没有开启时，画面是原始画面。** 打码场景请等下面的步骤全部成功后，再打开摄像头和发布：
+
+```objectivec
+/// 返回 NO 时打码没有生效，不要打开摄像头
+- (BOOL)enableAnonymize {
+    RTCEngineError error = [[RTCEngineKit sharedEngine] installVirtualBackground:nil];
+    if (error != RTCEngineErrorOK && error != RTCEngineErrorVirtualBackgroundAlreadyInstalled) {
+        return NO;
+    }
+    [[RTCEngineKit sharedEngine] setVirtualBackgroundAnonymize:RTCAnonymizeStyleMosaic level:5 target:RTCAnonymizeTargetPerson];
+    return [[RTCEngineKit sharedEngine] enabledVirtualBackground:YES] == RTCEngineErrorOK;
+}
+```
+
+关闭开关、卸载组件会回到原始画面；`setVirtualBackgroundBlur:`、`setVirtualBackgroundImage:` 会退出打码。
+</Warning>
+
+### 授权
+
+虚拟背景（`vb`）和人像打码（`anon`）分别授权，同一个授权码可以同时包含两项。授权码的获取、绑定规则与状态码见 [功能授权](/zh/rtc/feature-license)。
+
+```objectivec
+/// 设置授权码，装载前后都可以调用；传 nil 清除
+[[RTCEngineKit sharedEngine] setVirtualBackgroundLicense:@"SKL1.xxxx"];
+
+/// 查询授权状态，0 为有效；未装载时为 1
+NSInteger status = [[RTCEngineKit sharedEngine] virtualBackgroundLicenseStatus:@"vb"];   // 或 @"anon"
+```
+
+SDK 自动使用当前连接的 SRTC 服务器地址校验，入会前设置的，入会后自动重新校验。
+
 ### 与美颜同时使用
 
 两者相互独立装载、独立开关，可以只开其中一个。同时开启时处理顺序固定为美颜在前、虚拟背景在后。
@@ -124,7 +184,8 @@ iPhone XS Max / iOS 18.7.9 实测（720p@25fps 采集，300 帧均值，`inferen
 ```objectivec
 /// 美颜：需要授权密钥
 [[RTCEngineKit sharedEngine] installRenderModule:g_auth_package authDataSize:sizeof(g_auth_package) logLevel:RTCEngineLogLevelError];
-/// 虚拟背景：不需要授权密钥
+/// 虚拟背景：使用 SKL1. 开头的授权码
+[[RTCEngineKit sharedEngine] setVirtualBackgroundLicense:@"SKL1.xxxx"];
 [[RTCEngineKit sharedEngine] installVirtualBackground:nil];
 [[RTCEngineKit sharedEngine] enabledVirtualBackground:YES];
 ```

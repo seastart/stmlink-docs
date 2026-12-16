@@ -9,7 +9,7 @@ description: "通过 TrackProcessor 接口为本地音视频轨道挂载降噪�
 
 第一性原理：一个处理器的本质就是「输入一条 `MediaStreamTrack`，输出一条处理后的 `MediaStreamTrack`」。SDK 只需在本地轨道上提供挂载点，处理逻辑由插件实现，二者通过 `TrackProcessor` 接口解耦。
 
-处理器以**独立 npm 包**形式分发，例如 RNN 降噪插件 [`@seastart/srtc-plugin-rnnoise`](/zh/rtc/web/advanced/rnnoise)。
+处理器以**独立 npm 包**形式分发，例如降噪插件 [`@seastart/srtc-plugin-rnnoise`](/zh/rtc/web/advanced/rnnoise)、变声插件 [`@seastart/srtc-plugin-voicechanger`](/zh/rtc/web/advanced/voice-changer)、虚拟背景与人像打码插件 [`@seastart/srtc-plugin-visionkit`](/zh/rtc/web/advanced/virtual-background)。
 
 ---
 
@@ -48,10 +48,11 @@ await srtc.publishLocalTrack(mic);
 
 ```typescript
 import { RnnoiseProcessor } from "@seastart/srtc-plugin-rnnoise";
+import { VoiceChangerProcessor, VOICE_PRESETS } from "@seastart/srtc-plugin-voicechanger";
 
 await mic.setProcessor([
-  new RnnoiseProcessor({ basePath: "/rnnoise/" }), // 先降噪
-  new VoiceChanger({ preset: "cartoon" }),         // 再变声（示例）
+  new RnnoiseProcessor({ basePath: "/rnnoise/" }),                          // 先降噪
+  new VoiceChangerProcessor({ ...VOICE_PRESETS.deep, license: "SKL1.xxxx" }), // 再变声
 ]);
 
 await mic.removeProcessor(); // 整条链一起卸载、释放
@@ -143,5 +144,5 @@ export class MyDenoiser implements AudioTrackProcessor {
 
 - 必须先 `startCapture` 采集到轨道，再 `setProcessor`，否则抛错。
 - `setProcessor` 幂等：重复调用会先卸载已有处理器再挂载新的。
-- **自动重挂**：切换设备（`changeDeviceId`）或重新 `startCapture` 后，SDK 会自动用新源轨道重建处理器，无需重新调用 `setProcessor`。
+- **自动重挂**：切换设备（`changeDeviceId`）或重新 `startCapture` 后，SDK 会自动用新源轨道重建处理器，无需重新调用 `setProcessor`。重建在后台进行，完成前或失败时轨道是未处理的原始音视频；人像打码、变声等不能露出原始内容的场景，请先停止发布再切换，见[变声插件](/zh/rtc/web/advanced/voice-changer#出错与切换设备)。
 - 处理器多依赖 `AudioContext`/WASM，需在 HTTPS（或 localhost）环境，且可能需用户手势后才能运行。

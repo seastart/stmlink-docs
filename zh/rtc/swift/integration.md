@@ -33,7 +33,7 @@ SDK 以预编译 XCFramework 形式分发，包含 iOS 真机、iOS 模拟器、
 ```swift
 // Package.swift
 dependencies: [
-    .package(url: "https://github.com/seastart/srtc-swift-sdk.git", from: "1.14.0")
+    .package(url: "https://github.com/seastart/srtc-swift-sdk.git", from: "1.15.0")
 ],
 targets: [
     .target(
@@ -62,9 +62,13 @@ targets: [
 
 `1.8.0` 起包里还有一个可选的 `SRTCDeepFilterNet` 产品，提供 AI 降噪，加到 App target 上即可。用法见 [AI 降噪](/zh/rtc/swift/advanced/deepfilternet)。
 
-#### SRTCVisionKit（虚拟背景才需要）
+#### SRTCVoiceChanger（变声才需要）
 
-`1.11.0` 起包里还有一个可选的 `SRTCVisionKit` 产品，提供虚拟背景（人像分割 + 背景虚化 / 替换），iOS 与 macOS 都可用，加到 App target 上即可。用法见 [虚拟背景](/zh/rtc/swift/advanced/virtual-background)。
+`1.15.0` 起包里还有一个可选的 `SRTCVoiceChanger` 产品，提供变声，iOS 与 macOS 都可用，加到 App target 上即可。用法见 [变声](/zh/rtc/swift/advanced/voice-changer)，需要 [授权码](/zh/rtc/feature-license)。
+
+#### SRTCVisionKit（虚拟背景、人像打码才需要）
+
+`1.11.0` 起包里还有一个可选的 `SRTCVisionKit` 产品，提供虚拟背景（人像分割 + 背景虚化 / 替换）与人像打码（`1.15.0` 起），iOS 与 macOS 都可用，加到 App target 上即可。用法见 [虚拟背景与人像打码](/zh/rtc/swift/advanced/virtual-background)，`1.15.0` 起需要 [授权码](/zh/rtc/feature-license)，没有授权码时画面带水印。
 
 <Warning>
 `SRTCBroadcastKit` 只勾选到扩展 target，**不要**勾到 App target；扩展 target 也**不要**

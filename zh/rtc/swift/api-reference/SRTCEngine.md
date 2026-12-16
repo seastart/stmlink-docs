@@ -87,11 +87,15 @@ SRTCEngine.trustDeployCa = false
 </Note>
 
 
+#### `serverUrl`
+
+SDK 当前连接的 SRTC 服务器地址，类型 `String`，**静态属性**，只读。取最近一次加入频道所用 token 里的 `client_api`，未加入过频道时为空串。自 1.15.0 起提供。供授权插件自动取用，业务一般不需要读；需要监听变化时用 `SRTCEngine.addServerUrlObserver(_:)`，它返回取消监听的函数。
+
 #### `audioCaptureProcessor`
 
 麦克风采集后的音频处理器（`AudioProcessor?`），可用于变声、降噪等处理。全局只有一个，SDK 自身的本端电平计量串在它之后，两者互不影响。自 1.6.0 起不需要再用它算自己的音量，见 `activeSpeakerOptions`。
 
-SDK 对处理器是**弱引用**，业务要自己持有实例，否则设置后会被立即释放。处理器若同时遵循 `AudioProcessingDeclaring`（1.8.0 起），设置时 SDK 按它声明的 [`AudioProcessingConstraints`](/zh/rtc/swift/types#audioprocessingconstraints) 调整 WebRTC 自带的 3A，换掉或清空时恢复。官方 AI 降噪插件见 [AI 降噪](/zh/rtc/swift/advanced/deepfilternet)。
+SDK 对处理器是**弱引用**，业务要自己持有实例，否则设置后会被立即释放。处理器若同时遵循 `AudioProcessingDeclaring`（1.8.0 起），设置时 SDK 按它声明的 [`AudioProcessingConstraints`](/zh/rtc/swift/types#audioprocessingconstraints) 调整 WebRTC 自带的 3A，换掉或清空时恢复。官方插件见 [AI 降噪](/zh/rtc/swift/advanced/deepfilternet)、[变声](/zh/rtc/swift/advanced/voice-changer)；要同时挂多个，用 [`AudioProcessorChain`](/zh/rtc/swift/types#audioprocessorchain) 串联（1.15.0 起）。
 
 #### `softwareAutoGainControl`
 
@@ -372,7 +376,7 @@ vb.setBlur(level: 5)
 try vb.setEnabled(true)
 ```
 
-插件的完整接口、调优参数与从 1.10.x 迁移的对照表见 [虚拟背景](/zh/rtc/swift/advanced/virtual-background)。
+插件还提供人像打码 `setAnonymize(style:level:target:)` 和授权码接口 `setLicense(_:)`、`licenseStatus(_:)`（1.15.0 起），没有授权码时画面带水印，见 [功能授权](/zh/rtc/feature-license)。完整接口、调优参数与从 1.10.x 迁移的对照表见 [虚拟背景与人像打码](/zh/rtc/swift/advanced/virtual-background)。
 
 ---
 

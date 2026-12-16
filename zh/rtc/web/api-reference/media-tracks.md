@@ -314,7 +314,7 @@ getSimulcastTrack(opt: VideoPublishOptions, owidth?: number, oheight?: number): 
 
 #### setProcessor
 
-挂载视频处理器（如虚拟背景、美颜）。需先 `startCapture` 采集到轨道后调用；传入数组时按顺序串联。已发布的轨道也可挂载，SDK 会免重协商地切换；切换设备后处理器会自动重挂。停止采集（含离开频道时自动停止）时 SDK 会释放处理器但保持挂载，下次 `startCapture` 自动重新初始化（v0.7.10 起）。虚拟背景见[虚拟背景插件](/zh/rtc/web/advanced/virtual-background)，处理器机制见[音视频处理器](/zh/rtc/web/advanced/audio-processor)。
+挂载视频处理器（如虚拟背景、人像打码、美颜）。需先 `startCapture` 采集到轨道后调用；传入数组时按顺序串联。已发布的轨道也可挂载，SDK 会免重协商地切换；切换设备后处理器会自动重挂。停止采集（含离开频道时自动停止）时 SDK 会释放处理器但保持挂载，下次 `startCapture` 自动重新初始化（v0.7.10 起）。挂载失败会抛错，此时轨道仍是原始画面。虚拟背景与人像打码见[插件说明](/zh/rtc/web/advanced/virtual-background)，处理器机制见[音视频处理器](/zh/rtc/web/advanced/audio-processor)。
 
 ```typescript
 setProcessor(processor: VideoTrackProcessor | VideoTrackProcessor[]): Promise<void>

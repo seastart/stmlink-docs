@@ -1,9 +1,9 @@
 ---
-title: "虚拟背景"
-description: "Swift SRTC 音视频 SDK 的虚拟背景：1.11.0 起是可选插件 SRTCVisionKit，iOS 与 macOS 都可用，不需要授权密钥；本页交代如何引入插件、挂进 defaultVideoProcessors、切摄像头不用自己补、低端机保帧率的参数，以及从 1.10.x 的 SRTCEngine 接口迁移"
+title: "虚拟背景与人像打码"
+description: "Swift SRTC 音视频 SDK 的虚拟背景与人像打码：可选插件 SRTCVisionKit，iOS 与 macOS 都可用；本页交代如何引入插件、挂进 defaultVideoProcessors、设置授权码、打码场景下确认生效后再开摄像头、低端机保帧率的参数，以及从 1.10.x 的 SRTCEngine 接口迁移"
 ---
 
-虚拟背景在摄像头采集链路上做人像分割，把人像之外的区域替换成虚化或指定图片。它是自研组件，装载**不需要授权密钥**。
+虚拟背景在摄像头采集链路上做人像分割，把人像之外的区域替换成虚化或指定图片；人像打码则反过来，给人像打上马赛克或高斯模糊。两项都是收费功能，需要授权码，见 [授权](#授权)。
 
 `1.11.0` 起虚拟背景是**可选插件 `SRTCVisionKit`**（与 SDK 同一个包里的另一个产品），**iOS 与 macOS 都可用**。SRTC 本体不再包含它，不用虚拟背景的 App 不需要引入。插件与 Web、Android 端使用同一份算法和模型。
 
@@ -19,15 +19,19 @@ description: "Swift SRTC 音视频 SDK 的虚拟背景：1.11.0 起是可选插�
 **从 1.10.x 升级**：`SRTCEngine` 上的 `installVirtualBackground` 等虚拟背景接口已删除，升级后编译失败。改为引入 `SRTCVisionKit` 并挂进 `defaultVideoProcessors`，接口对照见文末 [从 1.10.x 迁移](#从-1-10-x-迁移)。
 </Warning>
 
+<Warning>
+**升级到 `1.15.0`**：虚拟背景和人像打码需要授权码，没有授权码时画面右下角有「SeaStart 未授权」水印，见 [授权](#授权)。暂不升级请把依赖用 `exact` 固定在 `1.14.0`。
+</Warning>
+
 ---
 
 ### step 1：**引入插件**
 
-在 `Package.swift` 的 App target 中加上 `SRTCVisionKit` 产品（与 `SRTC` 同一个包，版本 `1.11.0` 及以上）：
+在 `Package.swift` 的 App target 中加上 `SRTCVisionKit` 产品（与 `SRTC` 同一个包，人像打码与授权码需 `1.15.0` 及以上）：
 
 ```swift
 dependencies: [
-    .package(url: "https://github.com/seastart/srtc-swift-sdk.git", from: "1.11.0")
+    .package(url: "https://github.com/seastart/srtc-swift-sdk.git", from: "1.15.0")
 ],
 targets: [
     .target(
@@ -53,6 +57,7 @@ import SRTC
 import SRTCVisionKit
 
 let vb = SRTCVirtualBackground.shared
+vb.setLicense("SKL1.xxxx")                        // 装载前后都可以设置
 
 /// 装载会加载模型并建立推理会话，耗时百毫秒级 —— 不要在主线程或采集线程调
 Task.detached(priority: .userInitiated) {
@@ -85,7 +90,7 @@ cameraTrack.videoProcessors.append(vb)
 
 ### step 3：**设置背景效果**
 
-背景虚化与背景替换**互斥，后调用的生效**。两个接口在装载前调用也会被记住，装载完成后自动生效，因此不必关心与 `install()` 的先后顺序。
+背景虚化、背景替换与[人像打码](#人像打码)**互斥，后调用的生效**。这些接口在装载前调用也会被记住，装载完成后自动生效，因此不必关心与 `install()` 的先后顺序。
 
 ```swift
 /// 设置背景虚化，level 取值 1~10，默认 5（超出范围会被收敛到边界值）
@@ -110,7 +115,7 @@ try vb.setEnabled(true)
 let enabled = vb.isEnabled
 ```
 
-组件未装载时调用开关会抛 `virtualBackgroundNotInstalled`。关闭时会清掉帧间状态，下次开启从首帧重新收敛，不会闪出过期蒙版。
+组件未装载时开启会抛 `virtualBackgroundNotInstalled`。关闭时会清掉帧间状态，下次开启从首帧重新收敛，不会闪出过期蒙版。
 
 ---
 
@@ -153,6 +158,62 @@ vb.uninstall()
 ```
 
 卸载后处理器仍挂在管线里，此时原样放行画面；要从管线摘掉，把它从 `defaultVideoProcessors`（以及已有轨道的 `videoProcessors`）里移除。
+
+---
+
+### 人像打码
+
+给画面中的人打上马赛克或高斯模糊，背景保持清晰，用于匿名评审、保护出镜人身份等场景。自 `1.15.0` 起提供，同样需要装载并开启：
+
+```swift
+vb.setAnonymize()                                          // 默认：马赛克、强度 5、只打人像
+vb.setAnonymize(style: .blur, level: 8, target: .frame)    // 高斯模糊，整个画面
+```
+
+| 参数 | 取值 | 默认 | 说明 |
+| --- | --- | --- | --- |
+| `style` | `.mosaic` / `.blur` | `.mosaic` | 马赛克或高斯模糊 |
+| `level` | 1 ~ 10 | `5` | 打码强度，越大色块越大、越模糊。低于 3 时仍可能辨认出本人 |
+| `target` | `.person` / `.frame` | `.person` | 只打人像（轮廓外扩一圈），或整个画面 |
+
+为了不露出本人，打码模式下：
+
++ **还没识别出人像时打整个画面**：刚开启、或人像识别停顿约 1 秒以上时，自动改为整画面打码，恢复后再回到只打人像。
++ **处理不了的帧直接丢弃**，不会退回原始画面。
++ **装载失败时输出黑色画面**，直到重新装载成功、改用虚化或背景图，或关闭开关。
+
+<Warning>
+**没有装载、正在装载、或还没有 `setEnabled(true)` 时，画面是原始画面。** 打码场景请等下面的步骤全部成功后，再打开摄像头和发布：
+
+```swift
+/// 抛错时打码没有生效，不要打开摄像头
+func enableAnonymize() async throws {
+    try await Task.detached(priority: .userInitiated) {
+        let vb = SRTCVirtualBackground.shared
+        if !vb.isInstalled { try vb.install() }
+        vb.setAnonymize()
+        try vb.setEnabled(true)
+    }.value
+    srtc.defaultVideoProcessors = [SRTCVirtualBackground.shared]
+}
+```
+
+`setEnabled(false)`、`uninstall()` 会回到原始画面；`setBlur`、`setBackgroundImage` 会退出打码。
+</Warning>
+
+---
+
+### 授权
+
+虚拟背景（`vb`）和人像打码（`anon`）分别授权，同一个授权码可以同时包含两项。授权码的获取、绑定规则与状态码见 [功能授权](/zh/rtc/feature-license)。
+
+```swift
+vb.setLicense("SKL1.xxxx")      // 装载前后都可以设置；传 nil 清除
+vb.licenseStatus("vb")          // 0 有效；未装载时为 1
+vb.licenseStatus("anon")
+```
+
+插件自动使用 SDK 当前连接的 SRTC 服务器地址校验，入会前设置的，入会后自动重新校验。
 
 ---
 

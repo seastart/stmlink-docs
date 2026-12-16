@@ -1032,3 +1032,35 @@ description: "iOS SMeeting 会议 SDK 完整类型与结构体定义"
 | SEANetworkCheckReasonDfNotSupported | `df_not_supported` | 系统设不了不分片，`mtu` 记 `unsupported`（iOS 不会出现，保留与其它端对齐） |
 | SEANetworkCheckReasonQueryFailed | `query_failed` | 系统接口查不到，该项记 `unsupported`（iOS 不会出现，保留与其它端对齐） |
 | SEANetworkCheckReasonCancelled | `cancelled` | 检测被取消（iOS 取消时完成回调直接返回 `SEAErrorUserCancelled`、不出单项结果，保留与其它端对齐） |
+
+
+### SEAAnonymizeStyle
+人像打码样式（`2.8.0` 起）
+
+| **枚举名** | **枚举值** | **描述** |
+| --- | --- | --- |
+| SEAAnonymizeStyleMosaic | `0` | 马赛克 |
+| SEAAnonymizeStyleBlur | `1` | 高斯模糊 |
+
+
+### SEAAnonymizeTarget
+人像打码范围（`2.8.0` 起）
+
+| **枚举名** | **枚举值** | **描述** |
+| --- | --- | --- |
+| SEAAnonymizeTargetPerson | `0` | 只打人像，背景保留 |
+| SEAAnonymizeTargetFrame | `1` | 整个画面 |
+
+
+### SEAVirtualBackgroundLicenseStatus
+虚拟背景与人像打码的授权状态（`2.8.0` 起），含义与处理建议见 [功能授权](/zh/rtc/feature-license#状态码)
+
+| **枚举名** | **枚举值** | **描述** |
+| --- | --- | --- |
+| SEAVirtualBackgroundLicenseStatusValid | `0` | 有效 |
+| SEAVirtualBackgroundLicenseStatusNone | `1` | 未设置授权码 |
+| SEAVirtualBackgroundLicenseStatusInvalid | `2` | 格式或签名无效 |
+| SEAVirtualBackgroundLicenseStatusBindingMismatch | `3` | 绑定不符 |
+| SEAVirtualBackgroundLicenseStatusExpired | `4` | 演示授权已到期 |
+| SEAVirtualBackgroundLicenseStatusUpdateExpired | `5` | SDK 版本晚于免费升级截止日 |
+| SEAVirtualBackgroundLicenseStatusFeatureNotLicensed | `6` | 不含当前功能 |

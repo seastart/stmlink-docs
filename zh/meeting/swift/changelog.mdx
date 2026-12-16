@@ -3,6 +3,18 @@ title: "更新日志"
 description: "Swift SMeeting 会议 SDK 版本更新记录"
 ---
 
+### [1.20.0] - 2026.12.16
+#### 新增
++ 依赖的 SRTC 升级到 **1.15.0**，可使用新的变声插件 `SRTCVoiceChanger`（见 [变声](/zh/meeting/swift/advanced/voice-changer)），以及 `SRTCVisionKit` 的人像打码（见 [虚拟背景与人像打码](/zh/meeting/swift/advanced/virtual-background)），详见 [SRTC 更新日志](/zh/rtc/swift/changelog)。
+
+<Warning>
+**虚拟背景从本版起需要授权码。** 用 `from:` 声明依赖的工程，更新依赖后会自动升到本版；没有授权码时虚拟背景照常工作，但画面右下角会出现「SeaStart 未授权」水印，见 [功能授权](/zh/rtc/feature-license)。暂不升级请固定 `smeeting-swift-sdk` 为 `exact: "1.19.0"`、`srtc-swift-sdk` 为 `exact: "1.14.0"`。
+</Warning>
+
+<Note>
+会议层接口无删改，1.19.0 的接入代码可直接编译，平台下限不变（iOS 16 / macOS 12.3）。做 iOS 全屏屏幕共享、用 AI 降噪或虚拟背景插件的，那条 `srtc-swift-sdk` 依赖请一起改为 `exact: "1.15.0"`，否则依赖解析失败。
+</Note>
+
 ### [1.19.0] - 2026.12.15
 #### 新增
 + 新增软件自动增益开关 `SMeetingEngine.softwareAutoGainControl`（默认关），用于麦克风原始音量偏低导致对方听着声音小的场景，见 [SMeetingEngine](/zh/meeting/swift/api-reference/SMeetingEngine#softwareautogaincontrol)。
