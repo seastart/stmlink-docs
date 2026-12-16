@@ -18,7 +18,6 @@
 - [多网络线路](https://docs.stmlink.com/zh/rtc/network-line.md): 接入 RTC 服务时的多网络线路（内网/外网）说明：channel/grant 的 net 参数如何决定客户端拿到的服务地址，以及接入方服务端如何判断该填哪个线路
 - [电子白板](https://docs.stmlink.com/zh/rtc/whiteboard.md): 白板是一个内嵌的 H5 页面：会中用户直接用加入频道返回的地址打开，会外用户由业务后端签发授权码；含 URL 参数、共享状态同步、WebView 宿主接口与销毁时机
 - [错误码规则与总表](https://docs.stmlink.com/zh/rtc/error-codes.md): SRTC 错误码的编号规则与跨端统一码表：从一个错误码看出它来自服务端还是哪个平台的 SDK，低 3 位码各端同义；含 language 参数说明、各端按新码发版的进度与旧码 → 新码对照。遇到不认识的错误码或升级 SDK 时读。
-- [功能授权（虚拟背景 / 人像打码 / 变声）](https://docs.stmlink.com/zh/rtc/feature-license.md): 虚拟背景、人像打码、变声三项收费功能的授权码（SKL1.）说明：绑定什么、怎么设置、未授权时的水印与提示音、授权状态码 0~6、永久授权的免费升级截止日与演示授权。画面出现「SeaStart 未授权」水印、变声有提示音，或升级视觉插件前读
 - [用 AI 辅助接入](https://docs.stmlink.com/zh/ai.md): 把 SRTC / SMeeting 文档接进 Claude Code、Cursor 等 AI 编程工具：一条命令安装能力说明，或接入文档 MCP 服务
 
 ## SRTC 音视频 SDK · Web SDK
@@ -313,8 +312,8 @@
 
 - [聊天与文件消息](https://docs.stmlink.com/zh/meeting/web/advanced/chat.md): 会中群聊 / 私聊、发送聊天文件（presignedPutObject 换签名地址 → 自己 PUT 上传 → sendRoomChatMessage 发 key）、文件消息的 JSON 格式、收消息与下载（presignedGetObject）、拉历史消息 roomChatMsgList
 - [AI 降噪（DeepFilterNet）](https://docs.stmlink.com/zh/meeting/web/advanced/deepfilternet.md): 在 Web 会议里给麦克风开启 AI 降噪：安装 @seastart/srtc-plugin-deepfilternet，用 setAudioProcessor 交给会议层，开麦自动挂载、关麦自动卸载
-- [虚拟背景与人像打码](https://docs.stmlink.com/zh/meeting/web/advanced/virtual-background.md): 在 Web 会议里给摄像头开启虚拟背景（背景虚化 / 背景替换）或人像打码：安装 @seastart/srtc-plugin-visionkit，用 setVideoProcessor 交给会议层，开摄像头自动挂载、关摄像头自动卸载；以及打码场景下确认生效后再发布的安全开摄像头写法
-- [变声](https://docs.stmlink.com/zh/meeting/web/advanced/voice-changer.md): 在 Web 会议里给麦克风实时变声、隐藏说话人原声：安装 @seastart/srtc-plugin-voicechanger，用 setAudioProcessor 交给会议层；以及先以 publish: false 采集、确认变声挂上后再发布的安全开麦写法
+- [虚拟背景与人像打码](https://docs.stmlink.com/zh/meeting/web/advanced/virtual-background.md): 在 Web 会议里给摄像头开启虚拟背景（背景虚化 / 背景替换）或人像打码：安装 @seastart/srtc-plugin-visionkit，用 setVideoProcessor 交给会议层，开摄像头自动挂载、关摄像头自动卸载；以及打码挂载失败、切换摄像头时 SDK 如何保证不露出原始画面
+- [变声](https://docs.stmlink.com/zh/meeting/web/advanced/voice-changer.md): 在 Web 会议里给麦克风实时变声、隐藏说话人原声：安装 @seastart/srtc-plugin-voicechanger，用 setAudioProcessor 交给会议层；以及变声挂载失败、切换麦克风时 SDK 如何保证不发出原声
 - [设备检测（会前 / 会中预览）](https://docs.stmlink.com/zh/meeting/web/advanced/device-check.md): 在入会前或会中做摄像头、麦克风、扬声器检测：getDevices 枚举设备，requestOpenCamera / requestOpenMic 传 publish: false 只采集不推流，getVolume 读麦克风音量，isCameraOpened / isMicOpened 判断要不要关，扬声器用 <audio> + setSinkId 试听
 
 ## SMeeting 会议 SDK · Web SDK · 接口文档
@@ -561,7 +560,6 @@
 - [Network lines](https://docs.stmlink.com/en/rtc/network-line.md): How the net parameter of channel/grant (internal or public line) decides which service addresses the client SDK receives, two ways for your backend to choose it, the matchNetwork reference logic, and the Nginx headers it relies on. Read if you deploy both network lines.
 - [Whiteboard](https://docs.stmlink.com/en/rtc/whiteboard.md): Embed the SRTC-hosted whiteboard H5 page: users in the channel open the URL returned on join, others get an auth code from your backend. Covers URL parameters, the read-only permission switch, page following, broadcasting sharing state, WebView host APIs, and when boards are destroyed.
 - [Error code format and unified table](https://docs.stmlink.com/en/rtc/error-codes.md): How SRTC error codes are numbered and the cross-platform unified table: tell from a code whether it came from the server or which platform's SDK, with the low 3 digits meaning the same on every platform. Covers the language parameter, which platforms have shipped the new codes, and old-to-new mappings. Read when you get an unfamiliar error code or upgrade an SDK.
-- [Feature license (virtual background, person masking, voice changer)](https://docs.stmlink.com/en/rtc/feature-license.md): License codes (SKL1.) for the paid features virtual background, person masking, and voice changer: what a code binds to, how to set it, the watermark and tone when unlicensed, status codes 0-6, and the free-upgrade cutoff date. Read it when you see the watermark or before upgrading.
 - [Build with AI](https://docs.stmlink.com/en/ai.md): Connect the SRTC / SMeeting docs to AI coding tools such as Claude Code and Cursor: install the integration skills with one command, or connect the docs MCP server. Also covers llms.txt, per-page Markdown, and how to prompt for better results.
 
 ## [EN] SRTC Audio & Video SDK · Web SDK
@@ -832,8 +830,8 @@
 
 - [In-meeting chat and file messages](https://docs.stmlink.com/en/meeting/web/advanced/chat.md): Group and private in-meeting chat, sending chat files (presignedPutObject for a signed URL → PUT the file yourself → sendRoomChatMessage with the key), the JSON format of file messages, receiving and downloading (presignedGetObject), and fetching history with roomChatMsgList
 - [AI noise suppression (DeepFilterNet)](https://docs.stmlink.com/en/meeting/web/advanced/deepfilternet.md): Turn on AI noise suppression for the microphone in Web meetings: install @seastart/srtc-plugin-deepfilternet and hand it to the meeting layer with setAudioProcessor, which attaches it whenever the mic opens and detaches it when the mic closes
-- [Virtual background and person masking](https://docs.stmlink.com/en/meeting/web/advanced/virtual-background.md): Turn on virtual background (blur / replacement) or person masking for the camera in a Web meeting: install @seastart/srtc-plugin-visionkit and hand it to the meeting layer with setVideoProcessor; it's attached when the camera opens. Also covers how to confirm masking is in effect before publishing.
-- [Voice changer](https://docs.stmlink.com/en/meeting/web/advanced/voice-changer.md): Change the speaker's voice in real time in a Web meeting to hide the original voice: install @seastart/srtc-plugin-voicechanger, hand it to the meeting layer with setAudioProcessor, and open the microphone safely: capture without publishing, confirm the voice changer is attached, then publish.
+- [Virtual background and person masking](https://docs.stmlink.com/en/meeting/web/advanced/virtual-background.md): Turn on virtual background (blur / replacement) or person masking for the camera in a Web meeting: install @seastart/srtc-plugin-visionkit and hand it to the meeting layer with setVideoProcessor; it's attached when the camera opens. Also covers how the SDK avoids exposing the original video when masking fails or the camera switches.
+- [Voice changer](https://docs.stmlink.com/en/meeting/web/advanced/voice-changer.md): Change the speaker's voice in real time in a Web meeting to hide the original voice: install @seastart/srtc-plugin-voicechanger, hand it to the meeting layer with setAudioProcessor, and how the SDK avoids sending the original voice when the attach fails or the microphone switches.
 - [Device checks (pre-meeting / in-meeting preview)](https://docs.stmlink.com/en/meeting/web/advanced/device-check.md): Check the camera, microphone, and speaker before or during a meeting: list devices with getDevices, capture without publishing via publish: false on requestOpenCamera / requestOpenMic, read the mic level with getVolume, decide whether to close with isCameraOpened / isMicOpened, and test speakers with <audio> + setSinkId
 
 ## [EN] SMeeting Conferencing SDK · Web SDK · API reference

@@ -3,7 +3,7 @@ title: "Virtual background and person masking"
 description: "Virtual background and person masking in the Objective-C SRTC SDK on iOS: background blur, replacement, or a mosaic over the person. Covers license codes, confirming masking before opening the camera, use with beauty filters, and frame-rate settings for low-end devices."
 ---
 
-Virtual background runs person segmentation in the camera capture pipeline and replaces everything outside the person with a blur or a specified image. Person masking does the opposite: it covers the person with a mosaic or Gaussian blur. Both are paid features and need a license code; see [License](#license). This isn't the same as the beauty filter's license key.
+Virtual background runs person segmentation in the camera capture pipeline and replaces everything outside the person with a blur or a specified image. Person masking does the opposite: it covers the person with a mosaic or Gaussian blur. Both may require a purchased license; contact SeaStart. For how to set it, see [License](#license). This isn't the same as the beauty filter's license key.
 
 <Note>
 Virtual background and beauty filters act on the same shared camera capture pipeline, so settings apply to all channel instances at once.
@@ -12,7 +12,7 @@ When both are on, the order is fixed: **beauty filter first, then virtual backgr
 </Note>
 
 <Warning>
-Virtual background depends on `onnxruntime`. The SDK keeps only its undefined symbols, which your app resolves at link time. With CocoaPods integration, the dependency is brought in automatically, and the minimum system requirement is iOS 16.0; see [Integration](/en/rtc/ios/integration) for details.
+Virtual background depends on `onnxruntime`. The SDK keeps only its undefined symbols, which your app resolves at link time. With CocoaPods integration, the dependency is brought in by the podspec, and you need to specify its download source in your `Podfile`; the minimum system requirement is iOS 16.0; see [Integration](/en/rtc/ios/integration) for details.
 </Warning>
 
 <Warning>
@@ -165,7 +165,7 @@ Turning the switch off or uninstalling goes back to the original video; `setVirt
 
 ### License
 
-Virtual background (`vb`) and person masking (`anon`) are licensed separately; one license code can include both. For how to get a code, binding rules, and status codes, see [Feature license](/en/rtc/feature-license).
+Virtual background and person masking may require a purchased license. Contact SeaStart to get a license code, then pass it in as follows:
 
 ```objectivec
 /// Set the license code, before or after installing; pass nil to clear it

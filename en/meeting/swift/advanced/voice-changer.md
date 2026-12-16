@@ -7,7 +7,7 @@ description: "Change the speaker's voice in real time in a meeting to hide the o
 
 The meeting layer attaches a microphone capture processor through `SMeetingEngine.audioCaptureProcessor`. For the voice changer, use the optional SRTC plugin `SRTCVoiceChanger`. It requires SMeeting `1.20.0` or later and is available on both iOS and macOS. For its presets, parameters, API, and error handling, see [Voice changer](/en/rtc/swift/advanced/voice-changer) in the SRTC docs; this page only covers how to connect it to the meeting layer.
 
-The voice changer is a paid feature and needs a license code; see [Feature license](/en/rtc/feature-license).
+The voice changer may require a purchased license; contact SeaStart.
 
 ---
 

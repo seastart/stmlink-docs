@@ -7,7 +7,7 @@ description: "Turn on virtual background (blur / replacement) or person masking 
 
 The plugin implements the SDK's [`VideoCaptureProcessor`](/en/rtc/android/types#videocaptureprocessor) interface and takes effect once attached with `RTCEngine.setVideoCaptureProcessor`. It's a separate optional dependency, available since RTC `2.1.0`; apps that don't use these features don't need to add it, so the inference runtime isn't bundled into their package.
 
-Virtual background and person masking are paid features and need a license code; see [License](#license).
+Virtual background and person masking may require a purchased license; contact SeaStart. For how to set it, see [License](#license).
 
 <Warning>
 **Upgrading from 2.0.x**: the 8 virtual background APIs on `RTCEngine`, such as `installVirtualBackground`, were removed in `2.1.0`, so your code no longer compiles after the upgrade. See [Migrating from 2.0.x](#migrating-from-2-0-x) below.
@@ -69,7 +69,7 @@ Once the processor is attached, **it stays in effect automatically when the came
 | --- | --- |
 | `VirtualBackgroundProcessor(license: String? = null)` | Creates the plugin; package `cn.seastart.rtc.visionkit`. `license` is the license code |
 | `setLicense(license: String?)` | Sets or replaces the license code, effective on the next frame |
-| `licenseStatus(feature: String): Int` | License status; `feature` is `"vb"` or `"anon"`. For values, see [Status codes](/en/rtc/feature-license#status-codes). Returns `1` until the first frame is processed after enabling |
+| `licenseStatus(feature: String): Int` | License status; `feature` is `"vb"` or `"anon"`. `0` means valid; for any other value, contact SeaStart. Returns `1` until the first frame is processed after enabling |
 | `install(modelData: ByteArray?): Int` | Installs the person segmentation model. `0` means success; an empty model returns `102029` (`RtcErrorCode.VIRTUAL_BACKGROUND_MODEL_NOT_FOUND`). Calling it again with the same model array doesn't rebuild the inference session |
 | `uninstall()` | Uninstalls, which also turns off the master switch and clears the model and background settings; GPU resources are reclaimed automatically on the capture frame thread |
 | `setEnabled(enabled: Boolean): Int` | Master switch. When off, it's a zero-overhead passthrough with no inference or compositing. Enabling before installing returns `102028` (`RtcErrorCode.VIRTUAL_BACKGROUND_NOT_INSTALLED`) |
@@ -141,7 +141,7 @@ fun enableAnonymize(model: ByteArray, rtcEngine: RTCEngine): Boolean {
 
 ## License
 
-Virtual background (`vb`) and person masking (`anon`) are licensed separately; one license code can include both. For how to get a code, binding rules, and status codes, see [Feature license](/en/rtc/feature-license).
+Virtual background and person masking may require a purchased license. Contact SeaStart to get a license code, then pass it in as follows:
 
 ```kotlin
 val vb = VirtualBackgroundProcessor(license = "SKL1.xxxx")

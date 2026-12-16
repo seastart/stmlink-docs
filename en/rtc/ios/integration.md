@@ -50,7 +50,7 @@ libiconv.tbd
 libz.tbd
 ```
 
-+ Also add `onnxruntime.xcframework` (`1.24.x`). The inference engine for virtual background isn't bundled in `RTCEngineKit.framework`; the SDK keeps only its undefined symbols, which your app resolves at link time. Without this library, linking fails with undefined symbols such as `_OrtGetApiBase`. You can get the iOS package from [ONNX Runtime Releases](https://github.com/microsoft/onnxruntime/releases), or use the CocoaPods integration below, which brings it in automatically.
++ Also add `onnxruntime.xcframework` (`1.24.x`). The inference engine for virtual background isn't bundled in `RTCEngineKit.framework`; the SDK keeps only its undefined symbols, which your app resolves at link time. Without this library, linking fails with undefined symbols such as `_OrtGetApiBase`. You can download [onnxruntime-c 1.24.3](https://repo.open.seastart.cn/repository/vcs-releases/onnxruntime-c-1.24.3.zip) and extract `onnxruntime.xcframework` from it, or use the CocoaPods integration below, which brings it in automatically.
 
 + Add `#import <RTCEngineKit/RTCEngineKit.h>` wherever you use `RTCEngineKit`
 
@@ -61,8 +61,11 @@ Add `RTCEngineKit` to your `Podfile`
 
 ```objectivec
 pod 'RTCEngineKit', :git => "https://github.com/seastart/rtc-ios-cocoapods.git", :tag => '3.4.0'
+pod 'onnxruntime-c', :podspec => "https://repo.open.seastart.cn/repository/vcs-releases/onnxruntime-c-1.24.3.podspec.json"
 pod 'AFNetworking', :git => "https://github.com/seastart/afnetworking-ios-cocoapods.git"
 ```
+
+> `onnxruntime-c` is a dependency of `RTCEngineKit`. Its official download address is currently unreachable, so the example downloads it from the SeaStart artifact repository instead; the content is the same as the official 1.24.3. Without this line, `pod install` fails when it downloads this dependency.
 
 > The SDK depends on AFNetworking, whose official version 4.0.1 doesn't compile with recent Xcode versions (such as 26.6), so the example also specifies an AFNetworking source that does.
 

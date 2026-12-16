@@ -8,7 +8,7 @@ description: "Release history of the SRTC Swift SDK and its SRTCBroadcastKit com
 + Added the optional plugin `SRTCVoiceChanger`: changes pitch and timbre in real time to hide the speaker's original voice, on both iOS and macOS. See [Voice changer](/en/rtc/swift/advanced/voice-changer).
 + `SRTCVisionKit` adds person masking with `setAnonymize(style:level:target:)`: a mosaic or Gaussian blur over the person or the whole frame. See [Virtual background and person masking](/en/rtc/swift/advanced/virtual-background#person-masking).
 + Added `AudioProcessorChain` for chaining capture processors such as AI noise suppression and the voice changer. See [Types](/en/rtc/swift/types#audioprocessorchain).
-+ Added license APIs: `setLicense(_:)` and `licenseStatus(_:)` on `SRTCVirtualBackground`. See [Feature license](/en/rtc/feature-license).
++ Added license APIs: `setLicense(_:)` and `licenseStatus(_:)` on `SRTCVirtualBackground`.
 + Added `SRTCEngine.serverUrl` and `SRTCEngine.addServerUrlObserver(_:)`, which licensed plugins use to get the server address; your app usually doesn't need them.
 + Microphone diagnostic logs now include the level before the capture processor and, on macOS, the system input volume, which helps troubleshoot "the other side hears me too quietly".
 

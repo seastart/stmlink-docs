@@ -579,7 +579,7 @@ Gets the current filter effect.
 <Note>
 Virtual background and beauty filters act on the same shared camera capture pipeline, so settings apply to all channel instances at once. When both are on, the order is fixed: beauty filter first, then virtual background.
 
-Virtual background and person masking need a license code (since `3.4.0`); see [Feature license](/en/rtc/feature-license). Before using them, make sure your project meets the iOS 16.0 and `onnxruntime` requirements; see [Integration](/en/rtc/ios/integration) and [Virtual background and person masking](/en/rtc/ios/advanced/virtual-background) for details.
+Virtual background and person masking may require a purchased license (since `3.4.0`); contact SeaStart. Before using them, make sure your project meets the iOS 16.0 and `onnxruntime` requirements; see [Integration](/en/rtc/ios/integration) and [Virtual background and person masking](/en/rtc/ios/advanced/virtual-background) for details.
 </Note>
 
 ### installVirtualBackground:()
@@ -670,7 +670,7 @@ Mutually exclusive with blur and background replacement; the last call wins. If 
 
 Sets the license code for virtual background and person masking (since `3.4.0`).
 
-You can call it before or after installing. Without a license the features still work, but the watermark "SeaStart 未授权" (*SeaStart unlicensed*) appears in the lower-right corner of the video; see [Feature license](/en/rtc/feature-license).
+You can call it before or after installing. Without a license the features still work, but the watermark "SeaStart 未授权" (*SeaStart unlicensed*) appears in the lower-right corner of the video.
 
 **Parameters**
 

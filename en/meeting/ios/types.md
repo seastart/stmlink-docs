@@ -1053,7 +1053,7 @@ Person masking area (since `2.8.0`)
 
 
 ### SEAVirtualBackgroundLicenseStatus
-License status of virtual background and person masking (since `2.8.0`). For meanings and what to do, see [Feature license](/en/rtc/feature-license#status-codes)
+License status of virtual background and person masking (since `2.8.0`). If the value isn't `0`, contact SeaStart
 
 | **Enum name** | **Value** | **Description** |
 | --- | --- | --- |

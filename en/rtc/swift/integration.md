@@ -64,11 +64,11 @@ Starting with `1.8.0`, the package also contains an optional `SRTCDeepFilterNet`
 
 #### SRTCVoiceChanger (only for the voice changer)
 
-Starting with `1.15.0`, the package also contains an optional `SRTCVoiceChanger` product that provides the voice changer, available on both iOS and macOS; add it to your app target. For usage, see [Voice changer](/en/rtc/swift/advanced/voice-changer). It needs a [license code](/en/rtc/feature-license).
+Starting with `1.15.0`, the package also contains an optional `SRTCVoiceChanger` product that provides the voice changer, available on both iOS and macOS; add it to your app target. For usage, see [Voice changer](/en/rtc/swift/advanced/voice-changer). It may require a purchased license; contact SeaStart.
 
 #### SRTCVisionKit (only for virtual background and person masking)
 
-Starting with `1.11.0`, the package also contains an optional `SRTCVisionKit` product that provides virtual background (person segmentation + background blur / replacement) and person masking (since `1.15.0`), available on both iOS and macOS; add it to your app target. For usage, see [Virtual background and person masking](/en/rtc/swift/advanced/virtual-background). Since `1.15.0` it needs a [license code](/en/rtc/feature-license); without one, the video carries a watermark.
+Starting with `1.11.0`, the package also contains an optional `SRTCVisionKit` product that provides virtual background (person segmentation + background blur / replacement) and person masking (since `1.15.0`), available on both iOS and macOS; add it to your app target. For usage, see [Virtual background and person masking](/en/rtc/swift/advanced/virtual-background). Since `1.15.0` it may require a purchased license; contact SeaStart.
 
 <Warning>
 Add `SRTCBroadcastKit` only to the extension target—**don't** add it to the app target; the extension target also must **not**

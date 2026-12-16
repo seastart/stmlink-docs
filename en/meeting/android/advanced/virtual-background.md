@@ -12,7 +12,7 @@ The plugin is a separate optional dependency; apps that don't use these features
 </Warning>
 
 <Warning>
-**Upgrading to visionkit `0.2.0`**: virtual background and person masking need a license code. Without one, the watermark "SeaStart 未授权" (*SeaStart unlicensed*) appears in the lower-right corner of the video; see [Feature license](/en/rtc/feature-license). If you can't get a code yet, you can stay on `0.1.0`.
+**Upgrading to visionkit `0.2.0`**: virtual background and person masking need a license code. Without one, the watermark "SeaStart 未授权" (*SeaStart unlicensed*) appears in the lower-right corner of the video. If you can't get a code yet, you can stay on `0.1.0`.
 </Warning>
 
 ## 1. Add the dependency
@@ -69,7 +69,7 @@ vb.setEnabled(false)   // temporarily off: zero-overhead passthrough, the proces
 
 ## Person masking and license
 
-For masking styles, strength, and how the person stays hidden, see [Person masking](/en/rtc/android/advanced/virtual-background#person-masking) in the SRTC docs. For how to get a license code and the status codes, see [Feature license](/en/rtc/feature-license).
+For masking styles, strength, and how the person stays hidden, see [Person masking](/en/rtc/android/advanced/virtual-background#person-masking) in the SRTC docs. For how to set the license code, see [License](/en/rtc/android/advanced/virtual-background#license) on that page.
 
 <Warning>
 If masking wasn't turned on successfully, the video is the original video. If the person must not be exposed, complete `install`, `setAnonymize`, `setEnabled(true)`, and `setVideoCaptureProcessor` **before you open the camera**, and check that both `install` and `setEnabled` return `0`; otherwise, don't open the camera.

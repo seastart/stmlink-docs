@@ -3,7 +3,7 @@ title: "Virtual background and person masking"
 description: "Virtual background and person masking in the SMeeting iOS (Objective-C) SDK: background blur, replacement, or a mosaic over the person. Covers license codes, confirming masking before opening the camera, frame-rate settings for low-end devices, and preview consistency."
 ---
 
-Virtual background performs person segmentation in the camera capture pipeline and replaces everything outside the person with blur or a specified image. Person masking does the opposite: it covers the person with a mosaic or Gaussian blur. Both are paid features and need a license code; see [License](#license).
+Virtual background performs person segmentation in the camera capture pipeline and replaces everything outside the person with blur or a specified image. Person masking does the opposite: it covers the person with a mosaic or Gaussian blur. Both may require a purchased license; contact SeaStart. For how to set it, see [License](#license).
 
 <Note>
 The APIs are on the global singleton `MeetingKit`, not on `MeetingKitRoom`—virtual background applies to the single shared camera capture pipeline in the process, so it's **a device-level setting that applies to all rooms at once**. When you're in multiple rooms at the same time, there's no way to "turn on virtual background for just one room."
@@ -12,7 +12,7 @@ Switching cameras during the meeting (`switchCamera`) and reconnecting after a d
 </Note>
 
 <Warning>
-Starting with `2.1.0`, the minimum system requirement is **iOS 16.0**. Virtual background depends on `onnxruntime`; with CocoaPods, it's pulled in transitively by the `RTCEngineKit` podspec, so you don't need to declare it in your `Podfile`. For details, see [Quickstart](/en/meeting/ios/quickstart).
+Starting with `2.1.0`, the minimum system requirement is **iOS 16.0**. Virtual background depends on `onnxruntime`; with CocoaPods, it's pulled in transitively by the `RTCEngineKit` podspec, and you need to specify its download source in your `Podfile`. For details, see [Quickstart](/en/meeting/ios/quickstart).
 </Warning>
 
 <Warning>
@@ -143,7 +143,7 @@ Turning the switch off or uninstalling goes back to the original video; `setVirt
 
 ### License
 
-Virtual background (`vb`) and person masking (`anon`) are licensed separately; one license code can include both. For how to get a code, binding rules, and status codes, see [Feature license](/en/rtc/feature-license).
+Virtual background and person masking may require a purchased license. Contact SeaStart to get a license code, then pass it in as follows:
 
 ```objectivec
 /// Set the license code, before or after installing; pass nil to clear it

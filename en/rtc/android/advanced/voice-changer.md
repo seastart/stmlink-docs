@@ -5,7 +5,7 @@ description: "Hide the speaker's original voice in real time with the optional c
 
 `cn.seastart.rtc:voicechanger` changes the speaker's pitch and formants on the device, in real time. Use it to **hide the original voice while keeping speech clear**, for example in anonymous reviews or to protect a speaker's identity. It implements the SDK's [`AudioCaptureProcessor`](/en/rtc/android/types#audiocaptureprocessor) interface and takes effect once attached with `RTCEngine.setAudioCaptureProcessor`. Its parameters have the same names and meanings as on Web and Swift.
 
-The voice changer is a paid feature and needs a license code. Without one it still changes the voice, but adds a tone every 30 seconds; see [Feature license](/en/rtc/feature-license).
+The voice changer may require a purchased license; contact SeaStart.
 
 ## 1. Add the dependency
 
@@ -85,7 +85,7 @@ Out-of-range values are clamped. Presets:
 | `getParams(): VoiceParams` | Current parameters |
 | `setEnabled(value: Boolean)` / `isEnabled` | Turns the voice changer on or off. `false` passes the **original voice** through |
 | `latencyMs: Float` | Latency added by the voice changer (milliseconds), available after capture starts; about 21 ms at 48 kHz |
-| `licenseStatus: Int` | License status, available after capture starts; for values, see [Status codes](/en/rtc/feature-license#status-codes) |
+| `licenseStatus: Int` | License status, available after capture starts; `0` means valid; for any other value, contact SeaStart |
 
 ## 5. Chain with AI noise suppression
 

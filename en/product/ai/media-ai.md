@@ -15,9 +15,9 @@ and no server-side AI services need configuring. What the other side sees and he
 | --- | --- | --- |
 | **AI noise suppression · RNNoise** | Removes keyboard sounds, fan noise, and ambient noise | Lightweight; suppresses non-stationary noise better than the browser's built-in noise suppression |
 | **AI noise suppression · DeepFilterNet** | Same as above, with higher quality | Suppression strength adjustable at runtime; more computation and larger assets than RNNoise, and the SDK warns when the device lacks compute |
-| **Virtual background** | Person segmentation, then background blur or replacement with a specified image | Paid feature, needs a [license code](/en/rtc/feature-license); provides parameters to keep frame rate up on low-end devices |
-| **Person masking** | Puts a mosaic or Gaussian blur over the person, or over the whole frame | Paid feature, needs a [license code](/en/rtc/feature-license); masks the whole frame when no person is recognized |
-| **Voice changer** | Changes pitch and timbre to hide the original voice while keeping speech clear | Paid feature, needs a [license code](/en/rtc/feature-license); deep and bright presets, or custom or random parameters |
+| **Virtual background** | Person segmentation, then background blur or replacement with a specified image | May require a purchased license; contact SeaStart; provides parameters to keep frame rate up on low-end devices |
+| **Person masking** | Puts a mosaic or Gaussian blur over the person, or over the whole frame | May require a purchased license; contact SeaStart; masks the whole frame when no person is recognized |
+| **Voice changer** | Changes pitch and timbre to hide the original voice while keeping speech clear | May require a purchased license; contact SeaStart; deep and bright presets, or custom or random parameters |
 | **Beauty filter** | Skin smoothing, whitening, rosiness, sharpening, filters | Video rendering component; requires a component key |
 
 ---

@@ -10,7 +10,7 @@ description: "Turn on virtual background (blur / replacement) or person masking 
 The SDK itself doesn't depend on this plugin, so apps that don't use these features don't bundle anything extra. Plugin `0.2.0` requires `@seastart/srtc-web-sdk` `0.7.11` or later.
 
 <Warning>
-Virtual background and person masking are paid features and need a license code. Without one they still work, but the watermark "SeaStart 未授权" (*SeaStart unlicensed*) appears in the lower-right corner of the video; see [License](#license).
+Virtual background and person masking may require a purchased license; contact SeaStart. For how to set it, see [License](#license).
 </Warning>
 
 ---
@@ -146,13 +146,13 @@ await srtc.publishLocalTrack(camera);
 
 ### License
 
-Virtual background (`vb`) and person masking (`anon`) are licensed separately; one license code can include both. For how to get a code, binding rules, and status codes, see [Feature license](/en/rtc/feature-license).
+Virtual background and person masking may require a purchased license. Contact SeaStart to get a license code, then pass it in as follows:
 
 ```typescript
 const vk = new VisionKitProcessor({ /* ... */ license: "SKL1.xxxx" });
 
 vk.setLicense("SKL1.yyyy");     // you can also set or replace it at runtime
-vk.licenseStatus("vb");         // 0 means valid; for other values, see the status codes
+vk.licenseStatus("vb");         // 0 means valid; for any other value, contact SeaStart
 vk.licenseStatus("anon");
 ```
 

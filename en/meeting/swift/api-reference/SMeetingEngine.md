@@ -559,7 +559,7 @@ The first three are SRTC-layer errors passed through, with the same codes as whe
 
 ### Virtual background
 
-Starting with `1.16.0`, the meeting layer **no longer has virtual background APIs** (`installVirtualBackground`, `enableVirtualBackground`, `setVirtualBackgroundBlur`, `virtualBackground`, and the rest have been removed). Virtual background is `SRTCVisionKit`, an optional plugin of the audio and video layer (available on both iOS and macOS); add it, then put `SRTCVirtualBackground.shared` in [`defaultVideoProcessors`](#defaultvideoprocessors) below. Since 1.20.0, the plugin also supports person masking and needs a license code; without one, the video carries a watermark. See [Feature license](/en/rtc/feature-license). For declaring the dependency, usage, and the migration mapping, see [Virtual background and person masking](/en/meeting/swift/advanced/virtual-background).
+Starting with `1.16.0`, the meeting layer **no longer has virtual background APIs** (`installVirtualBackground`, `enableVirtualBackground`, `setVirtualBackgroundBlur`, `virtualBackground`, and the rest have been removed). Virtual background is `SRTCVisionKit`, an optional plugin of the audio and video layer (available on both iOS and macOS); add it, then put `SRTCVirtualBackground.shared` in [`defaultVideoProcessors`](#defaultvideoprocessors) below. Since 1.20.0, the plugin also supports person masking. Both may require a purchased license; contact SeaStart. For declaring the dependency, usage, and the migration mapping, see [Virtual background and person masking](/en/meeting/swift/advanced/virtual-background).
 
 ---
 

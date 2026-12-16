@@ -3,7 +3,7 @@ title: "Virtual background and person masking"
 description: "Virtual background and person masking in the SMeeting Swift SDK: add the optional SRTC plugin SRTCVisionKit and attach it via meeting.defaultVideoProcessors, on iOS and macOS. Covers the dependency, license codes, confirming masking before opening the camera, and migrating from 1.15.x."
 ---
 
-Virtual background runs person segmentation in the camera capture pipeline and replaces everything outside the person with a blur or a specified image. Person masking does the opposite: it covers the person with a mosaic or Gaussian blur. Both are paid features and need a license code; see [Feature license](/en/rtc/feature-license).
+Virtual background runs person segmentation in the camera capture pipeline and replaces everything outside the person with a blur or a specified image. Person masking does the opposite: it covers the person with a mosaic or Gaussian blur. Both may require a purchased license; contact SeaStart.
 
 Starting with `1.16.0`, the meeting layer **no longer provides dedicated virtual background APIs**: virtual background is `SRTCVisionKit`, an optional plugin of the SRTC audio and video layer. Add it yourself and attach it to the meeting layer's `meeting.defaultVideoProcessors`. It's **available on both iOS and macOS** (`1.7.0` through `1.15.x` were iOS only). Apps that don't use virtual background don't need to add the plugin.
 
@@ -18,7 +18,7 @@ Once it's in `meeting.defaultVideoProcessors`, every camera track that `requestO
 </Warning>
 
 <Warning>
-**Upgrading to `1.20.0`**: virtual background and person masking need a license code. Without one, the watermark "SeaStart 未授权" (*SeaStart unlicensed*) appears in the lower-right corner of the video; see [Feature license](/en/rtc/feature-license). If you don't want to upgrade yet, pin SMeeting to `1.19.0` and SRTC to `1.14.0` with `exact`.
+**Upgrading to `1.20.0`**: virtual background and person masking need a license code. Without one, the watermark "SeaStart 未授权" (*SeaStart unlicensed*) appears in the lower-right corner of the video. If you don't want to upgrade yet, pin SMeeting to `1.19.0` and SRTC to `1.14.0` with `exact`.
 </Warning>
 
 ---

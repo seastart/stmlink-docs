@@ -561,7 +561,7 @@ Person masking area (since `3.4.0`)
 
 
 ### RTCVirtualBackgroundLicenseStatus
-License status of virtual background and person masking (since `3.4.0`). For meanings and what to do, see [Feature license](/en/rtc/feature-license#status-codes)
+License status of virtual background and person masking (since `3.4.0`). If the value isn't `0`, contact SeaStart
 
 | **Enum name** | **Value** | **Description** |
 | --- | :---: | --- |

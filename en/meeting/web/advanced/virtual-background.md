@@ -1,6 +1,6 @@
 ---
 title: "Virtual background and person masking"
-description: "Turn on virtual background (blur / replacement) or person masking for the camera in a Web meeting: install @seastart/srtc-plugin-visionkit and hand it to the meeting layer with setVideoProcessor; it's attached when the camera opens. Also covers how to confirm masking is in effect before publishing."
+description: "Turn on virtual background (blur / replacement) or person masking for the camera in a Web meeting: install @seastart/srtc-plugin-visionkit and hand it to the meeting layer with setVideoProcessor; it's attached when the camera opens. Also covers how the SDK avoids exposing the original video when masking fails or the camera switches."
 ---
 
 ### Overview
@@ -10,7 +10,7 @@ The meeting layer sets a camera video processor through `setVideoProcessor`, ava
 For plugin installation, static asset hosting, options, and runtime methods, see [Virtual background and person masking plugin](/en/rtc/web/advanced/virtual-background) in the SRTC docs; this page only covers how to connect it to the meeting layer. Web only; WeChat Mini Programs aren't supported.
 
 <Warning>
-Virtual background and person masking are paid features and need a license code, passed in the plugin's `license` option. Without one they still work, but the watermark "SeaStart 未授权" (*SeaStart unlicensed*) appears in the lower-right corner of the video; see [Feature license](/en/rtc/feature-license).
+Virtual background and person masking may require a purchased license; contact SeaStart. Pass the license code in the plugin's `license` option.
 </Warning>
 
 ---
@@ -63,30 +63,30 @@ await meeting.setVideoProcessor(undefined);
 
 ---
 
-### Confirm masking is in effect before publishing
+### The original video isn't exposed when masking fails
 
 For masking styles, strength, and rules such as masking the whole frame until a person is recognized, see [Person masking](/en/rtc/web/advanced/virtual-background#person-masking) in the SRTC docs.
 
-When you open the camera directly, a failed attach **doesn't stop it from opening**: the **original video** is published, and the SDK only logs a warning to the console. If the person must not be exposed, open the camera in this order every time: preview only, attach masking, then publish:
+Starting with meeting SDK `0.5.0`, once a video processor is set, the camera is published only if the processor is attached:
+
++ **The attach fails when the camera opens** (for example, if the model fails to load): `requestOpenCamera` throws and the camera doesn't open.
++ **When you switch cameras or replace the processor**: the SDK pauses publishing and resumes it once the processor is attached, so the remote side sees the camera turn off briefly and then on again. If the attach fails, the camera closes and the call throws.
+
+So just set the processor first, then open the camera. You only need to handle the error:
 
 ```typescript
-async function openCameraWithAnonymize(container: HTMLElement, deviceId?: string) {
-  // 1. Capture and preview locally, don't publish
-  await meeting.requestOpenCamera(container, deviceId, undefined, false, undefined, false);
-  try {
-    // 2. With the camera already on, a failed attach throws (vk's background is already set to anonymize)
-    await meeting.setVideoProcessor(vk);
-  } catch (e) {
-    await meeting.closeCamera();   // not attached: don't publish
-    throw e;
-  }
-  // 3. Publish the same track; it isn't captured again
+await meeting.setVideoProcessor(vk);            // vk's background is already set to anonymize
+try {
   await meeting.requestOpenCamera(container);
+} catch (e) {
+  // Masking isn't attached and the camera didn't open; ask the user to try again
 }
 ```
 
 <Warning>
-When you switch cameras, the SDK rebuilds the processor in the background, and the original video is sent until that finishes or if it fails. When masking, don't call `switchCamera` directly. Call `closeCamera()` first, then open the new device with the function above.
+If the camera is already on with the original video, a failure in the first `setVideoProcessor` call only throws: the camera stays as it was and keeps publishing the original video. When masking, set the processor before you open the camera.
+
+`0.4.1` doesn't have this protection: it sends the original video when the attach fails and while cameras switch. Upgrade to `0.5.0` if you use masking.
 </Warning>
 
 ---
@@ -95,7 +95,7 @@ When you switch cameras, the SDK rebuilds the processor in the background, and t
 
 + **The SDK remembers the setting**: the camera track in a meeting is created anew every time the camera opens, so the SDK keeps the processor and attaches it every time the camera opens, after capture and before preview and publishing, and detaches it when the camera closes or you leave the meeting. The setting is kept after you leave, and it applies again when you open the camera in the next meeting.
 + **The same instance can be reused**: the processor is released when the camera closes and reinitialized when it opens again; parameters adjusted at runtime (such as the background) are kept by the processor itself, so you don't need a new instance each time. When the camera switches, it's rebuilt automatically with the new picture.
-+ **A failed attach doesn't stop the camera from opening** (for example, if the model fails to load): the camera opens with the raw picture and the SDK only logs a warning to the console. Calling `setVideoProcessor` while the camera is already on throws directly on failure, so call it that way when you need to confirm the attach result. For person masking, open the camera in the order shown in [the previous section](#confirm-masking-is-in-effect-before-publishing).
++ **If you only use virtual background and don't want a failed attach to block the camera**: pass `setVideoProcessor(vk, { fallbackToRaw: true })` (since `0.5.0`). On failure, the camera opens with the original video and a warning is logged to the console, and switching cameras doesn't interrupt publishing. Don't use this option for person masking.
 + **Camera only** (the picture opened by `requestOpenCamera`); the document camera and screen sharing aren't affected.
 + Pass an array to chain multiple processors in order; see [Audio and video processors](/en/rtc/web/advanced/audio-processor#chaining-multiple-processors) in the SRTC docs for the rules.
-+ Meeting SDK `0.4.1` works with plugin `0.2.0`; you don't need a newer version, only SRTC Web `0.7.11` or later.
++ Plugin `0.2.0` requires SRTC Web `0.7.11` or later, which meeting SDK `0.5.0` already depends on.

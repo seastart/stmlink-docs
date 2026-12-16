@@ -373,11 +373,13 @@ SMeeting is the entry point for most operations.
      *
      * Can be called before or after entering a meeting: if the camera is already on, it's attached immediately (replacing the old processor; seamless to the remote side if published).
      * After that it's attached every time the camera opens and detached when it closes, and the setting is kept after you leave; when the camera switches, it's rebuilt with the new picture. The same instance can be reused.
-     * Camera only; the document camera and screen sharing aren't affected. A failed attach when opening the camera doesn't stop the camera from opening and only logs a warning;
-     * when called while the camera is already on, a failure is thrown directly. For usage, see the "Virtual background" guide.
+     * Camera only; the document camera and screen sharing aren't affected. Since 0.5.0, a failed attach never sends the original video: if it fails when the camera opens,
+     * requestOpenCamera throws and the camera doesn't open; when you switch cameras or replace the processor, publishing pauses first, and on failure the camera closes and the call throws.
+     * If the camera had no processor and you set one for the first time during the meeting, a failure only throws and the camera stays as it was. For usage, see the "Virtual background" guide.
      * @param processor Video processor; `undefined` clears it
+     * @param options.fallbackToRaw Send the original video if the attach fails, default false (since 0.5.0). Don't turn it on for person masking
      */
-    setVideoProcessor(processor?: VideoTrackProcessor | VideoTrackProcessor[]): Promise<void>;
+    setVideoProcessor(processor?: VideoTrackProcessor | VideoTrackProcessor[], options?: { fallbackToRaw?: boolean }): Promise<void>;
     /**
      * Open the mic
      *
@@ -407,10 +409,14 @@ SMeeting is the entry point for most operations.
      * Can be called before or after entering a meeting: if the mic is on, the processor is attached immediately (replacing the old one);
      * after that it is attached every time the mic opens and detached when the mic closes, and the setting persists after leaving the meeting.
      * The processor is destroyed when the mic closes and initialized again when it opens, so the same instance can be reused.
-     * A failure to attach when the mic opens doesn't block the mic; only a warning is logged. See the "AI noise suppression" advanced guide.
+     * Since 0.5.0, a failed attach never sends the original voice: if it fails when the mic opens, requestOpenMic throws and the mic doesn't open;
+     * when you switch mics or replace the processor, publishing pauses first, and on failure the mic closes and the call throws. If the mic had no
+     * processor and you set one for the first time during the meeting, a failure only throws and the mic stays as it was.
+     * See the "AI noise suppression" and "Voice changer" advanced guides.
      * @param processor Audio processor; `undefined` clears it
+     * @param options.fallbackToRaw Send the original voice if the attach fails, default false (since 0.5.0). Recommended if you only use AI noise suppression; don't turn it on for the voice changer
      */
-    setAudioProcessor(processor?: AudioTrackProcessor | AudioTrackProcessor[]): Promise<void>;
+    setAudioProcessor(processor?: AudioTrackProcessor | AudioTrackProcessor[], options?: { fallbackToRaw?: boolean }): Promise<void>;
     /**
      * Start sharing
      * @param shareType Sharing type

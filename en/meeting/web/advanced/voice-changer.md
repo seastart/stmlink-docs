@@ -1,13 +1,13 @@
 ---
 title: "Voice changer"
-description: "Change the speaker's voice in real time in a Web meeting to hide the original voice: install @seastart/srtc-plugin-voicechanger, hand it to the meeting layer with setAudioProcessor, and open the microphone safely: capture without publishing, confirm the voice changer is attached, then publish."
+description: "Change the speaker's voice in real time in a Web meeting to hide the original voice: install @seastart/srtc-plugin-voicechanger, hand it to the meeting layer with setAudioProcessor, and how the SDK avoids sending the original voice when the attach fails or the microphone switches."
 ---
 
 ### Overview
 
 The meeting layer sets a microphone processor through `setAudioProcessor`. For the voice changer, use the SRTC plugin `@seastart/srtc-plugin-voicechanger`. For its presets, parameters, and API, see [Voice changer plugin](/en/rtc/web/advanced/voice-changer) in the SRTC docs; this page only covers how to connect it to the meeting layer. Web only; WeChat Mini Programs aren't supported.
 
-The voice changer is a paid feature and needs a license code; see [Feature license](/en/rtc/feature-license).
+The voice changer may require a purchased license; contact SeaStart. Pass the license code in the plugin's `license` option.
 
 ---
 
@@ -43,26 +43,28 @@ await meeting.setAudioProcessor([denoiser, vc]);
 
 ---
 
-### Confirm the voice changer is in effect before publishing
+### The original voice isn't sent when the voice changer fails
 
-When you open the microphone directly, a failed attach **doesn't stop it from opening**: the microphone is published with the **original voice**, and the SDK only logs a warning to the console. If you need to hide the original voice, open the microphone in this order every time: capture only, attach the voice changer, then publish:
+Starting with meeting SDK `0.5.0`, once an audio processor is set, the microphone is published only if the processor is attached:
+
++ **The attach fails when the microphone opens**: `requestOpenMic` throws and the microphone doesn't open.
++ **When you switch microphones or replace the processor**: the SDK pauses publishing and resumes it once the processor is attached. If the attach fails, the microphone closes and the call throws.
+
+So just set the voice changer first, then open the microphone. You only need to handle the error:
 
 ```typescript
-async function openMicWithVoiceChanger(deviceId?: string) {
-  // 1. Capture only, don't publish
-  await meeting.requestOpenMic(deviceId, undefined, false, undefined, false);
-  try {
-    // 2. With the microphone already on, a failed attach throws
-    await meeting.setAudioProcessor(vc);
-  } catch (e) {
-    await meeting.closeMic();   // not attached: don't publish
-    throw e;
-  }
-  // 3. Publish the same track; it isn't captured again
+await meeting.setAudioProcessor(vc);
+try {
   await meeting.requestOpenMic();
+} catch (e) {
+  // The voice changer isn't attached and the microphone didn't open; ask the user to try again
 }
 ```
 
-When you switch microphones, the SDK rebuilds the processor in the background, and the original voice is sent until that finishes or if it fails. If you need to hide it, don't call `switchMic` directly. Call `closeMic()` first, then open the new device with the function above.
+<Warning>
+If the microphone is already on with the original voice, a failure in the first `setAudioProcessor` call only throws: the microphone stays as it was and keeps publishing the original voice. To hide the original voice, set the voice changer before you open the microphone, and don't pass `fallbackToRaw`.
+
+`0.4.1` and earlier don't have this protection: they send the original voice when the attach fails and while microphones switch. Upgrade to `0.5.0`.
+</Warning>
 
 If the voice changer fails while running, it outputs silence, never the original voice.

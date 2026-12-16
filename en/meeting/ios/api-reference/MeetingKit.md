@@ -500,7 +500,7 @@ Whether a Bluetooth headset is present.
 Returns whether a Bluetooth headset is present.
 
 ## Virtual background APIs
-Virtual background applies to the single shared camera capture pipeline in the process. It's a device-level capability, and its settings apply to all rooms at once. After you switch cameras during the meeting or reconnect after a disconnect, the SDK automatically re-applies the current configuration, so you don't need to do it yourself. Virtual background and person masking need a license code (since `2.8.0`); see [Feature license](/en/rtc/feature-license). For usage, see [Virtual background and person masking](/en/meeting/ios/advanced/virtual-background).
+Virtual background applies to the single shared camera capture pipeline in the process. It's a device-level capability, and its settings apply to all rooms at once. After you switch cameras during the meeting or reconnect after a disconnect, the SDK automatically re-applies the current configuration, so you don't need to do it yourself. Virtual background and person masking may require a purchased license (since `2.8.0`); contact SeaStart. For usage, see [Virtual background and person masking](/en/meeting/ios/advanced/virtual-background).
 
 ### installVirtualBackground:()
 `- (SEAError)installVirtualBackground:(nullable NSString *)modelPath`
@@ -583,7 +583,7 @@ Mutually exclusive with blur and background replacement; the last call wins. If 
 
 Sets the license code for virtual background and person masking (since `2.8.0`).
 
-You can call it before or after installing. Without a license the features still work, but the watermark "SeaStart 未授权" (*SeaStart unlicensed*) appears in the lower-right corner of the video; see [Feature license](/en/rtc/feature-license).
+You can call it before or after installing. Without a license the features still work, but the watermark "SeaStart 未授权" (*SeaStart unlicensed*) appears in the lower-right corner of the video.
 
 | Parameter | Description |
 | :--- | --- |

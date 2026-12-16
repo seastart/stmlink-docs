@@ -16,7 +16,7 @@ description: "Get the SMeeting iOS (Objective-C) MeetingKit SDK running: install
 <Warning>
 Starting with `2.1.0`, the SDK has built-in virtual background, and the minimum system requirement is raised from iOS 10.0 to **iOS 16.0**. Both `IPHONEOS_DEPLOYMENT_TARGET` in your project and `platform :ios` in your `Podfile` must be at least 16.0; otherwise the dependency can't be resolved.
 
-The virtual background inference engine `onnxruntime-c` is pulled in transitively by the `RTCEngineKit` podspec, so you don't need to declare it in your `Podfile`.
+The virtual background inference engine `onnxruntime-c` is pulled in transitively by the `RTCEngineKit` podspec, and its official download address is currently unreachable, so you need to specify a download source in your `Podfile`; see the installation example below.
 
 Starting with `2.3.0`, `MeetingKit` depends on `RTCEngineKit >= 3.3.0` (`>= 3.2.1` for `2.2.1`, `>= 3.2.0` for `2.2.0`), which CocoaPods resolves automatically. If your `Podfile` explicitly pins a lower `RTCEngineKit` version, relax it as well; otherwise the dependency can't be resolved.
 </Warning>
@@ -60,9 +60,12 @@ pod 'MeetingKit', :git => "https://github.com/seastart/meeting-ios-cocoapods.git
 
 ```objectivec
 pod 'RTCEngineKit', :git => "https://github.com/seastart/rtc-ios-cocoapods.git", :tag => '3.4.0'
+pod 'onnxruntime-c', :podspec => "https://repo.open.seastart.cn/repository/vcs-releases/onnxruntime-c-1.24.3.podspec.json"
 pod 'MeetingKit', :git => "https://github.com/seastart/meeting-ios-cocoapods.git", :tag => '2.8.0'
 pod 'AFNetworking', :git => "https://github.com/seastart/afnetworking-ios-cocoapods.git"
 ```
+
+> `onnxruntime-c` is a dependency of `RTCEngineKit`. Its official download address is currently unreachable, so the example downloads it from the SeaStart artifact repository instead; the content is the same as the official 1.24.3. Without this line, `pod install` fails when it downloads this dependency.
 
 > The SDK depends on AFNetworking, whose official version 4.0.1 doesn't compile with recent Xcode versions (such as 26.6), so the example also specifies an AFNetworking source that does.
 

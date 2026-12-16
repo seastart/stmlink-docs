@@ -7,7 +7,7 @@ description: "Hide the speaker's original voice in real time with @seastart/srtc
 
 `@seastart/srtc-plugin-voicechanger` changes the speaker's pitch and formants locally in the browser, in real time. Use it to **hide the original voice while keeping speech clear**, for example in anonymous reviews or to protect a speaker's identity. It implements the SDK's `AudioTrackProcessor` interface and takes effect once attached to the microphone track. Its parameters have the same names and meanings as on Android and Swift.
 
-Requires `@seastart/srtc-web-sdk` `0.7.11` or later. The voice changer is a paid feature and needs a license code. Without one it still changes the voice, but adds a tone every 30 seconds; see [Feature license](/en/rtc/feature-license).
+Requires `@seastart/srtc-web-sdk` `0.7.11` or later. The voice changer may require a purchased license; contact SeaStart.
 
 ---
 
@@ -89,7 +89,7 @@ Out-of-range values are clamped. Presets:
 | `getParams()` | Current parameters |
 | `setEnabled(on)` | `false` passes the **original voice** through; `true` resumes the voice changer |
 | `latencyMs` | Latency added by the voice changer (milliseconds), available after initialization; about 21 ms at 48 kHz |
-| `licenseStatus` | License status, available after initialization; for values, see [Status codes](/en/rtc/feature-license#status-codes) |
+| `licenseStatus` | License status, available after initialization; `0` means valid; for any other value, contact SeaStart |
 | `onError(err)` | Called when an error occurs while running; the output is already muted at that point |
 
 ---

@@ -9,7 +9,7 @@ description: "Hide the speaker's original voice in real time with the optional S
 
 The plugin is an **optional product** in the `srtc-swift-sdk` package, available since `1.15.0` on both iOS and macOS.
 
-The voice changer is a paid feature and needs a license code. Without one it still changes the voice, but adds a tone every 30 seconds; see [Feature license](/en/rtc/feature-license).
+The voice changer may require a purchased license; contact SeaStart.
 
 ---
 
@@ -103,7 +103,7 @@ Out-of-range values are clamped. Presets:
 | `var params: VoiceParams` | Current parameters, read-only |
 | `setEnabled(_:)` / `var isEnabled: Bool` | Turns the voice changer on or off. `false` passes the **original voice** through |
 | `var latencyMs: Double` | Latency added by the voice changer (milliseconds), available after capture starts; about 21 ms at 48 kHz |
-| `var licenseStatus: VoiceLicenseStatus` | License status, available after capture starts: `valid`, `none`, `invalid`, `bindingMismatch`, `expired`, `updateExpired`, `featureNotLicensed`; for what they mean, see [Status codes](/en/rtc/feature-license#status-codes) |
+| `var licenseStatus: VoiceLicenseStatus` | License status, available after capture starts: `valid`, `none`, `invalid`, `bindingMismatch`, `expired`, `updateExpired`, `featureNotLicensed`; `valid` means valid; for any other value, contact SeaStart |
 
 ---
 

@@ -13,6 +13,20 @@ npm info @seastart/smeeting-web-sdk version
 
 ---
 
+### v0.5.0 - 2026-12-16
+
+#### Fixed (behavior change)
++ **The original video or voice is no longer sent when person masking or the voice changer fails**: after you set `setVideoProcessor` / `setAudioProcessor`, a failed attach makes `requestOpenCamera` / `requestOpenMic` throw and the device doesn't open. Previously the device still opened and sent the original content.
++ **The original content is no longer briefly exposed when you switch cameras or microphones, or replace the processor**: the SDK pauses publishing and resumes it once the processor is attached, so the remote side sees the device turn off briefly and then on again. On failure, the device closes and the call throws.
+
+#### Added
++ `setVideoProcessor` and `setAudioProcessor` add the `fallbackToRaw` option: set it to `true` to keep the previous behavior.
++ The dependency is upgraded to SRTC Web SDK 0.7.11.
+
+<Warning>
+**If your project only uses AI noise suppression or virtual background** and you don't want a failed attach to block the microphone or camera after upgrading, add `{ fallbackToRaw: true }`, for example `setAudioProcessor(denoiser, { fallbackToRaw: true })`. Don't add it for person masking or the voice changer.
+</Warning>
+
 ### v0.4.1 - 2026-12-05
 
 #### Added

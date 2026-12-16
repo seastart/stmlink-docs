@@ -376,7 +376,7 @@ vb.setBlur(level: 5)
 try vb.setEnabled(true)
 ```
 
-The plugin also provides person masking with `setAnonymize(style:level:target:)` and the license APIs `setLicense(_:)` and `licenseStatus(_:)` (since 1.15.0). Without a license code, the video carries a watermark; see [Feature license](/en/rtc/feature-license). For the full API, tuning settings, and the mapping table for migrating from 1.10.x, see [Virtual background and person masking](/en/rtc/swift/advanced/virtual-background).
+The plugin also provides person masking with `setAnonymize(style:level:target:)` and the license APIs `setLicense(_:)` and `licenseStatus(_:)` (since 1.15.0). Both may require a purchased license; contact SeaStart. For the full API, tuning settings, and the mapping table for migrating from 1.10.x, see [Virtual background and person masking](/en/rtc/swift/advanced/virtual-background).
 
 ---
 

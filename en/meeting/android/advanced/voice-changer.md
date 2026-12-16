@@ -5,7 +5,7 @@ description: "Change the speaker's voice in real time in a meeting to hide the o
 
 The meeting layer attaches a microphone capture processor through `MeetingEngine.setAudioCaptureProcessor`. For the voice changer, use the SRTC plugin `cn.seastart.rtc:voicechanger`. For its presets, parameters, API, and error handling, see [Voice changer](/en/rtc/android/advanced/voice-changer) in the SRTC docs; this page only covers how to connect it to the meeting layer.
 
-The voice changer is a paid feature and needs a license code; see [Feature license](/en/rtc/feature-license).
+The voice changer may require a purchased license; contact SeaStart.
 
 ## 1. Add the dependency
 

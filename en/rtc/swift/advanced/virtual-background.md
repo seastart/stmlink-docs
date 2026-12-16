@@ -3,7 +3,7 @@ title: "Virtual background and person masking"
 description: "Virtual background and person masking in the SRTC Swift SDK with the optional SRTCVisionKit plugin, on iOS and macOS: adding the plugin, defaultVideoProcessors, license codes, confirming masking before opening the camera, low-end device settings, and migrating from 1.10.x."
 ---
 
-Virtual background runs person segmentation in the camera capture pipeline and replaces everything outside the person with a blur or a specified image. Person masking does the opposite: it covers the person with a mosaic or Gaussian blur. Both are paid features and need a license code; see [License](#license).
+Virtual background runs person segmentation in the camera capture pipeline and replaces everything outside the person with a blur or a specified image. Person masking does the opposite: it covers the person with a mosaic or Gaussian blur. Both may require a purchased license; contact SeaStart. For how to set it, see [License](#license).
 
 Starting with `1.11.0`, virtual background is the **optional `SRTCVisionKit` plugin** (another product in the same package as the SDK), and it's **available on both iOS and macOS**. SRTC itself no longer includes it, so apps that don't use virtual background don't need to add it. The plugin uses the same algorithm and model as the Web and Android SDKs.
 
@@ -205,7 +205,7 @@ func enableAnonymize() async throws {
 
 ### License
 
-Virtual background (`vb`) and person masking (`anon`) are licensed separately; one license code can include both. For how to get a code, binding rules, and status codes, see [Feature license](/en/rtc/feature-license).
+Virtual background and person masking may require a purchased license. Contact SeaStart to get a license code, then pass it in as follows:
 
 ```swift
 vb.setLicense("SKL1.xxxx")      // can be set before or after installing; pass nil to clear it
