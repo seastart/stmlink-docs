@@ -1184,8 +1184,8 @@
   "en/rtc/feature-license": {
     "reviewed": false,
     "source": "zh/rtc/feature-license.md",
-    "zh_blob": "be2fee1e61bf342f2ed852ab5d35848b6b04e1b0",
-    "zh_commit": "64869ea8f21965558697f5293214dc222f0b3a2a"
+    "zh_blob": "639c9c7328970b282a86d7c9adee17b62fad9ad6",
+    "zh_commit": "bc54eced7f78c2baeeeb22641b09c21863dc80a8"
   },
   "en/rtc/ios/advanced/beauty": {
     "reviewed": true,

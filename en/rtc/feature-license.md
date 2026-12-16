@@ -28,7 +28,6 @@ A license code is a string that starts with `SKL1.`. Contact SeaStart to get one
 | Web domain | Web |
 | App package name, optionally limited to a signing certificate | Android |
 | Bundle ID | iOS, macOS |
-| Program file name (exe) | Windows desktop programs |
 
 One code can carry several bindings, and **matching any one of them is enough**. Binding to the SRTC server address is usually the simplest: one code works on every platform.
 
