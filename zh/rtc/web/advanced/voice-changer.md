@@ -7,7 +7,7 @@ description: "用 @seastart/srtc-plugin-voicechanger 给麦克风实时变声、
 
 `@seastart/srtc-plugin-voicechanger` 在浏览器本地实时改变说话人的音高与共振峰，用于**隐藏原声、同时保持语音清晰**的场景，如匿名评审、保护发言人身份。它实现了 SDK 的 `AudioTrackProcessor` 接口，挂到麦克风轨道即生效，参数与 Android、Swift 端同名同义。
 
-要求 `@seastart/srtc-web-sdk` `0.7.11` 及以上。变声是收费功能，需要授权码；未授权时照常变声，但每 30 秒有一声提示音，见 [功能授权](/zh/rtc/feature-license)。
+要求 `@seastart/srtc-web-sdk` `0.7.11` 及以上。变声可能需要购买授权，请联系 SeaStart。
 
 ---
 
@@ -89,7 +89,7 @@ vc.setEnabled(false);                                // 直通原声
 | `getParams()` | 当前参数 |
 | `setEnabled(on)` | `false` 时直通**原声**，`true` 恢复变声 |
 | `latencyMs` | 变声引入的延迟（毫秒），初始化后有效，48kHz 下约 21ms |
-| `licenseStatus` | 授权状态，初始化后有效，取值见 [状态码](/zh/rtc/feature-license#状态码) |
+| `licenseStatus` | 授权状态，初始化后有效，`0` 为有效，其它取值请联系 SeaStart |
 | `onError(err)` | 运行中出错时回调，此时输出已静音 |
 
 ---

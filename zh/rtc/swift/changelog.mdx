@@ -8,7 +8,7 @@ description: "Swift SRTC 音视频 SDK 版本更新记录"
 + 新增可选插件 `SRTCVoiceChanger`：实时改变音高与音色、隐藏说话人原声，iOS 与 macOS 都可用，见 [变声](/zh/rtc/swift/advanced/voice-changer)。
 + `SRTCVisionKit` 新增人像打码 `setAnonymize(style:level:target:)`：给人像或整个画面打马赛克、高斯模糊，见 [虚拟背景与人像打码](/zh/rtc/swift/advanced/virtual-background#人像打码)。
 + 新增 `AudioProcessorChain`，可把 AI 降噪与变声等多个采集处理器串联使用，见 [类型定义](/zh/rtc/swift/types#audioprocessorchain)。
-+ 新增授权码接口：`SRTCVirtualBackground` 的 `setLicense(_:)`、`licenseStatus(_:)`，见 [功能授权](/zh/rtc/feature-license)。
++ 新增授权码接口：`SRTCVirtualBackground` 的 `setLicense(_:)`、`licenseStatus(_:)`。
 + 新增 `SRTCEngine.serverUrl` 与 `SRTCEngine.addServerUrlObserver(_:)`，供授权插件自动取服务器地址，业务一般不需要用。
 + 麦克风诊断日志补充采集处理器处理前的电平，以及 macOS 的系统输入音量，便于排查「对方听着声音小」。
 

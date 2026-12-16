@@ -10,7 +10,7 @@ description: "使用 @seastart/srtc-plugin-visionkit 给摄像头开启虚拟背
 SDK 本体不依赖本插件，不用这些功能的业务不会多打包任何东西。插件 `0.2.0` 要求 `@seastart/srtc-web-sdk` `0.7.11` 及以上。
 
 <Warning>
-虚拟背景和人像打码是收费功能，需要授权码。未授权时功能照常工作，画面右下角有「SeaStart 未授权」水印，见 [授权](#授权)。
+虚拟背景和人像打码可能需要购买授权，请联系 SeaStart，设置方法见 [授权](#授权)。
 </Warning>
 
 ---
@@ -146,13 +146,13 @@ await srtc.publishLocalTrack(camera);
 
 ### 授权
 
-虚拟背景（`vb`）和人像打码（`anon`）分别授权，同一个授权码可以同时包含两项。授权码的获取、绑定规则与状态码见 [功能授权](/zh/rtc/feature-license)。
+虚拟背景和人像打码可能需要购买授权，请联系 SeaStart 获取授权码，再按下面的方式传入：
 
 ```typescript
 const vk = new VisionKitProcessor({ /* ... */ license: "SKL1.xxxx" });
 
 vk.setLicense("SKL1.yyyy");     // 也可以运行时设置或更换
-vk.licenseStatus("vb");         // 0 有效；其它取值见状态码
+vk.licenseStatus("vb");         // 0 有效；其它取值请联系 SeaStart
 vk.licenseStatus("anon");
 ```
 

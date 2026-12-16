@@ -561,7 +561,7 @@ description: "iOS SRTC 音视频 SDK 完整类型与结构体定义"
 
 
 ### RTCVirtualBackgroundLicenseStatus
-虚拟背景与人像打码的授权状态（`3.4.0` 起），含义与处理建议见 [功能授权](/zh/rtc/feature-license#状态码)
+虚拟背景与人像打码的授权状态（`3.4.0` 起）。取值不为 `0` 时请联系 SeaStart
 
 | **枚举名** | **枚举值** | **说明** |
 | --- | :---: | --- |

@@ -5,7 +5,7 @@ description: "用可选插件 cn.seastart.rtc:voicechanger 给麦克风实时变
 
 `cn.seastart.rtc:voicechanger` 在本机实时改变说话人的音高与共振峰，用于**隐藏原声、同时保持语音清晰**的场景，如匿名评审、保护发言人身份。它实现了 SDK 的 [`AudioCaptureProcessor`](/zh/rtc/android/types#audiocaptureprocessor) 接口，通过 `RTCEngine.setAudioCaptureProcessor` 挂载即生效，参数与 Web、Swift 端同名同义。
 
-变声是收费功能，需要授权码；未授权时照常变声，但每 30 秒有一声提示音，见 [功能授权](/zh/rtc/feature-license)。
+变声可能需要购买授权，请联系 SeaStart。
 
 ## 1. 添加依赖
 
@@ -85,7 +85,7 @@ voiceChanger?.setEnabled(false)                 // 直通原声，处理器仍�
 | `getParams(): VoiceParams` | 当前参数 |
 | `setEnabled(value: Boolean)` / `isEnabled` | 开关变声。`false` 时直通**原声** |
 | `latencyMs: Float` | 变声引入的延迟（毫秒），开始采集后有效，48kHz 下约 21ms |
-| `licenseStatus: Int` | 授权状态，开始采集后有效，取值见 [状态码](/zh/rtc/feature-license#状态码) |
+| `licenseStatus: Int` | 授权状态，开始采集后有效，`0` 为有效，其它取值请联系 SeaStart |
 
 ## 5. 与 AI 降噪串联
 

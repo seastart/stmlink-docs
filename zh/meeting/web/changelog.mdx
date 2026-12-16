@@ -13,6 +13,20 @@ npm info @seastart/smeeting-web-sdk version
 
 ---
 
+### v0.5.0 - 2026-12-16
+
+#### 修复（行为变更）
++ **人像打码、变声失败时不再发出原始画面或原声**：设置了 `setVideoProcessor` / `setAudioProcessor` 后，处理器挂载失败会让 `requestOpenCamera` / `requestOpenMic` 抛错、设备不打开；此前会照常打开并发出原始内容。
++ **切换摄像头、麦克风或更换处理器时不再短暂露出原始内容**：SDK 先暂停发布，处理器挂好后再恢复，对端会看到设备短暂关闭再打开；失败则关闭设备并抛错。
+
+#### 新增
++ `setVideoProcessor`、`setAudioProcessor` 新增选项 `fallbackToRaw`：设为 `true` 保持此前的行为。
++ 依赖升级到 SRTC Web SDK 0.7.11。
+
+<Warning>
+**只用 AI 降噪或虚拟背景的项目**，升级后如果不希望挂载失败影响开麦、开摄像头，请加上 `{ fallbackToRaw: true }`，例如 `setAudioProcessor(denoiser, { fallbackToRaw: true })`。人像打码和变声不要加。
+</Warning>
+
 ### v0.4.1 - 2026-12-05
 
 #### 新增

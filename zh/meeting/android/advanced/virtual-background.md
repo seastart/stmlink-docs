@@ -12,7 +12,7 @@ description: "在会议里给摄像头开启虚拟背景（背景虚化 / 背景
 </Warning>
 
 <Warning>
-**升级到 visionkit `0.2.0`**：虚拟背景和人像打码需要授权码，没有授权码时画面右下角有「SeaStart 未授权」水印，见 [功能授权](/zh/rtc/feature-license)。暂时拿不到授权码的 App 可先留在 `0.1.0`。
+**升级到 visionkit `0.2.0`**：虚拟背景和人像打码需要授权码，没有授权码时画面右下角有「SeaStart 未授权」水印。暂时拿不到授权码的 App 可先留在 `0.1.0`。
 </Warning>
 
 ## 1. 添加依赖
@@ -69,7 +69,7 @@ vb.setEnabled(false)   // 临时关闭：零开销直通，处理器仍挂着
 
 ## 人像打码与授权
 
-打码的样式、强度、保密规则见 SRTC 文档 [人像打码](/zh/rtc/android/advanced/virtual-background#人像打码)，授权码的获取与状态码见 [功能授权](/zh/rtc/feature-license)。
+打码的样式、强度、保密规则见 SRTC 文档 [人像打码](/zh/rtc/android/advanced/virtual-background#人像打码)，授权码的设置见该页的 [授权](/zh/rtc/android/advanced/virtual-background#授权)。
 
 <Warning>
 打码没有开启成功时，画面是原始画面。不能露出本人的场景，请在**打开摄像头之前**完成 `install`、`setAnonymize`、`setEnabled(true)` 和 `setVideoCaptureProcessor`，并检查 `install` 与 `setEnabled` 都返回 `0`；否则不要打开摄像头。

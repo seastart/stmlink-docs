@@ -16,7 +16,7 @@ description: "iOS SMeeting 会议 SDK 快速集成，10 分钟跑通基础功能
 <Warning>
 `2.1.0` 起 SDK 内置虚拟背景，最低系统要求由 iOS 10.0 提升到 **iOS 16.0**，接入工程的 `IPHONEOS_DEPLOYMENT_TARGET` 与 `Podfile` 的 `platform :ios` 都需要不低于 16.0，否则依赖无法参与解析。
 
-虚拟背景的推理引擎 `onnxruntime-c` 由 `RTCEngineKit` 的 podspec 传递引入，`Podfile` 中不需要显式声明。
+虚拟背景的推理引擎 `onnxruntime-c` 由 `RTCEngineKit` 的 podspec 传递引入。它的官方下载地址目前无法访问，需要在 `Podfile` 里指定下载来源，见下方的安装示例。
 
 `2.3.0` 起 `MeetingKit` 依赖 `RTCEngineKit >= 3.3.0`（`2.2.1` 为 `>= 3.2.1`，`2.2.0` 为 `>= 3.2.0`），由 CocoaPods 自动解析；如果 `Podfile` 里显式锁定了更低版本的 `RTCEngineKit`，需要一并放开，否则依赖无法解析。
 </Warning>
@@ -60,9 +60,12 @@ pod 'MeetingKit', :git => "https://github.com/seastart/meeting-ios-cocoapods.git
 
 ```objectivec
 pod 'RTCEngineKit', :git => "https://github.com/seastart/rtc-ios-cocoapods.git", :tag => '3.4.0'
+pod 'onnxruntime-c', :podspec => "https://repo.open.seastart.cn/repository/vcs-releases/onnxruntime-c-1.24.3.podspec.json"
 pod 'MeetingKit', :git => "https://github.com/seastart/meeting-ios-cocoapods.git", :tag => '2.8.0'
 pod 'AFNetworking', :git => "https://github.com/seastart/afnetworking-ios-cocoapods.git"
 ```
+
+> `onnxruntime-c` 是 `RTCEngineKit` 的依赖。它的官方下载地址目前无法访问，示例里改为从 SeaStart 的制品仓下载，内容与官方 1.24.3 版一致；不写这一行，`pod install` 会在下载它时失败。
 
 > SDK 依赖的 AFNetworking 官方版 4.0.1 在新版 Xcode（如 26.6）上编译不过，所以示例里一并指定了可以编译的 AFNetworking 来源。
 

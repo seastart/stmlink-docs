@@ -5,7 +5,7 @@ description: "在会议里给麦克风实时变声、隐藏说话人原声：引
 
 会议层通过 `MeetingEngine.setAudioCaptureProcessor` 挂载麦克风采集处理器，变声用 SRTC 的插件 `cn.seastart.rtc:voicechanger`。插件的预设、参数、接口与出错处理见 SRTC 文档 [变声](/zh/rtc/android/advanced/voice-changer)，本页只讲会议层怎么接。
 
-变声是收费功能，需要授权码，见 [功能授权](/zh/rtc/feature-license)。
+变声可能需要购买授权，请联系 SeaStart。
 
 ## 1. 添加依赖
 

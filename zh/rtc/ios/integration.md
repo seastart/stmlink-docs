@@ -50,7 +50,7 @@ libiconv.tbd
 libz.tbd
 ```
 
-+ 额外引入 `onnxruntime.xcframework`（`1.24.x`）。虚拟背景的推理引擎不随 `RTCEngineKit.framework` 打包，SDK 内部只保留其未定义符号，由 App 在链接期解决；缺少该库会在链接期报 `_OrtGetApiBase` 等符号未定义。可从 [ONNX Runtime Releases](https://github.com/microsoft/onnxruntime/releases) 获取 iOS 包，或改用下方的 CocoaPods 集成自动带入。
++ 额外引入 `onnxruntime.xcframework`（`1.24.x`）。虚拟背景的推理引擎不随 `RTCEngineKit.framework` 打包，SDK 内部只保留其未定义符号，由 App 在链接期解决；缺少该库会在链接期报 `_OrtGetApiBase` 等符号未定义。可下载 [onnxruntime-c 1.24.3](https://repo.open.seastart.cn/repository/vcs-releases/onnxruntime-c-1.24.3.zip)，解压取出其中的 `onnxruntime.xcframework`，或改用下方的 CocoaPods 集成自动带入。
 
 + 在需要使用`RTCEngineKit`的地方 `#import <RTCEngineKit/RTCEngineKit.h>`
 
@@ -61,8 +61,11 @@ libz.tbd
 
 ```objectivec
 pod 'RTCEngineKit', :git => "https://github.com/seastart/rtc-ios-cocoapods.git", :tag => '3.4.0'
+pod 'onnxruntime-c', :podspec => "https://repo.open.seastart.cn/repository/vcs-releases/onnxruntime-c-1.24.3.podspec.json"
 pod 'AFNetworking', :git => "https://github.com/seastart/afnetworking-ios-cocoapods.git"
 ```
+
+> `onnxruntime-c` 是 `RTCEngineKit` 的依赖。它的官方下载地址目前无法访问，示例里改为从 SeaStart 的制品仓下载，内容与官方 1.24.3 版一致；不写这一行，`pod install` 会在下载它时失败。
 
 > SDK 依赖的 AFNetworking 官方版 4.0.1 在新版 Xcode（如 26.6）上编译不过，所以示例里一并指定了可以编译的 AFNetworking 来源。
 

@@ -376,7 +376,7 @@ vb.setBlur(level: 5)
 try vb.setEnabled(true)
 ```
 
-插件还提供人像打码 `setAnonymize(style:level:target:)` 和授权码接口 `setLicense(_:)`、`licenseStatus(_:)`（1.15.0 起），没有授权码时画面带水印，见 [功能授权](/zh/rtc/feature-license)。完整接口、调优参数与从 1.10.x 迁移的对照表见 [虚拟背景与人像打码](/zh/rtc/swift/advanced/virtual-background)。
+插件还提供人像打码 `setAnonymize(style:level:target:)` 和授权码接口 `setLicense(_:)`、`licenseStatus(_:)`（1.15.0 起）。两项可能需要购买授权，请联系 SeaStart。完整接口、调优参数与从 1.10.x 迁移的对照表见 [虚拟背景与人像打码](/zh/rtc/swift/advanced/virtual-background)。
 
 ---
 

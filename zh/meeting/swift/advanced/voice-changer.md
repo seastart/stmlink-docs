@@ -7,7 +7,7 @@ description: "在会议里给麦克风实时变声、隐藏说话人原声：加
 
 会议层通过 `SMeetingEngine.audioCaptureProcessor` 挂载麦克风采集处理器，变声用 SRTC 的可选插件 `SRTCVoiceChanger`，需 SMeeting `1.20.0` 及以上，iOS 与 macOS 都可用。插件的预设、参数、接口与出错处理见 SRTC 文档 [变声](/zh/rtc/swift/advanced/voice-changer)，本页只讲会议层怎么接。
 
-变声是收费功能，需要授权码，见 [功能授权](/zh/rtc/feature-license)。
+变声可能需要购买授权，请联系 SeaStart。
 
 ---
 

@@ -579,7 +579,7 @@ RTC 所有用户在使用 SDK 提供的美颜、滤镜等视频处理功能时�
 <Note>
 虚拟背景与美颜作用于同一条共享摄像头采集链路，设置对全部频道实例同时生效。两者同时开启时顺序固定为美颜在前、虚拟背景在后。
 
-虚拟背景与人像打码需要授权码（`3.4.0` 起），见 [功能授权](/zh/rtc/feature-license)；使用前请确认工程已满足 iOS 16.0 与 `onnxruntime` 依赖，详见 [集成方式](/zh/rtc/ios/integration)与[虚拟背景](/zh/rtc/ios/advanced/virtual-background)。
+虚拟背景与人像打码可能需要购买授权，请联系 SeaStart（`3.4.0` 起）；使用前请确认工程已满足 iOS 16.0 与 `onnxruntime` 依赖，详见 [集成方式](/zh/rtc/ios/integration)与[虚拟背景](/zh/rtc/ios/advanced/virtual-background)。
 </Note>
 
 ### installVirtualBackground:()
@@ -670,7 +670,7 @@ RTC 所有用户在使用 SDK 提供的美颜、滤镜等视频处理功能时�
 
 设置虚拟背景与人像打码的授权码（`3.4.0` 起）
 
-装载前后都可以调用。未授权时功能照常工作，画面右下角有「SeaStart 未授权」水印，见 [功能授权](/zh/rtc/feature-license)。
+装载前后都可以调用。未授权时功能照常工作，画面右下角有「SeaStart 未授权」水印。
 
 **参数**
 

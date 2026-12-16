@@ -559,7 +559,7 @@ if result.status == .fail {
 
 ### 虚拟背景
 
-`1.16.0` 起会议层**不再有虚拟背景接口**（`installVirtualBackground`、`enableVirtualBackground`、`setVirtualBackgroundBlur`、`virtualBackground` 等已删除）。虚拟背景是音视频层的可选插件 `SRTCVisionKit`（iOS 与 macOS 都可用），引入后把 `SRTCVirtualBackground.shared` 挂进下面的 [`defaultVideoProcessors`](#defaultvideoprocessors)。1.20.0 起插件还支持人像打码，并需要授权码，没有授权码时画面带水印，见 [功能授权](/zh/rtc/feature-license)。依赖声明、用法与迁移对照见 [虚拟背景与人像打码](/zh/meeting/swift/advanced/virtual-background)。
+`1.16.0` 起会议层**不再有虚拟背景接口**（`installVirtualBackground`、`enableVirtualBackground`、`setVirtualBackgroundBlur`、`virtualBackground` 等已删除）。虚拟背景是音视频层的可选插件 `SRTCVisionKit`（iOS 与 macOS 都可用），引入后把 `SRTCVirtualBackground.shared` 挂进下面的 [`defaultVideoProcessors`](#defaultvideoprocessors)。1.20.0 起插件还支持人像打码。两项可能需要购买授权，请联系 SeaStart。依赖声明、用法与迁移对照见 [虚拟背景与人像打码](/zh/meeting/swift/advanced/virtual-background)。
 
 ---
 

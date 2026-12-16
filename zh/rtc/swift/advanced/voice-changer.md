@@ -9,7 +9,7 @@ description: "用可选插件 SRTCVoiceChanger 给麦克风实时变声、隐藏
 
 插件是 `srtc-swift-sdk` 包里的**可选产品**，自 `1.15.0` 起提供，iOS 与 macOS 都可用。
 
-变声是收费功能，需要授权码；未授权时照常变声，但每 30 秒有一声提示音，见 [功能授权](/zh/rtc/feature-license)。
+变声可能需要购买授权，请联系 SeaStart。
 
 ---
 
@@ -103,7 +103,7 @@ voiceChanger?.setEnabled(false)                                 // 直通原声�
 | `var params: VoiceParams` | 当前参数，只读 |
 | `setEnabled(_:)` / `var isEnabled: Bool` | 开关变声。`false` 时直通**原声** |
 | `var latencyMs: Double` | 变声引入的延迟（毫秒），开始采集后有效，48kHz 下约 21ms |
-| `var licenseStatus: VoiceLicenseStatus` | 授权状态，开始采集后有效：`valid`、`none`、`invalid`、`bindingMismatch`、`expired`、`updateExpired`、`featureNotLicensed`，含义见 [状态码](/zh/rtc/feature-license#状态码) |
+| `var licenseStatus: VoiceLicenseStatus` | 授权状态，开始采集后有效：`valid`、`none`、`invalid`、`bindingMismatch`、`expired`、`updateExpired`、`featureNotLicensed`。`valid` 为有效，其它取值请联系 SeaStart |
 
 ---
 

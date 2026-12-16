@@ -7,7 +7,7 @@ description: "用可选插件 cn.seastart.rtc:visionkit 给摄像头开启虚拟
 
 插件实现了 SDK 的 [`VideoCaptureProcessor`](/zh/rtc/android/types#videocaptureprocessor) 接口，通过 `RTCEngine.setVideoCaptureProcessor` 挂载即生效。插件是独立的可选依赖，自 RTC `2.1.0` 起提供，不用这些功能的 App 不需要引入它，包里也就不会带上推理运行时。
 
-虚拟背景和人像打码是收费功能，需要授权码，见 [授权](#授权)。
+虚拟背景和人像打码可能需要购买授权，请联系 SeaStart，设置方法见 [授权](#授权)。
 
 <Warning>
 **从 2.0.x 升级**：`RTCEngine` 上的 `installVirtualBackground` 等 8 个虚拟背景接口已在 `2.1.0` 删除，升级后编译失败。迁移见下文 [从 2.0.x 迁移](#从-2-0-x-迁移)。
@@ -69,7 +69,7 @@ vb.setEnabled(false)   // 临时关闭：零开销直通，处理器仍挂着
 | --- | --- |
 | `VirtualBackgroundProcessor(license: String? = null)` | 创建插件，包路径 `cn.seastart.rtc.visionkit`；`license` 为授权码 |
 | `setLicense(license: String?)` | 设置或更换授权码，下一帧生效 |
-| `licenseStatus(feature: String): Int` | 授权状态，`feature` 为 `"vb"` 或 `"anon"`，取值见 [状态码](/zh/rtc/feature-license#状态码)；开启后处理第一帧之前返回 `1` |
+| `licenseStatus(feature: String): Int` | 授权状态，`feature` 为 `"vb"` 或 `"anon"`，`0` 为有效，其它取值请联系 SeaStart；开启后处理第一帧之前返回 `1` |
 | `install(modelData: ByteArray?): Int` | 装载人像分割模型。`0` 表示成功；模型为空返回 `102029`（`RtcErrorCode.VIRTUAL_BACKGROUND_MODEL_NOT_FOUND`）。同一个模型数组重复调用不会重建推理会话 |
 | `uninstall()` | 卸载，同时关闭总开关并清空模型与背景配置；GPU 资源在采集帧线程上自动回收 |
 | `setEnabled(enabled: Boolean): Int` | 总开关。关闭时零开销直通，不做推理与合成。未装载就开启返回 `102028`（`RtcErrorCode.VIRTUAL_BACKGROUND_NOT_INSTALLED`） |
@@ -141,7 +141,7 @@ fun enableAnonymize(model: ByteArray, rtcEngine: RTCEngine): Boolean {
 
 ## 授权
 
-虚拟背景（`vb`）和人像打码（`anon`）分别授权，同一个授权码可以同时包含两项。授权码的获取、绑定规则与状态码见 [功能授权](/zh/rtc/feature-license)。
+虚拟背景和人像打码可能需要购买授权，请联系 SeaStart 获取授权码，再按下面的方式传入：
 
 ```kotlin
 val vb = VirtualBackgroundProcessor(license = "SKL1.xxxx")

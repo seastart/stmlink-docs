@@ -3,7 +3,7 @@ title: "虚拟背景与人像打码"
 description: "Swift SMeeting 会议 SDK 的虚拟背景与人像打码：引入 SRTC 可选插件 SRTCVisionKit 后挂进 meeting.defaultVideoProcessors，iOS 与 macOS 都可用；本页交代依赖怎么声明、设置授权码、打码场景下确认生效后再开摄像头、为什么关开摄像头不用自己补，以及从 1.15.x 迁移"
 ---
 
-虚拟背景在摄像头采集链路上做人像分割，把人像之外的区域替换成虚化或指定图片；人像打码则反过来，给人像打上马赛克或高斯模糊。两项都是收费功能，需要授权码，见 [功能授权](/zh/rtc/feature-license)。
+虚拟背景在摄像头采集链路上做人像分割，把人像之外的区域替换成虚化或指定图片；人像打码则反过来，给人像打上马赛克或高斯模糊。两项可能需要购买授权，请联系 SeaStart。
 
 `1.16.0` 起会议层**不再提供虚拟背景专用接口**：虚拟背景是音视频层 SRTC 的可选插件 `SRTCVisionKit`，业务自己引入后，把它挂进会议层的 `meeting.defaultVideoProcessors` 即可。**iOS 与 macOS 都可用**（`1.7.0` ～ `1.15.x` 仅 iOS）。不用虚拟背景的 App 不需要引入插件。
 
@@ -18,7 +18,7 @@ description: "Swift SMeeting 会议 SDK 的虚拟背景与人像打码：引入 
 </Warning>
 
 <Warning>
-**升级到 `1.20.0`**：虚拟背景和人像打码需要授权码，没有授权码时画面右下角有「SeaStart 未授权」水印，见 [功能授权](/zh/rtc/feature-license)。暂不升级请把依赖用 `exact` 固定在 SMeeting `1.19.0`、SRTC `1.14.0`。
+**升级到 `1.20.0`**：虚拟背景和人像打码需要授权码，没有授权码时画面右下角有「SeaStart 未授权」水印。暂不升级请把依赖用 `exact` 固定在 SMeeting `1.19.0`、SRTC `1.14.0`。
 </Warning>
 
 ---

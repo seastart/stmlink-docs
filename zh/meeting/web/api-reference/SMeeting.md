@@ -372,11 +372,13 @@ SMeeting是绝大多数操作的入口。
      *
      * 入会前后都可以调用：摄像头已开时立即挂上（替换旧处理器，已发布时对端无感切换），之后每次开摄像头
      * 自动挂上、关摄像头时卸下，离会后设置仍保留；切换摄像头时自动用新画面重建。同一个实例可以反复使用。
-     * 只作用于摄像头，不影响高拍仪与屏幕共享。开摄像头时挂载失败不影响开摄像头，只记录警告；
-     * 摄像头已开时调用，失败会直接抛出。用法见「虚拟背景」进阶实践页。
+     * 只作用于摄像头，不影响高拍仪与屏幕共享。0.5.0 起挂载失败不会发出原始画面：开摄像头时失败则
+     * requestOpenCamera 抛错、摄像头不打开；切换摄像头或更换处理器时先暂停发布，失败则关闭摄像头并抛错。
+     * 摄像头原本没有处理器、会中第一次设置时，失败只抛错，摄像头保持原状。用法见「虚拟背景」进阶实践页。
      * @param processor 视频处理器；`undefined` 表示清除
+     * @param options.fallbackToRaw 挂载失败时改发原始画面，默认 false（0.5.0 起）。人像打码不要开启
      */
-    setVideoProcessor(processor?: VideoTrackProcessor | VideoTrackProcessor[]): Promise<void>;
+    setVideoProcessor(processor?: VideoTrackProcessor | VideoTrackProcessor[], options?: { fallbackToRaw?: boolean }): Promise<void>;
     /**
      * 打开麦克风
      *
@@ -404,10 +406,13 @@ SMeeting是绝大多数操作的入口。
      *
      * 入会前后都可以调用：麦克风已开时立即挂上（替换旧处理器），之后每次开麦自动挂上、关麦时卸下，
      * 离会后设置仍保留。处理器在关麦时会被 destroy、开麦时重新 init，同一个实例可以反复使用。
-     * 开麦时挂载失败不影响开麦，只记录警告。用法见「AI 降噪」进阶实践页。
+     * 0.5.0 起挂载失败不会发出原声：开麦时失败则 requestOpenMic 抛错、麦克风不打开；切换麦克风或更换
+     * 处理器时先暂停发布，失败则关闭麦克风并抛错。麦克风原本没有处理器、会中第一次设置时，失败只抛错，
+     * 麦克风保持原状。用法见「AI 降噪」「变声」进阶实践页。
      * @param processor 音频处理器；`undefined` 表示清除
+     * @param options.fallbackToRaw 挂载失败时改发原声，默认 false（0.5.0 起）。只做 AI 降噪时建议开启，变声不要开启
      */
-    setAudioProcessor(processor?: AudioTrackProcessor | AudioTrackProcessor[]): Promise<void>;
+    setAudioProcessor(processor?: AudioTrackProcessor | AudioTrackProcessor[], options?: { fallbackToRaw?: boolean }): Promise<void>;
     /**
      * 打开共享
      * @param shareType 共享类型

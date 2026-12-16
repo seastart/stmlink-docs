@@ -500,7 +500,7 @@ SEAError code = [[MeetingKit sharedInstance] networkCheck:nil onItem:^(SEANetwor
 调用该接口，SDK 会通过该接口返回是否存在蓝牙耳机设备。
 
 ## 虚拟背景接口
-虚拟背景作用于进程内唯一的共享摄像头采集链路，属设备级能力，设置会同时作用于全部房间。会中切换摄像头、断线重连后 SDK 会自动把当前配置重新应用，调用方不必自己补。虚拟背景与人像打码需要授权码（`2.8.0` 起），见 [功能授权](/zh/rtc/feature-license)。用法详见 [虚拟背景与人像打码](/zh/meeting/ios/advanced/virtual-background)。
+虚拟背景作用于进程内唯一的共享摄像头采集链路，属设备级能力，设置会同时作用于全部房间。会中切换摄像头、断线重连后 SDK 会自动把当前配置重新应用，调用方不必自己补。虚拟背景与人像打码可能需要购买授权，请联系 SeaStart（`2.8.0` 起）。用法详见 [虚拟背景与人像打码](/zh/meeting/ios/advanced/virtual-background)。
 
 ### installVirtualBackground:()
 `- (SEAError)installVirtualBackground:(nullable NSString *)modelPath`
@@ -583,7 +583,7 @@ SEAError code = [[MeetingKit sharedInstance] networkCheck:nil onItem:^(SEANetwor
 
 设置虚拟背景与人像打码的授权码（`2.8.0` 起）
 
-装载前后都可以调用。未授权时功能照常工作，画面右下角有「SeaStart 未授权」水印，见 [功能授权](/zh/rtc/feature-license)。
+装载前后都可以调用。未授权时功能照常工作，画面右下角有「SeaStart 未授权」水印。
 
 | 参数 | 描述 |
 | :--- | --- |

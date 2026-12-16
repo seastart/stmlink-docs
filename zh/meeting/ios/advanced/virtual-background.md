@@ -3,7 +3,7 @@ title: "虚拟背景与人像打码"
 description: "iOS SMeeting 会议 SDK 的虚拟背景与人像打码：人像分割后做背景虚化、背景替换或给人像打马赛克；本页交代授权码怎么设置、打码场景下确认生效后再开摄像头、它为什么是设备级配置、切换摄像头与断线重连后不用自己补，以及低端机保帧率的两个参数"
 ---
 
-虚拟背景在摄像头采集链路上做人像分割，把人像之外的区域替换成虚化或指定图片；人像打码则反过来，给人像打上马赛克或高斯模糊。两项都是收费功能，需要授权码，见 [授权](#授权)。
+虚拟背景在摄像头采集链路上做人像分割，把人像之外的区域替换成虚化或指定图片；人像打码则反过来，给人像打上马赛克或高斯模糊。两项可能需要购买授权，请联系 SeaStart，设置方法见 [授权](#授权)。
 
 <Note>
 接口挂在全局单例 `MeetingKit` 上，不在 `MeetingKitRoom` 上——虚拟背景作用于进程内唯一的共享摄像头采集链路，**属设备级配置，设置会同时作用于全部房间**。同时加入多个房间时，不存在「只给某一个房间开虚拟背景」的用法。
@@ -12,7 +12,7 @@ description: "iOS SMeeting 会议 SDK 的虚拟背景与人像打码：人像分
 </Note>
 
 <Warning>
-`2.1.0` 起最低系统要求为 **iOS 16.0**。虚拟背景依赖 `onnxruntime`，使用 CocoaPods 集成时由 `RTCEngineKit` 的 podspec 传递引入，`Podfile` 中不需要显式声明，详见 [快速开始](/zh/meeting/ios/quickstart)。
+`2.1.0` 起最低系统要求为 **iOS 16.0**。虚拟背景依赖 `onnxruntime`，使用 CocoaPods 集成时由 `RTCEngineKit` 的 podspec 传递引入，需要在 `Podfile` 里指定下载来源，详见 [快速开始](/zh/meeting/ios/quickstart)。
 </Warning>
 
 <Warning>
@@ -143,7 +143,7 @@ BOOL enabled = [[MeetingKit sharedInstance] isVirtualBackgroundEnabled];
 
 ### 授权
 
-虚拟背景（`vb`）和人像打码（`anon`）分别授权，同一个授权码可以同时包含两项。授权码的获取、绑定规则与状态码见 [功能授权](/zh/rtc/feature-license)。
+虚拟背景和人像打码可能需要购买授权，请联系 SeaStart 获取授权码，再按下面的方式传入：
 
 ```objectivec
 /// 设置授权码，装载前后都可以调用；传 nil 清除

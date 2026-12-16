@@ -64,11 +64,11 @@ targets: [
 
 #### SRTCVoiceChanger（变声才需要）
 
-`1.15.0` 起包里还有一个可选的 `SRTCVoiceChanger` 产品，提供变声，iOS 与 macOS 都可用，加到 App target 上即可。用法见 [变声](/zh/rtc/swift/advanced/voice-changer)，需要 [授权码](/zh/rtc/feature-license)。
+`1.15.0` 起包里还有一个可选的 `SRTCVoiceChanger` 产品，提供变声，iOS 与 macOS 都可用，加到 App target 上即可。用法见 [变声](/zh/rtc/swift/advanced/voice-changer)，可能需要购买授权，请联系 SeaStart。
 
 #### SRTCVisionKit（虚拟背景、人像打码才需要）
 
-`1.11.0` 起包里还有一个可选的 `SRTCVisionKit` 产品，提供虚拟背景（人像分割 + 背景虚化 / 替换）与人像打码（`1.15.0` 起），iOS 与 macOS 都可用，加到 App target 上即可。用法见 [虚拟背景与人像打码](/zh/rtc/swift/advanced/virtual-background)，`1.15.0` 起需要 [授权码](/zh/rtc/feature-license)，没有授权码时画面带水印。
+`1.11.0` 起包里还有一个可选的 `SRTCVisionKit` 产品，提供虚拟背景（人像分割 + 背景虚化 / 替换）与人像打码（`1.15.0` 起），iOS 与 macOS 都可用，加到 App target 上即可。用法见 [虚拟背景与人像打码](/zh/rtc/swift/advanced/virtual-background)，`1.15.0` 起可能需要购买授权，请联系 SeaStart。
 
 <Warning>
 `SRTCBroadcastKit` 只勾选到扩展 target，**不要**勾到 App target；扩展 target 也**不要**
