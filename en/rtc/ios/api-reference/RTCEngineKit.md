@@ -579,7 +579,7 @@ Gets the current filter effect.
 <Note>
 Virtual background and beauty filters act on the same shared camera capture pipeline, so settings apply to all channel instances at once. When both are on, the order is fixed: beauty filter first, then virtual background.
 
-Virtual background is an in-house component, and **installing it doesn't require a license key**. Before using it, make sure your project meets the iOS 16.0 and `onnxruntime` requirements; see [Integration](/en/rtc/ios/integration) and [Virtual background](/en/rtc/ios/advanced/virtual-background) for details.
+Virtual background and person masking need a license code (since `3.4.0`); see [Feature license](/en/rtc/feature-license). Before using them, make sure your project meets the iOS 16.0 and `onnxruntime` requirements; see [Integration](/en/rtc/ios/integration) and [Virtual background and person masking](/en/rtc/ios/advanced/virtual-background) for details.
 </Note>
 
 ### installVirtualBackground:()
@@ -616,7 +616,7 @@ When you no longer use virtual background, call this method to release the infer
 
 Turns virtual background on or off.
 
-Returns `RTCEngineErrorVirtualBackgroundNotInstalled` if called when the component isn't installed (since `3.2.0`; previously `RTCEngineErrorConflict`). When off, it's a zero-overhead pass-through that runs no inference, and the inter-frame state is cleared, so the next time it's turned on it converges again from the first frame.
+Returns `RTCEngineErrorVirtualBackgroundNotInstalled` if you turn it on when the component isn't installed (since `3.2.0`; previously `RTCEngineErrorConflict`). When off, it's a zero-overhead pass-through that runs no inference, and the inter-frame state is cleared, so the next time it's turned on it converges again from the first frame.
 
 **Parameters**
 
@@ -647,6 +647,47 @@ Mutually exclusive with `setVirtualBackgroundBlur:()`; the later call wins.
 **Parameters**
 
 | image | Background image, scaled to cover (cropped, not stretched); pass nil to cancel replacement and go back to background blur |
+| --- | --- |
+
+
+### setVirtualBackgroundAnonymize:level:target:()
+`- (void)setVirtualBackgroundAnonymize:(RTCAnonymizeStyle)style level:(NSInteger)level target:(RTCAnonymizeTarget)target`
+
+Sets person masking (since `3.4.0`).
+
+Mutually exclusive with blur and background replacement; the last call wins. If called before installing, it's remembered. The whole frame is masked until a person is recognized. If the component isn't installed or isn't turned on, the video is the original video; for the right order, see [Person masking](/en/rtc/ios/advanced/virtual-background#person-masking).
+
+**Parameters**
+
+| style | Masking style; see [RTCAnonymizeStyle](/en/rtc/ios/types#rtcanonymizestyle) |
+| --- | --- |
+| level | Masking strength, range 1–10; out-of-range values are clamped to the bounds |
+| target | Masking area; see [RTCAnonymizeTarget](/en/rtc/ios/types#rtcanonymizetarget) |
+
+
+### setVirtualBackgroundLicense:()
+`- (void)setVirtualBackgroundLicense:(nullable NSString *)license`
+
+Sets the license code for virtual background and person masking (since `3.4.0`).
+
+You can call it before or after installing. Without a license the features still work, but the watermark "SeaStart 未授权" (*SeaStart unlicensed*) appears in the lower-right corner of the video; see [Feature license](/en/rtc/feature-license).
+
+**Parameters**
+
+| license | License code that starts with `SKL1.`; pass nil to clear it |
+| --- | --- |
+
+
+### virtualBackgroundLicenseStatus:()
+`- (NSInteger)virtualBackgroundLicenseStatus:(NSString *)feature`
+
+Queries the license status (since `3.4.0`).
+
+Returns `0` if valid, or `1` if the component isn't installed. For all values, see [RTCVirtualBackgroundLicenseStatus](/en/rtc/ios/types#rtcvirtualbackgroundlicensestatus).
+
+**Parameters**
+
+| feature | `@"vb"` for virtual background, `@"anon"` for person masking |
 | --- | --- |
 
 

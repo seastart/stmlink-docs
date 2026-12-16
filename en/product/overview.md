@@ -50,8 +50,8 @@ Recognition and synthesis can run offline on CPU, and the LLM is the customer's 
   <Card title="AI voice agent and custom agents" icon="robot" href="/en/product/ai/voice-agent">
     A built-in web voice agent ready to use; or build your own agent with the Python SDK and connect phone lines
   </Card>
-  <Card title="AI noise suppression and virtual background" icon="wand-magic-sparkles" href="/en/product/ai/media-ai">
-    AI noise suppression, background blur / replacement, and beauty filter running locally on the device, with support per platform at a glance
+  <Card title="AI noise suppression, virtual background, and voice changer" icon="wand-magic-sparkles" href="/en/product/ai/media-ai">
+    AI noise suppression, background blur / replacement, person masking, voice changer, and beauty filter running locally on the device, with support per platform at a glance
   </Card>
 </Columns>
 

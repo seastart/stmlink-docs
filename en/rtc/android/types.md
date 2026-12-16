@@ -197,6 +197,19 @@ Package path: `cn.seastart.rtc.audio.AudioCaptureProcessor`, available since 2.0
 | `process(data: ByteArray, offset: Int, length: Int)` | Processes one frame of 16-bit little-endian PCM (interleaved channels) in place; by default 48 kHz mono 10 ms, i.e. 960 bytes. Called synchronously every 10 ms and must return within a few milliseconds; the buffer is reused after return, so don't keep `data`. Exceptions thrown are caught by the SDK, and that frame is sent unchanged. |
 | `release()` | Called when the processor is replaced or cleared; `process` isn't called afterward. |
 
+## AudioCaptureProcessorChain
+
+Package path: `cn.seastart.rtc.audio.AudioCaptureProcessorChain`, available since 2.1.2. Chains several capture processors into one, in order, so you can use AI noise suppression and the voice changer together. For usage, see [Voice changer](/en/rtc/android/advanced/voice-changer#5-chain-with-ai-noise-suppression).
+
+| Member | Description |
+| --- | --- |
+| `AudioCaptureProcessorChain(vararg processors)` / `AudioCaptureProcessorChain(processors: List)` | Pass processors in processing order, noise suppression first and the voice changer last. At least one is required; otherwise it throws `IllegalArgumentException`. |
+| `processors: List<AudioCaptureProcessor>` | Processors in the chain, read-only. |
+
+- If one processor throws, only that one is skipped; the rest still run.
+- If any processor declares a built-in 3A feature off, it's off for the whole chain.
+- When the chain is replaced or cleared, all its processors are released and can't be used again. To turn one off temporarily, call its own `setEnabled(false)`.
+
 ## AudioProcessingConstraints
 
 Package path: `cn.seastart.rtc.audio.AudioProcessingConstraints`, available since 2.0.39. A capture processor's requirements for the built-in audio preprocessing (3A), with the same meaning as the same-named type in the Web and Swift SDKs.
@@ -211,7 +224,7 @@ Package path: `cn.seastart.rtc.audio.AudioProcessingConstraints`, available sinc
 
 ## VideoCaptureProcessor
 
-Package path: `cn.seastart.rtc.video.VideoCaptureProcessor`, available since 2.1.0. A camera capture processor attached with `RTCEngine.setVideoCaptureProcessor(...)`. It processes each camera frame on the SDK capture frame thread, at a point before the local preview and the encoding/publishing paths split. The official implementation is the virtual background plugin's `VirtualBackgroundProcessor`; see [Virtual background](/en/rtc/android/advanced/virtual-background).
+Package path: `cn.seastart.rtc.video.VideoCaptureProcessor`, available since 2.1.0. A camera capture processor attached with `RTCEngine.setVideoCaptureProcessor(...)`. It processes each camera frame on the SDK capture frame thread, at a point before the local preview and the encoding/publishing paths split. The official implementation is the vision plugin's `VirtualBackgroundProcessor`; see [Virtual background and person masking](/en/rtc/android/advanced/virtual-background).
 
 | Member | Description |
 | --- | --- |

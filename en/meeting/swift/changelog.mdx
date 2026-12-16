@@ -3,6 +3,18 @@ title: "Changelog"
 description: "Release history of the SMeeting Swift conferencing SDK: new APIs, fixes, and changes per version, the SRTC version each release pins, the matching srtc-swift-sdk version for the iOS full-screen sharing extension, and breaking changes such as the iOS 16 / macOS 14 minimum. Read before upgrading."
 ---
 
+### [1.20.0] - 2026.12.16
+#### Added
++ The bundled SRTC is upgraded to **1.15.0**, so you can use the new voice changer plugin `SRTCVoiceChanger` (see [Voice changer](/en/meeting/swift/advanced/voice-changer)) and person masking in `SRTCVisionKit` (see [Virtual background and person masking](/en/meeting/swift/advanced/virtual-background)). For details, see the [SRTC changelog](/en/rtc/swift/changelog).
+
+<Warning>
+**Virtual background needs a license code starting with this version.** Projects that declare the dependency with `from:` move to this version automatically when they update dependencies. Without a license code, virtual background still works, but the watermark "SeaStart 未授权" (*SeaStart unlicensed*) appears in the lower-right corner of the video; see [Feature license](/en/rtc/feature-license). If you don't want to upgrade yet, pin `smeeting-swift-sdk` to `exact: "1.19.0"` and `srtc-swift-sdk` to `exact: "1.14.0"`.
+</Warning>
+
+<Note>
+No meeting-layer APIs were changed or removed; code written against 1.19.0 compiles as is, and the platform minimums are unchanged (iOS 16 / macOS 12.3). If you use iOS full-screen sharing, the AI noise suppression plugin, or the virtual background plugin, change that `srtc-swift-sdk` dependency to `exact: "1.15.0"` as well, or dependency resolution fails.
+</Note>
+
 ### [1.19.0] - 2026.12.15
 #### Added
 + Added the software automatic gain control switch `SMeetingEngine.softwareAutoGainControl` (off by default), for cases where the microphone's raw level is low and others hear you too quietly. See [SMeetingEngine](/en/meeting/swift/api-reference/SMeetingEngine#softwareautogaincontrol).

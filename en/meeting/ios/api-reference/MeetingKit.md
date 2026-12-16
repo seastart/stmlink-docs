@@ -500,7 +500,7 @@ Whether a Bluetooth headset is present.
 Returns whether a Bluetooth headset is present.
 
 ## Virtual background APIs
-Virtual background applies to the single shared camera capture pipeline in the process. It's a device-level capability, and its settings apply to all rooms at once. After you switch cameras during the meeting or reconnect after a disconnect, the SDK automatically re-applies the current configuration, so you don't need to do it yourself. For usage, see [Virtual background](/en/meeting/ios/advanced/virtual-background).
+Virtual background applies to the single shared camera capture pipeline in the process. It's a device-level capability, and its settings apply to all rooms at once. After you switch cameras during the meeting or reconnect after a disconnect, the SDK automatically re-applies the current configuration, so you don't need to do it yourself. Virtual background and person masking need a license code (since `2.8.0`); see [Feature license](/en/rtc/feature-license). For usage, see [Virtual background and person masking](/en/meeting/ios/advanced/virtual-background).
 
 ### installVirtualBackground:()
 `- (SEAError)installVirtualBackground:(nullable NSString *)modelPath`
@@ -533,7 +533,7 @@ Releases the inference session and related buffers.
 
 Virtual background switch.
 
-After installation, it's off by default and must be turned on explicitly. When off, frames pass straight through with zero overhead, and no inference runs. Calling it before the component is installed returns `SEAErrorVirtualBackgroundNotInstalled` (`103028`; `SEAErrorConflict` before `2.2.0`).
+After installation, it's off by default and must be turned on explicitly. When off, frames pass straight through with zero overhead, and no inference runs. Turning it on before the component is installed returns `SEAErrorVirtualBackgroundNotInstalled` (`103028`; `SEAErrorConflict` before `2.2.0`).
 
 | Parameter | Description |
 | :--- | --- |
@@ -562,6 +562,44 @@ Mutually exclusive with [setVirtualBackgroundBlur:()](#setvirtualbackgroundblur)
 | Parameter | Description |
 | :--- | --- |
 | image | Background image, cropped to cover without stretching; pass `nil` to cancel replacement and go back to blur |
+
+
+### setVirtualBackgroundAnonymize:level:target:()
+`- (void)setVirtualBackgroundAnonymize:(SEAAnonymizeStyle)style level:(NSInteger)level target:(SEAAnonymizeTarget)target`
+
+Sets person masking (since `2.8.0`).
+
+Mutually exclusive with blur and background replacement; the last call wins. If called before installing, it's remembered. The whole frame is masked until a person is recognized. If the component isn't installed or isn't turned on, the video is the original video; for the right order, see [Person masking](/en/meeting/ios/advanced/virtual-background#person-masking).
+
+| Parameter | Description |
+| :--- | --- |
+| style | Masking style; see [SEAAnonymizeStyle](/en/meeting/ios/types#seaanonymizestyle) |
+| level | Masking strength, range 1–10; out-of-range values are clamped to the bounds |
+| target | Masking area; see [SEAAnonymizeTarget](/en/meeting/ios/types#seaanonymizetarget) |
+
+
+### setVirtualBackgroundLicense:()
+`- (void)setVirtualBackgroundLicense:(nullable NSString *)license`
+
+Sets the license code for virtual background and person masking (since `2.8.0`).
+
+You can call it before or after installing. Without a license the features still work, but the watermark "SeaStart 未授权" (*SeaStart unlicensed*) appears in the lower-right corner of the video; see [Feature license](/en/rtc/feature-license).
+
+| Parameter | Description |
+| :--- | --- |
+| license | License code that starts with `SKL1.`; pass nil to clear it |
+
+
+### virtualBackgroundLicenseStatus:()
+`- (NSInteger)virtualBackgroundLicenseStatus:(NSString *)feature`
+
+Queries the license status (since `2.8.0`).
+
+Returns `0` if valid, or `1` if the component isn't installed. For all values, see [SEAVirtualBackgroundLicenseStatus](/en/meeting/ios/types#seavirtualbackgroundlicensestatus).
+
+| Parameter | Description |
+| :--- | --- |
+| feature | `@"vb"` for virtual background, `@"anon"` for person masking |
 
 
 ### setVirtualBackgroundInferenceInterval:()

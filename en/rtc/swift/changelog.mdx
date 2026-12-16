@@ -3,6 +3,26 @@ title: "Changelog"
 description: "Release history of the SRTC Swift SDK and its SRTCBroadcastKit companion: new features, behavior changes, fixes, breaking changes, and system requirement bumps for each version. Read before upgrading to see what changed and whether your code needs updates."
 ---
 
+### [1.15.0] - 2026.12.16
+#### Added
++ Added the optional plugin `SRTCVoiceChanger`: changes pitch and timbre in real time to hide the speaker's original voice, on both iOS and macOS. See [Voice changer](/en/rtc/swift/advanced/voice-changer).
++ `SRTCVisionKit` adds person masking with `setAnonymize(style:level:target:)`: a mosaic or Gaussian blur over the person or the whole frame. See [Virtual background and person masking](/en/rtc/swift/advanced/virtual-background#person-masking).
++ Added `AudioProcessorChain` for chaining capture processors such as AI noise suppression and the voice changer. See [Types](/en/rtc/swift/types#audioprocessorchain).
++ Added license APIs: `setLicense(_:)` and `licenseStatus(_:)` on `SRTCVirtualBackground`. See [Feature license](/en/rtc/feature-license).
++ Added `SRTCEngine.serverUrl` and `SRTCEngine.addServerUrlObserver(_:)`, which licensed plugins use to get the server address; your app usually doesn't need them.
++ Microphone diagnostic logs now include the level before the capture processor and, on macOS, the system input volume, which helps troubleshoot "the other side hears me too quietly".
+
+#### Changed
++ `SRTCVirtualBackground.setEnabled(false)` no longer throws when the component isn't installed.
+
+<Warning>
+**Virtual background needs a license code starting with this version.** Projects that declare the dependency with `from:` move to 1.15.0 automatically when they update dependencies. Without a license code, virtual background still works, but the watermark "SeaStart 未授权" (*SeaStart unlicensed*) appears in the lower-right corner of the video. If you don't want to upgrade yet, pin the dependency with `exact: "1.14.0"`. Contact SeaStart to get a license code.
+</Warning>
+
+<Note>
+The platform minimums are unchanged (iOS 16 / macOS 12.3). `SRTCVirtualBackgroundEffect` gains the case `.anonymize`, so an exhaustive `switch` over it without a `default` needs one more branch; all other code compiles as is. `SRTCBroadcastKit` is **1.0.31** in this release; if you implement iOS full-screen screen sharing, upgrade the extension target's dependency as well.
+</Note>
+
 ### [1.14.0] - 2026.12.15
 #### Added
 + Added the software automatic gain control switch `SRTCEngine.softwareAutoGainControl` (off by default): adds WebRTC's software automatic gain control on top of the system voice processing, for cases where the microphone's raw level is low and others hear you too quietly. See [SRTCEngine](/en/rtc/swift/api-reference/SRTCEngine#softwareautogaincontrol).

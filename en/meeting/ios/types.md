@@ -1032,3 +1032,35 @@ Pre-call network check reason codes (since `2.3.0`; string constants); an empty 
 | SEANetworkCheckReasonDfNotSupported | `df_not_supported` | The system can't set Don't Fragment, so `mtu` is `unsupported` (doesn't occur on iOS; kept for consistency with other platforms) |
 | SEANetworkCheckReasonQueryFailed | `query_failed` | A system API returned nothing, so the item is `unsupported` (doesn't occur on iOS; kept for consistency with other platforms) |
 | SEANetworkCheckReasonCancelled | `cancelled` | The check was cancelled (on iOS, cancellation makes the completion callback return `SEAErrorUserCancelled` directly with no item results; kept for consistency with other platforms) |
+
+
+### SEAAnonymizeStyle
+Person masking style (since `2.8.0`)
+
+| **Enum name** | **Value** | **Description** |
+| --- | --- | --- |
+| SEAAnonymizeStyleMosaic | `0` | Mosaic |
+| SEAAnonymizeStyleBlur | `1` | Gaussian blur |
+
+
+### SEAAnonymizeTarget
+Person masking area (since `2.8.0`)
+
+| **Enum name** | **Value** | **Description** |
+| --- | --- | --- |
+| SEAAnonymizeTargetPerson | `0` | Only the person; the background stays clear |
+| SEAAnonymizeTargetFrame | `1` | The whole frame |
+
+
+### SEAVirtualBackgroundLicenseStatus
+License status of virtual background and person masking (since `2.8.0`). For meanings and what to do, see [Feature license](/en/rtc/feature-license#status-codes)
+
+| **Enum name** | **Value** | **Description** |
+| --- | --- | --- |
+| SEAVirtualBackgroundLicenseStatusValid | `0` | Valid |
+| SEAVirtualBackgroundLicenseStatusNone | `1` | No license code set |
+| SEAVirtualBackgroundLicenseStatusInvalid | `2` | Invalid format or signature |
+| SEAVirtualBackgroundLicenseStatusBindingMismatch | `3` | Binding mismatch |
+| SEAVirtualBackgroundLicenseStatusExpired | `4` | Demo license expired |
+| SEAVirtualBackgroundLicenseStatusUpdateExpired | `5` | The SDK version was released after the free-upgrade cutoff date |
+| SEAVirtualBackgroundLicenseStatusFeatureNotLicensed | `6` | Doesn't include this feature |

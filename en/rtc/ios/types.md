@@ -541,3 +541,34 @@ Media streaming quality level
 | RTCStreamQualityLevelPoor | `3` | Poor (`poor`) |
 | RTCStreamQualityLevelLost | `4` | Stream lost (`lost`) |
 
+
+### RTCAnonymizeStyle
+Person masking style (since `3.4.0`)
+
+| **Enum name** | **Value** | **Description** |
+| --- | :---: | --- |
+| RTCAnonymizeStyleMosaic | `0` | Mosaic |
+| RTCAnonymizeStyleBlur | `1` | Gaussian blur |
+
+
+### RTCAnonymizeTarget
+Person masking area (since `3.4.0`)
+
+| **Enum name** | **Value** | **Description** |
+| --- | :---: | --- |
+| RTCAnonymizeTargetPerson | `0` | Only the person; the background stays clear |
+| RTCAnonymizeTargetFrame | `1` | The whole frame |
+
+
+### RTCVirtualBackgroundLicenseStatus
+License status of virtual background and person masking (since `3.4.0`). For meanings and what to do, see [Feature license](/en/rtc/feature-license#status-codes)
+
+| **Enum name** | **Value** | **Description** |
+| --- | :---: | --- |
+| RTCVirtualBackgroundLicenseStatusValid | `0` | Valid |
+| RTCVirtualBackgroundLicenseStatusNone | `1` | No license code set |
+| RTCVirtualBackgroundLicenseStatusInvalid | `2` | Invalid format or signature |
+| RTCVirtualBackgroundLicenseStatusBindingMismatch | `3` | Binding mismatch |
+| RTCVirtualBackgroundLicenseStatusExpired | `4` | Demo license expired |
+| RTCVirtualBackgroundLicenseStatusUpdateExpired | `5` | The SDK version was released after the free-upgrade cutoff date |
+| RTCVirtualBackgroundLicenseStatusFeatureNotLicensed | `6` | Doesn't include this feature |

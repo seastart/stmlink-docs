@@ -86,12 +86,12 @@ AI noise suppression needs a certain amount of CPU power. The SDK handles this i
 - The model loads in the background (usually in under 1 second). Until it's loaded, audio passes through unchanged and capture isn't blocked.
 - It works only with 48 kHz mono capture; other capture formats pass through unchanged.
 - Local volume (`getVolume`, speaker levels) reflects the volume before noise suppression.
-- `setAudioCaptureProcessor` holds only one processor, applied to all channels; `releaseSDK()` doesn't clear it.
+- `setAudioCaptureProcessor` holds only one processor, applied to all channels. To use the voice changer as well, chain them with `AudioCaptureProcessorChain`; see [Voice changer](/en/rtc/android/advanced/voice-changer#5-chain-with-ai-noise-suppression). `releaseSDK()` doesn't clear it.
 - License: DeepFilterNet itself is Apache-2.0/MIT; verify the license of the model weights yourself before distribution.
 
 ## 6. Custom capture processors
 
-The `AudioCaptureProcessor` interface the plugin implements can also be used to plug in your own audio algorithms (noise suppression, voice changing, and so on). The processor processes each PCM frame in place on the SDK capture thread; the processed data is then distributed to all channels, and the local audio frame callback also receives the processed data.
+The `AudioCaptureProcessor` interface the plugin implements can also be used to plug in your own audio algorithms (noise suppression and so on; for voice changing, there's a ready-made [plugin](/en/rtc/android/advanced/voice-changer)). The processor processes each PCM frame in place on the SDK capture thread; the processed data is then distributed to all channels, and the local audio frame callback also receives the processed data.
 
 ```kotlin
 class MyProcessor : AudioCaptureProcessor {

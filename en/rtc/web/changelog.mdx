@@ -19,6 +19,17 @@ npm info @seastart/srtc-web-sdk version
 
 ### Recent updates
 
+### v0.7.11 - 2026-12-16
+
++ **Vision plugin `@seastart/srtc-plugin-visionkit` 0.2.0**: adds person masking (mosaic / Gaussian blur, over the person only or the whole frame). The trial has ended, and the plugin now works on production domains. Requires SDK 0.7.11 or later; see [Virtual background and person masking plugin](/en/rtc/web/advanced/virtual-background)
++ **New voice changer plugin `@seastart/srtc-plugin-voicechanger` 0.1.0**: changes pitch and timbre in real time to hide the speaker's original voice; see [Voice changer plugin](/en/rtc/web/advanced/voice-changer)
++ **Virtual background, person masking, and the voice changer need a license code**: without one they still work, but the video carries a watermark and the voice changer adds a tone every 30 seconds; see [Feature license](/en/rtc/feature-license)
++ Added the static members `SRTC.serverUrl` and `SRTC.onServerUrlChange`, which licensed plugins use to get the server address; your app usually doesn't need them. See [SRTC](/en/rtc/web/api-reference/SRTC#srtc-serverurl)
+
+<Note>
+The SDK API only gains additions, so you can upgrade directly. The meeting SDK (`@seastart/smeeting-web-sdk` 0.4.1) doesn't need a new version; update `@seastart/srtc-web-sdk` to 0.7.11 to use these plugins.
+</Note>
+
 ### v0.7.10 - 2026-12-05
 
 + **New virtual background plugin `@seastart/srtc-plugin-visionkit`**: background blur / background replacement for the camera, using the same algorithm and model as the Android and iOS SDKs; the SDK itself doesn't depend on it. It's currently a trial build (works only on localhost, with a watermark on the picture); for usage, see [Virtual background plugin](/en/rtc/web/advanced/virtual-background)

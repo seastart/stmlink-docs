@@ -37,7 +37,7 @@ The meeting layer is built on top of the audio and video layer, but you only nee
 ```swift
 // Package.swift
 dependencies: [
-    .package(url: "https://github.com/seastart/smeeting-swift-sdk.git", from: "1.19.0"),
+    .package(url: "https://github.com/seastart/smeeting-swift-sdk.git", from: "1.20.0"),
 ],
 targets: [
     .target(
@@ -57,22 +57,22 @@ If you use an Xcode project rather than a pure SPM project:
 + Enter `https://github.com/seastart/smeeting-swift-sdk.git`
 + Check `SMeeting` for your target
 
-#### Exception: iOS full-screen sharing and virtual background need one more dependency
+#### Exception: iOS full-screen sharing, virtual background, AI noise suppression, and the voice changer need one more dependency
 
-You need this step only for **iOS full-screen screen sharing** (sharing the entire system screen, not just your app's content) or **virtual background**. Full-screen sharing requires the extension to link `SRTCBroadcastKit`, and virtual background requires adding `SRTCVisionKit` to the app target—both are products of the audio and video layer's `srtc-swift-sdk`—and because SwiftPM doesn't allow using products of transitive dependencies, you must declare it explicitly:
+You need this step only for **iOS full-screen screen sharing** (sharing the entire system screen, not just your app's content) or the **virtual background, person masking, AI noise suppression, or voice changer** plugins. Full-screen sharing requires the extension to link `SRTCBroadcastKit`. In the app target, virtual background and person masking need `SRTCVisionKit`, AI noise suppression needs `SRTCDeepFilterNet`, and the voice changer needs `SRTCVoiceChanger`. They're all products of the audio and video layer's `srtc-swift-sdk`, and because SwiftPM doesn't allow using products of transitive dependencies, you must declare it explicitly:
 
 ```swift
 dependencies: [
-    .package(url: "https://github.com/seastart/smeeting-swift-sdk.git", from: "1.19.0"),
+    .package(url: "https://github.com/seastart/smeeting-swift-sdk.git", from: "1.20.0"),
     // The version must match the SRTC version pinned inside SMeeting
-    .package(url: "https://github.com/seastart/srtc-swift-sdk.git", exact: "1.14.0"),
+    .package(url: "https://github.com/seastart/srtc-swift-sdk.git", exact: "1.15.0"),
 ],
 ```
 
 <Warning>
 **Add `SRTCBroadcastKit` only to the Broadcast Upload Extension target**, not to the app target as well—`SRTC` on the app side already statically contains the same code, and linking it twice puts two copies of the same types into one process. The reverse doesn't work either: linking `SMeeting` / `SRTC` into the extension pulls WebRTC into an extension process that has a 50 MB memory limit.
 
-For the full integration steps, see [Screen sharing](/en/meeting/swift/advanced/screen-sharing); for virtual background, see [Virtual background](/en/meeting/swift/advanced/virtual-background).
+For the full integration steps, see [Screen sharing](/en/meeting/swift/advanced/screen-sharing); for the plugins, see [Virtual background and person masking](/en/meeting/swift/advanced/virtual-background), [AI noise suppression](/en/meeting/swift/advanced/deepfilternet), and [Voice changer](/en/meeting/swift/advanced/voice-changer).
 </Warning>
 
 Each SMeeting version pins a fixed SRTC version (pinned with `exact:` to guarantee a combination we have tested); you can find the mapping in the [Changelog](/en/meeting/swift/changelog).

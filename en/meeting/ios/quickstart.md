@@ -55,12 +55,16 @@ pod repo update
 pod 'MeetingKit', :git => "https://github.com/seastart/meeting-ios-cocoapods.git"
 ```
 
-> The official CocoaPods repository (Trunk) became read-only on 2026-12-02. MeetingKit 2.7.0 and later are published only to the distribution repository above, and `pod 'MeetingKit'` installs at most 2.6.0. To get a newer version, specify the distribution repository and a tag, for example:
+> The official CocoaPods repository (Trunk) became read-only on 2026-12-02. MeetingKit 2.7.0 and later are published only to the distribution repository above, and `pod 'MeetingKit'` installs at most 2.6.0. To get a newer version, specify the distribution repository and a tag. MeetingKit 2.8.0 depends on RTCEngineKit 3.4.0, which is also published only to its distribution repository, so add both:
 >
 
 ```objectivec
-pod 'MeetingKit', :git => "https://github.com/seastart/meeting-ios-cocoapods.git", :tag => '2.7.0'
+pod 'RTCEngineKit', :git => "https://github.com/seastart/rtc-ios-cocoapods.git", :tag => '3.4.0'
+pod 'MeetingKit', :git => "https://github.com/seastart/meeting-ios-cocoapods.git", :tag => '2.8.0'
+pod 'AFNetworking', :git => "https://github.com/seastart/afnetworking-ios-cocoapods.git"
 ```
+
+> The SDK depends on AFNetworking, whose official version 4.0.1 doesn't compile with recent Xcode versions (such as 26.6), so the example also specifies an AFNetworking source that does.
 
 3\. Import the header wherever you use MeetingKit.
 

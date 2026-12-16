@@ -3,6 +3,32 @@ title: "Changelog"
 description: "Release history of the iOS SMeeting SDK (Objective-C MeetingKit) from 0.0.1-alpha.1 to 2.1.0: new APIs, fixes, and RTCEngineKit dependency upgrades per version, including the 2.0.0 multi-room MeetingKitRoom refactor and the 2.1.0 iOS 16 minimum. Read before upgrading."
 ---
 
+### [2.8.0] - 2026.12.16
+
+#### Added
++ **Person masking**: `MeetingKit` adds `setVirtualBackgroundAnonymize:level:target:`, which puts a mosaic or Gaussian blur over the person or the whole frame. See [Virtual background and person masking](/en/meeting/ios/advanced/virtual-background#person-masking).
++ **License APIs**: added `setVirtualBackgroundLicense:` and `virtualBackgroundLicenseStatus:`. See [MeetingKit](/en/meeting/ios/api-reference/MeetingKit#virtual-background-apis).
+
+#### Changed
++ The `RTCEngineKit` dependency is raised to `>= 3.4.0`.
++ When the virtual background component isn't installed, `enabledVirtualBackground:NO` now returns success instead of the not-installed error.
+
+<Warning>
+**Virtual background needs a license code starting with this version.** Without one, virtual background still works, but the watermark "SeaStart 未授权" (*SeaStart unlicensed*) appears in the lower-right corner of the video; see [Feature license](/en/rtc/feature-license). Contact SeaStart to get a license code; until you have one, you can stay on 2.7.0.
+</Warning>
+
+<Warning>
+The official CocoaPods repository (Trunk) is now read-only, so this version can only be installed from the distribution repository by tag:
+
+```ruby
+pod 'RTCEngineKit', :git => "https://github.com/seastart/rtc-ios-cocoapods.git", :tag => '3.4.0'
+pod 'MeetingKit', :git => "https://github.com/seastart/meeting-ios-cocoapods.git", :tag => '2.8.0'
+pod 'AFNetworking', :git => "https://github.com/seastart/afnetworking-ios-cocoapods.git"
+```
+
+The SDK depends on AFNetworking, whose official version 4.0.1 doesn't compile with recent Xcode versions (such as 26.6), so the example also specifies an AFNetworking source that does.
+</Warning>
+
 ### [2.7.0] - 2026.12.03
 
 #### Added

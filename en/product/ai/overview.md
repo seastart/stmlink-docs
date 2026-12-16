@@ -1,14 +1,14 @@
 ---
 title: "AI capabilities overview"
 sidebarTitle: "Overview"
-description: "All AI capabilities on one page—live captions, translation, minutes, simultaneous interpretation, AI voice agent, custom agents, noise suppression and virtual background: what each does, models needed, where to configure. Fully offline self-hosting, customer's own LLM. Read first for presales."
+description: "All AI capabilities on one page: live captions, translation, minutes, simultaneous interpretation, voice agents, noise suppression, virtual background, person masking, voice changer. What each does, models needed, where to configure. Fully offline self-hosting, customer's own LLM."
 ---
 
 The platform's AI capabilities fall into two groups:
 
 + **AI in meetings and calls**: live captions, live translation, meeting minutes, simultaneous interpretation, and the AI voice agent. Recognition, translation, and synthesis all run on the **server**,
   so members don't install any plugins; results come back to every client as captions, minutes, and interpretation audio
-+ **Audio and video AI processing on the device**: AI noise suppression, virtual background, and beauty filter. They run **locally** in the app or web page and don't go through the server
++ **Audio and video AI processing on the device**: AI noise suppression, virtual background, person masking, voice changer, and beauty filter. They run **locally** in the app or web page and don't go through the server
 
 ---
 
@@ -22,7 +22,7 @@ The platform's AI capabilities fall into two groups:
 | [Simultaneous interpretation](/en/product/ai/interpretation) | Each member picks "My language" and hears interpretation audio of what others say, with the original voice turned down | Speech recognition + LLM + speech synthesis | The host turns it on during the meeting; voice and original-voice volume in the **AI profile** |
 | [AI voice agent](/en/product/ai/voice-agent) | Click "Start conversation" on a web page to talk with AI in real time by voice, and interrupt it at any time | Speech recognition + LLM + speech synthesis | Prompt, greeting, and voice in the **AI profile**; enable the voice agent on the media gateway |
 | [Custom agents](/en/product/ai/voice-agent#build-your-own-agent) | Use the Python SDK to plug any recognition, LLM, or synthesis service into calls, including phone lines | Your choice | Up to your program |
-| [AI noise suppression, virtual background, beauty filter](/en/product/ai/media-ai) | Remove keyboard and fan noise; blur or replace the background; smooth and brighten skin | On-device models | Client SDK APIs; the web meeting client has a built-in "AI noise suppression" switch |
+| [AI noise suppression, virtual background, person masking, voice changer, beauty filter](/en/product/ai/media-ai) | Remove keyboard and fan noise; blur or replace the background; mask the person; change the voice to hide the original; smooth and brighten skin | On-device models | Client SDK APIs; the web meeting client has a built-in "AI noise suppression" switch |
 
 All models used by AI in meetings and calls are registered and combined in the admin console under **AI capabilities → AI services and profiles**. See [AI services and profiles](/en/product/ai/models).
 
@@ -77,6 +77,6 @@ None of this changes audio and video forwarding itself: interpretation audio is 
 | How minutes are generated, how to change templates, who can see them | [Meeting minutes](/en/product/ai/summary) |
 | How to use interpretation, its latency, which clients support it | [Simultaneous interpretation](/en/product/ai/interpretation) |
 | The AI voice agent, building your own agent, connecting phone calls to AI | [AI voice agent and custom agents](/en/product/ai/voice-agent) |
-| Noise suppression, virtual background, and beauty filter support per platform | [Audio and video AI processing](/en/product/ai/media-ai) |
+| Noise suppression, virtual background, person masking, voice changer, and beauty filter support per platform | [Audio and video AI processing](/en/product/ai/media-ai) |
 | How to connect models in the console, which open-source models are built in | [AI services and profiles](/en/product/ai/models) |
 | How many server resources are needed, which ports to open | [Deployment and resource planning](/en/product/ai/deploy) |

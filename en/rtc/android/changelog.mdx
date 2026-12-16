@@ -5,6 +5,27 @@ description: "Android SRTC SDK release history by version: new features, fixes, 
 
 > This page is compiled from the version configuration and commit history of the `rtc-android` repository. Call `RTCEngine.version()` to get the actual SDK version at runtime.
 
+### [2.1.2] - 2026.12.16
+
+#### Added
+
++ The vision plugin `cn.seastart.rtc:visionkit:0.2.0` adds person masking: a mosaic or Gaussian blur over the person or the whole frame. See [Virtual background and person masking](/en/rtc/android/advanced/virtual-background#person-masking).
++ Added the optional voice changer plugin `cn.seastart.rtc:voicechanger:0.1.0`, which changes pitch and timbre in real time to hide the speaker's original voice. See [Voice changer](/en/rtc/android/advanced/voice-changer).
++ Added `AudioCaptureProcessorChain` for chaining capture processors such as AI noise suppression and the voice changer. See [Types](/en/rtc/android/types#audiocaptureprocessorchain).
++ Added the static methods `RTCEngine.serverUrl()` and `RTCEngine.addServerUrlListener()`, which licensed plugins use to get the server address; your app usually doesn't need them.
+
+#### Fixed
+
++ Fixed an issue where screen sharing from other platforms (such as HarmonyOS) occasionally wasn't visible.
+
+<Warning>
+Since visionkit `0.2.0`, virtual background and person masking need a license code. Without one they still work, but the watermark "SeaStart 未授权" (*SeaStart unlicensed*) appears in the lower-right corner of the video; see [Feature license](/en/rtc/feature-license). If you can't get a code yet, you can stay on visionkit `0.1.0`, which works with RTC `2.1.2`.
+</Warning>
+
+<Note>
+Both plugins require RTC `2.1.2` or later. You don't need to upgrade the meeting SDK; add the plugin dependencies and use them. See [Virtual background and person masking](/en/meeting/android/advanced/virtual-background) and [Voice changer](/en/meeting/android/advanced/voice-changer) in the meeting SDK docs.
+</Note>
+
 ### [2.1.0] - 2026.12.05
 
 #### Added

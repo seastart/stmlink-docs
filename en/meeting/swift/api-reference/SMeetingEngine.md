@@ -559,7 +559,7 @@ The first three are SRTC-layer errors passed through, with the same codes as whe
 
 ### Virtual background
 
-Starting with `1.16.0`, the meeting layer **no longer has virtual background APIs** (`installVirtualBackground`, `enableVirtualBackground`, `setVirtualBackgroundBlur`, `virtualBackground`, and the rest have been removed). Virtual background is `SRTCVisionKit`, an optional plugin of the audio and video layer (available on both iOS and macOS); add it, then put `SRTCVirtualBackground.shared` in [`defaultVideoProcessors`](#defaultvideoprocessors) below. For declaring the dependency, usage, and the migration mapping, see [Virtual background](/en/meeting/swift/advanced/virtual-background).
+Starting with `1.16.0`, the meeting layer **no longer has virtual background APIs** (`installVirtualBackground`, `enableVirtualBackground`, `setVirtualBackgroundBlur`, `virtualBackground`, and the rest have been removed). Virtual background is `SRTCVisionKit`, an optional plugin of the audio and video layer (available on both iOS and macOS); add it, then put `SRTCVirtualBackground.shared` in [`defaultVideoProcessors`](#defaultvideoprocessors) below. Since 1.20.0, the plugin also supports person masking and needs a license code; without one, the video carries a watermark. See [Feature license](/en/rtc/feature-license). For declaring the dependency, usage, and the migration mapping, see [Virtual background and person masking](/en/meeting/swift/advanced/virtual-background).
 
 ---
 
@@ -569,7 +569,7 @@ The following APIs are available since 1.9.0. They forward to the same-named SRT
 
 #### `audioCaptureProcessor`
 
-The microphone capture processor, of type `AudioProcessor?`; `nil` clears it. The most common use is attaching the SRTC AI noise suppression plugin; see [AI noise suppression (DeepFilterNet)](/en/meeting/swift/advanced/deepfilternet).
+The microphone capture processor, of type `AudioProcessor?`; `nil` clears it. You can attach the SRTC AI noise suppression plugin (see [AI noise suppression (DeepFilterNet)](/en/meeting/swift/advanced/deepfilternet)) or the voice changer plugin (since 1.20.0; see [Voice changer](/en/meeting/swift/advanced/voice-changer)). To use both, chain them with `AudioProcessorChain`.
 
 ```swift
 let processor = try DeepFilterNetProcessor()

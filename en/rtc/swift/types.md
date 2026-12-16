@@ -463,6 +463,19 @@ A capture processor's requirements for WebRTC's built-in 3A, available since 1.8
 
 ---
 
+### AudioProcessorChain
+
+Chains several capture processors into one, in order, so you can use AI noise suppression and the voice changer together. Available since 1.15.0. Assign it to `SRTCEngine.audioCaptureProcessor`.
+
+| Member | Description |
+| --- | --- |
+| `init(_ processors: [AudioProcessor])` | Pass processors in processing order, noise suppression first and the voice changer last |
+| `processors: [AudioProcessor]` | Processors in the chain, read-only. To change the combination, create a new chain and attach it |
+
+The SDK holds the chain weakly, so your app must keep it; the chain holds its processors. If any processor declares a 3A feature off, it's off for the whole chain. For usage, see [Voice changer](/en/rtc/swift/advanced/voice-changer#chain-with-ai-noise-suppression).
+
+---
+
 ### NetworkCheckResult
 
 The result of the pre-call network check (since 1.10.0), returned by [`networkCheck`](/en/rtc/swift/api-reference/SRTCEngine#pre-call-network-check). All types in this section are `Codable`; field names encoded by `JSONEncoder` match the other platforms, so you can report or log them as is.

@@ -3,6 +3,30 @@ title: "Changelog"
 description: "iOS (Objective-C) SRTC SDK (RTCEngineKit) release history: fixes, new features, and breaking changes such as the 3.0.0 multi-channel RTCEngineChannel split, the iOS 16.0 minimum in 3.1.0, virtual background, and callback signature changes. Read before upgrading the iOS SDK."
 ---
 
+### [3.4.0] - 2026.12.16
+
+#### Added
++ **Person masking**: `RTCEngineKit` adds `setVirtualBackgroundAnonymize:level:target:`, which puts a mosaic or Gaussian blur over the person or the whole frame. See [Virtual background and person masking](/en/rtc/ios/advanced/virtual-background#person-masking).
++ **License APIs**: added `setVirtualBackgroundLicense:` and `virtualBackgroundLicenseStatus:`. See [RTCEngineKit](/en/rtc/ios/api-reference/RTCEngineKit#virtual-background-apis).
+
+#### Changed
++ When the virtual background component isn't installed, `enabledVirtualBackground:NO` now returns success instead of the not-installed error.
+
+<Warning>
+**Virtual background needs a license code starting with this version.** Without one, virtual background still works, but the watermark "SeaStart 未授权" (*SeaStart unlicensed*) appears in the lower-right corner of the video; see [Feature license](/en/rtc/feature-license). Contact SeaStart to get a license code; until you have one, you can stay on 3.3.0.
+</Warning>
+
+<Warning>
+The official CocoaPods repository (Trunk) is now read-only, so this version can only be installed from the distribution repository by tag:
+
+```ruby
+pod 'RTCEngineKit', :git => "https://github.com/seastart/rtc-ios-cocoapods.git", :tag => '3.4.0'
+pod 'AFNetworking', :git => "https://github.com/seastart/afnetworking-ios-cocoapods.git"
+```
+
+The SDK depends on AFNetworking, whose official version 4.0.1 doesn't compile with recent Xcode versions (such as 26.6), so the example also specifies an AFNetworking source that does.
+</Warning>
+
 ### [3.3.0] - 2026.11.25
 
 #### Added

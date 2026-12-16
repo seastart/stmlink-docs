@@ -13,12 +13,12 @@ The plugin is a separate, optional product; apps that don't use AI noise suppres
 
 ### Integration
 
-The plugin lives in the `srtc-swift-sdk` distribution repository, so declare an additional `srtc-swift-sdk` dependency in your project, pinned with `exact:` to the SRTC version that matches SMeeting (SMeeting 1.16.0 pairs with SRTC `1.11.0`), and add `SRTCDeepFilterNet` to your App target:
+The plugin lives in the `srtc-swift-sdk` distribution repository, so declare an additional `srtc-swift-sdk` dependency in your project, pinned with `exact:` to the SRTC version that matches SMeeting (SMeeting 1.20.0 pairs with SRTC `1.15.0`), and add `SRTCDeepFilterNet` to your App target:
 
 ```swift
 dependencies: [
-    .package(url: "https://github.com/seastart/smeeting-swift-sdk.git", from: "1.16.0"),
-    .package(url: "https://github.com/seastart/srtc-swift-sdk.git", exact: "1.14.0"),
+    .package(url: "https://github.com/seastart/smeeting-swift-sdk.git", from: "1.20.0"),
+    .package(url: "https://github.com/seastart/srtc-swift-sdk.git", exact: "1.15.0"),
 ],
 targets: [
     .target(
@@ -31,7 +31,7 @@ targets: [
 ]
 ```
 
-The same applies to Xcode projects: add `srtc-swift-sdk` under Package Dependencies, choose the Exact Version rule with `1.11.0`, and check `SRTCDeepFilterNet` only for the App target.
+The same applies to Xcode projects: add `srtc-swift-sdk` under Package Dependencies, choose the Exact Version rule with `1.15.0`, and check `SRTCDeepFilterNet` only for the App target.
 
 <Warning>
 The `srtc-swift-sdk` version must match the SRTC version that SMeeting pins; otherwise dependency resolution fails. Check this dependency whenever you upgrade SMeeting. Don't add this product to the screen sharing extension target.
@@ -103,7 +103,7 @@ denoiser?.setEnabled(true)         // Resume noise suppression and clear any pau
 
 ### Custom capture processors
 
-`audioCaptureProcessor` accepts any processor that conforms to the SRTC `AudioProcessor` protocol, so you can attach voice changers or your own noise suppression. To turn off a built-in processing step, conform to `AudioProcessingDeclaring` and declare it; see the SRTC page [Declaring 3A requirements in a custom processor](/en/rtc/swift/advanced/deepfilternet#declaring-3a-requirements-in-a-custom-processor).
+`audioCaptureProcessor` accepts any processor that conforms to the SRTC `AudioProcessor` protocol, so you can attach your own noise suppression and the like. For voice changing, there's a ready-made plugin; to use it with noise suppression, chain them with `AudioProcessorChain`. See [Voice changer](/en/meeting/swift/advanced/voice-changer). To turn off a built-in processing step, conform to `AudioProcessingDeclaring` and declare it; see the SRTC page [Declaring 3A requirements in a custom processor](/en/rtc/swift/advanced/deepfilternet#declaring-3a-requirements-in-a-custom-processor).
 
 ---
 

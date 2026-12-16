@@ -33,6 +33,28 @@ Description: Gets the SDK build time.
 Parameters: None.  
 Returns: `String`, the build time string.
 
+### serverUrl()
+
+```kotlin
+fun serverUrl(): String
+```
+
+Gets the SRTC server address the SDK is connected to. Available since 2.1.2. It's the `client_api` in the token used for the most recent channel join, or an empty string if no channel has been joined. Licensed plugins read it automatically; your app usually doesn't need to call it.
+
+Returns: `String`
+
+### addServerUrlListener(listener)
+
+```kotlin
+fun addServerUrlListener(listener: (String) -> Unit): () -> Unit
+```
+
+Listens for changes to `serverUrl()`. Available since 2.1.2. The callback runs on the thread that calls `join`.
+
+Parameters: `listener`, receives the new server address.
+
+Returns: a function that stops listening.
+
 ### create(app, enableLocalLog, engineEvent, localLogPath, version)
 ```kotlin
 fun create(

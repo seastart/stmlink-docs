@@ -1,9 +1,9 @@
 ---
-title: "Virtual background"
-description: "Virtual background in the SMeeting Swift SDK: since 1.16.0 the meeting layer has no dedicated APIs; add the optional SRTC plugin SRTCVisionKit and attach it via meeting.defaultVideoProcessors, on iOS and macOS. How to declare the dependency, why turning the camera off and on needs no extra work, and migrating from 1.15.x."
+title: "Virtual background and person masking"
+description: "Virtual background and person masking in the SMeeting Swift SDK: add the optional SRTC plugin SRTCVisionKit and attach it via meeting.defaultVideoProcessors, on iOS and macOS. Covers the dependency, license codes, confirming masking before opening the camera, and migrating from 1.15.x."
 ---
 
-Virtual background runs person segmentation in the camera capture pipeline and replaces everything outside the person with a blur or a specified image. It's an in-house component, and installing it **doesn't require a license key**.
+Virtual background runs person segmentation in the camera capture pipeline and replaces everything outside the person with a blur or a specified image. Person masking does the opposite: it covers the person with a mosaic or Gaussian blur. Both are paid features and need a license code; see [Feature license](/en/rtc/feature-license).
 
 Starting with `1.16.0`, the meeting layer **no longer provides dedicated virtual background APIs**: virtual background is `SRTCVisionKit`, an optional plugin of the SRTC audio and video layer. Add it yourself and attach it to the meeting layer's `meeting.defaultVideoProcessors`. It's **available on both iOS and macOS** (`1.7.0` through `1.15.x` were iOS only). Apps that don't use virtual background don't need to add the plugin.
 
@@ -17,6 +17,10 @@ Once it's in `meeting.defaultVideoProcessors`, every camera track that `requestO
 **Upgrading from 1.15.x**: the virtual background APIs on `SMeetingEngine`, such as `installVirtualBackground`, have been removed, so your code no longer compiles after the upgrade. See [Migrating from 1.15.x](#migrating-from-1-15-x) at the end of this page.
 </Warning>
 
+<Warning>
+**Upgrading to `1.20.0`**: virtual background and person masking need a license code. Without one, the watermark "SeaStart 未授权" (*SeaStart unlicensed*) appears in the lower-right corner of the video; see [Feature license](/en/rtc/feature-license). If you don't want to upgrade yet, pin SMeeting to `1.19.0` and SRTC to `1.14.0` with `exact`.
+</Warning>
+
 ---
 
 ### Step 1: **Declare the dependency**
@@ -25,9 +29,9 @@ Once it's in `meeting.defaultVideoProcessors`, every camera track that `requestO
 
 ```swift
 dependencies: [
-    .package(url: "https://github.com/seastart/smeeting-swift-sdk.git", from: "1.16.0"),
+    .package(url: "https://github.com/seastart/smeeting-swift-sdk.git", from: "1.20.0"),
     // Must match the SRTC version locked inside SMeeting
-    .package(url: "https://github.com/seastart/srtc-swift-sdk.git", exact: "1.14.0"),
+    .package(url: "https://github.com/seastart/srtc-swift-sdk.git", exact: "1.15.0"),
 ],
 targets: [
     .target(
@@ -53,6 +57,7 @@ import SMeeting
 import SRTCVisionKit
 
 let vb = SRTCVirtualBackground.shared
+vb.setLicense("SKL1.xxxx")                        // can be set before or after installing
 
 /// Installing loads the model and creates an inference session, taking hundreds of milliseconds — don't call it on the main thread or the capture thread
 Task.detached(priority: .userInitiated) {
@@ -85,7 +90,7 @@ Errors thrown (`SRTCError` from the audio and video layer):
 
 ### Step 3: **Set the effect and enable it**
 
-Background blur and background replacement are **mutually exclusive; the last call wins**. Calls made before installation are remembered and take effect once installation completes. After installation it's **not enabled** by default; turn it on explicitly. When disabled, it's a zero-overhead passthrough.
+Background blur, background replacement, and person masking are **mutually exclusive; the last call wins**. Calls made before installation are remembered and take effect once installation completes. After installation it's **not enabled** by default; turn it on explicitly. When disabled, it's a zero-overhead passthrough.
 
 ```swift
 /// Background blur; level ranges from 1 to 10, default 5 (out-of-range values are clamped to the bounds)
@@ -94,7 +99,10 @@ vb.setBlur(level: 5)
 /// Or background replacement, cropped to cover without stretching; pass nil to cancel replacement and go back to blur
 vb.setBackgroundImage(SRTCNativeImage(named: "background"))
 
-/// Master switch; throws virtualBackgroundNotInstalled if the component isn't installed
+/// Or person masking: mosaic, strength 5, person only by default
+vb.setAnonymize()
+
+/// Master switch; enabling throws virtualBackgroundNotInstalled if the component isn't installed
 try vb.setEnabled(true)
 ```
 
@@ -103,6 +111,10 @@ try vb.setEnabled(true)
 <Note>
 Virtual background is local preprocessing and has nothing to do with meeting state: **you can set it before or after entering a meeting**, and it isn't affected by host actions such as muting or turning off your camera. Settings made while the camera is off are remembered too, and the effect shows up once the camera is on.
 </Note>
+
+<Warning>
+**While it isn't installed, is still installing, or hasn't been enabled with `setEnabled(true)`, the video is the original video.** If the person must not be exposed, call `requestOpenCamera()` only after `install()`, `setAnonymize()`, and `setEnabled(true)` have all succeeded and the plugin is in `defaultVideoProcessors`. If any step throws, don't open the camera. For masking parameters and how the person stays hidden, see [Person masking](/en/rtc/swift/advanced/virtual-background#person-masking) in the audio and video layer.
+</Warning>
 
 ---
 

@@ -1,16 +1,16 @@
 ---
-title: "Virtual background plugin"
-description: "Turn on virtual background (background blur / replacement) for the camera with @seastart/srtc-plugin-visionkit: installation, hosting the model and onnxruntime static assets, attaching with setProcessor and switching effects at runtime, low-end device settings, and the limits of the current trial build."
+title: "Virtual background and person masking plugin"
+description: "Turn on virtual background (blur / replacement) or person masking for the camera with @seastart/srtc-plugin-visionkit: installation, hosting the model and onnxruntime assets, setProcessor, license codes, low-end device settings, and publishing only after masking is confirmed."
 ---
 
 ### Overview
 
-`@seastart/srtc-plugin-visionkit` is the SRTC vision plugin. It currently provides **virtual background**: person segmentation on the camera picture (onnxruntime-web inference), then WebGL2 compositing for background blur or background replacement. It implements the SDK's `VideoTrackProcessor` interface, takes effect once attached to the camera track, and uses the same algorithm and model as the Android and iOS SDKs.
+`@seastart/srtc-plugin-visionkit` is the SRTC vision plugin. It provides **virtual background** and **person masking**: person segmentation on the camera picture (onnxruntime-web inference), then WebGL2 compositing for background blur, background replacement, or person masking. It implements the SDK's `VideoTrackProcessor` interface, takes effect once attached to the camera track, and uses the same algorithm and model as the Android and iOS SDKs.
 
-The SDK itself doesn't depend on this plugin, so apps that don't use virtual background don't bundle anything extra. Requires `@seastart/srtc-web-sdk` `0.7.10` or later.
+The SDK itself doesn't depend on this plugin, so apps that don't use these features don't bundle anything extra. Plugin `0.2.0` requires `@seastart/srtc-web-sdk` `0.7.11` or later.
 
 <Warning>
-The `@seastart/visionkit-web` package this plugin depends on is currently a **trial build**: it initializes only on `localhost` / `127.0.0.1`, the output picture carries a "SeaStart 试用版" (SeaStart trial) watermark, and it **expires on 2027-01-30**. Using it on a production domain without the watermark requires a formal license; contact SeaStart.
+Virtual background and person masking are paid features and need a license code. Without one they still work, but the watermark "SeaStart 未授权" (*SeaStart unlicensed*) appears in the lower-right corner of the video; see [License](#license).
 </Warning>
 
 ---
@@ -65,6 +65,7 @@ const vk = new VisionKitProcessor({
   model: "/visionkit/selfie_segmenter_fixed.onnx",
   ort: { wasmPaths: new URL("/visionkit/ort/", location.href).href },
   background: { type: "blur", level: 5 },
+  license: "SKL1.xxxx",
 });
 
 // 3. Attach it to the camera track: the first attach loads the model, taking about 1 second
@@ -80,6 +81,7 @@ Switch effects at runtime without reattaching:
 ```typescript
 await vk.setBackground({ type: "image", source: "/bg.jpg" }); // background replacement
 await vk.setBackground({ type: "blur", level: 8 });           // background blur, level 1–10
+await vk.setBackground({ type: "anonymize" });                // person masking
 await vk.setBackground({ type: "none" });                     // passthrough (no processing)
 ```
 
@@ -88,6 +90,75 @@ Turn off virtual background and restore the raw camera picture (seamless to the 
 ```typescript
 await camera.removeProcessor();
 ```
+
+---
+
+### Person masking
+
+Covers the person in the video with a mosaic or Gaussian blur and keeps the background clear, for example in anonymous reviews or to protect the identity of the person on camera. Available since plugin `0.2.0`:
+
+```typescript
+await vk.setBackground({
+  type: "anonymize",
+  style: "mosaic",
+  level: 5,
+  target: "person",
+});
+```
+
+| Field | Values | Default | Description |
+| --- | --- | --- | --- |
+| `style` | `"mosaic"` / `"blur"` | `"mosaic"` | Mosaic or Gaussian blur |
+| `level` | 1–10 | `5` | Masking strength; higher means larger blocks or stronger blur. Below 3, the person may still be recognizable |
+| `target` | `"person"` / `"frame"` | `"person"` | Only the person (with a margin around the outline), or the whole frame |
+
+The preview, the remote side, and recordings all show the masked video. To avoid exposing the person, masking mode follows these rules:
+
++ **The whole frame is masked until a person is recognized**: right after masking turns on, or when recognition stalls for about 1 second or more, the whole frame is masked. It goes back to masking only the person once recognition recovers.
++ **If attaching fails, the track still carries the original video**: when `setProcessor` throws (the model fails to load, the browser doesn't support WebGL2, and so on), don't publish.
+
+```typescript
+await camera.startCapture();
+try {
+  await camera.setProcessor(vk);            // vk's background is already set to anonymize
+  await srtc.publishLocalTrack(camera);     // publish only after masking is confirmed
+} catch (e) {
+  camera.stopCapture();                     // failed: don't publish the original video
+  throw e;
+}
+```
+
+<Warning>
+When you switch cameras or restart capture, the SDK rebuilds the processor for the new picture in the background. **Until that finishes, and if it fails, the track carries the original video.** When masking, stop publishing first, then switch, confirm that the processor is attached, and publish again:
+
+```typescript
+await srtc.unpublishLocalTrack(camera);
+await camera.removeProcessor();
+await camera.changeDeviceId(deviceId);
+await camera.setProcessor(vk);              // throws on failure; don't publish in that case
+await srtc.publishLocalTrack(camera);
+```
+
+`setBackground({ type: "none" })` and `removeProcessor()` go back to the original video. If the track is published, the remote side sees it immediately.
+</Warning>
+
+---
+
+### License
+
+Virtual background (`vb`) and person masking (`anon`) are licensed separately; one license code can include both. For how to get a code, binding rules, and status codes, see [Feature license](/en/rtc/feature-license).
+
+```typescript
+const vk = new VisionKitProcessor({ /* ... */ license: "SKL1.xxxx" });
+
+vk.setLicense("SKL1.yyyy");     // you can also set or replace it at runtime
+vk.licenseStatus("vb");         // 0 means valid; for other values, see the status codes
+vk.licenseStatus("anon");
+```
+
+The plugin checks the code against the SRTC server address the SDK is connected to. If you attach it before joining, it's checked again automatically after you join.
+
+Upgrading from `0.1.x`: `0.1.x` was a trial that only worked on `localhost`; `0.2.0` and later work on production domains. Without a license code the video carries a watermark, so contact SeaStart for a code before you go live.
 
 ---
 
@@ -105,7 +176,8 @@ await camera.removeProcessor();
 | --- | --- | --- | --- |
 | `model` | `string \| ArrayBuffer` | Required | URL or bytes of the person segmentation model |
 | `ort.wasmPaths` | `string` | — | Directory of the inference runtime; must be an absolute URL |
-| `background` | `BackgroundConfig` | `{ type: "none" }` | Initial effect: `none` / `blur` (`level` 1–10) / `image` (`source`) |
+| `background` | `BackgroundConfig` | `{ type: "none" }` | Initial effect: `none` / `blur` (`level` 1–10) / `image` (`source`) / `anonymize` (see [Person masking](#person-masking)) |
+| `license` | `string` | — | License code; see [License](#license) |
 | `outputFrameRate` | `number` | `30` | Output frame rate cap; `15` is recommended on low-end devices |
 | `inferenceIntervalMs` | `number` | `0` | Minimum interval between two inferences (milliseconds); can be set to `66` on low-end devices |
 | `maskSync` | `boolean` | `false` | Mask sync: removes motion trails, at the cost of the frame rate dropping to the mask frame rate |
@@ -118,6 +190,8 @@ await camera.removeProcessor();
 | Method / property | Description |
 | --- | --- |
 | `setBackground(bg)` | Switches the effect; returns a `Promise` |
+| `setLicense(license)` | Sets or replaces the license code |
+| `licenseStatus(feature)` | License status; `feature` is `"vb"` or `"anon"`. Returns `1` when not capturing |
 | `setOutputFrameRate(fps)` | Output frame rate cap |
 | `setInferenceIntervalMs(ms)` | Minimum interval between two inferences |
 | `setMaskSync(on)` | Mask sync |
@@ -136,4 +210,4 @@ await camera.removeProcessor();
 - Must run over HTTPS (or on localhost), and the browser must support WebGL2.
 - On low-end devices, test with the default settings first; if the frame rate isn't enough, lower `outputFrameRate` and raise `inferenceIntervalMs`.
 - It can be chained with other video processors; see [Audio and video processors](/en/rtc/web/advanced/audio-processor#chaining-multiple-processors).
-- When using it with the meeting layer (SMeeting Web SDK), you don't touch the camera track directly; see [Virtual background](/en/meeting/web/advanced/virtual-background) for SMeeting.
+- When using it with the meeting layer (SMeeting Web SDK), you don't touch the camera track directly; see [Virtual background and person masking](/en/meeting/web/advanced/virtual-background) for SMeeting.

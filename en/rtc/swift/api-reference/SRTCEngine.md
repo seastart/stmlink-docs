@@ -87,11 +87,15 @@ SRTCEngine.trustDeployCa = false
 </Note>
 
 
+#### `serverUrl`
+
+The SRTC server address the SDK is connected to (`String`), a read-only **static property**. It's the `client_api` in the token used for the most recent channel join, or an empty string if no channel has been joined. Available since 1.15.0. Licensed plugins read it automatically; your app usually doesn't need it. To listen for changes, use `SRTCEngine.addServerUrlObserver(_:)`, which returns a function that stops listening.
+
 #### `audioCaptureProcessor`
 
 Audio processor applied after microphone capture (`AudioProcessor?`), usable for voice changing, noise suppression, and similar processing. There is one globally; the SDK's own local level metering runs after it, and the two don't interfere. Since 1.6.0 you no longer need it to compute your own volume—see `activeSpeakerOptions`.
 
-The SDK holds the processor **weakly**, so your code must keep the instance; otherwise it is released immediately after being set. If the processor also conforms to `AudioProcessingDeclaring` (since 1.8.0), the SDK adjusts WebRTC's built-in 3A according to its declared [`AudioProcessingConstraints`](/en/rtc/swift/types#audioprocessingconstraints) when it's set, and restores the defaults when it's replaced or cleared. For the official AI noise suppression plugin, see [AI noise suppression](/en/rtc/swift/advanced/deepfilternet).
+The SDK holds the processor **weakly**, so your code must keep the instance; otherwise it is released immediately after being set. If the processor also conforms to `AudioProcessingDeclaring` (since 1.8.0), the SDK adjusts WebRTC's built-in 3A according to its declared [`AudioProcessingConstraints`](/en/rtc/swift/types#audioprocessingconstraints) when it's set, and restores the defaults when it's replaced or cleared. For the official plugins, see [AI noise suppression](/en/rtc/swift/advanced/deepfilternet) and [Voice changer](/en/rtc/swift/advanced/voice-changer). To attach several at once, chain them with [`AudioProcessorChain`](/en/rtc/swift/types#audioprocessorchain) (since 1.15.0).
 
 #### `softwareAutoGainControl`
 
@@ -372,7 +376,7 @@ vb.setBlur(level: 5)
 try vb.setEnabled(true)
 ```
 
-For the plugin's full API, tuning settings, and the mapping table for migrating from 1.10.x, see [Virtual background](/en/rtc/swift/advanced/virtual-background).
+The plugin also provides person masking with `setAnonymize(style:level:target:)` and the license APIs `setLicense(_:)` and `licenseStatus(_:)` (since 1.15.0). Without a license code, the video carries a watermark; see [Feature license](/en/rtc/feature-license). For the full API, tuning settings, and the mapping table for migrating from 1.10.x, see [Virtual background and person masking](/en/rtc/swift/advanced/virtual-background).
 
 ---
 

@@ -1,0 +1,132 @@
+---
+title: "Voice changer plugin"
+description: "Hide the speaker's original voice in real time with @seastart/srtc-plugin-voicechanger: installation, presets, pitch and formant ranges, random parameters, chaining with noise suppression, silence on errors, and why not to publish the microphone if initialization fails."
+---
+
+### Overview
+
+`@seastart/srtc-plugin-voicechanger` changes the speaker's pitch and formants locally in the browser, in real time. Use it to **hide the original voice while keeping speech clear**, for example in anonymous reviews or to protect a speaker's identity. It implements the SDK's `AudioTrackProcessor` interface and takes effect once attached to the microphone track. Its parameters have the same names and meanings as on Android and Swift.
+
+Requires `@seastart/srtc-web-sdk` `0.7.11` or later. The voice changer is a paid feature and needs a license code. Without one it still changes the voice, but adds a tone every 30 seconds; see [Feature license](/en/rtc/feature-license).
+
+---
+
+### Installation
+
+```bash
+npm i @seastart/srtc-web-sdk@latest @seastart/srtc-plugin-voicechanger
+```
+
+The wasm is inlined in the plugin, so there are no static assets to host. If your site sets a content security policy (CSP), allow `blob:` scripts.
+
+---
+
+### Usage
+
+```typescript
+import { SRTC } from "@seastart/srtc-web-sdk";
+import { VoiceChangerProcessor, VOICE_PRESETS } from "@seastart/srtc-plugin-voicechanger";
+
+const srtc = new SRTC();
+const mic = srtc.createLocalMicTrack();
+await mic.startCapture();
+
+const vc = new VoiceChangerProcessor({
+  ...VOICE_PRESETS.deep,      // deep (default)
+  license: "SKL1.xxxx",
+  onError: (err) => console.error("Voice changer failed, output is muted", err),
+});
+
+try {
+  await mic.setProcessor(vc);
+  await srtc.publishLocalTrack(mic);
+} catch (e) {
+  // If initialization fails, the track still carries the original voice: don't publish it
+  mic.stopCapture();
+  throw e;
+}
+```
+
+<Warning>
+If `setProcessor` throws, the microphone track **still carries the original voice**. If you need to hide it, publish only after `setProcessor` succeeds; on failure, tell the user and stop capturing.
+</Warning>
+
+Adjust it at runtime without reattaching:
+
+```typescript
+vc.setParams(VOICE_PRESETS.bright);                  // switch to bright
+vc.setParams({ pitch: -5, formant: 0.85 });          // custom; you can pass just one
+vc.setParams(VoiceChangerProcessor.randomParams());  // a random set
+vc.setEnabled(false);                                // pass the original voice through
+```
+
+---
+
+### Parameters
+
+| Parameter | Range | Default | Description |
+| --- | --- | --- | --- |
+| `pitch` | -12 to 12 | `-4` | Pitch, in semitones. Negative is deeper, positive is higher |
+| `formant` | 0.75 to 1.35 | `0.88` | Formant ratio. Below 1 is deeper, above 1 is brighter |
+
+Out-of-range values are clamped. Presets:
+
+| Preset | `pitch` | `formant` |
+| --- | --- | --- |
+| `VOICE_PRESETS.deep` | `-4` | `0.88` |
+| `VOICE_PRESETS.bright` | `3` | `1.12` |
+
+`VoiceChangerProcessor.randomParams()` generates a random set: pitch shifted by 3 to 5 semitones, and formants shifted 10% to 15% in the same direction. Fixed parameters are easier to reverse, so when anonymity matters, we recommend **a new random set for each call**. Changing pitch without formants still leaves the speaker easy to recognize; change both.
+
+---
+
+### API
+
+| Option / method | Description |
+| --- | --- |
+| `new VoiceChangerProcessor(options)` | Options: `pitch`, `formant`, `enabled` (default `true`), `license`, `onError`. The license code can only be passed here |
+| `setParams(params)` | Adjusts pitch and formants at runtime; you can pass just one |
+| `getParams()` | Current parameters |
+| `setEnabled(on)` | `false` passes the **original voice** through; `true` resumes the voice changer |
+| `latencyMs` | Latency added by the voice changer (milliseconds), available after initialization; about 21 ms at 48 kHz |
+| `licenseStatus` | License status, available after initialization; for values, see [Status codes](/en/rtc/feature-license#status-codes) |
+| `onError(err)` | Called when an error occurs while running; the output is already muted at that point |
+
+---
+
+### Chain with noise suppression
+
+Suppress noise first, then change the voice. In the opposite order, noise is shifted along with the voice and noise suppression has trouble recognizing speech:
+
+```typescript
+import { RnnoiseProcessor } from "@seastart/srtc-plugin-rnnoise";
+
+await mic.setProcessor([
+  new RnnoiseProcessor({ basePath: "/rnnoise/" }),
+  vc,   // voice changer goes last
+]);
+```
+
+---
+
+### Errors and device switching
+
++ **If an error occurs while running, the output is silence**, never the original voice, and `onError` is called.
++ **When you switch microphones or restart capture**, the SDK rebuilds the processor for the new device in the background. Until that finishes, and if it fails, the track carries the original voice. If you need to hide it, stop publishing first, then switch, confirm that the processor is attached, and publish again:
+
+```typescript
+await srtc.unpublishLocalTrack(mic);
+await mic.removeProcessor();
+await mic.changeDeviceId(deviceId);
+await mic.setProcessor(vc);          // throws on failure; don't publish in that case
+await srtc.publishLocalTrack(mic);
+```
+
+---
+
+### Notes
+
+- Processing happens on the device. The remote side, cloud recording, and transcription all get the **changed voice**. Transcription may be less accurate, so test it in your scenario.
+- It only changes the timbre, not the tone, wording, or accent.
+- Must run over HTTPS (or on localhost).
+- For use in the meeting layer (SMeeting Web SDK), see [Voice changer in meetings](/en/meeting/web/advanced/voice-changer).

@@ -2648,7 +2648,7 @@ Cancels the running network check; the cancelled check calls `onFailure(102026)`
 fun setVideoCaptureProcessor(processor: VideoCaptureProcessor?)
 ```
 
-Sets the camera capture processor; pass `null` to clear it. Available since `2.1.0`, with the same name and parameters as the RTC layer's [`RTCEngine.setVideoCaptureProcessor`](/en/rtc/android/api-reference/RTCEngine#setvideocaptureprocessor-processor). The most common use is attaching `VirtualBackgroundProcessor` from the virtual background plugin `cn.seastart.rtc:visionkit`; see [Virtual background](/en/meeting/android/advanced/virtual-background).
+Sets the camera capture processor; pass `null` to clear it. Available since `2.1.0`, with the same name and parameters as the RTC layer's [`RTCEngine.setVideoCaptureProcessor`](/en/rtc/android/api-reference/RTCEngine#setvideocaptureprocessor-processor). The most common use is attaching `VirtualBackgroundProcessor` from the virtual background plugin `cn.seastart.rtc:visionkit`; see [Virtual background and person masking](/en/meeting/android/advanced/virtual-background).
 
 | Parameter | Type | Required | Description |
 | --- | --- | --- | --- |

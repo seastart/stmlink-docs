@@ -1,9 +1,9 @@
 ---
-title: "Virtual background"
-description: "Virtual background in the SRTC Swift SDK: since 1.11.0 it's the optional SRTCVisionKit plugin, available on iOS and macOS, no license key. How to add the plugin, attach it via defaultVideoProcessors, why camera switches need no extra work, frame-rate settings for low-end devices, and migrating from the 1.10.x SRTCEngine APIs."
+title: "Virtual background and person masking"
+description: "Virtual background and person masking in the SRTC Swift SDK with the optional SRTCVisionKit plugin, on iOS and macOS: adding the plugin, defaultVideoProcessors, license codes, confirming masking before opening the camera, low-end device settings, and migrating from 1.10.x."
 ---
 
-Virtual background runs person segmentation in the camera capture pipeline and replaces everything outside the person with a blur or a specified image. It's an in-house component, and installing it **doesn't require a license key**.
+Virtual background runs person segmentation in the camera capture pipeline and replaces everything outside the person with a blur or a specified image. Person masking does the opposite: it covers the person with a mosaic or Gaussian blur. Both are paid features and need a license code; see [License](#license).
 
 Starting with `1.11.0`, virtual background is the **optional `SRTCVisionKit` plugin** (another product in the same package as the SDK), and it's **available on both iOS and macOS**. SRTC itself no longer includes it, so apps that don't use virtual background don't need to add it. The plugin uses the same algorithm and model as the Web and Android SDKs.
 
@@ -19,15 +19,19 @@ Once you add it to `srtc.defaultVideoProcessors`, **every camera track created a
 **Upgrading from 1.10.x**: the virtual background APIs on `SRTCEngine`, such as `installVirtualBackground`, have been removed, so your code no longer compiles after the upgrade. Add `SRTCVisionKit` and attach it via `defaultVideoProcessors` instead; see [Migrating from 1.10.x](#migrating-from-1-10-x) at the end of this page for the API mapping.
 </Warning>
 
+<Warning>
+**Upgrading to `1.15.0`**: virtual background and person masking need a license code. Without one, the watermark "SeaStart 未授权" (*SeaStart unlicensed*) appears in the lower-right corner of the video; see [License](#license). If you don't want to upgrade yet, pin the dependency to `1.14.0` with `exact`.
+</Warning>
+
 ---
 
 ### Step 1: **Add the plugin**
 
-In `Package.swift`, add the `SRTCVisionKit` product to your app target (same package as `SRTC`, version `1.11.0` or later):
+In `Package.swift`, add the `SRTCVisionKit` product to your app target (same package as `SRTC`, version `1.15.0` or later for person masking and license codes):
 
 ```swift
 dependencies: [
-    .package(url: "https://github.com/seastart/srtc-swift-sdk.git", from: "1.11.0")
+    .package(url: "https://github.com/seastart/srtc-swift-sdk.git", from: "1.15.0")
 ],
 targets: [
     .target(
@@ -53,6 +57,7 @@ import SRTC
 import SRTCVisionKit
 
 let vb = SRTCVirtualBackground.shared
+vb.setLicense("SKL1.xxxx")                        // can be set before or after installing
 
 /// Installing loads the model and creates an inference session, taking hundreds of milliseconds — don't call it on the main thread or the capture thread
 Task.detached(priority: .userInitiated) {
@@ -85,7 +90,7 @@ Errors thrown (`SRTCError`):
 
 ### Step 3: **Set the background effect**
 
-Background blur and background replacement are **mutually exclusive; the last call wins**. Both calls are remembered even if made before installation and take effect once installation completes, so you don't need to worry about their order relative to `install()`.
+Background blur, background replacement, and [person masking](#person-masking) are **mutually exclusive; the last call wins**. These calls are remembered even if made before installation and take effect once installation completes, so you don't need to worry about their order relative to `install()`.
 
 ```swift
 /// Set background blur; level ranges from 1 to 10, default 5 (out-of-range values are clamped to the bounds)
@@ -110,7 +115,7 @@ try vb.setEnabled(true)
 let enabled = vb.isEnabled
 ```
 
-Calling the toggle before the component is installed throws `virtualBackgroundNotInstalled`. Disabling clears the inter-frame state, so the next time you enable it, it converges again from the first frame and no stale mask flashes on screen.
+Enabling it before the component is installed throws `virtualBackgroundNotInstalled`. Disabling clears the inter-frame state, so the next time you enable it, it converges again from the first frame and no stale mask flashes on screen.
 
 ---
 
@@ -153,6 +158,62 @@ vb.uninstall()
 ```
 
 After uninstalling, the processor stays in the pipeline and passes frames through as is; to remove it from the pipeline, take it out of `defaultVideoProcessors` (and the `videoProcessors` of existing tracks).
+
+---
+
+### Person masking
+
+Covers the person in the video with a mosaic or Gaussian blur and keeps the background clear, for example in anonymous reviews or to protect the identity of the person on camera. Available since `1.15.0`. It also needs to be installed and enabled:
+
+```swift
+vb.setAnonymize()                                          // default: mosaic, strength 5, person only
+vb.setAnonymize(style: .blur, level: 8, target: .frame)    // Gaussian blur, whole frame
+```
+
+| Parameter | Values | Default | Description |
+| --- | --- | --- | --- |
+| `style` | `.mosaic` / `.blur` | `.mosaic` | Mosaic or Gaussian blur |
+| `level` | 1–10 | `5` | Masking strength; higher means larger blocks or stronger blur. Below 3, the person may still be recognizable |
+| `target` | `.person` / `.frame` | `.person` | Only the person (with a margin around the outline), or the whole frame |
+
+To avoid exposing the person, masking mode follows these rules:
+
++ **The whole frame is masked until a person is recognized**: right after masking turns on, or when recognition stalls for about 1 second or more, the whole frame is masked. It goes back to masking only the person once recognition recovers.
++ **Frames that can't be processed are dropped**; the original video is never sent instead.
++ **If installation fails, the output is a black picture** until it's installed successfully, you switch to blur or a background image, or you turn the switch off.
+
+<Warning>
+**While it isn't installed, is still installing, or hasn't been enabled with `setEnabled(true)`, the video is the original video.** When masking, wait until all the steps below succeed before you open the camera and publish:
+
+```swift
+/// If this throws, masking isn't in effect: don't open the camera
+func enableAnonymize() async throws {
+    try await Task.detached(priority: .userInitiated) {
+        let vb = SRTCVirtualBackground.shared
+        if !vb.isInstalled { try vb.install() }
+        vb.setAnonymize()
+        try vb.setEnabled(true)
+    }.value
+    srtc.defaultVideoProcessors = [SRTCVirtualBackground.shared]
+}
+```
+
+`setEnabled(false)` and `uninstall()` go back to the original video; `setBlur` and `setBackgroundImage` turn masking off.
+</Warning>
+
+---
+
+### License
+
+Virtual background (`vb`) and person masking (`anon`) are licensed separately; one license code can include both. For how to get a code, binding rules, and status codes, see [Feature license](/en/rtc/feature-license).
+
+```swift
+vb.setLicense("SKL1.xxxx")      // can be set before or after installing; pass nil to clear it
+vb.licenseStatus("vb")          // 0 means valid; 1 when not installed
+vb.licenseStatus("anon")
+```
+
+The plugin checks the code against the SRTC server address the SDK is connected to. If you set it before joining, it's checked again automatically after you join.
 
 ---
 

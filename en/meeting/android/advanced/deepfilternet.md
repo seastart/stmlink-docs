@@ -73,4 +73,4 @@ denoiser?.setEnabled(true)         // Resume noise suppression and clear any pau
 
 ## 5. Custom capture processors
 
-`setAudioCaptureProcessor` accepts any processor that implements the RTC `AudioCaptureProcessor` interface, such as a voice changer or your own noise suppression. For the interface contract, see the SRTC section [Custom capture processors](/en/rtc/android/advanced/deepfilternet#6-custom-capture-processors). Only one processor can be attached at a time.
+`setAudioCaptureProcessor` accepts any processor that implements the RTC `AudioCaptureProcessor` interface, such as your own noise suppression; for voice changing, there's a ready-made [plugin](/en/meeting/android/advanced/voice-changer). For the interface contract, see the SRTC section [Custom capture processors](/en/rtc/android/advanced/deepfilternet#6-custom-capture-processors). Only one processor can be attached at a time; to use several, chain them with `AudioCaptureProcessorChain` (RTC `2.1.2` or later).

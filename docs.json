@@ -762,6 +762,7 @@
                   "en/rtc/network-line",
                   "en/rtc/whiteboard",
                   "en/rtc/error-codes",
+                  "en/rtc/feature-license",
                   "en/ai"
                 ]
               },
@@ -786,7 +787,8 @@
                       "en/rtc/web/advanced/audio-processor",
                       "en/rtc/web/advanced/rnnoise",
                       "en/rtc/web/advanced/deepfilternet",
-                      "en/rtc/web/advanced/virtual-background"
+                      "en/rtc/web/advanced/virtual-background",
+                      "en/rtc/web/advanced/voice-changer"
                     ]
                   },
                   {
@@ -817,6 +819,7 @@
                       "en/rtc/android/advanced/custom-track",
                       "en/rtc/android/advanced/deepfilternet",
                       "en/rtc/android/advanced/virtual-background",
+                      "en/rtc/android/advanced/voice-changer",
                       "en/rtc/android/advanced/whiteboard"
                     ]
                   },
@@ -912,6 +915,7 @@
                       "en/rtc/swift/advanced/screen-sharing",
                       "en/rtc/swift/advanced/virtual-background",
                       "en/rtc/swift/advanced/deepfilternet",
+                      "en/rtc/swift/advanced/voice-changer",
                       "en/rtc/swift/advanced/multi-channel",
                       "en/rtc/swift/advanced/call-quality",
                       "en/rtc/swift/advanced/custom-track"
@@ -1089,6 +1093,7 @@
                       "en/meeting/web/advanced/chat",
                       "en/meeting/web/advanced/deepfilternet",
                       "en/meeting/web/advanced/virtual-background",
+                      "en/meeting/web/advanced/voice-changer",
                       "en/meeting/web/advanced/device-check"
                     ]
                   },
@@ -1115,7 +1120,8 @@
                       "en/meeting/android/advanced/audio-routing",
                       "en/meeting/android/advanced/whiteboard",
                       "en/meeting/android/advanced/deepfilternet",
-                      "en/meeting/android/advanced/virtual-background"
+                      "en/meeting/android/advanced/virtual-background",
+                      "en/meeting/android/advanced/voice-changer"
                     ]
                   },
                   {
@@ -1203,6 +1209,7 @@
                       "en/meeting/swift/advanced/screen-sharing",
                       "en/meeting/swift/advanced/virtual-background",
                       "en/meeting/swift/advanced/deepfilternet",
+                      "en/meeting/swift/advanced/voice-changer",
                       "en/meeting/swift/advanced/device-management",
                       "en/meeting/swift/advanced/device-check",
                       "en/meeting/swift/advanced/audio-routing",

@@ -33,7 +33,7 @@ The SDK is distributed as a prebuilt XCFramework containing slices for three pla
 ```swift
 // Package.swift
 dependencies: [
-    .package(url: "https://github.com/seastart/srtc-swift-sdk.git", from: "1.14.0")
+    .package(url: "https://github.com/seastart/srtc-swift-sdk.git", from: "1.15.0")
 ],
 targets: [
     .target(
@@ -62,9 +62,13 @@ regular integrations don't need it. For integration steps, see [Screen sharing](
 
 Starting with `1.8.0`, the package also contains an optional `SRTCDeepFilterNet` product that provides AI noise suppression; add it to your app target. For usage, see [AI noise suppression](/en/rtc/swift/advanced/deepfilternet).
 
-#### SRTCVisionKit (only for virtual background)
+#### SRTCVoiceChanger (only for the voice changer)
 
-Starting with `1.11.0`, the package also contains an optional `SRTCVisionKit` product that provides virtual background (person segmentation + background blur / replacement), available on both iOS and macOS; add it to your app target. For usage, see [Virtual background](/en/rtc/swift/advanced/virtual-background).
+Starting with `1.15.0`, the package also contains an optional `SRTCVoiceChanger` product that provides the voice changer, available on both iOS and macOS; add it to your app target. For usage, see [Voice changer](/en/rtc/swift/advanced/voice-changer). It needs a [license code](/en/rtc/feature-license).
+
+#### SRTCVisionKit (only for virtual background and person masking)
+
+Starting with `1.11.0`, the package also contains an optional `SRTCVisionKit` product that provides virtual background (person segmentation + background blur / replacement) and person masking (since `1.15.0`), available on both iOS and macOS; add it to your app target. For usage, see [Virtual background and person masking](/en/rtc/swift/advanced/virtual-background). Since `1.15.0` it needs a [license code](/en/rtc/feature-license); without one, the video carries a watermark.
 
 <Warning>
 Add `SRTCBroadcastKit` only to the extension target—**don't** add it to the app target; the extension target also must **not**

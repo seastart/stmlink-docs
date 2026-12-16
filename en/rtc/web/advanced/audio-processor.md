@@ -9,7 +9,7 @@ When you need extra audio or video processing between capture and publishing (su
 
 From first principles, a processor is essentially "take one `MediaStreamTrack` in, output one processed `MediaStreamTrack`". The SDK only needs to provide an attachment point on local tracks, while plugins implement the processing logic; the two are decoupled through the `TrackProcessor` interface.
 
-Processors are distributed as **separate npm packages**, such as the RNN noise suppression plugin [`@seastart/srtc-plugin-rnnoise`](/en/rtc/web/advanced/rnnoise).
+Processors are distributed as **separate npm packages**, such as the noise suppression plugin [`@seastart/srtc-plugin-rnnoise`](/en/rtc/web/advanced/rnnoise), the voice changer plugin [`@seastart/srtc-plugin-voicechanger`](/en/rtc/web/advanced/voice-changer), and the virtual background and person masking plugin [`@seastart/srtc-plugin-visionkit`](/en/rtc/web/advanced/virtual-background).
 
 ---
 
@@ -48,10 +48,11 @@ await srtc.publishLocalTrack(mic);
 
 ```typescript
 import { RnnoiseProcessor } from "@seastart/srtc-plugin-rnnoise";
+import { VoiceChangerProcessor, VOICE_PRESETS } from "@seastart/srtc-plugin-voicechanger";
 
 await mic.setProcessor([
-  new RnnoiseProcessor({ basePath: "/rnnoise/" }), // Noise suppression first
-  new VoiceChanger({ preset: "cartoon" }),         // Then voice changing (example)
+  new RnnoiseProcessor({ basePath: "/rnnoise/" }),                          // Noise suppression first
+  new VoiceChangerProcessor({ ...VOICE_PRESETS.deep, license: "SKL1.xxxx" }), // Then voice changing
 ]);
 
 await mic.removeProcessor(); // Detach and release the whole chain together
@@ -144,5 +145,5 @@ Rules:
 
 - You must `startCapture` to have a track before calling `setProcessor`; otherwise it throws.
 - `setProcessor` is idempotent: calling it again detaches the existing processor before attaching the new one.
-- **Automatic reattachment**: after switching devices (`changeDeviceId`) or calling `startCapture` again, the SDK automatically rebuilds the processor with the new source track, so you don't need to call `setProcessor` again.
+- **Automatic reattachment**: after switching devices (`changeDeviceId`) or calling `startCapture` again, the SDK automatically rebuilds the processor with the new source track, so you don't need to call `setProcessor` again. The rebuild runs in the background; until it finishes, or if it fails, the track carries the unprocessed original audio or video. If the original must not be exposed, as with person masking or the voice changer, stop publishing before you switch; see [Voice changer plugin](/en/rtc/web/advanced/voice-changer#errors-and-device-switching).
 - Processors mostly rely on `AudioContext`/WASM, need HTTPS (or localhost), and may need a user gesture before they can run.

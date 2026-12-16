@@ -1,10 +1,10 @@
 ---
 title: "Audio and video AI processing"
-sidebarTitle: "Noise suppression and virtual background"
-description: "On-device AI processing: AI noise suppression (RNNoise, DeepFilterNet), virtual background (blur / replace), and beauty filter, with a capability × platform table and the web meeting client's noise suppression switch. Check when asked if a platform can suppress noise or replace the background."
+sidebarTitle: "Noise suppression, virtual background, and voice changer"
+description: "On-device AI processing: AI noise suppression (RNNoise, DeepFilterNet), virtual background, person masking, voice changer, and beauty filter, with a capability × platform table and the web meeting client's noise suppression switch. Check when asked what a platform supports."
 ---
 
-Noise suppression, virtual background, and beauty filter all run **locally on the device**: processing happens after capture and before sending, without going through the server,
+Noise suppression, virtual background, person masking, the voice changer, and the beauty filter all run **locally on the device**: processing happens after capture and before sending, without going through the server,
 and no server-side AI services need configuring. What the other side sees and hears is the processed result, and so is the recording.
 
 ---
@@ -15,7 +15,9 @@ and no server-side AI services need configuring. What the other side sees and he
 | --- | --- | --- |
 | **AI noise suppression · RNNoise** | Removes keyboard sounds, fan noise, and ambient noise | Lightweight; suppresses non-stationary noise better than the browser's built-in noise suppression |
 | **AI noise suppression · DeepFilterNet** | Same as above, with higher quality | Suppression strength adjustable at runtime; more computation and larger assets than RNNoise, and the SDK warns when the device lacks compute |
-| **Virtual background** | Person segmentation, then background blur or replacement with a specified image | In-house component, no license key needed; provides parameters to keep frame rate up on low-end devices |
+| **Virtual background** | Person segmentation, then background blur or replacement with a specified image | Paid feature, needs a [license code](/en/rtc/feature-license); provides parameters to keep frame rate up on low-end devices |
+| **Person masking** | Puts a mosaic or Gaussian blur over the person, or over the whole frame | Paid feature, needs a [license code](/en/rtc/feature-license); masks the whole frame when no person is recognized |
+| **Voice changer** | Changes pitch and timbre to hide the original voice while keeping speech clear | Paid feature, needs a [license code](/en/rtc/feature-license); deep and bright presets, or custom or random parameters |
 | **Beauty filter** | Skin smoothing, whitening, rosiness, sharpening, filters | Video rendering component; requires a component key |
 
 ---
@@ -31,7 +33,8 @@ In the tables, ✅ links to the corresponding integration guide; platforms not l
 | AI noise suppression · RNNoise | [✅](/en/rtc/web/advanced/rnnoise) | | | | | |
 | AI noise suppression · DeepFilterNet | [✅](/en/rtc/web/advanced/deepfilternet) | [✅](/en/rtc/android/advanced/deepfilternet) | | [✅](/en/rtc/swift/advanced/deepfilternet) | | |
 | AI noise suppression (built-in SDK mode) | | | | | [✅](/en/rtc/windows/api-reference/IRTCChannelSetting) noise suppression mode can be AI / AI + acoustic | |
-| Virtual background | [✅](/en/rtc/web/advanced/virtual-background) plugin is currently a trial build | [✅](/en/rtc/android/advanced/virtual-background) | [✅](/en/rtc/ios/advanced/virtual-background) | [✅](/en/rtc/swift/advanced/virtual-background) | | |
+| Virtual background, person masking | [✅](/en/rtc/web/advanced/virtual-background) | [✅](/en/rtc/android/advanced/virtual-background) | [✅](/en/rtc/ios/advanced/virtual-background) | [✅](/en/rtc/swift/advanced/virtual-background) | | |
+| Voice changer | [✅](/en/rtc/web/advanced/voice-changer) | [✅](/en/rtc/android/advanced/voice-changer) | | [✅](/en/rtc/swift/advanced/voice-changer) | | |
 | Beauty filter | | | [✅](/en/rtc/ios/advanced/beauty) | | | [✅](/zh/rtc/wechat-miniprogram/api-reference/streaming) (Chinese) built into the WeChat live-pusher component |
 
 ### SMeeting Conferencing SDK
@@ -40,10 +43,11 @@ In the tables, ✅ links to the corresponding integration guide; platforms not l
 | --- | --- | --- | --- | --- | --- |
 | AI noise suppression · DeepFilterNet | [✅](/en/meeting/web/advanced/deepfilternet) | [✅](/en/meeting/android/advanced/deepfilternet) | | [✅](/en/meeting/swift/advanced/deepfilternet) | |
 | AI noise suppression (built-in SDK mode) | | | | | [✅](/en/meeting/windows/api-reference/smeeting-settings) noise suppression mode |
-| Virtual background | [✅](/en/meeting/web/advanced/virtual-background) plugin is currently a trial build | [✅](/en/meeting/android/advanced/virtual-background) | [✅](/en/meeting/ios/advanced/virtual-background) | [✅](/en/meeting/swift/advanced/virtual-background) | |
+| Virtual background, person masking | [✅](/en/meeting/web/advanced/virtual-background) | [✅](/en/meeting/android/advanced/virtual-background) | [✅](/en/meeting/ios/advanced/virtual-background) | [✅](/en/meeting/swift/advanced/virtual-background) | |
+| Voice changer | [✅](/en/meeting/web/advanced/voice-changer) | [✅](/en/meeting/android/advanced/voice-changer) | | [✅](/en/meeting/swift/advanced/voice-changer) | |
 
 <Note>
-On Web, noise suppression and virtual background come as standalone npm plugins (`@seastart/srtc-plugin-rnnoise`, `@seastart/srtc-plugin-deepfilternet`, `@seastart/srtc-plugin-visionkit`), and the model and wasm files must be hosted with your website; see each page. On Android and Swift, AI noise suppression and virtual background are optional plugins as well, so apps that don't use them don't need to add them.
+On Web, noise suppression, virtual background and person masking, and the voice changer come as standalone npm plugins (`@seastart/srtc-plugin-rnnoise`, `@seastart/srtc-plugin-deepfilternet`, `@seastart/srtc-plugin-visionkit`, `@seastart/srtc-plugin-voicechanger`). Except for the voice changer, the model and wasm files must be hosted with your website; see each page. On Android and Swift, these capabilities are optional plugins as well, so apps that don't use them don't need to add them.
 For the general mechanism of attaching processors, see [Audio processors](/en/rtc/web/advanced/audio-processor).
 </Note>
 
@@ -75,3 +79,4 @@ At deployment, nginx must serve `.wasm` files with the `application/wasm` type; 
 + **Noise suppression only**: on Web, start with RNNoise (small assets); if you need better suppression and the device has enough performance, use DeepFilterNet
 + **Don't stack two layers of noise suppression**: when a plugin does noise suppression, the SDK turns off the browser's built-in noise suppression to avoid muffled voices
 + **Virtual background**: watch the frame rate on low-end phones; you can increase the person segmentation inference interval to gain frame rate—see each platform's page for the parameters
++ **Anonymous reviews and other cases where identity must be hidden**: use person masking and the voice changer together. For both, confirm they're in effect before publishing; see each platform's page. With the voice changer on, recordings and transcription also use the changed voice

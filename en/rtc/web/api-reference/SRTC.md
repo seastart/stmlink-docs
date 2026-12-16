@@ -21,6 +21,24 @@ constructor(initParams: SdkInitParams)
 
 ---
 
+### SRTC.serverUrl
+
+Static read-only property: the SRTC server address the SDK is connected to. It's the `client_api` in the token used for the most recent successful channel join, or an empty string if no channel has been joined. Licensed plugins read it automatically; your app usually doesn't need it (since v0.7.11).
+
+```typescript
+static get serverUrl(): string
+```
+
+### SRTC.onServerUrlChange
+
+Static method: listens for changes to `SRTC.serverUrl` and returns a function that stops listening (since v0.7.11).
+
+```typescript
+static onServerUrlChange(cb: (url: string) => void): () => void
+```
+
+---
+
 ### buildInfo
 
 Gets the SDK build information.
