@@ -92,8 +92,23 @@ let screenTrack = srtc.createLocalScreenTrack(
 ```
 
 + The value is `UInt32(NSWindow.windowNumber)`. It only matters when sharing an entire display, and is ignored when capturing a single window (`WindowSource`)
-+ The list is snapshotted once at `startCapture()`; windows opened afterward all appear in the capture
++ The list is snapshotted once at `startCapture()`; windows opened afterward all appear in the capture. To exclude your own windows that pop up only after sharing has started (a sharing toolbar, a floating mini window, and so on), add them with `updateExcludedWindowIds(_:)`; see below
 + If you really want to go back to the old behavior of excluding the entire app from the capture, set `excludesCurrentApplication` to `true`; `excludedWindowIds` is then ignored
+
+When your own windows come and go after sharing has started (since 1.16.0):
+
+```swift
+// Pass the full list, not a delta; takes effect immediately during capture without restarting it
+try await screenTrack.updateExcludedWindowIds(previewWindowIds + toolbarWindowIds)
+```
+
++ Later `restartCapture()` / `unmute()` calls also use the new list
++ You can register a window before it's shown; it stays out of the capture once it appears
++ When capturing a single window, or when `excludesCurrentApplication` is `true`, the list is only recorded and doesn't affect the current video
+
+<Warning>
+Don't use `NSWindow.sharingType = .none` in place of the exclusion list: ScreenCaptureKit on macOS 12.x ignores that setting and the window still shows up in the capture; only newer systems skip it.
+</Warning>
 
 <Note>
 `ScreenCaptureSources.availableWindows(includeCurrentApp:)` includes your own windows by default, so sharing one of your own app's windows is a normal option. But likewise, don't pick "a window that's rendering the shared content" as the sharing source.

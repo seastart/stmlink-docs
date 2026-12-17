@@ -234,6 +234,7 @@ micTrack.unmute()
 + `startCapture(options:)`
 + `stopCapture()`
 + `restartCapture()`
++ `updateExcludedWindowIds(_:)` (macOS, since 1.16.0): replaces the list of windows to cut out when sharing a full display; takes effect immediately during capture without restarting it. See [Screen sharing](/en/rtc/swift/advanced/screen-sharing#macos-exclude-your-own-windows-when-sharing-a-full-display)
 
 #### User control
 

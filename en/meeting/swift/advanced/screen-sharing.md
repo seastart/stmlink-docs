@@ -72,8 +72,17 @@ try await meeting.requestShare(source: source, excludedWindowIds: ids)
 ```
 
 + The values are `UInt32(NSWindow.windowNumber)`; they only matter when sharing an entire display and are ignored when capturing a single window
-+ The list is snapshotted once when capture starts; windows opened afterward always appear in the video
++ The list is snapshotted once when capture starts; windows opened afterward always appear in the video. To exclude your own windows that pop up only during sharing (a sharing toolbar, a floating mini window, and so on), add them with the share track's `updateExcludedWindowIds(_:)` (since 1.20.1):
+
+  ```swift
+  // Pass the full list, not a delta; takes effect immediately during capture without restarting it
+  try await meeting.screenTrack?.updateExcludedWindowIds(ids + toolbarWindowIds)
+  ```
 + If you really want the old behavior of "not sharing the app at all," set `excludesCurrentApplication` to `true`; `excludedWindowIds` is then ignored
+
+<Warning>
+Don't use `NSWindow.sharingType = .none` in place of the exclusion list: ScreenCaptureKit on macOS 12.x ignores that setting and the window still shows up in the video; only newer systems skip it.
+</Warning>
 
 <Warning>
 This is a **behavior change** in 1.3.2 (SRTC 1.4.2): previously, all windows of the process were cut out of the whole-screen video, so others couldn't see your in-meeting windows. The new behavior is more natural when sharing across machines (others can see your meeting UI); products that depend on the old behavior must explicitly set `excludesCurrentApplication: true` after upgrading.
@@ -112,7 +121,7 @@ class SampleHandler: SRTCBroadcastSampleHandler {}
 `SRTCBroadcastKit` is a product of the audio and video layer's `srtc-swift-sdk`, and SwiftPM doesn't allow using products of transitive dependencies, so you must **add one more dependency** to your project, with a version matching the SRTC version pinned inside SMeeting (see [Integration](/en/meeting/swift/integration)):
 
 ```swift
-.package(url: "https://github.com/seastart/srtc-swift-sdk.git", exact: "1.15.0"),
+.package(url: "https://github.com/seastart/srtc-swift-sdk.git", exact: "1.16.0"),
 ```
 
 <Warning>
