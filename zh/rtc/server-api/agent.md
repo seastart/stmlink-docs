@@ -1898,16 +1898,24 @@ SIP / H323 设备不支持 share_enabled=true：只要有一台这样传，整�
 
 设备入会后默认看 MCU 合成画面，调用本接口可以改成看频道里某位成员的摄像头或屏幕共享，
 也可以随时切回合成画面。设备不会退会、话机呼叫不会断，只换它收到的那一路视频。
+一次可以切多台设备（uids），整批切到同一画面，各台互不影响。
 
 目标成员还没开摄像头 / 还没入会也能切：设备会保持原画面，等对方开始发布后自动出画。
-设备在上一次切换完成前（通常一两秒内）再次切换会报错，稍后重试即可。
-需设备网关 1.4.1 及以上版本。
+设备在上一次切换完成前（通常一两秒内）再次切换会失败，稍后重试即可。
+
+部分设备切换失败时整个请求仍返回成功（code 为 0），data 里逐台列出失败的设备及原因，
+data 为空数组表示全部成功；只有请求本身不合法（如没传 sub_tdesc）时才整体报错。
+需设备网关 1.8.5 及以上版本。
 
 **请求参数**
 
-<ParamField body="uid" type="string" required>
-  设备会中用户ID，带 _agent_ 前缀，从「在线/离线成员列表」或 user_join 回调拿（仅支持大小写字母、数字、下划线 _ 与连字符 -）
-  示例：`_agent_co63jg6g54hu3b0xhtie`
+<ParamField body="uids" type="array<string>" required>
+  要切换的设备会中用户ID列表，带 _agent_ 前缀，从「在线/离线成员列表」或 user_join 回调拿；单次最多 100 个，整批切到同一画面（仅支持大小写字母、数字、下划线 _ 与连字符 -）（最大长度 100）
+  示例：`["_agent_co63jg6g54hu3b0xhtie","_agent_co63jg6g54hu3b0xhtif"]`
+</ParamField>
+
+<ParamField body="uid" type="string">
+  已废弃，请改用 uids。只切一台设备的旧写法，仅在 uids 为空时生效，失败时直接返回错误（不走 data 里的失败明细）（仅支持大小写字母、数字、下划线 _ 与连字符 -）
 </ParamField>
 
 <ParamField body="channel" type="string" required>
@@ -1933,20 +1941,43 @@ SIP / H323 设备不支持 share_enabled=true：只要有一台这样传，整�
   "channel": "fire",
   "sub_tdesc": "camera_big",
   "sub_uid": "1001",
-  "uid": "_agent_co63jg6g54hu3b0xhtie"
+  "uids": [
+    "_agent_co63jg6g54hu3b0xhtie",
+    "_agent_co63jg6g54hu3b0xhtif"
+  ]
 }
 ```
 
 **响应参数**
 
-`data` 为 null
+<ResponseField name="uid" type="string">
+  切换失败的设备会中用户ID
+  示例：`_agent_co63jg6g54hu3b0xhtie`
+</ResponseField>
+
+<ResponseField name="code" type="integer">
+  错误码。设备网关返回的有：设备不在网关上为404、设备不能看自己为400、设备上一次切换还没完成或正在跳转会议为409(稍后重试即可)；其余为本平台错误码，如成员不在频道中为1023
+  示例：`409`
+</ResponseField>
+
+<ResponseField name="msg" type="string">
+  错误描述
+  示例：`switch in progress`
+</ResponseField>
+
 
 响应示例：
 
 ```json
 {
   "code": 0,
-  "data": null
+  "data": [
+    {
+      "code": 409,
+      "msg": "switch in progress",
+      "uid": "_agent_co63jg6g54hu3b0xhtie"
+    }
+  ]
 }
 ```
 

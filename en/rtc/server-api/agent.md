@@ -1896,18 +1896,26 @@ Response example:
 
 Authentication: required (see [Overview](/en/rtc/server-api/overview))
 
-After joining, a device watches the MCU composite picture by default. Call this API to make it watch a specific member's camera or screen share instead,
-and switch back to the composite picture at any time. The device stays in the channel and the phone call is not dropped; only the incoming video changes.
+After joining, a device shows the MCU composite view by default. Call this API to make it show a member's camera or screen share instead,
+or switch back to the composite view at any time. The device stays in the channel and the call is not dropped; only the video it receives changes.
+Multiple devices (uids) can be switched in one request to the same view, independently of each other.
 
-You can switch even if the target member has not turned on the camera or joined yet: the device keeps its current picture and shows the new one automatically once the member starts publishing.
-Switching again before the previous switch completes (usually within a second or two) returns an error; just retry a moment later.
-Requires device gateway 1.4.1 or later.
+You can switch even if the target member has not turned on the camera or joined yet: the device keeps the current view and shows the new one once the member starts publishing.
+Switching a device again before its previous switch completes (usually within a second or two) fails; just retry later.
+
+If some devices fail to switch, the request still succeeds (code 0) and data lists each failed device with the reason;
+an empty data array means all succeeded. The whole request fails only when it is invalid (e.g. sub_tdesc missing).
+Requires device gateway 1.8.5 or later.
 
 **Request parameters**
 
-<ParamField body="uid" type="string" required>
-  In-channel user ID of the device, with the _agent_ prefix; get it from "List online or offline users" or the user_join callback (letters, digits, underscores (_), and hyphens (-) only)
-  Example: `_agent_co63jg6g54hu3b0xhtie`
+<ParamField body="uids" type="array<string>" required>
+  In-channel user IDs of the devices to switch, prefixed with _agent_, obtained from the online/offline member list or the user_join callback; up to 100 per request, all switched to the same view (letters, digits, underscores (_), and hyphens (-) only) (max length 100)
+  Example: `["_agent_co63jg6g54hu3b0xhtie","_agent_co63jg6g54hu3b0xhtif"]`
+</ParamField>
+
+<ParamField body="uid" type="string">
+  Deprecated; use uids instead. Legacy single-device form, only effective when uids is empty; on failure an error is returned directly (no per-device details in data) (letters, digits, underscores (_), and hyphens (-) only)
 </ParamField>
 
 <ParamField body="channel" type="string" required>
@@ -1933,20 +1941,43 @@ Request example:
   "channel": "fire",
   "sub_tdesc": "camera_big",
   "sub_uid": "1001",
-  "uid": "_agent_co63jg6g54hu3b0xhtie"
+  "uids": [
+    "_agent_co63jg6g54hu3b0xhtie",
+    "_agent_co63jg6g54hu3b0xhtif"
+  ]
 }
 ```
 
 **Response parameters**
 
-`data` is null
+<ResponseField name="uid" type="string">
+  In-channel user ID of the device that failed to switch
+  Example: `_agent_co63jg6g54hu3b0xhtie`
+</ResponseField>
+
+<ResponseField name="code" type="integer">
+  Error code. From the device gateway: 404 if the device is not on the gateway, 400 if the device cannot view itself, 409 if the previous switch has not finished or the device is moving to another meeting (retry later); other values are platform error codes, e.g. 1023 if the member is not in the channel
+  Example: `409`
+</ResponseField>
+
+<ResponseField name="msg" type="string">
+  Error description
+  Example: `switch in progress`
+</ResponseField>
+
 
 Response example:
 
 ```json
 {
   "code": 0,
-  "data": null
+  "data": [
+    {
+      "code": 409,
+      "msg": "switch in progress",
+      "uid": "_agent_co63jg6g54hu3b0xhtie"
+    }
+  ]
 }
 ```
 
