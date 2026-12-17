@@ -92,8 +92,23 @@ let screenTrack = srtc.createLocalScreenTrack(
 ```
 
 + 取值是 `UInt32(NSWindow.windowNumber)`，只在共享整个显示器时有意义，采集单个窗口（`WindowSource`）时忽略
-+ 列表在 `startCapture()` 时快照一次，之后新开的窗口一律进画面
++ 列表在 `startCapture()` 时快照一次，之后新开的窗口一律进画面；共享过程中才弹出的自家窗口（共享工具条、悬浮小窗等）用 `updateExcludedWindowIds(_:)` 补进来，见下文
 + 确实要回到「整个 App 都不共享」的旧行为，把 `excludesCurrentApplication` 置 `true`，此时 `excludedWindowIds` 被忽略
+
+共享开始后，自家窗口有增减时（1.16.0 起）：
+
+```swift
+// 传完整列表，不是增量；采集中立即生效，不重启采集
+try await screenTrack.updateExcludedWindowIds(previewWindowIds + toolbarWindowIds)
+```
+
++ 新列表之后的 `restartCapture()` / `unmute()` 也会沿用
++ 窗口还没显示时就可以登记，显示出来时不会进画面
++ 采集单个窗口、或 `excludesCurrentApplication` 为 `true` 时只记下列表，不影响当前画面
+
+<Warning>
+不要用 `NSWindow.sharingType = .none` 代替排除列表：macOS 12.x 的 ScreenCaptureKit 不认这个设置，窗口照样进画面，较新的系统才会跳过。
+</Warning>
 
 <Note>
 `ScreenCaptureSources.availableWindows(includeCurrentApp:)` 默认包含自己的窗口，因此共享自家的某个窗口是正常可选项。但同样不要把「正在渲染共享画面的窗口」作为共享源选出去。

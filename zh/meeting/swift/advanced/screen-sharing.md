@@ -72,8 +72,17 @@ try await meeting.requestShare(source: source, excludedWindowIds: ids)
 ```
 
 + 取值是 `UInt32(NSWindow.windowNumber)`，只在共享整个显示器时有意义，采集单个窗口时忽略
-+ 列表在开始采集时快照一次，之后新开的窗口一律进画面
++ 列表在开始采集时快照一次，之后新开的窗口一律进画面；共享过程中才弹出的自家窗口（共享工具条、悬浮小窗等）用共享轨道的 `updateExcludedWindowIds(_:)` 补进来（1.20.1 起）：
+
+  ```swift
+  // 传完整列表，不是增量；采集中立即生效，不重启采集
+  try await meeting.screenTrack?.updateExcludedWindowIds(ids + toolbarWindowIds)
+  ```
 + 确实要回到「整个 App 都不共享」的旧行为，把 `excludesCurrentApplication` 置 `true`，此时 `excludedWindowIds` 被忽略
+
+<Warning>
+不要用 `NSWindow.sharingType = .none` 代替排除列表：macOS 12.x 的 ScreenCaptureKit 不认这个设置，窗口照样进画面，较新的系统才会跳过。
+</Warning>
 
 <Warning>
 这是 1.3.2（SRTC 1.4.2）的**行为变更**：此前整个进程的窗口都会被从整屏画面里挖掉，对端看不到你的会中窗口。跨机器共享时新行为更自然（对端能看到你的会议界面），依赖旧行为的产品升级后需显式设置 `excludesCurrentApplication: true`。
@@ -112,7 +121,7 @@ class SampleHandler: SRTCBroadcastSampleHandler {}
 `SRTCBroadcastKit` 是音视频层 `srtc-swift-sdk` 的产物，而 SwiftPM 不允许使用传递依赖的产品，所以要在工程里**再加一条依赖**，版本与 SMeeting 内部锁定的 SRTC 版本保持一致（见 [集成方式](/zh/meeting/swift/integration)）：
 
 ```swift
-.package(url: "https://github.com/seastart/srtc-swift-sdk.git", exact: "1.15.0"),
+.package(url: "https://github.com/seastart/srtc-swift-sdk.git", exact: "1.16.0"),
 ```
 
 <Warning>

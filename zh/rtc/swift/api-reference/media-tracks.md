@@ -185,6 +185,7 @@ let screenTrack = channel.getRemoteTrackByDesc(uid: uid, desc: "screen")
 + `startCapture(options:)`
 + `stopCapture()`
 + `restartCapture()`
++ `updateExcludedWindowIds(_:)`（macOS，1.16.0 起）：整屏共享时替换要挖掉的窗口列表，采集中立即生效、不重启采集，见 [屏幕共享](/zh/rtc/swift/advanced/screen-sharing#macos：整屏共享时排除自家窗口)
 
 #### 用户控制
 
