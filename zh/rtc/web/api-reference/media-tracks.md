@@ -510,6 +510,37 @@ getJitterBufferTarget(): number | undefined
 
 返回值为当前业务设置的目标延迟，单位 ms；返回 `undefined` 表示未设置，使用浏览器默认自适应策略。
 
+#### setProcessor
+
+在本机给这一路远端声音挂音频处理器（如变声），传数组时按顺序串联（v0.7.12 起）。处理发生在进入本地混音之前，只影响这一个远端用户；只改本机听到的声音，服务器、云端录制和其他人收到的仍是原声。
+
+```typescript
+setProcessor(processor: AudioTrackProcessor | AudioTrackProcessor[]): Promise<void>
+```
+
++ **可在订阅前调用**：先用 `getRemoteTrack` 取到轨道挂上处理器再订阅，第一帧起就是处理后的声音
++ **不会退回原声**：调用后立即静音，处理后的声音就绪才切过去；初始化失败时 reject 并保持静音，要恢复原声须显式调用 `removeProcessor`
++ 重新订阅、断线重连时自动用新轨道重建，期间静音；重建失败或运行中出错抛频道事件 `TRACK_PROCESSOR_ERROR`
++ 取消订阅、离会时释放处理器资源但保持挂载，再次订阅自动重建
+
+用法见[变声 · 接收端变声](/zh/rtc/web/advanced/voice-changer#接收端变声)。
+
+#### removeProcessor
+
+卸载处理器，恢复原始声音（v0.7.12 起）。
+
+```typescript
+removeProcessor(): Promise<void>
+```
+
+#### getProcessor
+
+当前挂载的处理器，没有时返回 `undefined`（v0.7.12 起）。
+
+```typescript
+getProcessor(): TrackProcessor | undefined
+```
+
 ---
 
 ## RemoteAudioMixTrack
@@ -526,7 +557,7 @@ getJitterBufferTarget(): number | undefined
 getFilterUids(): string[]
 ```
 
-> 播放相关方法继承自 `RemoteAudioTrack`，例如 `startPlay()`、`stopPlay()`、`isPlaying()`。
+> 播放相关方法继承自 `RemoteAudioTrack`，例如 `startPlay()`、`stopPlay()`、`isPlaying()`。混音轨不支持 `setProcessor`（会抛 `FeatureNotSupported`），要处理某个人的声音，请对他的 `RemoteAudioTrack` 调用。
 
 ---
 
@@ -640,4 +671,36 @@ closePopOutWindow(container: HTMLElement): void
 
 ```typescript
 isPopOut(container: HTMLElement): boolean
+```
+
+#### setProcessor
+
+在本机给这一路远端画面挂视频处理器（如人像打码），传数组时按顺序串联（v0.7.12 起）。播放窗口、画中画、弹出窗口、本地合成录制都只拿到处理后的画面；只改本机看到的画面，服务器、云端录制和其他人收到的仍是原画。
+
+```typescript
+setProcessor(processor: VideoTrackProcessor | VideoTrackProcessor[]): Promise<void>
+```
+
++ **可在订阅前调用**：先用 `getRemoteTrack` 取到轨道挂上处理器再订阅，第一帧起就是处理后的画面
++ **不会退回原画**：调用后立即显示黑帧，处理后的画面就绪才切过去；初始化失败时 reject 并保持黑帧，要恢复原画须显式调用 `removeProcessor`
++ 重新订阅、断线重连时自动用新轨道重建，期间黑帧；重建失败或运行中出错抛频道事件 `TRACK_PROCESSOR_ERROR`
++ 取消订阅、离会时释放处理器资源但保持挂载，再次订阅自动重建
++ 远端用户重新发布摄像头会得到新的轨道对象（`USER_TRACK_ADD`），需要重新挂
+
+用法见[人像打码 · 接收端打码](/zh/rtc/web/advanced/virtual-background#接收端打码)。
+
+#### removeProcessor
+
+卸载处理器，恢复原始画面（v0.7.12 起）。
+
+```typescript
+removeProcessor(): Promise<void>
+```
+
+#### getProcessor
+
+当前挂载的处理器，没有时返回 `undefined`（v0.7.12 起）。
+
+```typescript
+getProcessor(): TrackProcessor | undefined
 ```

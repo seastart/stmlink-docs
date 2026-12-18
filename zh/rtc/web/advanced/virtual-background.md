@@ -144,6 +144,33 @@ await srtc.publishLocalTrack(camera);
 
 ---
 
+### 接收端打码
+
+打码也可以挂在**远端视频轨**上，由接收方在本机决定看到什么（v0.7.12 起，同一个插件不用改）。典型场景是远程评标：专家发原画，投标人这一端看到的是打码画面，监督人这一端看原画。推荐订阅前先挂上，第一帧起就是打码后的画面：
+
+```typescript
+const remote = channel.getRemoteTrack(expertUid, trackId);  // 订阅前即可取到
+const vk = new VisionKitProcessor({
+  model: "/visionkit/selfie_segmenter_fixed.onnx",
+  ort: { wasmPaths: new URL("/visionkit/ort/", location.href).href },
+  background: { type: "anonymize", style: "blur", target: "person", level: 5 },
+  license: "SKL1.xxxx",
+});
+await remote.setProcessor(vk);                               // 订阅前调用只记下处理器，收到画面后自动初始化
+await channel.subscribeRemoteVideoTrack(expertUid, trackId);
+remote.addPlayView(el);                                      // 渲染、画中画、本地合成录制都是打码后的画面
+
+await remote.removeProcessor();                              // 显式卸载才恢复原画
+```
+
++ **不会露出原画**：打码画面就绪前、初始化失败、运行中出错时一律显示黑帧。`setProcessor` 初始化失败直接抛错；重新订阅、断线重连后重建失败或运行中出错，抛频道事件 `TRACK_PROCESSOR_ERROR`，data 为 `{ track, error }`
++ 重新订阅、断线重连自动用新轨道重建；取消订阅、离会时释放资源，处理器保持挂载
++ 只改本机看到的画面：服务器、云端录制、其他人收到的仍是原画
++ 远端用户重新发布摄像头会得到新的轨道对象（`USER_TRACK_ADD`），需要重新挂
++ 每路远端画面各跑一份人像识别，算力随路数增加，低端电脑注意控制同时打码的路数
+
+---
+
 ### 授权
 
 虚拟背景和人像打码可能需要购买授权，请联系 SeaStart 获取授权码，再按下面的方式传入：

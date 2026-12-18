@@ -534,6 +534,54 @@ export interface MeetingInfo {
     /** 会议创建者 */
     creator: string;
     /** 会议主持人 */
+    /** 本人的外部角色配置（服务端配了自定义角色且本人有角色时才有，0.6.0 起） */
+    role_config?: RoleConfig;
+}
+```
+
+#### 外部角色配置 RoleConfig（0.6.0 起）
+
+服务端配置了自定义角色时，入会和会议详情里会带上本人角色的这一段配置，用 `getRoleConfig()` 读取。含义见[核心概念 · 自定义角色](/zh/meeting/key-concepts#自定义角色)。
+
+```typescript
+/** 流名：camera 摄像头、mic 声音、screen 屏幕共享、extra_screen 常驻桌面画面 */
+export type RoleStream = 'camera' | 'mic' | 'screen' | 'extra_screen';
+
+/** 单路流的发布规则 */
+export interface RolePublishRule {
+    /** 入会后自动打开 */
+    auto?: boolean;
+    /** 必须发：打不开就不让入会，中途停发就退出会议 */
+    required?: boolean;
+    /** 发前处理（处理项名字） */
+    process?: string[];
+}
+
+/** 处理项参数：type 决定用哪个插件，其余字段为插件参数 */
+export interface RoleProcessorSpec {
+    /** anonymize 人像打码 / voice_changer 变声 / denoise 降噪 */
+    type: 'anonymize' | 'voice_changer' | 'denoise';
+    /** 其余插件参数，如 style、target、level、preset、pitch、formant、engine */
+    [key: string]: unknown;
+}
+
+export interface RoleConfig {
+    /** 本人角色值 */
+    role: number;
+    /** 本人角色名 */
+    name?: string;
+    /** 能看到的按钮（白名单），如 member、cloud_record、manage */
+    perms?: string[];
+    /** 入会发流规则 */
+    publish?: Partial<Record<RoleStream, RolePublishRule>>;
+    /** 本人预览的处理项名字 */
+    preview?: string[];
+    /** 收流规则：对方角色值（或 device 表示设备）→ 流名 → 收到后的处理项名字，空数组表示原样；没写的不收 */
+    subscribe?: Record<string, Partial<Record<RoleStream, string[]>>>;
+    /** 本人规则引用到的处理项 */
+    processors?: Record<string, RoleProcessorSpec>;
+    /** 各角色值 → 名称 */
+    role_names?: Record<string, string>;
 }
 ```
 

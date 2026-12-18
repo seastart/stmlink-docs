@@ -65,6 +65,7 @@ srtc.onNotifyChannelEvent = (evt: ChannelEvent) => {
 | `TRACK_PIP_EXIT` | `'track_pip_exit'` | 某视频轨道退出画中画模式 | `BaseTrack` |
 | `TRACK_POPOUT_OPEN` | `'track_popout_open'` | 某视频轨道弹出到独立窗口 | `BaseTrack` |
 | `TRACK_POPOUT_CLOSE` | `'track_popout_close'` | 某视频轨道关闭独立窗口 | `BaseTrack` |
+| `TRACK_PROCESSOR_ERROR` | `'track_processor_error'` | 远端轨道的处理器在重新订阅、断线重连后重建失败，或运行中出错。此时该轨道只输出黑帧 / 静音，不会退回原画原声；可重新 `setProcessor` 再试，或 `removeProcessor` 恢复原始输出（v0.7.12 起） | `ProcessorErrorEventData`（`{ track, error }`） |
 | `DEVICE_ADD` | `'device_add'` | 外设插入 | `MediaDeviceInfo` |
 | `DEVICE_REMOVE` | `'device_remove'` | 外设拔出 | `MediaDeviceInfo` |
 

@@ -405,6 +405,8 @@ subscribeRemoteAudioMixTrack(
 | --- | --- | :---: | --- |
 | `filter` | `string[] \| ((track: BaseTrack) => boolean)` | 否 | 传 `string[]` 时按 UID 排除；传函数时按轨道判断是否过滤 |
 
+被过滤掉的声音不进混音；开启自动订阅音频（`autoSubscribeAudio`）时也不会被自动订阅（v0.7.12 起）。过滤函数之后不再排除某人时（如已给他挂好接收端处理器），调用 `subscribeRemoteAudioTrack` 订阅他的声音即进入混音。
+
 ---
 
 ### subscribeRemoteAudioTrack
@@ -463,7 +465,7 @@ unsubscribeRemoteTrack(
 
 ### getRemoteTrack
 
-通过用户 ID 与轨道 ID 或轨道描述获取已订阅的远端轨道实例。
+通过用户 ID 与轨道 ID 或轨道描述获取远端轨道实例。对方已发布、本地还没订阅时也能取到，可以先给它挂处理器（`setProcessor`）再订阅。v0.7.12 起 Channel 对象上也有同名方法。
 
 ```typescript
 getRemoteTrack(uid: string, id?: string, desc?: string): RemoteAudioTrack | RemoteVideoTrack

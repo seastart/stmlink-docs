@@ -13,6 +13,10 @@ npm info @seastart/srtc-wx-sdk version
 
 ---
 
+### v0.3.2 - 2026-12-18
+
++ 与 Web SDK 0.7.12 同步共用的内部代码，小程序端功能和行为没有变化，可不升级
+
 ### v0.3.1 - 2026-11-24
 
 + **新增会前网络检测 `networkCheck`**：入会前调用，不需要加入频道，依次检测网络权限、网络连接、MTU、域名解析、服务器连接 5 项，`onItem` 逐项回调进度，最后返回汇总结果，每项带可直接展示给用户的说明；可用 `cancelNetworkCheck()` 取消。小程序端网络权限、MTU、域名解析以及服务器连接里的媒体（UDP）检查受平台限制记为「不支持」。需要服务端提供网络检测接口，服务端版本较老时服务器连接项会报失败。用法见 [SRTC](/zh/rtc/wechat-miniprogram/api-reference/SRTC#会前网络检测)，类型见 [会前网络检测相关](/zh/rtc/wechat-miniprogram/types#会前网络检测相关)

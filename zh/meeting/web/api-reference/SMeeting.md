@@ -54,6 +54,12 @@ SMeeting是绝大多数操作的入口。
      */
     enterRoom(req: MeetingEnterReq): Promise<void>;
     /**
+     * 本人的外部角色配置（服务端配了自定义角色、且本人有角色时才有），入会后可读（0.6.0 起）。
+     * 规定本人入会发什么流、收谁的哪路流、收到后做什么处理、能看到哪些按钮，由业务层按它执行，见「核心概念 · 自定义角色」
+     * @returns 未入会或服务端没下发时返回 undefined
+     */
+    getRoleConfig(): RoleConfig | undefined;
+    /**
      * 需要参加的会议
      * @param req 分页参数
      */
@@ -457,6 +463,28 @@ SMeeting是绝大多数操作的入口。
      * @param opt 扬声器配置
      */
     toggleRemoteAudioMute(mute: boolean, opt?: AudioOutputOptions): Promise<void>;
+    /**
+     * 设置远端声音过滤器：返回 true 的那一路声音不订阅、不进混音（如按角色不收某些人的声音）（0.6.0 起，仅 Web 端）。
+     * 下次 toggleRemoteAudioMute 起生效，应在入会后、打开扬声器前设置。过滤器在每路声音出现时调用；
+     * 之后条件变化（如已给这个人挂好变声处理器）时调 setRemoteProcessor，挂好后会自动订阅并进混音
+     * @param filter 过滤器，传 undefined 取消过滤
+     */
+    setRemoteAudioFilter(filter?: (uid: string, track: RemoteAudioTrack) => boolean): void;
+    /**
+     * 给远端某一路流挂接收端处理器（如人像打码、变声），只影响本机看到 / 听到的内容（0.6.0 起，仅 Web 端）。
+     * 可在订阅前调用；处理器就绪前、失败时一律黑帧 / 静音，不会退回原画原声。声音（TrackDesc.MIC）挂好后自动订阅并进混音。
+     * 处理器的行为见 SRTC Web「人像打码 · 接收端打码」「变声 · 接收端变声」
+     * @param uid 远端用户 id
+     * @param trackDesc 轨道描述
+     * @param processors 处理器（多个按顺序串联）
+     */
+    setRemoteProcessor(uid: string, trackDesc: TrackDesc, processors: VideoTrackProcessor[] | AudioTrackProcessor[]): Promise<void>;
+    /**
+     * 远端某一路流当前是否挂着接收端处理器（0.6.0 起，仅 Web 端）
+     * @param uid 远端用户 id
+     * @param trackDesc 轨道描述
+     */
+    hasRemoteProcessor(uid: string, trackDesc: TrackDesc): boolean;
     /**
      * 订阅远端混音流（会中除自己以外所有人的声音混成一路），不播放，可用于本地录制等需要会议声音的场景。
      * 混音流会中只有一份，已在播放时返回同一条轨、不重复订阅；取到后不要自行退订（0.3.7 起）

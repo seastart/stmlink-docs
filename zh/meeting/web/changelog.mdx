@@ -13,6 +13,14 @@ npm info @seastart/smeeting-web-sdk version
 
 ---
 
+### v0.6.0 - 2026-12-18
+
+#### 新增
++ **自定义角色配置**：服务端配置了自定义角色时，`getRoleConfig()` 可读到本人角色的那一段规则（入会发什么流、收谁的哪路流、收到后打码 / 变声、能看到哪些按钮），会议详情 `MeetingInfo` 也带 `role_config`。用法见 [核心概念 · 自定义角色](/zh/meeting/key-concepts#自定义角色)，类型见 [类型定义 · 外部角色配置 RoleConfig](/zh/meeting/web/types)
++ **接收端处理器**：`setRemoteProcessor` / `hasRemoteProcessor` 给远端某一路流挂人像打码、变声处理器，只影响本机看到、听到的内容，就绪前和失败时一律黑帧 / 静音
++ **远端声音过滤**：`setRemoteAudioFilter` 按人不订阅、不混入某些声音
++ 依赖升级到 SRTC Web SDK 0.7.12
+
 ### v0.5.0 - 2026-12-16
 
 #### 修复（行为变更）

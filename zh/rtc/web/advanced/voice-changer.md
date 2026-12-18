@@ -124,9 +124,29 @@ await srtc.publishLocalTrack(mic);
 
 ---
 
+### 接收端变声
+
+变声也可以挂在**远端音频轨**上，由接收方在本机决定听到什么（v0.7.12 起）。典型场景是远程评标：专家发原声，投标人这一端听变声，监督人这一端听原声。处理发生在进入本地混音之前，只作用于这一个远端用户：
+
+```typescript
+const remote = channel.getRemoteTrack(expertUid, trackId);   // 订阅前即可取到
+await remote.setProcessor(new VoiceChangerProcessor({ ...VOICE_PRESETS.deep, license: "SKL1.xxxx" }));
+await channel.subscribeRemoteAudioTrack(expertUid, trackId); // 第一帧起就是变声后的声音
+
+await remote.removeProcessor();                               // 显式卸载才恢复原声
+```
+
++ **不会漏出原声**：变声就绪前、初始化失败、运行中出错时一律静音。`setProcessor` 初始化失败直接抛错；重新订阅、断线重连后重建失败或运行中出错，抛频道事件 `TRACK_PROCESSOR_ERROR`，data 为 `{ track, error }`
++ 用混音播放时，要变声的人先在混音过滤器里排除，挂好处理器后再单独订阅他的声音，避免处理器就绪前原声先进混音
++ 页面还没有过用户点击等交互时，浏览器可能暂停音频处理，此时输出静音（不漏原声），有交互后自动恢复
++ 只改本机听到的声音：服务器、云端录制、语音转写、其他人收到的仍是原声
++ 老版 Chrome / Edge（内核低于 129）外放时可能有回声，建议戴耳机
+
+---
+
 ### 注意事项
 
-- 变声在本机完成，对端、云端录制、语音转写拿到的都是**变声后的声音**，转写准确率可能下降，请按实际场景测试。
+- 挂在麦克风上时变声在本机完成，对端、云端录制、语音转写拿到的都是**变声后的声音**，转写准确率可能下降，请按实际场景测试。
 - 变声只改变音色，不改变语气、用词和口音。
 - 需在 HTTPS（或 localhost）环境运行。
 - 在会议层（SMeeting Web SDK）中使用见 [会议里的变声](/zh/meeting/web/advanced/voice-changer)。

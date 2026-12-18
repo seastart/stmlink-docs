@@ -19,6 +19,19 @@ npm info @seastart/srtc-web-sdk version
 
 ### 近期更新
 
+### v0.7.12 - 2026-12-18
+
++ **远端音视频轨可以挂处理器**：`RemoteVideoTrack`、`RemoteAudioTrack` 新增 `setProcessor` / `removeProcessor` / `getProcessor`，人像打码、变声插件可以挂在接收端，由接收方自己决定看到打码画面、听到变声，实现「同一个人，不同的人看到 / 听到的不一样」。处理就绪前、失败时一律黑帧 / 静音，不会露出原画原声，见 [人像打码](/zh/rtc/web/advanced/virtual-background#接收端打码) 与 [变声](/zh/rtc/web/advanced/voice-changer#接收端变声)
++ 新增频道事件 `TRACK_PROCESSOR_ERROR`：远端轨道的处理器在重新订阅、断线重连后重建失败，或运行中出错时抛出
++ Channel 对象新增 `getRemoteTrack`，可在订阅前先取到远端轨道挂上处理器
++ 修复：自动订阅远端声音时没有遵守混音过滤器，被排除的声音也会被订阅
++ 修复：离会时服务端先断开媒体连接，`leave()` 偶现一直不返回
++ 修复：iOS 27 上关开摄像头后，本地画面偶现缩小
+
+<Note>
+SDK 接口只新增不删改，可直接升级。
+</Note>
+
 ### v0.7.11 - 2026-12-16
 
 + **视觉插件 `@seastart/srtc-plugin-visionkit` 0.2.0**：新增人像打码（马赛克 / 高斯模糊，可只打人像或整个画面），结束试用，正式域名可用。要求 SDK 0.7.11 及以上，见 [虚拟背景与人像打码插件](/zh/rtc/web/advanced/virtual-background)
