@@ -3,6 +3,14 @@ title: "更新日志"
 description: "Swift SRTC 音视频 SDK 版本更新记录"
 ---
 
+### [1.16.1] - 2026.12.18
+#### 新增
++ iOS 新增 `AudioRouteSession.mixWithOthers`（默认 `false`）：打开后通话音频会话与其它音频混音。App 里用 `WKWebView` 播放视频、音频时，网页的播放会打断通话会话，本地麦克风随之停止采集、暂停后也不恢复；打开这个开关即可避免，见 [音频路由](/zh/rtc/swift/advanced/audio-routing#与其它音频混音)。
+
+<Note>
+默认行为不变。API 只新增不删改，1.16.0 的接入代码可直接编译，平台下限不变（iOS 16 / macOS 12.3）。`SRTCBroadcastKit` 本次为 **1.0.33**（无功能改动），做 iOS 全屏屏幕共享的请把扩展 target 的依赖一起升级。
+</Note>
+
 ### [1.16.0] - 2026.12.17
 #### 新增
 + macOS 新增 `LocalScreenTrack.updateExcludedWindowIds(_:)`：整屏共享过程中替换要挖掉的自家窗口，立即生效、不重启采集。共享开始后才弹出的工具条、悬浮小窗用它排除，见 [屏幕共享](/zh/rtc/swift/advanced/screen-sharing#macos：整屏共享时排除自家窗口)。

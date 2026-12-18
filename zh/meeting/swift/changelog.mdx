@@ -3,6 +3,14 @@ title: "更新日志"
 description: "Swift SMeeting 会议 SDK 版本更新记录"
 ---
 
+### [1.20.2] - 2026.12.18
+#### 新增
++ 依赖的 SRTC 升级到 **1.16.1**：iOS 可以用 `AudioRouteSession.shared.mixWithOthers = true` 让通话音频会话与其它音频混音。App 里用 `WKWebView` 播放视频、音频（比如白板里的媒体文件）时，网页的播放会打断通话会话，本地麦克风随之停止采集、暂停后也不恢复；打开这个开关即可避免，见 [音频路由](/zh/meeting/swift/advanced/audio-routing#与其它音频混音)，详见 [SRTC 更新日志](/zh/rtc/swift/changelog)。
+
+<Note>
+默认行为不变。会议层接口无删改，1.20.1 的接入代码可直接编译，平台下限不变（iOS 16 / macOS 12.3）。做 iOS 全屏屏幕共享、用 AI 降噪、虚拟背景或变声插件的，那条 `srtc-swift-sdk` 依赖请一起改为 `exact: "1.16.1"`，否则依赖解析失败。
+</Note>
+
 ### [1.20.1] - 2026.12.17
 #### 新增
 + 依赖的 SRTC 升级到 **1.16.0**：macOS 整屏共享过程中可以用 `meeting.screenTrack?.updateExcludedWindowIds(_:)` 补挖共享开始后才弹出的自家窗口（共享工具条、悬浮小窗等），见 [屏幕共享](/zh/meeting/swift/advanced/screen-sharing)，详见 [SRTC 更新日志](/zh/rtc/swift/changelog)。

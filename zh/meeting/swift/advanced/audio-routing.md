@@ -122,6 +122,25 @@ meeting.isAudioModuleEnabled           // 当前是否由流媒体自动管理�
 
 ---
 
+### 与其它音频混音
+
+通话音频会话默认是**独占**的。App 里如果还有**另一个进程**在放音，就会和它冲突，最常见的是 `WKWebView` 里的 `<video>` / `<audio>`（比如白板里打开的媒体文件）：WebKit 在自己的媒体进程里用独占会话播放，系统把它当成别的 App 抢占音频，**中断**通话会话，本地麦克风随之停止采集。网页暂停时系统又不会发中断结束通知，采集会一直停着，直到 App 切到后台再回来。
+
+把会话改成可混音即可避免，网页照常出声（不受静音拨片影响），麦克风也一直在采。这个开关在底层 SRTC 上（需要 `import SRTC`）：
+
+```swift
+import SRTC
+
+// 建议入会前设定；入会后修改会立即重新下发会话配置
+AudioRouteSession.shared.mixWithOthers = true
+```
+
+<Warning>
+**代价由业务决定是否接受**：打开后入会时不再打断其它 App 正在播放的音乐，两边会同时出声；其它 App 开始播放时也不会打断会议。没有 App 内网页放音这类需求的，保持默认的独占即可。详见 [SRTC · 音频路由](/zh/rtc/swift/advanced/audio-routing#与其它音频混音)。
+</Warning>
+
+---
+
 ### 监听路由变化
 
 ```swift
