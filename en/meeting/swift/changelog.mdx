@@ -3,6 +3,14 @@ title: "Changelog"
 description: "Release history of the SMeeting Swift conferencing SDK: new APIs, fixes, and changes per version, the SRTC version each release pins, the matching srtc-swift-sdk version for the iOS full-screen sharing extension, and breaking changes such as the iOS 16 / macOS 14 minimum. Read before upgrading."
 ---
 
+### [1.20.2] - 2026.12.18
+#### Added
++ The bundled SRTC is upgraded to **1.16.1**: on iOS you can set `AudioRouteSession.shared.mixWithOthers = true` so the call's audio session mixes with other audio. If your app plays video or audio in a `WKWebView` (for example, media files on a whiteboard), the web playback interrupts the call's audio session, so the local microphone stops capturing and doesn't resume after pausing; turning this on avoids that. See [Audio routing](/en/meeting/swift/advanced/audio-routing#mix-with-other-audio), and for details the [SRTC changelog](/en/rtc/swift/changelog).
+
+<Note>
+Default behavior is unchanged. No meeting-layer APIs were removed or changed: code written against 1.20.1 compiles as is, and the minimum platforms are unchanged (iOS 16 / macOS 12.3). If you do iOS full-screen screen sharing or use the AI noise suppression, virtual background, or voice changer plugins, change that `srtc-swift-sdk` dependency to `exact: "1.16.1"` as well; otherwise dependency resolution fails.
+</Note>
+
 ### [1.20.1] - 2026.12.17
 #### Added
 + The bundled SRTC is upgraded to **1.16.0**: during full-display sharing on macOS, you can use `meeting.screenTrack?.updateExcludedWindowIds(_:)` to also cut out your own windows that pop up after sharing has started (a sharing toolbar, a floating mini window, and so on). See [Screen sharing](/en/meeting/swift/advanced/screen-sharing), and for details the [SRTC changelog](/en/rtc/swift/changelog).

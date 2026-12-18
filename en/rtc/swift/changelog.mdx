@@ -3,6 +3,14 @@ title: "Changelog"
 description: "Release history of the SRTC Swift SDK and its SRTCBroadcastKit companion: new features, behavior changes, fixes, breaking changes, and system requirement bumps for each version. Read before upgrading to see what changed and whether your code needs updates."
 ---
 
+### [1.16.1] - 2026.12.18
+#### Added
++ Added `AudioRouteSession.mixWithOthers` on iOS (default `false`): when on, the call's audio session mixes with other audio. If your app plays video or audio in a `WKWebView`, the web playback interrupts the call's audio session, so the local microphone stops capturing and doesn't resume after pausing; turning this on avoids that. See [Audio routing](/en/rtc/swift/advanced/audio-routing#mix-with-other-audio).
+
+<Note>
+Default behavior is unchanged. The API only adds and doesn't remove or change anything: code written against 1.16.0 compiles as is, and the minimum platforms are unchanged (iOS 16 / macOS 12.3). `SRTCBroadcastKit` is **1.0.33** in this release (no functional changes); if you do iOS full-screen sharing, upgrade the extension target's dependency as well.
+</Note>
+
 ### [1.16.0] - 2026.12.17
 #### Added
 + Added `LocalScreenTrack.updateExcludedWindowIds(_:)` on macOS: replaces your own windows to cut out during full-display sharing; takes effect immediately without restarting capture. Use it to exclude toolbars and floating mini windows that pop up only after sharing has started. See [Screen sharing](/en/rtc/swift/advanced/screen-sharing#macos-exclude-your-own-windows-when-sharing-a-full-display).

@@ -122,6 +122,25 @@ This switch is only for scenarios where "the whole meeting needs no call audio."
 
 ---
 
+### Mix with other audio
+
+The call's audio session is **exclusive** by default. If **another process** in your app also plays audio, the two conflict. The most common case is `<video>` / `<audio>` in a `WKWebView` (for example, media files opened on a whiteboard): WebKit plays it with an exclusive session in its own media process, the system treats that as another app taking over audio and **interrupts** the call's session, and the local microphone stops capturing. When the web page pauses, the system doesn't send an interruption-ended notification either, so capture stays stopped until the app goes to the background and comes back.
+
+Make the session mixable to avoid this. The web page still plays sound (unaffected by the silent switch), and the microphone keeps capturing. The switch lives on the underlying SRTC (requires `import SRTC`):
+
+```swift
+import SRTC
+
+// Set it before joining; changing it after joining reapplies the session configuration immediately
+AudioRouteSession.shared.mixWithOthers = true
+```
+
+<Warning>
+**Whether the trade-off is acceptable is up to your app**: when on, joining no longer stops music that other apps are playing, so both are heard at once; other apps starting playback don't interrupt the meeting either. If you don't play audio in an in-app web page or similar, keep the default exclusive session. See [SRTC · Audio routing](/en/rtc/swift/advanced/audio-routing#mix-with-other-audio).
+</Warning>
+
+---
+
 ### Listen for route changes
 
 ```swift
