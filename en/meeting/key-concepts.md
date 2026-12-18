@@ -56,15 +56,32 @@ The three built-in tiers **can be disabled entirely** and replaced with a role s
 **We have already built this tendering and bidding scenario**: there is a standard tendering and bidding meeting product with customized roles that you can use directly, without implementing these roles and UI yourself. For other scenarios that need custom roles, you can develop them yourself or have us develop them for you—contact us either way.
 </Note>
 
-When developing it yourself, turn on **external role mode** (server configuration option `app.enable_role`, off by default; it requires self-hosted deployment, contact us to enable it). `role` then becomes a field defined by your business:
+To turn it on, add a role table `app.roles` to the server deployment configuration (requires self-hosted deployment; contact us to configure it; the old setting `app.enable_role: true` still works). `role` then becomes a field defined by your business:
 
-+ **The values and their meanings are entirely up to you**; the server only stores and passes them through, without interpreting them. Number custom values starting from `1`; `0` means not set (treated as a regular member)
++ **The values and their meanings are entirely up to you**. Number custom values starting from `1`; `0` means not set (treated as a regular member)
 + **Roles come only from the member registration list**: preset them with `conferee_details[].role` when creating / updating a meeting, and adjust them during the meeting with the "Update a member's in-meeting role" endpoint (changes made during the meeting are also saved, and still apply after re-entering). Roles are no longer derived from `creator` / `co_hosts`, and **anyone not registered has no role**
-+ **The server no longer makes meeting control decisions based on roles**: all the built-in restrictions such as "regular members can't unmute themselves / turn on video / start sharing" are skipped, and who can do what is decided by your customized client UI
++ **The server no longer makes meeting control decisions based on roles**: all the built-in restrictions such as "regular members can't unmute themselves / turn on video / start sharing" are skipped, and who can do what is decided by the client according to the role configuration
 + **There is no built-in host concept**: the transfer host endpoint returns an error in this mode
 + **Disabling chat applies equally to everyone**: disabling chat for everyone / for a single member works as usual, and the server no longer makes an exception for the host
 
-One point you must think through first: **"who can hear whom and who can see whom" is not distributed by the server based on roles**. The SMeeting server doesn't do role-based selective delivery; all it gives you is the `role` field. Differentiated listening and viewing must be implemented on the client—after getting each member's `role` from the member list, decide yourself whose streams to subscribe to, whom to mute, and which video not to render; the same goes for audio processing such as voice changing, which your business implements itself.
+#### Configuring streams and UI by role
+
+Each role in the role table can specify the following, all by configuration with no code changes:
+
+| Setting | Meaning |
+| --- | --- |
+| Name / random alias | The role name is shown in the UI; a role can also be set to use an automatic 6-digit random number instead of the nickname on entering (unique within a meeting, unchanged on re-entering), for anonymous evaluation |
+| What to send | Whether the camera, microphone, and always-on desktop video (`extra_screen`) turn on automatically on entering, and whether they're required (you can't enter if one fails to start, and you leave the meeting if it stops midway) |
+| Whose streams to receive | Lists, per role of the other side (or devices such as cameras), which streams are received; anything not listed is not received, and that person doesn't appear in the video area |
+| How to process what's received | Mask received video, change received voices, or keep them as-is. Processing happens on the receiver's device, so the same person can look masked to a bidder and original to a supervisor |
+| Own preview | How you see yourself (for example, an expert sees their own masked video) |
+| Buttons | Which buttons you can see: screen sharing, local recording, cloud recording, member list, chat, subtitles, check-in, invite, meeting settings, meeting controls; anything not listed is hidden. The camera and microphone buttons follow "What to send" |
+
+Entering the meeting and the meeting details deliver **only the section for your own role** to the client (other roles' rules aren't sent); the Web SDK reads it with [`getRoleConfig()`](/en/meeting/web/api-reference/SMeeting). Our Web meeting page already applies this configuration. If you build your own client, use it to decide which streams to subscribe to, attach masking and voice changing on the receiving side with [`setRemoteProcessor`](/en/meeting/web/api-reference/SMeeting), and exclude voices you don't receive with `setRemoteAudioFilter`. These APIs are currently available only on Web.
+
+<Warning>
+**"Who can hear whom and who can see whom" is enforced by the client, not checked by the server**. The server only delivers the rules to the client and doesn't block subscriptions by role, so this governs what the UI presents, not security isolation.
+</Warning>
 
 ---
 

@@ -510,6 +510,37 @@ getJitterBufferTarget(): number | undefined
 
 The return value is the target delay currently set by your app, in ms; `undefined` means it isn't set and the browser's default adaptive strategy is used.
 
+#### setProcessor
+
+Attaches an audio processor (such as a voice changer) to this remote audio track on the local device; pass an array to chain processors in order (since v0.7.12). Processing happens before the audio enters local audio mixing and affects only this remote user. It only changes what this device hears: the server, cloud recording, and other members still get the original voice.
+
+```typescript
+setProcessor(processor: AudioTrackProcessor | AudioTrackProcessor[]): Promise<void>
+```
+
++ **Can be called before subscribing**: get the track with `getRemoteTrack`, attach the processor, then subscribe, so the processed voice plays from the first frame
++ **Never falls back to the original voice**: the track goes silent as soon as you call it and switches over once the processed voice is ready. If initialization fails, the call rejects and the track stays silent; call `removeProcessor` explicitly to restore the original voice
++ When resubscribing or reconnecting, the processor is rebuilt on the new track automatically and the track is silent meanwhile; if rebuilding fails or the processor fails while running, the channel event `TRACK_PROCESSOR_ERROR` is fired
++ Unsubscribing or leaving the channel releases the processor's resources but keeps it attached; it is rebuilt automatically on the next subscription
+
+See [Voice changer · Receiver-side voice changing](/en/rtc/web/advanced/voice-changer#receiver-side-voice-changing).
+
+#### removeProcessor
+
+Removes the processor and restores the original voice (since v0.7.12).
+
+```typescript
+removeProcessor(): Promise<void>
+```
+
+#### getProcessor
+
+The attached processor, or `undefined` if there is none (since v0.7.12).
+
+```typescript
+getProcessor(): TrackProcessor | undefined
+```
+
 ---
 
 ## RemoteAudioMixTrack
@@ -526,7 +557,7 @@ Gets the list of user IDs currently excluded from the mix.
 getFilterUids(): string[]
 ```
 
-> Playback methods are inherited from `RemoteAudioTrack`, such as `startPlay()`, `stopPlay()`, and `isPlaying()`.
+> Playback methods are inherited from `RemoteAudioTrack`, such as `startPlay()`, `stopPlay()`, and `isPlaying()`. The mixed audio track doesn't support `setProcessor` (it throws `FeatureNotSupported`); to process one person's voice, call it on that person's `RemoteAudioTrack`.
 
 ---
 
@@ -640,4 +671,36 @@ Checks whether the given container has been popped out to a separate window.
 
 ```typescript
 isPopOut(container: HTMLElement): boolean
+```
+
+#### setProcessor
+
+Attaches a video processor (such as person masking) to this remote video track on the local device; pass an array to chain processors in order (since v0.7.12). Play views, picture-in-picture, pop-out windows, and local recording all get only the processed video. It only changes what this device sees: the server, cloud recording, and other members still get the original video.
+
+```typescript
+setProcessor(processor: VideoTrackProcessor | VideoTrackProcessor[]): Promise<void>
+```
+
++ **Can be called before subscribing**: get the track with `getRemoteTrack`, attach the processor, then subscribe, so the processed video shows from the first frame
++ **Never falls back to the original video**: the track shows black frames as soon as you call it and switches over once the processed video is ready. If initialization fails, the call rejects and the track keeps showing black frames; call `removeProcessor` explicitly to restore the original video
++ When resubscribing or reconnecting, the processor is rebuilt on the new track automatically and the track shows black frames meanwhile; if rebuilding fails or the processor fails while running, the channel event `TRACK_PROCESSOR_ERROR` is fired
++ Unsubscribing or leaving the channel releases the processor's resources but keeps it attached; it is rebuilt automatically on the next subscription
++ When the remote user republishes the camera, a new track object is created (`USER_TRACK_ADD`) and you need to attach the processor again
+
+See [Person masking · Receiver-side masking](/en/rtc/web/advanced/virtual-background#receiver-side-masking).
+
+#### removeProcessor
+
+Removes the processor and restores the original video (since v0.7.12).
+
+```typescript
+removeProcessor(): Promise<void>
+```
+
+#### getProcessor
+
+The attached processor, or `undefined` if there is none (since v0.7.12).
+
+```typescript
+getProcessor(): TrackProcessor | undefined
 ```

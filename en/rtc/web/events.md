@@ -65,6 +65,7 @@ srtc.onNotifyChannelEvent = (evt: ChannelEvent) => {
 | `TRACK_PIP_EXIT` | `'track_pip_exit'` | A video track exited picture-in-picture mode | `BaseTrack` |
 | `TRACK_POPOUT_OPEN` | `'track_popout_open'` | A video track popped out to a separate window | `BaseTrack` |
 | `TRACK_POPOUT_CLOSE` | `'track_popout_close'` | A video track closed its separate window | `BaseTrack` |
+| `TRACK_PROCESSOR_ERROR` | `'track_processor_error'` | A remote track's processor failed to rebuild after resubscribing or reconnecting, or failed while running. The track then outputs only black frames / silence and never falls back to the original video or voice; call `setProcessor` again to retry, or `removeProcessor` to restore the original output (since v0.7.12) | `ProcessorErrorEventData` (`{ track, error }`) |
 | `DEVICE_ADD` | `'device_add'` | A device was plugged in | `MediaDeviceInfo` |
 | `DEVICE_REMOVE` | `'device_remove'` | A device was unplugged | `MediaDeviceInfo` |
 

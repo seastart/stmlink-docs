@@ -144,6 +144,33 @@ await srtc.publishLocalTrack(camera);
 
 ---
 
+### Receiver-side masking
+
+Masking can also run on a **remote video track**, so each receiver decides on its own device what it sees (since v0.7.12; the same plugin works unchanged). A typical case is remote bid evaluation: the expert sends original video, bidders see masked video, and supervisors see the original. Attach it before subscribing so the masked video shows from the first frame:
+
+```typescript
+const remote = channel.getRemoteTrack(expertUid, trackId);  // available before subscribing
+const vk = new VisionKitProcessor({
+  model: "/visionkit/selfie_segmenter_fixed.onnx",
+  ort: { wasmPaths: new URL("/visionkit/ort/", location.href).href },
+  background: { type: "anonymize", style: "blur", target: "person", level: 5 },
+  license: "SKL1.xxxx",
+});
+await remote.setProcessor(vk);                               // before subscribing this only records the processor; it initializes once video arrives
+await channel.subscribeRemoteVideoTrack(expertUid, trackId);
+remote.addPlayView(el);                                      // rendering, picture-in-picture, and local recording all get masked video
+
+await remote.removeProcessor();                              // only an explicit removal restores the original video
+```
+
++ **The original video is never exposed**: until masked video is ready, and whenever initialization fails or processing fails while running, black frames are shown. If `setProcessor` fails to initialize it throws; if rebuilding fails after resubscribing or reconnecting, or processing fails while running, the channel event `TRACK_PROCESSOR_ERROR` is fired with data `{ track, error }`
++ Resubscribing and reconnecting rebuild the processor on the new track automatically; unsubscribing or leaving releases resources while the processor stays attached
++ It only changes what this device sees: the server, cloud recording, and other members still get the original video
++ When the remote user republishes the camera, a new track object is created (`USER_TRACK_ADD`) and you need to attach the processor again
++ Each remote video runs its own person segmentation, so the compute cost grows with the number of streams; limit how many streams you mask at once on low-end computers
+
+---
+
 ### License
 
 Virtual background and person masking may require a purchased license. Contact SeaStart to get a license code, then pass it in as follows:

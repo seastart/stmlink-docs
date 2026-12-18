@@ -54,6 +54,12 @@ SMeeting is the entry point for most operations.
      */
     enterRoom(req: MeetingEnterReq): Promise<void>;
     /**
+     * Your own external role configuration (present only when the server has custom roles configured and you have a role); readable after entering (since 0.6.0).
+     * It specifies which streams you send on entering, whose streams you receive, how received streams are processed, and which buttons you can see; your app applies it. See "Key concepts · Custom roles"
+     * @returns undefined if you haven't entered or the server didn't send one
+     */
+    getRoleConfig(): RoleConfig | undefined;
+    /**
      * Meetings you need to attend
      * @param req Pagination parameters
      */
@@ -461,6 +467,28 @@ SMeeting is the entry point for most operations.
      * @param opt Speaker options
      */
     toggleRemoteAudioMute(mute: boolean, opt?: AudioOutputOptions): Promise<void>;
+    /**
+     * Sets a remote audio filter: voices for which it returns true are not subscribed and don't enter the mix (for example, not receiving certain people's voices by role) (since 0.6.0, Web only).
+     * Takes effect from the next toggleRemoteAudioMute, so set it after entering and before turning on the speaker. The filter is called whenever a voice appears;
+     * when conditions change later (for example, once a voice changer is attached for that person), call setRemoteProcessor, which subscribes and mixes the voice once attached
+     * @param filter The filter; pass undefined to remove it
+     */
+    setRemoteAudioFilter(filter?: (uid: string, track: RemoteAudioTrack) => boolean): void;
+    /**
+     * Attaches receiver-side processors (such as person masking or a voice changer) to one remote stream, affecting only what this device sees / hears (since 0.6.0, Web only).
+     * Can be called before subscribing; until the processors are ready, and on failure, the stream outputs black frames / silence and never falls back to the original video or voice. For audio (TrackDesc.MIC), the voice is subscribed and mixed automatically once attached.
+     * For processor behavior, see SRTC Web "Person masking · Receiver-side masking" and "Voice changer · Receiver-side voice changing"
+     * @param uid Remote user id
+     * @param trackDesc Track description
+     * @param processors Processors (multiple are chained in order)
+     */
+    setRemoteProcessor(uid: string, trackDesc: TrackDesc, processors: VideoTrackProcessor[] | AudioTrackProcessor[]): Promise<void>;
+    /**
+     * Whether a remote stream currently has a receiver-side processor attached (since 0.6.0, Web only)
+     * @param uid Remote user id
+     * @param trackDesc Track description
+     */
+    hasRemoteProcessor(uid: string, trackDesc: TrackDesc): boolean;
     /**
      * Subscribes to the remote audio mix (everyone in the meeting except you, mixed into one track) without playing it; useful for local recording.
      * There is only one mix per meeting: if it is already playing, the same track is returned and nothing is subscribed twice. Don't unsubscribe it yourself (since 0.3.7)

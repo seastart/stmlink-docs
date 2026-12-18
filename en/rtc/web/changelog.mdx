@@ -19,6 +19,19 @@ npm info @seastart/srtc-web-sdk version
 
 ### Recent updates
 
+### v0.7.12 - 2026-12-18
+
++ **Processors on remote audio and video tracks**: `RemoteVideoTrack` and `RemoteAudioTrack` add `setProcessor` / `removeProcessor` / `getProcessor`, so the person masking and voice changer plugins can run on the receiving side. Each receiver decides for itself whether it sees masked video or hears a changed voice, so the same person can look and sound different to different viewers. Until processing is ready, and whenever it fails, the track outputs black frames / silence and never the original video or voice. See [Person masking](/en/rtc/web/advanced/virtual-background#receiver-side-masking) and [Voice changer](/en/rtc/web/advanced/voice-changer#receiver-side-voice-changing)
++ New channel event `TRACK_PROCESSOR_ERROR`: fired when a remote track's processor fails to rebuild after resubscribing or reconnecting, or fails while running
++ The Channel object adds `getRemoteTrack`, so you can get a remote track and attach a processor before subscribing
++ Fixed: automatic audio subscription ignored the audio mixing filter, so excluded voices were still subscribed
++ Fixed: `leave()` occasionally never returned when the server dropped the media connection first
++ Fixed: on iOS 27, the local video occasionally shrank after turning the camera off and on
+
+<Note>
+The SDK only adds APIs and doesn't change or remove existing ones, so you can upgrade directly.
+</Note>
+
 ### v0.7.11 - 2026-12-16
 
 + **Vision plugin `@seastart/srtc-plugin-visionkit` 0.2.0**: adds person masking (mosaic / Gaussian blur, over the person only or the whole frame). The trial has ended, and the plugin now works on production domains. Requires SDK 0.7.11 or later; see [Virtual background and person masking plugin](/en/rtc/web/advanced/virtual-background)

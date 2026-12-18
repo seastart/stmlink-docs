@@ -294,10 +294,10 @@
     "zh_commit": "a00d221f9e79e7ab8fbdfec34b265634d8a8c821"
   },
   "en/meeting/key-concepts": {
-    "reviewed": true,
+    "reviewed": false,
     "source": "zh/meeting/key-concepts.md",
-    "zh_blob": "db286df95d44538ff1c809a7c60642a41de1a416",
-    "zh_commit": "9a8bee1d452d9fef2e2bdbd1fe4bff1034681775"
+    "zh_blob": "a5b25fa4c9a76dfecf25e92d934afad67d520c0b",
+    "zh_commit": "3082506d96eeaf177aacfc1d89d0c2b9ee849228"
   },
   "en/meeting/overview": {
     "reviewed": true,
@@ -596,14 +596,14 @@
   "en/meeting/web/api-reference/SMeeting": {
     "reviewed": false,
     "source": "zh/meeting/web/api-reference/SMeeting.md",
-    "zh_blob": "fa9e3bc210f2d08ad46760c74737c675e4f18d39",
-    "zh_commit": "a00d221f9e79e7ab8fbdfec34b265634d8a8c821"
+    "zh_blob": "1ea08e8b6c061fae4b5064626c40525ca1b8bc3e",
+    "zh_commit": "3082506d96eeaf177aacfc1d89d0c2b9ee849228"
   },
   "en/meeting/web/changelog": {
     "reviewed": false,
     "source": "zh/meeting/web/changelog.mdx",
-    "zh_blob": "5d6d482a4c54c003b8374b146f87fa6709f919bb",
-    "zh_commit": "a00d221f9e79e7ab8fbdfec34b265634d8a8c821"
+    "zh_blob": "19473bc7a326e3136b84d3f37a581255ebaf9e10",
+    "zh_commit": "3082506d96eeaf177aacfc1d89d0c2b9ee849228"
   },
   "en/meeting/web/error-codes": {
     "reviewed": false,
@@ -632,8 +632,8 @@
   "en/meeting/web/types": {
     "reviewed": false,
     "source": "zh/meeting/web/types.md",
-    "zh_blob": "8eb5cc6d9cc5e0fec40f8e8ec34694bc7dd99b84",
-    "zh_commit": "864d871ebd3a097c8358268c469faf3ac3b62c23"
+    "zh_blob": "e3081ea50b9165927c334014f02daa41fe9d9923",
+    "zh_commit": "3082506d96eeaf177aacfc1d89d0c2b9ee849228"
   },
   "en/meeting/web/whiteboard": {
     "reviewed": true,
@@ -1574,32 +1574,32 @@
   "en/rtc/web/advanced/virtual-background": {
     "reviewed": false,
     "source": "zh/rtc/web/advanced/virtual-background.md",
-    "zh_blob": "050b98a6f8cc43d7748a9edd939e21719fe8e0ac",
-    "zh_commit": "a00d221f9e79e7ab8fbdfec34b265634d8a8c821"
+    "zh_blob": "00c2ce423e7cb3c9010be8858c5c18439cba97da",
+    "zh_commit": "3082506d96eeaf177aacfc1d89d0c2b9ee849228"
   },
   "en/rtc/web/advanced/voice-changer": {
     "reviewed": false,
     "source": "zh/rtc/web/advanced/voice-changer.md",
-    "zh_blob": "7cf091b4daa7ec9a83e697cb2a556a6d83a03778",
-    "zh_commit": "a00d221f9e79e7ab8fbdfec34b265634d8a8c821"
+    "zh_blob": "37f20d49d8e64051d097ed9755c47aa8b4436599",
+    "zh_commit": "3082506d96eeaf177aacfc1d89d0c2b9ee849228"
   },
   "en/rtc/web/api-reference/SRTC": {
     "reviewed": false,
     "source": "zh/rtc/web/api-reference/SRTC.md",
-    "zh_blob": "f3f8a758d988e6765df26e0fd10fc9facb7dc491",
-    "zh_commit": "64869ea8f21965558697f5293214dc222f0b3a2a"
+    "zh_blob": "848a4e4a815b01638a11a728ae0bd93e836079a5",
+    "zh_commit": "3082506d96eeaf177aacfc1d89d0c2b9ee849228"
   },
   "en/rtc/web/api-reference/media-tracks": {
     "reviewed": false,
     "source": "zh/rtc/web/api-reference/media-tracks.md",
-    "zh_blob": "de05649486772b8ac5be397038b8e4709ba91248",
-    "zh_commit": "64869ea8f21965558697f5293214dc222f0b3a2a"
+    "zh_blob": "260a87191cb0991236e563637a46170a174bb0e3",
+    "zh_commit": "3082506d96eeaf177aacfc1d89d0c2b9ee849228"
   },
   "en/rtc/web/changelog": {
     "reviewed": false,
     "source": "zh/rtc/web/changelog.mdx",
-    "zh_blob": "899a574d6c137aa8144c44d78163465386798ee0",
-    "zh_commit": "a00d221f9e79e7ab8fbdfec34b265634d8a8c821"
+    "zh_blob": "75c7c77d7cb204a3e4898960269a924ce93e0ce4",
+    "zh_commit": "3082506d96eeaf177aacfc1d89d0c2b9ee849228"
   },
   "en/rtc/web/channel-messages": {
     "reviewed": false,
@@ -1614,10 +1614,10 @@
     "zh_commit": "369d98c422c5d7d3c984dc15054496aa2efc9859"
   },
   "en/rtc/web/events": {
-    "reviewed": true,
+    "reviewed": false,
     "source": "zh/rtc/web/events.md",
-    "zh_blob": "c2a247f315a12d8c64485656e4ff99099db292fc",
-    "zh_commit": "ecae85273fed09ef0121dc22c4639a72e37d4640"
+    "zh_blob": "ceee35cd99013d2c1a4cbeb4165898cbb65d5ece",
+    "zh_commit": "3082506d96eeaf177aacfc1d89d0c2b9ee849228"
   },
   "en/rtc/web/faq": {
     "reviewed": true,

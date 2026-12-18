@@ -13,6 +13,14 @@ npm info @seastart/smeeting-web-sdk version
 
 ---
 
+### v0.6.0 - 2026-12-18
+
+#### Added
++ **Custom role configuration**: when the server has custom roles configured, `getRoleConfig()` returns the rules for your own role (which streams to send on entering, whose streams to receive, whether to mask or change the voice of what you receive, and which buttons you can see), and the meeting details `MeetingInfo` also carries `role_config`. See [Key concepts · Custom roles](/en/meeting/key-concepts#custom-roles) for usage and [Types · RoleConfig](/en/meeting/web/types) for the types
++ **Receiver-side processors**: `setRemoteProcessor` / `hasRemoteProcessor` attach person masking or voice changer processors to one remote stream, affecting only what this device sees and hears; until ready, and on failure, the stream outputs black frames / silence
++ **Remote audio filter**: `setRemoteAudioFilter` keeps chosen people's voices from being subscribed or mixed
++ The dependency is upgraded to SRTC Web SDK 0.7.12
+
 ### v0.5.0 - 2026-12-16
 
 #### Fixed (behavior change)

@@ -124,9 +124,29 @@ await srtc.publishLocalTrack(mic);
 
 ---
 
+### Receiver-side voice changing
+
+The voice changer can also run on a **remote audio track**, so each receiver decides on its own device what it hears (since v0.7.12). A typical case is remote bid evaluation: the expert sends the original voice, bidders hear a changed voice, and supervisors hear the original. Processing happens before the audio enters local audio mixing and affects only this remote user:
+
+```typescript
+const remote = channel.getRemoteTrack(expertUid, trackId);   // available before subscribing
+await remote.setProcessor(new VoiceChangerProcessor({ ...VOICE_PRESETS.deep, license: "SKL1.xxxx" }));
+await channel.subscribeRemoteAudioTrack(expertUid, trackId); // the changed voice plays from the first frame
+
+await remote.removeProcessor();                               // only an explicit removal restores the original voice
+```
+
++ **The original voice never leaks**: until the changed voice is ready, and whenever initialization fails or processing fails while running, the track is silent. If `setProcessor` fails to initialize it throws; if rebuilding fails after resubscribing or reconnecting, or processing fails while running, the channel event `TRACK_PROCESSOR_ERROR` is fired with data `{ track, error }`
++ When playing through the mixed audio track, exclude the person in the audio mixing filter first, then subscribe to their voice separately after the processor is attached, so the original voice doesn't enter the mix before the processor is ready
++ Before the page has had any user interaction such as a click, the browser may suspend audio processing; the track is silent meanwhile (no original voice leaks) and resumes automatically after an interaction
++ It only changes what this device hears: the server, cloud recording, transcription, and other members still get the original voice
++ On older Chrome / Edge (engine below 129), you may hear echo when using speakers; headphones are recommended
+
+---
+
 ### Notes
 
-- Processing happens on the device. The remote side, cloud recording, and transcription all get the **changed voice**. Transcription may be less accurate, so test it in your scenario.
+- When attached to the microphone, processing happens on the device. The remote side, cloud recording, and transcription all get the **changed voice**. Transcription may be less accurate, so test it in your scenario.
 - It only changes the timbre, not the tone, wording, or accent.
 - Must run over HTTPS (or on localhost).
 - For use in the meeting layer (SMeeting Web SDK), see [Voice changer in meetings](/en/meeting/web/advanced/voice-changer).

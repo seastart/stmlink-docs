@@ -534,6 +534,54 @@ export interface MeetingInfo {
     /** Meeting creator */
     creator: string;
     /** Meeting host */
+    /** Your own external role configuration (present only when the server has custom roles configured and you have a role; since 0.6.0) */
+    role_config?: RoleConfig;
+}
+```
+
+#### External role configuration RoleConfig (since 0.6.0)
+
+When the server has custom roles configured, entering the meeting and the meeting details carry the section for your own role; read it with `getRoleConfig()`. For what it means, see [Key concepts · Custom roles](/en/meeting/key-concepts#custom-roles).
+
+```typescript
+/** Stream names: camera, mic (voice), screen (screen sharing), extra_screen (always-on desktop video) */
+export type RoleStream = 'camera' | 'mic' | 'screen' | 'extra_screen';
+
+/** Publishing rule for one stream */
+export interface RolePublishRule {
+    /** Turn on automatically after entering */
+    auto?: boolean;
+    /** Required: you can't enter if it fails to start, and you leave the meeting if it stops midway */
+    required?: boolean;
+    /** Processing before sending (processor names) */
+    process?: string[];
+}
+
+/** Processor parameters: type selects the plugin, other fields are plugin parameters */
+export interface RoleProcessorSpec {
+    /** anonymize person masking / voice_changer voice changer / denoise noise suppression */
+    type: 'anonymize' | 'voice_changer' | 'denoise';
+    /** Other plugin parameters, such as style, target, level, preset, pitch, formant, engine */
+    [key: string]: unknown;
+}
+
+export interface RoleConfig {
+    /** Your role value */
+    role: number;
+    /** Your role name */
+    name?: string;
+    /** Buttons you can see (allowlist), such as member, cloud_record, manage */
+    perms?: string[];
+    /** Publishing rules on entering */
+    publish?: Partial<Record<RoleStream, RolePublishRule>>;
+    /** Processor names applied to your own preview */
+    preview?: string[];
+    /** Receiving rules: the other side's role value (or device for devices) → stream name → processor names applied after receiving; an empty array means as-is; anything not listed is not received */
+    subscribe?: Record<string, Partial<Record<RoleStream, string[]>>>;
+    /** Processors referenced by your rules */
+    processors?: Record<string, RoleProcessorSpec>;
+    /** Role value → name */
+    role_names?: Record<string, string>;
 }
 ```
 

@@ -405,6 +405,8 @@ subscribeRemoteAudioMixTrack(
 | --- | --- | :---: | --- |
 | `filter` | `string[] \| ((track: BaseTrack) => boolean)` | No | Pass `string[]` to exclude by UID; pass a function to decide per track whether to filter it out |
 
+Filtered-out voices don't enter the mix, and with automatic audio subscription (`autoSubscribeAudio`) on they aren't subscribed automatically either (since v0.7.12). When the filter function stops excluding someone (for example, once you've attached a receiver-side processor to them), call `subscribeRemoteAudioTrack` to subscribe to their voice and it joins the mix.
+
 ---
 
 ### subscribeRemoteAudioTrack
@@ -463,7 +465,7 @@ unsubscribeRemoteTrack(
 
 ### getRemoteTrack
 
-Gets a subscribed remote track instance by user ID and either track ID or track description.
+Gets a remote track instance by user ID and either track ID or track description. It also works when the remote user has published but you haven't subscribed yet, so you can attach a processor (`setProcessor`) first and subscribe afterwards. Since v0.7.12, the Channel object has a method of the same name.
 
 ```typescript
 getRemoteTrack(uid: string, id?: string, desc?: string): RemoteAudioTrack | RemoteVideoTrack
