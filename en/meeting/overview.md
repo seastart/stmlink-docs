@@ -67,7 +67,7 @@ Choose your platform from the platform support table below.
 | Android | [Android SDK](/en/meeting/android/integration) |
 | Windows | [Windows SDK](/en/meeting/windows/integration) |
 | iOS / macOS (Swift) | [Swift SDK](/en/meeting/swift/integration) |
-| iOS (Objective-C) | [iOS SDK](/en/meeting/ios/quickstart) |
+| iOS (Objective-C, no longer maintained) | [iOS SDK](/en/meeting/ios/quickstart) |
 | Server | [Server API](/en/meeting/server-api/overview) |
 
 <Note>

@@ -3,6 +3,9 @@ title: "RTCEngineChannel"
 description: "API reference for RTCEngineChannel, a single channel instance in the Objective-C SRTC SDK on iOS: joining and leaving, user and channel data queries, publishing and subscribing to streams, audio sending, screen sharing publishing, and custom streams. Look up any per-channel method here."
 ---
 
+<Warning>
+**This SDK is no longer maintained.** As of 2026-12-19, the Objective-C `RTCEngineKit` receives no new features or fixes, and this page is kept for existing projects only. For new and existing projects, migrate to the [SRTC Swift SDK](/en/rtc/swift/integration) (supports both iOS and macOS).
+</Warning>
 `RTCEngineChannel` represents an independent RTC channel and is created by `-[RTCEngineKit createChannelWithDelegate:]`. Each instance holds its own signaling channel, media connection, user cache, and remote rendering state. Multiple instances can exist in the same process at the same time, and user data, stream statistics, and rendering don't interfere across instances.
 
 Process-level shared capabilities such as the camera, audio routing, ReplayKit capture, and beauty filter rendering are provided by the [RTCEngineKit](/en/rtc/ios/api-reference/RTCEngineKit) singleton and aren't duplicated on channel instances.

@@ -3,6 +3,9 @@ title: "Types"
 description: "Field and enum reference for the iOS (Objective-C) SRTC SDK: engine, user, track, channel, media, QoS, debug, and speed test models, stream statistics and quality samples, plus enums such as RTCLeaveReason, RTCCodecType, and RTCAudioRoute. Read when you need the meaning of a field or enum value."
 ---
 
+<Warning>
+**This SDK is no longer maintained.** As of 2026-12-19, the Objective-C `RTCEngineKit` receives no new features or fixes, and this page is kept for existing projects only. For new and existing projects, migrate to the [SRTC Swift SDK](/en/rtc/swift/integration) (supports both iOS and macOS).
+</Warning>
 ### RTCEngineConfig
 RTC initialization configuration
 

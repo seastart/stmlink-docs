@@ -3,6 +3,9 @@ title: "RTCEngineIMDelegate"
 description: "iOS (Objective-C) callback protocol for IM (out-of-channel messaging): connection success, reconnecting, reconnected, disconnect, and incoming IM messages. Read when handling IM connection state or messages on iOS."
 ---
 
+<Warning>
+**This SDK is no longer maintained.** As of 2026-12-19, the Objective-C `RTCEngineKit` receives no new features or fixes, and this page is kept for existing projects only. For new and existing projects, migrate to the [SRTC Swift SDK](/en/rtc/swift/integration) (supports both iOS and macOS).
+</Warning>
 ## Connection callbacks
 ### onImConnectSucceed:sessionId:()
 `- (void)onImConnectSucceed:(NSString *)userId sessionId:(NSString *)sessionId`

@@ -3,6 +3,9 @@ title: "Error codes"
 description: "RTCEngineError values for the iOS (Objective-C) SRTC SDK: since 3.2.0, SDK errors are the iOS prefix 103 plus the low 3 digits of the cross-platform unified table, and backend business codes (1000–99999) are passed through. Includes the old (3.1.2 and earlier) values. Read when handling or logging errors from iOS SDK callbacks or upgrading from 3.1.x."
 ---
 
+<Warning>
+**This SDK is no longer maintained.** As of 2026-12-19, the Objective-C `RTCEngineKit` receives no new features or fixes, and this page is kept for existing projects only. For new and existing projects, migrate to the [SRTC Swift SDK](/en/rtc/swift/integration) (supports both iOS and macOS).
+</Warning>
 <Note>
 Since **3.2.0**, error codes have been renumbered according to the [cross-platform unified table](/en/rtc/error-codes) as "iOS prefix `103` + low 3 digits". Enum names are kept but their values changed, so you must recompile with the new headers. The "3.1.2 and earlier" column below lists the old values; for details, see the [Changelog](/en/rtc/ios/changelog).
 </Note>

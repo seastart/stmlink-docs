@@ -3,6 +3,9 @@ title: "IM"
 description: "Use out-of-channel IM messages in the Objective-C SRTC SDK on iOS: enable IM with a token via enableImWithToken:delegate:, implement RTCEngineIMDelegate connection, reconnection, disconnection, and message callbacks, then disable IM and release resources."
 ---
 
+<Warning>
+**This SDK is no longer maintained.** As of 2026-12-19, the Objective-C `RTCEngineKit` receives no new features or fixes, and this page is kept for existing projects only. For new and existing projects, migrate to the [SRTC Swift SDK](/en/rtc/swift/integration) (supports both iOS and macOS).
+</Warning>
 ### Step 1: Initialize the SDK
 You must initialize the SDK before calling any other SDK function. For details, see [SDK initialization](/en/rtc/ios/quickstart#step-1-initialize-the-sdk).
 

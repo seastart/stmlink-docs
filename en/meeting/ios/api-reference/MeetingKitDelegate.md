@@ -3,6 +3,9 @@ title: "MeetingKitDelegate"
 description: "Global event callback protocol of the iOS SMeeting SDK: audio route changes and app performance, independent of how many rooms you have entered. Read this to handle device-level events; in-room events are in MeetingKitRoomDelegate."
 ---
 
+<Warning>
+**This SDK is no longer maintained.** As of 2026-12-19, the Objective-C `MeetingKit` receives no new features or fixes, and this page is kept for existing projects only. For new and existing projects, migrate to the [SMeeting Swift SDK](/en/meeting/swift/integration) (supports both iOS and macOS).
+</Warning>
 This protocol carries only account-level and device-level global events. Set it through `-[MeetingKit addDelegate:]`.
 
 For all in-room events, implement [MeetingKitRoomDelegate](/en/meeting/ios/api-reference/MeetingKitRoomDelegate) and pass it in when you create a room with `createRoomWithDelegate:`.

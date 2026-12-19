@@ -3,6 +3,9 @@ title: "Quickstart"
 description: "The minimal Objective-C SRTC flow on iOS: initialize RTCEngineKit, implement RTCEngineDelegate and RTCEngineChannelDelegate, create a channel instance and join, preview and publish the camera, subscribe to remote video by track ID, then leave and destroy. Read after completing integration."
 ---
 
+<Warning>
+**This SDK is no longer maintained.** As of 2026-12-19, the Objective-C `RTCEngineKit` receives no new features or fixes, and this page is kept for existing projects only. For new and existing projects, migrate to the [SRTC Swift SDK](/en/rtc/swift/integration) (supports both iOS and macOS).
+</Warning>
 <Note>
 Starting with `3.0.0`, the SDK has two layers: `RTCEngineKit` is a process-level singleton that handles initialization, shared hardware (camera, audio routing, screen capture), and creating channel instances; `RTCEngineChannel` is a channel instance that handles joining the channel, publishing, and subscribing to streams. A single process can create multiple channel instances and join multiple channels at the same time.
 </Note>

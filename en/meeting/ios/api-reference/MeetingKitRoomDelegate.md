@@ -3,6 +3,9 @@ title: "MeetingKitRoomDelegate"
 description: "Room event callback protocol of the iOS SMeeting SDK: entering and exiting, room settings and host actions, member state, chat messages, cloud recording, screen sharing, stream quality, and sign-in. Every callback carries the source room instance. Read this when handling in-room events."
 ---
 
+<Warning>
+**This SDK is no longer maintained.** As of 2026-12-19, the Objective-C `MeetingKit` receives no new features or fixes, and this page is kept for existing projects only. For new and existing projects, migrate to the [SMeeting Swift SDK](/en/meeting/swift/integration) (supports both iOS and macOS).
+</Warning>
 This protocol carries all in-room events. **The first parameter of every callback is the [MeetingKitRoom](/en/meeting/ios/api-reference/MeetingKitRoom) instance the event comes from.** With multiple rooms, use the first parameter to tell which room an event belongs to; read the room number and meeting ID from `room.roomNo` and `room.meetingId`.
 
 For account-level and device-level events (audio route changes, app performance), implement [MeetingKitDelegate](/en/meeting/ios/api-reference/MeetingKitDelegate).

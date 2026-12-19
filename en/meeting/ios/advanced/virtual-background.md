@@ -3,6 +3,9 @@ title: "Virtual background and person masking"
 description: "Virtual background and person masking in the SMeeting iOS (Objective-C) SDK: background blur, replacement, or a mosaic over the person. Covers license codes, confirming masking before opening the camera, frame-rate settings for low-end devices, and preview consistency."
 ---
 
+<Warning>
+**This SDK is no longer maintained.** As of 2026-12-19, the Objective-C `MeetingKit` receives no new features or fixes, and this page is kept for existing projects only. For new and existing projects, migrate to the [SMeeting Swift SDK](/en/meeting/swift/integration) (supports both iOS and macOS).
+</Warning>
 Virtual background performs person segmentation in the camera capture pipeline and replaces everything outside the person with blur or a specified image. Person masking does the opposite: it covers the person with a mosaic or Gaussian blur. Both may require a purchased license; contact SeaStart. For how to set it, see [License](#license).
 
 <Note>

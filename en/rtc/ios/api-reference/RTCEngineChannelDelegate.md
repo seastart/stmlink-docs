@@ -3,6 +3,9 @@ title: "RTCEngineChannelDelegate"
 description: "iOS (Objective-C) channel-level event protocol: connection and reconnection, users joining and leaving, custom messages, audio status, stream quality, and screen sharing. Every callback carries the source channel instance. Read when implementing channel event handling on iOS."
 ---
 
+<Warning>
+**This SDK is no longer maintained.** As of 2026-12-19, the Objective-C `RTCEngineKit` receives no new features or fixes, and this page is kept for existing projects only. For new and existing projects, migrate to the [SRTC Swift SDK](/en/rtc/swift/integration) (supports both iOS and macOS).
+</Warning>
 This protocol carries in-channel connection, user, message, stream, audio, and screen sharing events. **The first parameter of every callback is the [RTCEngineChannel](/en/rtc/ios/api-reference/RTCEngineChannel) instance the event comes from.** With multiple channels, use the first parameter to tell which channel an event belongs to; read the channel name from `channel.channel`.
 
 For process-level shared events (audio routing, network speed test, app performance), implement [RTCEngineDelegate](/en/rtc/ios/api-reference/RTCEngineDelegate).

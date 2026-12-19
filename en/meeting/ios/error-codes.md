@@ -3,6 +3,9 @@ title: "Error codes"
 description: "The SEAError enum of the iOS SMeeting SDK (Objective-C): since 2.2.0, meeting-layer client errors are 203xxx (same codes and meanings as the Swift SDK), RTC layer errors are passed through as 103xxx, and backend business codes (1000–99999) are passed through as is. Read when handling or troubleshooting an error code or upgrading from 2.1.x."
 ---
 
+<Warning>
+**This SDK is no longer maintained.** As of 2026-12-19, the Objective-C `MeetingKit` receives no new features or fixes, and this page is kept for existing projects only. For new and existing projects, migrate to the [SMeeting Swift SDK](/en/meeting/swift/integration) (supports both iOS and macOS).
+</Warning>
 `SEAError` is the `code` of the failure callback `SEAFailedBlock`, and also the type of `errCode` in callbacks such as `onError` and `onImDisconnected`. `0` (`SEAErrorOK`) means success; anything non-zero is an error.
 
 <Note>

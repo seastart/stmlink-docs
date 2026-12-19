@@ -3,6 +3,9 @@ title: "MeetingKitIMDelegate"
 description: "Callback protocol of the iOS SMeeting SDK's out-of-meeting message path (IM): connection state, incoming calls, meeting reminders, being admitted from the waiting room, and sub-meeting help requests. Read this after calling enableImWithDelegate:."
 ---
 
+<Warning>
+**This SDK is no longer maintained.** As of 2026-12-19, the Objective-C `MeetingKit` receives no new features or fixes, and this page is kept for existing projects only. For new and existing projects, migrate to the [SMeeting Swift SDK](/en/meeting/swift/integration) (supports both iOS and macOS).
+</Warning>
 ## Connection callbacks
 ### onImConnectSucceed:sessionId:()
 `- (void)onImConnectSucceed:(NSString *)userId sessionId:(NSString *)sessionId`

@@ -3,6 +3,9 @@ title: "iOS UI SDK integration"
 description: "Low-code integration with UI for iOS (Objective-C): run the open-source MeetingKit demo, open the meeting UI to host or enter meetings, schedule meetings, use meeting controls, add screen sharing via a Broadcast Upload Extension, and customize chat. Read this to add a ready-made meeting UI to an Objective-C app."
 ---
 
+<Warning>
+**The iOS UI kit is no longer maintained.** It is built on the Objective-C `MeetingKit` and, like it, receives no new features or fixes as of 2026-12-19. This page is kept for existing projects only. To build your own meeting UI, use the [SMeeting Swift SDK](/en/meeting/swift/integration).
+</Warning>
 The video conferencing SDK provides an open-source upper-layer UI kit. On iOS it currently supports only Objective-C, and you can bring up the meeting UI with a few simple API calls.
 
 > Note: if you have your own UI design and want to build on the meeting features yourself, we also provide the more flexible and full-featured MeetingKit SDK. See our [MeetingKit API](/en/meeting/ios/api-reference/MeetingKit) documentation to learn more.

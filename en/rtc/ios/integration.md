@@ -3,6 +3,9 @@ title: "Integration"
 description: "Add the Objective-C SRTC SDK (RTCEngineKit) to an iOS app: system requirements (iOS 16.0 since 3.1.0, no simulator, Bitcode off), manual framework integration with required system libraries and onnxruntime, or CocoaPods. Read before the iOS quickstart."
 ---
 
+<Warning>
+**This SDK is no longer maintained.** As of 2026-12-19, the Objective-C `RTCEngineKit` receives no new features or fixes, and this page is kept for existing projects only. For new and existing projects, migrate to the [SRTC Swift SDK](/en/rtc/swift/integration) (supports both iOS and macOS).
+</Warning>
 [RTCEngineKit](https://github.com/seastart/RTCEngineKit) offers two integration methods: you can integrate the SDK automatically with CocoaPods, or download the SDK manually and add it to your project.
 
 + Language: Objective-C

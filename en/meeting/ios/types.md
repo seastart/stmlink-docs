@@ -3,6 +3,9 @@ title: "Types"
 description: "Every model and enum of the iOS SMeeting SDK (Objective-C): meeting and entry parameters, user and room data, chat, member, recording, layout, media config, sign-in, and waiting room models, plus device, role, sharing, exit reason, and quality enums. Read for a field's meaning or an enum value."
 ---
 
+<Warning>
+**This SDK is no longer maintained.** As of 2026-12-19, the Objective-C `MeetingKit` receives no new features or fixes, and this page is kept for existing projects only. For new and existing projects, migrate to the [SMeeting Swift SDK](/en/meeting/swift/integration) (supports both iOS and macOS).
+</Warning>
 ## Data structures
 ### SEALogConfig
 Log configuration

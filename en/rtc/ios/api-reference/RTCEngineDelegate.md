@@ -3,6 +3,9 @@ title: "RTCEngineDelegate"
 description: "API reference for RTCEngineDelegate, the process-level engine event protocol in the Objective-C SRTC SDK on iOS: audio route changes, network speed test results, and app performance, independent of any channel. Look here for events not tied to a channel."
 ---
 
+<Warning>
+**This SDK is no longer maintained.** As of 2026-12-19, the Objective-C `RTCEngineKit` receives no new features or fixes, and this page is kept for existing projects only. For new and existing projects, migrate to the [SRTC Swift SDK](/en/rtc/swift/integration) (supports both iOS and macOS).
+</Warning>
 This protocol carries only events for shared capabilities scoped to the [RTCEngineKit](/en/rtc/ios/api-reference/RTCEngineKit) singleton, independent of any specific channel.
 
 For in-channel connection, user, message, stream, audio, and screen sharing events, implement [RTCEngineChannelDelegate](/en/rtc/ios/api-reference/RTCEngineChannelDelegate).

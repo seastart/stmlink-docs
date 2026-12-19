@@ -3,6 +3,9 @@ title: "Virtual background and person masking"
 description: "Virtual background and person masking in the Objective-C SRTC SDK on iOS: background blur, replacement, or a mosaic over the person. Covers license codes, confirming masking before opening the camera, use with beauty filters, and frame-rate settings for low-end devices."
 ---
 
+<Warning>
+**This SDK is no longer maintained.** As of 2026-12-19, the Objective-C `RTCEngineKit` receives no new features or fixes, and this page is kept for existing projects only. For new and existing projects, migrate to the [SRTC Swift SDK](/en/rtc/swift/integration) (supports both iOS and macOS).
+</Warning>
 Virtual background runs person segmentation in the camera capture pipeline and replaces everything outside the person with a blur or a specified image. Person masking does the opposite: it covers the person with a mosaic or Gaussian blur. Both may require a purchased license; contact SeaStart. For how to set it, see [License](#license). This isn't the same as the beauty filter's license key.
 
 <Note>

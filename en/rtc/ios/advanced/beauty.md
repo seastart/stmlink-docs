@@ -3,6 +3,11 @@ title: "Beauty filter"
 description: "Add beauty filters in the Objective-C SRTC SDK on iOS: install the video render module with a license key, set smoothing, whitening, rosiness, sharpening, and filter parameters, choose from the built-in filters, toggle the beauty filter on or off, and uninstall the module."
 ---
 
+<Warning>
+**This SDK is no longer maintained.** As of 2026-12-19, the Objective-C `RTCEngineKit` receives no new features or fixes, and this page is kept for existing projects only. For new and existing projects, migrate to the [SRTC Swift SDK](/en/rtc/swift/integration) (supports both iOS and macOS).
+
+The Swift SDK doesn't provide beauty filters, so this capability is no longer available after migration.
+</Warning>
 ### Step 1: **Install the video render module**
 Use the license key to install and initialize the beauty filter service; you can also set the log level. We recommend installing the video render module when your app starts.
 

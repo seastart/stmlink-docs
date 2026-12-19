@@ -3,6 +3,9 @@ title: "Screen recording"
 description: "Screen sharing for the SMeeting iOS (Objective-C) SDK: create a Broadcast Upload Extension, add the MeetingKit dependency and background mode, handle screen capture status in MeetingKitRoomDelegate, and start capture and send frames from SampleHandler."
 ---
 
+<Warning>
+**This SDK is no longer maintained.** As of 2026-12-19, the Objective-C `MeetingKit` receives no new features or fixes, and this page is kept for existing projects only. For new and existing projects, migrate to the [SMeeting Swift SDK](/en/meeting/swift/integration) (supports both iOS and macOS).
+</Warning>
 ## Development environment
 You need Xcode 14.0 or later, and the phone must run iOS 16.0 or later (the SDK's minimum system requirement starting with `2.1.0`; versions before `2.1.0` need iOS 12 or later to use screen recording).
 

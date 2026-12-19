@@ -3,6 +3,9 @@ title: "Screen recording"
 description: "Set up screen sharing with ReplayKit in the Objective-C SRTC SDK on iOS: create a Broadcast Upload Extension, add the SDK and background modes, implement RTCScreenDelegate in SampleHandler, and publish per channel with publishScreenRecord: only after the RTCScreenRecordStatusStart callback."
 ---
 
+<Warning>
+**This SDK is no longer maintained.** As of 2026-12-19, the Objective-C `RTCEngineKit` receives no new features or fixes, and this page is kept for existing projects only. For new and existing projects, migrate to the [SRTC Swift SDK](/en/rtc/swift/integration) (supports both iOS and macOS).
+</Warning>
 ## Prepare the development environment
 Use Xcode 14.0 or later, and the device must run iOS 16.0 or later; otherwise screen recording isn't available.
 

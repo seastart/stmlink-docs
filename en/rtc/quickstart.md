@@ -73,7 +73,7 @@ While debugging, you can generate a temporary token in the developer console to 
 | Android | [Integration](/en/rtc/android/integration) · [Quickstart](/en/rtc/android/quickstart) |
 | Windows | [Integration](/en/rtc/windows/integration) · [Quickstart](/en/rtc/windows/quickstart-cpp) |
 | Swift (iOS / macOS) | [Integration](/en/rtc/swift/integration) · [Quickstart](/en/rtc/swift/quickstart) |
-| iOS (Objective-C) | [Integration](/en/rtc/ios/integration) · [Quickstart](/en/rtc/ios/quickstart) |
+| iOS (Objective-C, no longer maintained) | [Integration](/en/rtc/ios/integration) · [Quickstart](/en/rtc/ios/quickstart) |
 | C (server / embedded) | [Integration](/en/rtc/capi/integration) · [Quickstart](/en/rtc/capi/quickstart) |
 | Python (server-side AI) | [Integration](/en/rtc/python/integration) · [Quickstart](/en/rtc/python/quickstart) |
 | Server | [Server API](/en/rtc/server-api/overview) |

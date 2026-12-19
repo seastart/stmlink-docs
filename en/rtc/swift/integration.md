@@ -17,7 +17,7 @@ macOS 12.3 is where ScreenCaptureKit, used for screen sharing, begins. Projects 
 </Warning>
 
 <Note>
-**There are two SRTC SDKs for Apple platforms—confirm which one you need first.** This section covers the native Swift SDK (`import SRTC`, distributed as a Swift Package, supporting both iOS and macOS); there is also an Objective-C `RTCEngineKit` (distributed via CocoaPods, iOS only)—see [iOS SDK](/en/rtc/ios/integration).
+**Use the Swift SDK in this section for Apple platforms.** This section covers the native Swift SDK (`import SRTC`, distributed as a Swift Package, supporting both iOS and macOS). The other SDK, the Objective-C `RTCEngineKit` (distributed via CocoaPods, iOS only), has been no longer maintained since 2026-12-19; its docs at [iOS SDK](/en/rtc/ios/integration) are kept for existing projects only.
 
 **For new projects, we recommend the Swift SDK described here.** The two APIs can't be mixed, and don't include both in the same project.
 </Note>

@@ -28,7 +28,7 @@ In the tables, ✅ links to the corresponding integration guide; platforms not l
 
 ### SRTC Audio & Video SDK
 
-| Capability | Web | Android | iOS (Objective-C) | Swift | Windows | WeChat Mini Program |
+| Capability | Web | Android | iOS (Objective-C, no longer maintained) | Swift | Windows | WeChat Mini Program |
 | --- | --- | --- | --- | --- | --- | --- |
 | AI noise suppression · RNNoise | [✅](/en/rtc/web/advanced/rnnoise) | | | | | |
 | AI noise suppression · DeepFilterNet | [✅](/en/rtc/web/advanced/deepfilternet) | [✅](/en/rtc/android/advanced/deepfilternet) | | [✅](/en/rtc/swift/advanced/deepfilternet) | | |
@@ -39,7 +39,7 @@ In the tables, ✅ links to the corresponding integration guide; platforms not l
 
 ### SMeeting Conferencing SDK
 
-| Capability | Web | Android | iOS (Objective-C) | Swift | Windows |
+| Capability | Web | Android | iOS (Objective-C, no longer maintained) | Swift | Windows |
 | --- | --- | --- | --- | --- | --- |
 | AI noise suppression · DeepFilterNet | [✅](/en/meeting/web/advanced/deepfilternet) | [✅](/en/meeting/android/advanced/deepfilternet) | | [✅](/en/meeting/swift/advanced/deepfilternet) | |
 | AI noise suppression (built-in SDK mode) | | | | | [✅](/en/meeting/windows/api-reference/smeeting-settings) noise suppression mode |

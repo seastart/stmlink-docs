@@ -105,7 +105,7 @@ Step 3 of the sequence diagram is **the only server-side code you must write** f
 | Android | [Integration](/en/meeting/android/integration) · [Quickstart](/en/meeting/android/quickstart) |
 | Windows | [Integration](/en/meeting/windows/integration) · [Quickstart](/en/meeting/windows/quickstart) |
 | Swift (iOS / macOS) | [Integration](/en/meeting/swift/integration) · [Quickstart](/en/meeting/swift/quickstart) |
-| iOS (Objective-C) | [Quickstart](/en/meeting/ios/quickstart) |
+| iOS (Objective-C, no longer maintained) | [Quickstart](/en/meeting/ios/quickstart) |
 | Server | [Server API](/en/meeting/server-api/overview) |
 
 ---

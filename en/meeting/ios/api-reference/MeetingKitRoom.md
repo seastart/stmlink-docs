@@ -3,6 +3,9 @@ title: "MeetingKitRoom"
 description: "Meeting room instance of the SMeeting iOS (Objective-C) SDK: enter and exit the room, local audio, video, and sharing, chat and raise hand, host controls, cloud recording, waiting room, sub-meetings, sign-in, and room data queries. Read this for all in-meeting APIs."
 ---
 
+<Warning>
+**This SDK is no longer maintained.** As of 2026-12-19, the Objective-C `MeetingKit` receives no new features or fixes, and this page is kept for existing projects only. For new and existing projects, migrate to the [SMeeting Swift SDK](/en/meeting/swift/integration) (supports both iOS and macOS).
+</Warning>
 `MeetingKitRoom` represents an independent meeting room and is created by `-[MeetingKit createRoomWithDelegate:]`. Each instance holds its own room context (room number, meeting ID, member cache, media connection). The same account can create and enter multiple rooms at the same time, and the media and business state of each room are independent of each other.
 
 Account-level and device-level capabilities such as login, IM, meeting queries and scheduling, local camera capture and preview, audio routing, and process-side screen capture integration are provided centrally by the [MeetingKit](/en/meeting/ios/api-reference/MeetingKit) singleton and aren't duplicated on room instances.

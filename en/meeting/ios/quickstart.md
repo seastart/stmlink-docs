@@ -3,6 +3,9 @@ title: "Quickstart"
 description: "Get the SMeeting iOS (Objective-C) MeetingKit SDK running: install via CocoaPods, set permissions, log in, create a room, create a MeetingKitRoom instance and enter it, handle room events, turn the camera and microphone on or off, and subscribe to remote video. Read this first."
 ---
 
+<Warning>
+**This SDK is no longer maintained.** As of 2026-12-19, the Objective-C `MeetingKit` receives no new features or fixes, and this page is kept for existing projects only. For new and existing projects, migrate to the [SMeeting Swift SDK](/en/meeting/swift/integration) (supports both iOS and macOS).
+</Warning>
 <Note>
 **Apple platforms have two SMeeting SDKs. Decide which one you need first.** This page covers the Objective-C `MeetingKit` (distributed via CocoaPods, iOS only). There's also a native Swift SDK (`import SMeeting`, distributed as a Swift Package, supporting both iOS and macOS); see [Swift SDK](/en/meeting/swift/integration).
 

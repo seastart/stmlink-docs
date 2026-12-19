@@ -3,6 +3,9 @@ title: "FAQ"
 description: "Common iOS (Objective-C) SRTC SDK integration problems: build failures, network requests failing (ATS), App Store upload failures, dyld Library not loaded crashes with manual integration, and ITMS-90171 / ITMS-90166 rejections. Read when integration or App Store submission fails."
 ---
 
+<Warning>
+**This SDK is no longer maintained.** As of 2026-12-19, the Objective-C `RTCEngineKit` receives no new features or fixes, and this page is kept for existing projects only. For new and existing projects, migrate to the [SRTC Swift SDK](/en/rtc/swift/integration) (supports both iOS and macOS).
+</Warning>
 #### 1. Build fails after integrating the SDK
 > The SDK currently requires iOS 16.0 or later (since `3.1.0`; iOS 10.0 before that) and Xcode 14.0 or later. Make sure your setup meets these requirements. Also set Bitcode to NO.
 >
