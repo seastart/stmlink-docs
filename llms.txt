@@ -259,7 +259,7 @@
 ## SRTC 音视频 SDK · 服务端 API · 接入指南
 
 - [云录制与合流接入指南](https://docs.stmlink.com/zh/rtc/server-api/guides/recording.md): 整场云端录制、合流与录音的完整玩法：任务类型怎么组合、画面怎么排、产物怎么取；合成画面的拉流与推流见媒体输出接入指南
-- [媒体输出接入指南](https://docs.stmlink.com/zh/rtc/server-api/guides/media-output.md): 把频道里的画面和声音送出去：HTTP-FLV / RTSP 拉流地址与 RTMP / RTMPS 推流任务。画面取合成画面或任意一人、声音取房间混音或任意一人，可自由组合；含合流任务依赖、协议限制、推流状态与告警、旧接口迁移对照
+- [媒体输出接入指南](https://docs.stmlink.com/zh/rtc/server-api/guides/media-output.md): 把频道里的画面和声音送出去：HTTP-FLV / RTSP 拉流地址与 RTMP / RTMPS 推流任务。画面取合成画面或任意一人、声音取房间混音或任意一人，可自由组合；另可把多人的声音各占一个声道合成一路 PCM 给语音识别；含合流任务依赖、协议限制、推流状态与告警、旧接口迁移对照
 - [回调事件接入指南](https://docs.stmlink.com/zh/rtc/server-api/guides/callbacks.md): RTC 侧在频道/用户/录制状态变化时通知你的业务后端：怎么接、怎么验签、每个事件的字段结构
 - [设备接入指南](https://docs.stmlink.com/zh/rtc/server-api/guides/agents.md): SIP / H323 话机、国标监控、RTSP 流怎么登记进来，再拉进频道
 
@@ -328,7 +328,7 @@
 - [枚举类型](https://docs.stmlink.com/zh/meeting/android/enums.md): Android SMeeting 的会议、成员、设备、消息、共享、录制、点名与外部设备枚举
 - [媒体质量](https://docs.stmlink.com/zh/meeting/android/media-quality.md): 通过 SMeeting Android 的本地质量快照、按需详细统计和 FY 服务端报告观察当前会议的音视频质量
 - [错误码](https://docs.stmlink.com/zh/meeting/android/error-codes.md): SMeeting Android SDK 的错误来源、202xxx 常量与应用处理原则
-- [更新日志](https://docs.stmlink.com/zh/meeting/android/changelog.md): Android SMeeting SDK 从 2.0.27-alpha.7 到 2.1.3 的新增能力、修复、依赖升级与兼容性说明
+- [更新日志](https://docs.stmlink.com/zh/meeting/android/changelog.md): Android SMeeting SDK 从 2.0.27-alpha.7 到 2.1.4 的新增能力、修复、依赖升级与兼容性说明
 
 ## SMeeting 会议 SDK · Android SDK · 进阶实践
 
@@ -496,7 +496,7 @@
 ## SMeeting 会议 SDK · 服务端 API · 接入指南
 
 - [云录制与合流接入指南](https://docs.stmlink.com/zh/meeting/server-api/guides/recording.md): 会议的云端录制、合流与录音：任务类型怎么组合、什么时候会自动开、画面怎么排、产物怎么取；合成画面的拉流与推流见媒体输出接入指南
-- [媒体输出接入指南](https://docs.stmlink.com/zh/meeting/server-api/guides/media-output.md): 把会议里的画面和声音送出去：HTTP-FLV / RTSP 拉流地址与 RTMP / RTMPS 推流任务。画面取合成画面或任意一人、声音取会议混音或任意一人，可自由组合；含合流任务依赖、协议限制、推流状态与告警、旧接口迁移
+- [媒体输出接入指南](https://docs.stmlink.com/zh/meeting/server-api/guides/media-output.md): 把会议里的画面和声音送出去：HTTP-FLV / RTSP 拉流地址与 RTMP / RTMPS 推流任务。画面取合成画面或任意一人、声音取会议混音或任意一人，可自由组合；另可把多人的声音各占一个声道合成一路 PCM 给语音识别；含合流任务依赖、协议限制、推流状态与告警、旧接口迁移
 - [回调事件接入指南](https://docs.stmlink.com/zh/meeting/server-api/guides/callbacks.md): 会议、成员、录制状态变化时 SMeeting 通知你的业务后端：怎么接、怎么验签、每个事件的字段结构
 - [设备接入与 IM](https://docs.stmlink.com/zh/meeting/server-api/guides/agent-and-im.md): SMeeting 的设备接入与 IM 接口直接沿用 SRTC 的同名接口，本页说明怎么调
 - [邀请入会与移出](https://docs.stmlink.com/zh/meeting/server-api/guides/invite-and-kickout.md): 从你的业务后端把人员（App / Web 用户）或会议室终端、监控等设备拉进会议、强制入会、移出会议，以及怎么知道邀请失败了：人员与设备两条路的接口、参数和限制对照
@@ -777,7 +777,7 @@
 ## [EN] SRTC Audio & Video SDK · Server API · Guides
 
 - [Cloud recording and stream mixing guide](https://docs.stmlink.com/en/rtc/server-api/guides/recording.md): How cloud recording, stream mixing, and audio recording work for a whole channel: combining task types, layouts, and how to get recording files; for pulling and pushing the composite video, see the Media output guide
-- [Media output guide](https://docs.stmlink.com/en/rtc/server-api/guides/media-output.md): Send a channel's video and audio out: HTTP-FLV / RTSP pull URLs and RTMP / RTMPS push tasks. Video from the composite video or any one user, audio from the channel's mixed audio or any one user, in any combination; covers the stream mixing dependency, protocol limits, push status and alarms, and migration from the old endpoints
+- [Media output guide](https://docs.stmlink.com/en/rtc/server-api/guides/media-output.md): Send a channel's video and audio out: HTTP-FLV / RTSP pull URLs and RTMP / RTMPS push tasks. Video from the composite video or any one user, audio from the channel's mixed audio or any one user, in any combination; you can also put several people's audio on separate channels of one PCM stream for speech recognition; covers the stream mixing dependency, protocol limits, push status and alarms, and migration from the old endpoints
 - [Callback events guide](https://docs.stmlink.com/en/rtc/server-api/guides/callbacks.md): How SRTC notifies your backend when channels, users, devices, or recordings change: request format, signature verification, response requirements, the fields of each event, synchronous events that can reject an operation, and idempotency. Read this when setting up callbacks.
 - [Device integration guide](https://docs.stmlink.com/en/rtc/server-api/guides/agents.md): How to register SIP / H.323 phones, GB28181 surveillance devices, and RTSP streams through a device gateway and bring them into a channel: the six integration types, GB28181 channels, inviting devices, and controlling them in the channel. Read this before integrating hardware devices.
 
@@ -846,7 +846,7 @@
 - [Enums](https://docs.stmlink.com/en/meeting/android/enums.md): Meeting, member, device, message, sharing, recording, roll call, and external device enums of Android SMeeting, with values and meanings, plus where to find the SRTC enums Meeting uses directly. Read this when mapping enum values in events and models.
 - [Media quality](https://docs.stmlink.com/en/meeting/android/media-quality.md): Monitor current-meeting audio and video quality through SMeeting Android local quality snapshots, on-demand detailed statistics, and FY server reports.
 - [Error codes](https://docs.stmlink.com/en/meeting/android/error-codes.md): Where SMeeting Android SDK errors come from (Meeting SDK, SRTC SDK, librtc, server, HTTP), the full list of 202xxx MeetingErrorCode constants, passed-through RTC camera errors, and how your app should handle them. Read this when handling onFailure / onError.
-- [Changelog](https://docs.stmlink.com/en/meeting/android/changelog.md): New features, fixes, dependency upgrades, and compatibility notes for the Android SMeeting SDK from 2.0.27-alpha.7 to 2.1.3, including breaking API changes. Read this before upgrading the SDK.
+- [Changelog](https://docs.stmlink.com/en/meeting/android/changelog.md): New features, fixes, dependency upgrades, and compatibility notes for the Android SMeeting SDK from 2.0.27-alpha.7 to 2.1.4, including breaking API changes. Read this before upgrading the SDK.
 
 ## [EN] SMeeting Conferencing SDK · Android SDK · Advanced
 
@@ -978,7 +978,7 @@
 ## [EN] SMeeting Conferencing SDK · Server API · Guides
 
 - [Cloud recording and stream mixing guide](https://docs.stmlink.com/en/meeting/server-api/guides/recording.md): How cloud recording, stream mixing, and audio recording work for meetings: combining task types, when tasks start automatically, layouts, and how to get recording files; for pulling and pushing the composite video, see the Media output guide
-- [Media output guide](https://docs.stmlink.com/en/meeting/server-api/guides/media-output.md): Send a meeting's video and audio out: HTTP-FLV / RTSP pull URLs and RTMP / RTMPS push tasks. Video from the composite video or any one user, audio from the meeting's mixed audio or any one user, in any combination; covers the stream mixing dependency, protocol limits, push status and alarms, and migrating from the old endpoints
+- [Media output guide](https://docs.stmlink.com/en/meeting/server-api/guides/media-output.md): Send a meeting's video and audio out: HTTP-FLV / RTSP pull URLs and RTMP / RTMPS push tasks. Video from the composite video or any one user, audio from the meeting's mixed audio or any one user, in any combination; you can also put several people's audio on separate channels of one PCM stream for speech recognition; covers the stream mixing dependency, protocol limits, push status and alarms, and migrating from the old endpoints
 - [Callback events guide](https://docs.stmlink.com/en/meeting/server-api/guides/callbacks.md): How SMeeting notifies your backend when meetings, members, or recordings change: request format, signature verification, response requirements, the fields of each event, and idempotency. Read this when setting up callbacks.
 - [Device integration and IM](https://docs.stmlink.com/en/meeting/server-api/guides/agent-and-im.md): SMeeting reuses the SRTC device integration and IM endpoints as-is. Explains the two differences when calling them through SMeeting (domain and signing credentials) and why a device's target is the room number room_no, not the meeting_id.
 - [Invite and remove](https://docs.stmlink.com/en/meeting/server-api/guides/invite-and-kickout.md): Bring users (App / Web) or devices such as meeting room endpoints and cameras into a meeting from your backend, force entry, remove them, and find out when an invitation fails: APIs, parameters, and limits for users and devices side by side

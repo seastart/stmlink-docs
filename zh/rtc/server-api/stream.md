@@ -124,6 +124,105 @@ description: "拉流地址（HTTP-FLV / RTSP）与推流任务（RTMP / RTMPS）
 
 ---
 
+## 申请多声道 PCM 拉流地址
+
+`POST /server/v1/stream/pcm-url`
+
+鉴权：需要（见[概览](/zh/rtc/server-api/overview)）
+
+申请多声道 PCM 拉流地址（RTSP）：把频道内指定的若干用户的声音各放进一个声道，合成一路音频流，供语音识别等系统分角色处理。
+
+- 音频格式固定为 16kHz、16bit 线性 PCM，多声道交织；按 RTP 标准的 L16 封装（大端字节序），SDP 为 `L16/16000/总声道数`
+- 声道由 members 指定，第 1 声道对应 audio_channel=1；用户没到、闭麦、掉线时该声道是静音，声道位置不变，回来后仍在原声道
+- 拉流支持 RTSP over TCP 与 UDP（UDP 须在媒体网关上开启），同一个地址两种方式都能拉
+- 中途加人或调整对应关系：用新的 members 重新申请地址并重新拉流，旧地址的流不受影响，断开旧连接即可
+- 地址自带签名，有效期内可被多个拉流端反复拉取；过期后新的拉流请求会被拒绝，已在播放的不受影响
+- 有人来拉时才订阅，最后一个拉流端断开后自动退订，无需调用停止接口
+- 频道须已开启，否则返回错误码 1024；没有可用的媒体网关返回 1070，网关签发失败（如网关版本过低）返回 1071
+
+**请求参数**
+
+<ParamField body="channel" type="string" required>
+  频道（长度 64 字节以内，仅支持大小写字母、数字、下划线 _ 与连字符 -）
+  示例：`fire`
+</ParamField>
+
+<ParamField body="audio_channels" type="integer" required>
+  总声道数，1~32
+  示例：`8`
+</ParamField>
+
+<ParamField body="members" type="array<object>" required>
+  用户与声道的对应关系。没有分配用户的声道恒为静音
+  <Expandable title="元素字段">
+    <ParamField body="audio_channel" type="integer" required>
+      声道号，从 1 开始，不能超过总声道数，不能重复
+      示例：`1`
+    </ParamField>
+
+    <ParamField body="uid" type="string" required>
+      用户ID，同一用户只能占一个声道（仅支持大小写字母、数字、下划线 _ 与连字符 -）
+      示例：`1001`
+    </ParamField>
+
+    <ParamField body="audio_desc" type="string">
+      该用户发布多路音频时指定其中一路（按轨道描述精确匹配），不传取先到的那一路（最大长度 50）
+      示例：`mic`
+    </ParamField>
+
+  </Expandable>
+</ParamField>
+
+<ParamField body="expire" type="integer">
+  地址有效期（秒），不传时默认 24 小时，最长一天
+  示例：`86400`
+</ParamField>
+
+
+请求示例：
+
+```json
+{
+  "audio_channels": 8,
+  "channel": "fire",
+  "expire": 86400,
+  "members": [
+    {
+      "audio_channel": 1,
+      "audio_desc": "mic",
+      "uid": "1001"
+    }
+  ]
+}
+```
+
+**响应参数**
+
+<ResponseField name="url" type="string">
+  拉流地址，自带签名，有效期内可被多个拉流端反复拉取
+  示例：`http://1.2.3.4:8080/f/eyJhcHBpZCI6....flv`
+</ResponseField>
+
+<ResponseField name="expire_at" type="integer">
+  地址过期时间，秒级时间戳；过期后新的拉流请求会被拒绝，已在播放的不受影响
+  示例：`1718198266`
+</ResponseField>
+
+
+响应示例：
+
+```json
+{
+  "code": 0,
+  "data": {
+    "expire_at": 1718198266,
+    "url": "http://1.2.3.4:8080/f/eyJhcHBpZCI6....flv"
+  }
+}
+```
+
+---
+
 ## 开始推流
 
 `POST /server/v1/stream/push/start`

@@ -1,6 +1,6 @@
 ---
 title: "媒体输出接入指南"
-description: "把会议里的画面和声音送出去：HTTP-FLV / RTSP 拉流地址与 RTMP / RTMPS 推流任务。画面取合成画面或任意一人、声音取会议混音或任意一人，可自由组合；含合流任务依赖、协议限制、推流状态与告警、旧接口迁移"
+description: "把会议里的画面和声音送出去：HTTP-FLV / RTSP 拉流地址与 RTMP / RTMPS 推流任务。画面取合成画面或任意一人、声音取会议混音或任意一人，可自由组合；另可把多人的声音各占一个声道合成一路 PCM 给语音识别；含合流任务依赖、协议限制、推流状态与告警、旧接口迁移"
 ---
 
 本页讲会议层媒体输出的整体玩法。单个接口的参数与返回结构见[媒体输出](/zh/meeting/server-api/stream)。
@@ -51,6 +51,28 @@ description: "把会议里的画面和声音送出去：HTTP-FLV / RTSP 拉流�
 + **推流**一个会议可以同时推多路；同一会议对同一推流地址重复开始返回已有的 `push_id`（来源变了按新来源更新）
 + 推流状态 `waiting` / `connecting` / `publishing` / `retrying` / `stopped`，用[推流任务列表](/zh/meeting/server-api/stream#推流任务列表)查
 + 纯音频（`video=none`）有局限：HTTP-FLV 断档不补静音；很多直播平台不接纯音频推流
+
+## 多声道 PCM
+
+[申请多声道 PCM 拉流地址](/zh/meeting/server-api/stream#申请多声道-pcm-拉流地址（rtsp）)把指定的几位参会人的声音各放进一个声道，
+合成一路 RTSP 音频流（16kHz、16bit、大端 L16，TCP / UDP 都能拉），供语音识别按声道区分发言人：
+
+```json
+{
+  "meeting_id": "jd8w2k",
+  "audio_channels": 8,
+  "members": [
+    {"audio_channel": 1, "uid": "1001"},
+    {"audio_channel": 2, "uid": "1002"}
+  ]
+}
+```
+
++ `uid` 填会中用户 ID，声道号从 1 开始，一人只能占一个声道
++ 人没到、闭麦、掉线时该声道是静音，声道位置不变；中途加人要用新的 `members` 重新申请地址并重新拉流
++ 会议须已开始，否则返回 `1024`
+
+格式、码率、拉流方式等细节见 SRTC 指南的[多声道 PCM](/zh/rtc/server-api/guides/media-output#多声道-pcm)。
 
 ## 推流失败告警
 
