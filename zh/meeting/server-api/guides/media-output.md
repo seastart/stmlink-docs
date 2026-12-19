@@ -29,7 +29,7 @@ description: "把会议里的画面和声音送出去：HTTP-FLV / RTSP 拉流�
 
 + 用 `meeting_id` 指定会议，代替 SRTC 的 `channel`
 + `video_uid` / `audio_uid` 填会中用户 ID
-+ **停止推流要同时传 `meeting_id` 和 `push_id`**，推流不属于这场会议时返回 `1074`
++ **停止推流要同时传 `meeting_id` 和 `push_id`**，推流不属于这场会议时返回 `1104`
 + 开始推流要求会议进行中（有人在会）；会议结束、所有人离开后其下全部推流自动停止
 + 申请拉流地址、开始推流时 `meeting_id` 对应的会议不存在返回 `2101`
 
@@ -40,7 +40,7 @@ description: "把会议里的画面和声音送出去：HTTP-FLV / RTSP 拉流�
 + **合成模式的会议**进会后服务端自动起合流任务，可以直接用
 + **普通会议**要先[开始录制任务](/zh/meeting/server-api/mcu)，`task_type` 带 `2`（如 `2` 只合流、`3` 录像+合流）。画面布局在那里配，见[云录制与合流接入指南](/zh/meeting/server-api/guides/recording)
 
-没有合流任务时，拉流直接返回 `1073`；推流允许先建，状态停在 `waiting`，合流任务起来后自动开推。
+没有合流任务时，拉流直接返回 `1103`；推流允许先建，状态停在 `waiting`，合流任务起来后自动开推。
 只用单人画面和单人声音时不依赖合流任务。
 
 ## 拉流与推流的要点
@@ -76,8 +76,8 @@ description: "把会议里的画面和声音送出去：HTTP-FLV / RTSP 拉流�
 
 ## 推流失败告警
 
-推流持续失败（一直重试约 90 秒）时，经 [`mcu_alarm` 回调](/zh/meeting/server-api/guides/callbacks)通知：
-**`task_type` 为 `0` 表示推流告警，此时 `task_id` 是 `push_id`**，不是录制任务，不要拿去调 `mcu/*` 接口。
+推流持续失败（一直重试约 90 秒）时，经 [`alarm` 回调](/zh/meeting/server-api/guides/callbacks#alarm-—-业务告警)通知：
+**`source` 为 `stream_push` 表示推流告警，此时 `resource` 是 `push_id`**，不是录制任务，不要拿去调 `mcu/*` 接口。
 告警不代表推流已停止，以推流列表的 `status` 为准。
 
 ## 从旧用法迁移
@@ -88,4 +88,4 @@ description: "把会议里的画面和声音送出去：HTTP-FLV / RTSP 拉流�
 | --- | --- |
 | `mcu/start` 的 `layout_data.push_url` / `push_audio*` | 已删除。改用 `stream/push/start`，`video=mcu`，`audio` 等同原 `push_audio`；停推用 `stream/push/stop` |
 | `task_type` 含 `8`（直播流） | 类型 `8` 已删除，改用 `2`（合流）+ 上面的媒体输出接口。`mcu/start`、`mcu/stop` 传 `8` 或含 `8` 的组合（如 `9`）返回参数错误 `10070`（请求参数不合法）；升级时历史任务的 `task_type` 会把 `8` 换成 `2`（如 `9` → `3`） |
-| `mcu/live-url` | 已删除。改用 `stream/pull-url`（`protocol=flv`、`video=mcu`），返回 `url` 与 `expire_at`；没有进行中的合流任务时返回错误码 `1073`（原来是成功、`data` 为 `null`） |
+| `mcu/live-url` | 已删除。改用 `stream/pull-url`（`protocol=flv`、`video=mcu`），返回 `url` 与 `expire_at`；没有进行中的合流任务时返回错误码 `1103`（原来是成功、`data` 为 `null`） |

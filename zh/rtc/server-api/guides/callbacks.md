@@ -263,28 +263,64 @@ IP 直连设备的探测有几点限制：
   每一段都带好了播放地址，比逐条取省事。
 </Tip>
 
-### `mcu_alarm` — 录制任务告警
+### `alarm` — 业务告警
+
+录制 / 合流任务异常、推流持续失败、AI 智能体上报异常或派发失败时推送。同一异常持续期间只推一次，不会每轮重复推。
 
 ```json
 {
-  "task_id": "sxjgwy",
-  "task_type": 1,
-  "task_status": 3,
+  "alarm_id": "skq4n8",
+  "source": "mcu",
+  "kind": "mcu_task",
+  "level": 2,
   "channel": "fire",
-  "title": "项目周会 2024-06-12",
-  "room_no": "818595664",
-  "gw": "mcu-gw-01",
-  "alarm_at": 1718250917,
-  "alarm_brief": "任务异常结束"
+  "resource": "sxjgwy",
+  "target_uid": "",
+  "brief": "任务异常结束",
+  "detail": "",
+  "extra": {
+    "task_type": 1,
+    "task_status": 3,
+    "title": "项目周会 2024-06-12",
+    "room_no": "818595664",
+    "gw": "mcu-gw-01"
+  },
+  "alarm_at": 1718250917
 }
 ```
 
+| 字段 | 说明 |
+| --- | --- |
+| `alarm_id` | 告警 ID |
+| `source` | 告警来源：`mcu` 云录制 / 合流任务、`stream_push` 直播推流、`agent` AI 智能体 |
+| `kind` | 同一来源下的细分类型，见下表 |
+| `level` | 级别：`1` 提示、`2` 警告、`3` 严重 |
+| `channel` | 所属频道，不属于某个频道时为空 |
+| `resource` | 告警对象：MCU 任务 ID / 推流任务 ID（`push_id`）/ AI 智能体任务 ID |
+| `target_uid` | 告警针对的频道成员（如 AI 发现某人离开座位），无则为空 |
+| `brief` | 一句话说明 |
+| `detail` | 详细说明，只有 AI 智能体上报的告警才有，其它来源为空 |
+| `extra` | 来源特有的附加信息，见下表 |
+| `alarm_at` | 触发时间（秒级时间戳） |
+
+| `source` | `kind` | `resource` | `extra` |
+| --- | --- | --- | --- |
+| `mcu` | `mcu_task`：任务异常 | MCU 任务 ID | `task_type`、`task_status`（含义同 `mcu_task`）、`title`、`room_no`、`gw`（任务所在网关，排查时告诉我们能快很多）、`op_uid`、`op_name` |
+| `stream_push` | `push_retry`：推流持续失败、正在重试 | `push_id` | 同 `mcu`，其中 `task_type` 恒为 `0` |
+| `agent` | `agent_failed`：智能体没能进入频道；其它值为智能体上报时自定义的类型（没传时为 `agent_alarm`） | AI 智能体任务 ID | `agent_id`、`agent_name`、`task_id`，以及智能体上报的自定义字段；`agent_failed` 另有 `reason`（同任务的结束原因） |
+
 用于接你自己的告警系统。录制是持续计费的能力，异常中断如果没人知道，损失的是录像本身。
 
-**推流任务持续失败也走这个事件**（见[媒体输出接入指南 · 推流失败告警](/zh/rtc/server-api/guides/media-output#推流失败告警)）：
++ 告警**不代表任务已终止**，任务状态以 `mcu_task` 的 `task_status`、推流列表的 `status` 为准
++ `source` 为 `stream_push` 时 `resource` 是推流任务的 `push_id`，不是 MCU 任务，不要拿去调 `mcu/*` 接口，
+  见[媒体输出接入指南 · 推流失败告警](/zh/rtc/server-api/guides/media-output#推流失败告警)
++ AI 智能体怎么上报告警见 [AI 智能体接入指南](/zh/rtc/server-api/guides/ai-agent#回写告警)
 
-+ `task_type` 为 `0` 表示推流告警，此时 `task_id` 是推流任务的 `push_id`，不是 MCU 任务，不要拿去调 `mcu/*` 接口
-+ `task_type` 大于 `0` 时是 MCU 任务告警，按位含义同 `mcu_task`
+<Warning>
+  SRTC 服务端 v1.19.0 起，本事件取代原来的 `mcu_alarm`，`mcu_alarm` 不再推送。升级时请改订阅 `alarm` 并按上面的结构解析：
+  原 `task_id` 改为 `resource`，`alarm_brief` 改为 `brief`，`task_type` / `task_status` / `title` / `room_no` / `gw` 移到 `extra` 里；
+  推流告警原来靠 `task_type` 为 `0` 区分，现在看 `source` 是否为 `stream_push`。
+</Warning>
 
 ### `talkrec_task` — 语音录制任务状态变化
 

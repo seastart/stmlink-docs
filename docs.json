@@ -356,7 +356,8 @@
                     "pages": [
                       "zh/rtc/python/api-reference/channel",
                       "zh/rtc/python/api-reference/events",
-                      "zh/rtc/python/api-reference/audio"
+                      "zh/rtc/python/api-reference/audio",
+                      "zh/rtc/python/api-reference/agent"
                     ]
                   },
                   "zh/rtc/python/types",
@@ -374,7 +375,8 @@
                       "zh/rtc/server-api/guides/recording",
                       "zh/rtc/server-api/guides/media-output",
                       "zh/rtc/server-api/guides/callbacks",
-                      "zh/rtc/server-api/guides/agents"
+                      "zh/rtc/server-api/guides/agents",
+                      "zh/rtc/server-api/guides/ai-agent"
                     ]
                   },
                   {
@@ -390,7 +392,8 @@
                       "zh/rtc/server-api/ai",
                       "zh/rtc/server-api/interp",
                       "zh/rtc/server-api/stream",
-                      "zh/rtc/server-api/network"
+                      "zh/rtc/server-api/network",
+                      "zh/rtc/server-api/ai-agent"
                     ]
                   },
                   "zh/rtc/server-api/error-codes",
@@ -668,7 +671,8 @@
                       "zh/meeting/server-api/guides/media-output",
                       "zh/meeting/server-api/guides/callbacks",
                       "zh/meeting/server-api/guides/agent-and-im",
-                      "zh/meeting/server-api/guides/invite-and-kickout"
+                      "zh/meeting/server-api/guides/invite-and-kickout",
+                      "zh/meeting/server-api/guides/ai-agent"
                     ]
                   },
                   {
@@ -680,6 +684,7 @@
                       "zh/meeting/server-api/mcu",
                       "zh/meeting/server-api/stream",
                       "zh/meeting/server-api/network",
+                      "zh/meeting/server-api/ai-agent",
                       "zh/meeting/server-api/member"
                     ]
                   },

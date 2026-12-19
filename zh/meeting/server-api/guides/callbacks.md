@@ -50,7 +50,7 @@ Content-Type: application/json; charset=utf-8
 | `meeting_status_change` | 会议状态变化（未开始 / 进行中 / 已结束之间流转）|
 | `mcu_status_change` | 录制或合流任务的状态变化 |
 | `mcu_record_done` | 一个录像文件已就绪，可以取播放地址了（一次录制多个文件时推多条） |
-| `mcu_alarm` | 录制任务出现异常，或推流任务持续失败 |
+| `alarm` | 业务告警：录制任务出现异常、推流任务持续失败、AI 智能体发现异常或没能进入会议 |
 | `user_mic_state_change` | 用户打开或关闭麦克风 |
 | `user_camera_state_change` | 用户打开或关闭摄像头 |
 | `user_extra_screen_state_change` | 用户开始或停止推送额外屏幕（客户端推送的副屏） |
@@ -62,7 +62,7 @@ Content-Type: application/json; charset=utf-8
 
 <Note>
   订阅即生效：服务端会按你在[设置事件通知](/zh/meeting/server-api/meet#设置事件通知)时订阅的 `events` 自动开启所需的底层事件，无需部署方配置。
-  这一行为从 SMeeting 服务端 v1.8.0 起生效；此前的版本中，`device_invite_failed`、`user_online` / `user_offline`、`mcu_record_done`、`mcu_alarm`
+  这一行为从 SMeeting 服务端 v1.8.0 起生效；此前的版本中，`device_invite_failed`、`user_online` / `user_offline`、`mcu_record_done`、`mcu_alarm`（现为 `alarm`）
   还需要部署方在服务端配置 `rtc.callback_events` 里追加对应的底层事件（分别是 `agent_invite_failed`，`im_connect`、`im_disconnect`、`agent_online`、`agent_offline`，`mcu_record`，`mcu_alarm`）才会推送。
 </Note>
 
@@ -174,27 +174,54 @@ Content-Type: application/json; charset=utf-8
   它会把每一段都返回，按分片序号排好。
 </Tip>
 
-### `mcu_alarm` — 录制任务异常
+### `alarm` — 业务告警
+
+录制 / 合流任务异常、推流持续失败、AI 智能体上报异常或没能进入会议时推送。只推属于会议的告警，同一异常持续期间只推一次。
 
 ```json
 {
   "meeting_id": "sny038",
-  "task_id": "sxjgwy",
-  "title": "周会",
-  "task_type": 1,
-  "task_status": 1,
-  "gw": "mcu-gw-01",
-  "alarm_at": 1718250917,
-  "alarm_brief": "推流中断"
+  "room_no": "803707296",
+  "alarm_id": "skq4n8",
+  "source": "agent",
+  "kind": "leave_seat",
+  "level": 2,
+  "resource": "t3n8vx",
+  "target_uid": "1001",
+  "target_name": "张三",
+  "brief": "张三离开座位超过 30 秒",
+  "detail": "14:02:10 起画面中无人",
+  "extra": { "agent_id": "a8k2mq", "agent_name": "AI 行为分析", "task_id": "t3n8vx" },
+  "alarm_at": 1718250917
 }
 ```
 
-`gw` 是任务所在的网关节点，排查时告诉我们这个值能快很多。注意告警**不代表任务已终止** ——
-以 `mcu_status_change` 的 `task_status` 为准。
+| 字段 | 说明 |
+| --- | --- |
+| `meeting_id` / `room_no` | 会议 ID / 会议号 |
+| `alarm_id` | 告警 ID |
+| `source` | 告警来源：`mcu` 云录制 / 合流任务、`stream_push` 直播推流、`agent` AI 智能体 |
+| `kind` | 同一来源下的细分类型：`mcu_task` 录制任务异常、`push_retry` 推流持续失败、`agent_failed` 智能体没能进入会议；AI 智能体上报的为它自定义的类型 |
+| `level` | 级别：`1` 提示、`2` 警告、`3` 严重 |
+| `resource` | 告警对象：录制任务 ID / 推流任务 ID（`push_id`）/ AI 智能体任务 ID |
+| `target_uid` | 告警针对的会中用户 ID，无则为空 |
+| `target_name` | 告警针对的成员会中昵称，成员不在会中时为空 |
+| `brief` | 一句话说明 |
+| `detail` | 详细说明，只有 AI 智能体上报的告警才有 |
+| `extra` | 来源特有的附加信息：录制 / 推流告警带 `task_type`、`task_status`、`title`、`gw`（任务所在网关，排查时告诉我们能快很多）等；AI 智能体告警带 `agent_id`、`agent_name`、`task_id` 及智能体上报的自定义字段 |
+| `alarm_at` | 触发时间（秒级时间戳） |
 
-**推流任务持续失败也走这个事件**：`task_type` 为 `0` 表示推流告警，此时 `task_id` 是推流任务的 `push_id`，
-不是录制任务，不要拿去调 `mcu/*` 接口；推流是否恢复以[推流任务列表](/zh/meeting/server-api/stream#推流任务列表)的 `status` 为准。
-见[媒体输出接入指南](/zh/meeting/server-api/guides/media-output)。
+告警**不代表任务已终止** —— 录制以 `mcu_status_change` 的 `task_status` 为准，推流以[推流任务列表](/zh/meeting/server-api/stream#推流任务列表)的 `status` 为准。
+`source` 为 `stream_push` 时 `resource` 是推流任务的 `push_id`，不是录制任务，不要拿去调 `mcu/*` 接口，见[媒体输出接入指南](/zh/meeting/server-api/guides/media-output)。
+
+级别为警告及以上的告警，还会以会中消息 `meeting_alarm` 私发给在会且有权查看告警的成员（默认是主持人和联席主持人），
+客户端 SDK 收到后可弹出提示，见 [AI 智能体](/zh/meeting/server-api/guides/ai-agent#会中告警提示)。
+
+<Warning>
+  SMeeting 服务端 v1.15.0 起，本事件取代原来的 `mcu_alarm`，`mcu_alarm` 不再推送。升级时请改订阅 `alarm` 并按上面的结构解析：
+  原 `task_id` 改为 `resource`，`alarm_brief` 改为 `brief`，`task_type` / `task_status` / `title` / `gw` 移到 `extra` 里；
+  推流告警原来靠 `task_type` 为 `0` 区分，现在看 `source` 是否为 `stream_push`。
+</Warning>
 
 ### `user_mic_state_change` / `user_camera_state_change` / `user_extra_screen_state_change` — 用户媒体状态变化
 

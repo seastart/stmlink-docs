@@ -3,6 +3,12 @@ title: "更新日志"
 description: "Python SDK（PyPI 包 srtc）版本更新记录"
 ---
 
+### [0.2.7] - 2026.12.19
+内置 C 库仍为 0.5.3。**只新增接口，可直接升级。**
+
+#### 新增
++ **AI 智能体接入工具 `srtc.agent`**：配合服务端的 [AI 智能体接入](/zh/rtc/server-api/guides/ai-agent)，把你的 AI 做成平台可派进频道的智能体。`parse_webhook` 校验并解析平台的派发通知（`AgentStart` 带观众入会令牌，`AgentStop` 通知退出），`report_alarm` / `report_alarm_sync` 用任务凭证回写告警，另有 `sign`、`WEBHOOK_OK`、`ALARM_*` 等常量。只用标准库，webhook 服务可以与入会进程分开部署。见 [srtc.agent](/zh/rtc/python/api-reference/agent)
+
 ### [0.2.6] - 2026.12.07
 内置 C 库仍为 0.5.3。**接口无变化，可直接升级。**
 

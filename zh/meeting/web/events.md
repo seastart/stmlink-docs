@@ -80,6 +80,8 @@ CommonRoomEventType及对应`data`定义如下：
     static readonly ROOM_CUSTOM_MSG = 'room_custom_msg';
     /** 房间mcu任务，对应data为 RoomMcuTaskEventData */
     static readonly ROOM_MCU_TASK = 'room_mcu_task';
+    /** 会中告警（录制异常、推流失败、AI 智能体发现的异常等），只有角色有告警权限的成员才会收到，对应data为 MeetingAlarmEventData（0.6.1 起） */
+    static readonly MEETING_ALARM = 'meeting_alarm';
     /** 房间加入失败事件，对应data为 RoomJoinFailedEventData */
     static readonly ROOM_JOIN_FAILED = 'room_join_failed';
     /** 会议转写（字幕）开关状态改变，对应data为 RoomAsrStateChangeEventData（0.3.6 起） */
@@ -397,6 +399,29 @@ export interface RoomMcuTaskEventData {
     task_status: McuTaskStatus;
     /** 错误描述 */
     err_desc: string;
+}
+
+/** MEETING_ALARM：会中告警（0.6.1 起）。只有有告警权限的成员才会收到：
+ *  未启用自定义角色时为主持人、联席主持人；启用时为 perms 含 alarm 的角色 */
+export interface MeetingAlarmEventData {
+    /** 告警ID */
+    alarm_id: string;
+    /** 告警来源：mcu 云录制/合流任务、stream_push 直播推流、agent AI 智能体 */
+    source: string;
+    /** 告警类型，同一来源下的细分；AI 智能体上报的为其自定义类型 */
+    kind: string;
+    /** 告警级别：2 警告、3 严重 */
+    level: number;
+    /** 一句话说明 */
+    brief: string;
+    /** 详细说明（仅 AI 智能体上报的有） */
+    detail: string;
+    /** 告警针对的成员 uid，无则为空，可据此定位到其画面 */
+    target_uid: string;
+    /** 告警针对的成员昵称 */
+    target_name: string;
+    /** 触发时间（秒） */
+    alarm_at: number;
 }
 ```
 

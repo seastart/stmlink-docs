@@ -244,20 +244,19 @@ fun onCloudRecordStatusChange(
 
 返回值说明：无（`Unit`）。
 
-### onMcuAlarmReceived(operatorUid, alarm)
+### onMeetingAlarm(alarm)
 
 ```kotlin
-fun onMcuAlarmReceived(operatorUid: String, alarm: McuAlarm)
+fun onMeetingAlarm(alarm: MeetingAlarm)
 ```
 
-方法说明：收到 MCU 私发告警。
+方法说明：收到会中告警（录制异常、推流失败、AI 智能体发现的异常等）。服务端只发给有告警权限的成员：未启用外部角色时为主持人、联席主持人；启用外部角色时为 `perms` 含 `alarm` 的角色。2.1.5 起取代 `onMcuAlarmReceived`。
 
 参数说明：
 
 | 参数 | 说明 |
 | --- | --- |
-| `operatorUid` | 消息发送方 UID。 |
-| `alarm` | 任务、网关、时间和摘要信息。 |
+| `alarm` | 告警内容，见 [`MeetingAlarm`](/zh/meeting/android/types#meetingalarm)。 |
 
 返回值说明：无（`Unit`）。
 

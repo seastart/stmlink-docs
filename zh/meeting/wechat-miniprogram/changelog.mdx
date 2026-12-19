@@ -13,6 +13,11 @@ npm info @seastart/smeeting-wx-sdk version
 
 ---
 
+### v0.2.1 - 2026-12-19
+
+#### 新增
++ **会中告警**：新增房间事件 `MEETING_ALARM`（`"meeting_alarm"`），data 为 `MeetingAlarmEventData`，在录制异常、推流失败、AI 智能体发现异常等情况下推送，可据 `target_uid` 定位到被告警成员的画面。只有有告警权限的成员才会收到（默认是主持人和联席主持人），需配合支持会中告警的 SMeeting 服务端。见 [事件参考](/zh/meeting/wechat-miniprogram/events)
+
 ### v0.2.0 - 2026-12-03
 
 #### 新增

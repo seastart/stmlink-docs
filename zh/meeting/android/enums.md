@@ -97,16 +97,6 @@ description: "Android SMeeting 的会议、成员、设备、消息、共享、�
 | HeartbeatTimeout | 4 | 心跳超时 |
 | ChannelDestroy | 5 | 频道销毁 |
 
-### McuAlarmStatus
-
-| 枚举名 | 值 | 说明 |
-| --- | --- | --- |
-| PendingStart | 0 | 待开始 |
-| InProgress | 1 | 进行中 |
-| PendingEnd | 2 | 待结束 |
-| AbnormalEnd | 3 | 异常结束 |
-| Finished | 4 | 已结束 |
-
 ### MeetingMode
 
 | 枚举名 | 值 | 说明 |

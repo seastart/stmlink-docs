@@ -62,14 +62,19 @@ description: "服务端 API 响应体中 code 的取值"
 | `1066` | AiTemplateNotFound | 纪要模板不存在 |
 | `1067` | AiConfigVersionConflict | AI 配置已被他人修改，请刷新后重新保存 |
 | `1068` | AiProfileNotFound | AI 方案不存在 |
-| `1070` | StreamOutGatewayNotFound | 没有可用的流输出网关 |
-| `1071` | StreamOutGatewayFailed | 流输出网关签发拉流地址失败 |
-| `1072` | LivePushGatewayNotFound | 没有可用的直播推流网关 |
-| `1073` | StreamNoMcuTask | 房间没有进行中的合成任务 |
-| `1074` | StreamPushNotFound | 推流任务不存在 |
-| `1075` | StreamPushUrlInvalid | 推流地址无效 |
-| `1076` | StreamPushGatewayFailed | 直播推流网关拒绝了推流请求 |
-| `1080` | NetCheckTooFrequent | 网络检测过于频繁，请稍后再试 |
+| `1069` | AiAgentNotFound | AI 智能体不存在 |
+| `1070` | AiAgentDisabled | AI 智能体未启用 |
+| `1071` | AiAgentTaskNotFound | AI 任务不存在 |
+| `1072` | AiAgentTaskTokenInvalid | AI 任务凭证无效 |
+| `1073` | AiAgentTaskEnded | AI 任务已结束 |
+| `1100` | StreamOutGatewayNotFound | 没有可用的流输出网关 |
+| `1101` | StreamOutGatewayFailed | 流输出网关签发拉流地址失败 |
+| `1102` | LivePushGatewayNotFound | 没有可用的直播推流网关 |
+| `1103` | StreamNoMcuTask | 房间没有进行中的合成任务 |
+| `1104` | StreamPushNotFound | 推流任务不存在 |
+| `1105` | StreamPushUrlInvalid | 推流地址无效 |
+| `1106` | StreamPushGatewayFailed | 直播推流网关拒绝了推流请求 |
+| `1110` | NetCheckTooFrequent | 网络检测过于频繁，请稍后再试 |
 
 ## 框架通用错误码
 

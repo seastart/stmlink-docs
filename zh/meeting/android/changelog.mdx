@@ -1,9 +1,18 @@
 ---
 title: "更新日志"
-description: "Android SMeeting SDK 从 2.0.27-alpha.7 到 2.1.4 的新增能力、修复、依赖升级与兼容性说明"
+description: "Android SMeeting SDK 从 2.0.27-alpha.7 到 2.1.5 的新增能力、修复、依赖升级与兼容性说明"
 ---
 
 > 本页记录 Android SMeeting SDK 的主要版本变化。依赖版本见[集成](/zh/meeting/android/integration)，运行时可通过 `MeetingEngine.version()` 查询实际版本。
+
+## 2.1.5（2026-12-19）
+
+### 变更（不兼容）
+
++ MCU 告警回调 `onMcuAlarmReceived(operatorUid, alarm)` 已删除，改为通用的会中告警 [`MeetingRoomEvent.onMeetingAlarm(alarm)`](/zh/meeting/android/api-reference/MeetingRoomEvent#onmeetingalarm-alarm)，参数为 [`MeetingAlarm`](/zh/meeting/android/types#meetingalarm)。除录制异常外，推流失败、AI 智能体发现的异常也走这个回调；服务端只发给有告警权限的成员（默认是主持人和联席主持人）。
++ `McuAlarm`、`McuAlarmStatus` 已删除。
+
+迁移方法：把 `onMcuAlarmReceived` 的实现改成 `onMeetingAlarm`，原 `alarm.alarmBrief` 改用 `alarm.brief`；告警针对某个成员时可用 `alarm.targetUid` / `alarm.targetName` 定位到其画面。需配合支持会中告警的 SMeeting 服务端使用。
 
 ## 2.1.4（2026-12-15）
 

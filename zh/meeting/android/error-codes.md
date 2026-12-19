@@ -29,7 +29,7 @@ Meeting 自产错误提示为空；RTC 和后端提示原样透传，可为 null
 
 HTTP 非 2xx 返回原始状态码和状态提示。Meeting 本地网络失败为 `202007`，超时为 `202353`，取消为 `202354`，空响应体为 `202355`，解析失败或缺少必需字段为 `202356`，这些本地错误的提示均为空。
 
-MQTT 的 `mcu_task.err_desc`、`mcu_alarm.alarm_brief` 及聊天、自定义消息内容通过原有业务事件原样交付，保留已有过滤规则，不统一改写为 SDK 错误提示。
+MQTT 的 `mcu_task.err_desc`、`meeting_alarm.brief` 及聊天、自定义消息内容通过原有业务事件原样交付，保留已有过滤规则，不统一改写为 SDK 错误提示。
 
 ## MeetingErrorCode
 

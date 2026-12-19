@@ -191,15 +191,21 @@ SRTC 频道属性转换得到的当前房间快照。
 | `chatDisabled` | `Boolean` | 是否禁止聊天 |
 | `extendInfo` | `JsonElement?` | 解析后的业务扩展 JSON |
 
-### McuAlarm
+### MeetingAlarm
+
+会中告警，见 [`onMeetingAlarm`](/zh/meeting/android/api-reference/MeetingRoomEvent#onmeetingalarm-alarm)。
 
 | 属性 | 类型 | 说明 |
 | --- | --- | --- |
-| `taskId` | `String` | MCU 任务 ID |
-| `taskStatus` | `McuAlarmStatus` | MCU 任务状态 |
-| `gw` | `String` | 告警所在网关 |
-| `alarmAt` | `Long` | 告警时间戳 |
-| `alarmBrief` | `String` | 告警摘要 |
+| `alarmId` | `String` | 告警 ID |
+| `source` | `String` | 告警来源：`mcu` 云录制 / 合流任务、`stream_push` 直播推流、`agent` AI 智能体 |
+| `kind` | `String` | 告警类型，同一来源下的细分；AI 智能体上报的为其自定义类型 |
+| `level` | `Int` | 告警级别：`2` 警告、`3` 严重 |
+| `brief` | `String` | 一句话说明 |
+| `detail` | `String` | 详细说明，仅 AI 智能体上报的告警有 |
+| `targetUid` | `String` | 告警针对的成员 UID，无则为空，可据此定位到其画面 |
+| `targetName` | `String` | 告警针对的成员昵称 |
+| `alarmAt` | `Long` | 触发时间（秒级时间戳） |
 
 ## 会前会议模型
 
