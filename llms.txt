@@ -772,6 +772,7 @@
 - [Channel](https://docs.stmlink.com/en/rtc/python/api-reference/channel.md): Reference for Channel, the SRTC Python SDK's core entry point: joining and leaving a channel, querying users and channel info, subscribing to remote audio and video, publishing audio, and consuming media frame by frame via async for. Read to look up a method's parameters, returns, and exceptions.
 - [Event callbacks](https://docs.stmlink.com/en/rtc/python/api-reference/events.md): The ChannelHandler event list of the SRTC Python SDK: connection state, disconnect reasons, users joining and leaving, tracks added and removed, audio and video frames, active speakers, network quality, and custom messages, with when each fires, its parameters, and ordering guarantees.
 - [Audio and video data](https://docs.stmlink.com/en/rtc/python/api-reference/audio.md): Media data types of the SRTC Python SDK: AudioTrack for publishing (write to push PCM, clear to interrupt, backpressure and real-time pacing), the fields, timeline, and silence-frame semantics of received AudioFrame / VideoFrame, and the AudioFormat format parameter.
+- [srtc.agent](https://docs.stmlink.com/en/rtc/python/api-reference/agent.md): AI agent toolkit (since 0.2.7): verify and parse the webhook notifications the platform dispatches (agent_start / agent_stop) and report alarms back with the task token. Read when turning your AI into an agent the platform can dispatch into channels.
 
 ## [EN] SRTC Audio & Video SDK · Server API
 
@@ -785,6 +786,7 @@
 - [Media output guide](https://docs.stmlink.com/en/rtc/server-api/guides/media-output.md): Send a channel's video and audio out: HTTP-FLV / RTSP pull URLs and RTMP / RTMPS push tasks. Video from the composite video or any one user, audio from the channel's mixed audio or any one user, in any combination; you can also put several people's audio on separate channels of one PCM stream for speech recognition; covers the stream mixing dependency, protocol limits, push status and alarms, and migration from the old endpoints
 - [Callback events guide](https://docs.stmlink.com/en/rtc/server-api/guides/callbacks.md): How SRTC notifies your backend when channels, users, devices, or recordings change: request format, signature verification, response requirements, the fields of each event, synchronous events that can reject an operation, and idempotency. Read this when setting up callbacks.
 - [Device integration guide](https://docs.stmlink.com/en/rtc/server-api/guides/agents.md): How to register SIP / H.323 phones, GB28181 surveillance devices, and RTSP streams through a device gateway and bring them into a channel: the six integration types, GB28181 channels, inviting devices, and controlling them in the channel. Read this before integrating hardware devices.
+- [AI agent integration guide](https://docs.stmlink.com/en/rtc/server-api/guides/ai-agent.md): Bring your own AI (visual analysis, voice conversation, and more) into channels: register the agent, receive tasks the platform dispatches through a webhook, join as an audience member, and report alarms back. Read before building AI behavior analysis or AI proctoring features.
 
 ## [EN] SRTC Audio & Video SDK · Server API · API reference
 
@@ -799,6 +801,7 @@
 - [Simultaneous Interpretation](https://docs.stmlink.com/en/rtc/server-api/interp.md): Turn in-meeting simultaneous interpretation on or off and set member languages: each finalized sentence is translated into the languages of the members and synthesized into speech, delivered through the channel message asr_trans; builds on \"Transcription\"
 - [Media output](https://docs.stmlink.com/en/rtc/server-api/stream.md): Pull URLs (HTTP-FLV / RTSP) and push tasks (RTMP / RTMPS): video from the composite video or any one user, audio from the channel's mixed audio or any one user, in any combination
 - [Network ID](https://docs.stmlink.com/en/rtc/server-api/network.md): Queries the access routes (network IDs) configured by the deployer, so end users can pick one on their device and pass it as net to the grant APIs
+- [AI agents](https://docs.stmlink.com/en/rtc/server-api/ai-agent.md): Register your own AI agents: the platform dispatches tasks through a webhook, the agent joins the channel as an audience member, and can report alarms back
 
 ## [EN] SMeeting Conferencing SDK · Overview
 
@@ -851,7 +854,7 @@
 - [Enums](https://docs.stmlink.com/en/meeting/android/enums.md): Meeting, member, device, message, sharing, recording, roll call, and external device enums of Android SMeeting, with values and meanings, plus where to find the SRTC enums Meeting uses directly. Read this when mapping enum values in events and models.
 - [Media quality](https://docs.stmlink.com/en/meeting/android/media-quality.md): Monitor current-meeting audio and video quality through SMeeting Android local quality snapshots, on-demand detailed statistics, and FY server reports.
 - [Error codes](https://docs.stmlink.com/en/meeting/android/error-codes.md): Where SMeeting Android SDK errors come from (Meeting SDK, SRTC SDK, librtc, server, HTTP), the full list of 202xxx MeetingErrorCode constants, passed-through RTC camera errors, and how your app should handle them. Read this when handling onFailure / onError.
-- [Changelog](https://docs.stmlink.com/en/meeting/android/changelog.md): New features, fixes, dependency upgrades, and compatibility notes for the Android SMeeting SDK from 2.0.27-alpha.7 to 2.1.4, including breaking API changes. Read this before upgrading the SDK.
+- [Changelog](https://docs.stmlink.com/en/meeting/android/changelog.md): New features, fixes, dependency upgrades, and compatibility notes for the Android SMeeting SDK from 2.0.27-alpha.7 to 2.1.5, including breaking API changes. Read this before upgrading the SDK.
 
 ## [EN] SMeeting Conferencing SDK · Android SDK · Advanced
 
@@ -987,6 +990,7 @@
 - [Callback events guide](https://docs.stmlink.com/en/meeting/server-api/guides/callbacks.md): How SMeeting notifies your backend when meetings, members, or recordings change: request format, signature verification, response requirements, the fields of each event, and idempotency. Read this when setting up callbacks.
 - [Device integration and IM](https://docs.stmlink.com/en/meeting/server-api/guides/agent-and-im.md): SMeeting reuses the SRTC device integration and IM endpoints as-is. Explains the two differences when calling them through SMeeting (domain and signing credentials) and why a device's target is the room number room_no, not the meeting_id.
 - [Invite and remove](https://docs.stmlink.com/en/meeting/server-api/guides/invite-and-kickout.md): Bring users (App / Web) or devices such as meeting room endpoints and cameras into a meeting from your backend, force entry, remove them, and find out when an invitation fails: APIs, parameters, and limits for users and devices side by side
+- [AI agents and in-meeting alarms](https://docs.stmlink.com/en/meeting/server-api/guides/ai-agent.md): Use AI agents in meetings: bring them in automatically when a meeting starts (ai_agents configuration) or start and stop them per meeting, and how alarms reach your backend through callbacks and the host in the meeting (meeting_alarm).
 
 ## [EN] SMeeting Conferencing SDK · Server API · API reference
 
@@ -996,6 +1000,7 @@
 - [Meeting recording and live streaming](https://docs.stmlink.com/en/meeting/server-api/mcu.md): Cloud recording of the whole meeting and playback URLs; for live pulling and pushing, see \"Media output\"
 - [Media output](https://docs.stmlink.com/en/meeting/server-api/stream.md): Pull URLs (HTTP-FLV / RTSP) and push tasks (RTMP / RTMPS): video from the composite video or any one user, audio from the meeting's mixed audio or any one user, in any combination
 - [Network ID](https://docs.stmlink.com/en/meeting/server-api/network.md): Queries the access routes (network IDs) configured by the deployer, so end users can pick one on their device and pass it to \"Get meeting authorization\"
+- [AI agents](https://docs.stmlink.com/en/meeting/server-api/ai-agent.md): Start and stop AI agents registered at the SRTC layer in a meeting; for agent registration and the webhook contract, see \"AI agents\" in the SRTC Server API
 - [User sync](https://docs.stmlink.com/en/meeting/server-api/member.md): Sync users from your business system into the meeting user directory we deploy, get login-free tokens, check online status, and delete users. Used by server-side low-code integration and contact-list scenarios. The endpoint prefix is /stm/srvapi/v1
 
 ## [EN] Product & deployment · Overview

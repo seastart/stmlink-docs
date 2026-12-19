@@ -1,9 +1,18 @@
 ---
 title: "Changelog"
-description: "New features, fixes, dependency upgrades, and compatibility notes for the Android SMeeting SDK from 2.0.27-alpha.7 to 2.1.4, including breaking API changes. Read this before upgrading the SDK."
+description: "New features, fixes, dependency upgrades, and compatibility notes for the Android SMeeting SDK from 2.0.27-alpha.7 to 2.1.5, including breaking API changes. Read this before upgrading the SDK."
 ---
 
 > This page records the main version changes of the Android SMeeting SDK. For dependency versions, see [Integration](/en/meeting/android/integration); at runtime, you can query the actual version with `MeetingEngine.version()`.
+
+## 2.1.5 (2026-12-19)
+
+### Changed (breaking)
+
++ The MCU alarm callback `onMcuAlarmReceived(operatorUid, alarm)` has been removed and replaced by the general in-meeting alarm [`MeetingRoomEvent.onMeetingAlarm(alarm)`](/en/meeting/android/api-reference/MeetingRoomEvent#onmeetingalarm-alarm), whose parameter is [`MeetingAlarm`](/en/meeting/android/types#meetingalarm). Besides recording errors, push failures and issues detected by AI agents also arrive through this callback; the server sends it only to members allowed to see alarms (the host and co-hosts by default).
++ `McuAlarm` and `McuAlarmStatus` have been removed.
+
+Migration: rename your `onMcuAlarmReceived` implementation to `onMeetingAlarm` and use `alarm.brief` instead of `alarm.alarmBrief`; when an alarm is about a specific member, use `alarm.targetUid` / `alarm.targetName` to locate their video. Requires an SMeeting server that supports in-meeting alarms.
 
 ## 2.1.4 (2026-12-15)
 

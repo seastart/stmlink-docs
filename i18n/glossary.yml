@@ -622,6 +622,12 @@ product:
   - zh: 自研智能体 / 自己开发智能体
     en: custom agents / Build your own agent
     note: 用户已确认 2026-11-26
+  - zh: AI 智能体 / 派发 / 任务凭证
+    en: AI agent / dispatch / task token
+    note: 待定（2026-12-19 初译）。服务端 ai-agent/* 接入：平台把智能体「派发」进频道，重派 = re-dispatch；与设备接入的 agent（device）区分时始终写 AI agent
+  - zh: 告警 / 业务告警 / 会中告警提示
+    en: alarm / business alarm / in-meeting alarm prompt
+    note: 待定（2026-12-19 初译）。沿用 mcu_alarm 时期的 alarm，不写 alert；级别 提示 / 警告 / 严重 = info / warning / critical
   - zh: 风远离线 TTS（一键模板名）
     en: Freewind offline TTS
     note: 用户已确认 2026-11-26。我方自带的离线语音合成；「风远」作我方公司名时译 Freewind

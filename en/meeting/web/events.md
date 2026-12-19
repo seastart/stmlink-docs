@@ -80,6 +80,8 @@ CommonRoomEventType and the corresponding `data` are defined as follows:
     static readonly ROOM_CUSTOM_MSG = 'room_custom_msg';
     /** Room MCU task; data is RoomMcuTaskEventData */
     static readonly ROOM_MCU_TASK = 'room_mcu_task';
+    /** In-meeting alarm (recording error, push failure, an issue detected by an AI agent, etc.), received only by members whose role is allowed to see alarms; data is MeetingAlarmEventData (since 0.6.1) */
+    static readonly MEETING_ALARM = 'meeting_alarm';
     /** Failed to enter the room; data is RoomJoinFailedEventData */
     static readonly ROOM_JOIN_FAILED = 'room_join_failed';
     /** Meeting transcription (captions) turned on or off; data is RoomAsrStateChangeEventData (since 0.3.6) */
@@ -397,6 +399,29 @@ export interface RoomMcuTaskEventData {
     task_status: McuTaskStatus;
     /** Error description */
     err_desc: string;
+}
+
+/** MEETING_ALARM: in-meeting alarm (since 0.6.1). Received only by members allowed to see alarms:
+ *  the host and co-hosts when custom roles aren't enabled, or roles whose perms include alarm when they are */
+export interface MeetingAlarmEventData {
+    /** Alarm ID */
+    alarm_id: string;
+    /** Alarm source: mcu cloud recording / stream mixing task, stream_push live push, agent AI agent */
+    source: string;
+    /** Alarm type, a subtype within the source; for alarms reported by an AI agent, its custom type */
+    kind: string;
+    /** Alarm level: 2 warning, 3 critical */
+    level: number;
+    /** One-line summary */
+    brief: string;
+    /** Details (only for alarms reported by AI agents) */
+    detail: string;
+    /** uid of the member the alarm is about; empty if none. Use it to locate their video */
+    target_uid: string;
+    /** Display name of the member the alarm is about */
+    target_name: string;
+    /** Time the alarm was raised (seconds) */
+    alarm_at: number;
 }
 ```
 

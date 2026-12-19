@@ -262,28 +262,66 @@ So:
   already includes its playback URL, which is easier than getting them one by one.
 </Tip>
 
-### `mcu_alarm` — Recording task alarm
+### `alarm` — Business alarm
+
+Sent when a recording / stream mixing task fails, a push keeps failing, or an AI agent reports an issue or fails to be dispatched. It is sent only once while the same issue persists, not on every check.
 
 ```json
 {
-  "task_id": "sxjgwy",
-  "task_type": 1,
-  "task_status": 3,
+  "alarm_id": "skq4n8",
+  "source": "mcu",
+  "kind": "mcu_task",
+  "level": 2,
   "channel": "fire",
-  "title": "Weekly project sync 2024-06-12",
-  "room_no": "818595664",
-  "gw": "mcu-gw-01",
-  "alarm_at": 1718250917,
-  "alarm_brief": "任务异常结束"
+  "resource": "sxjgwy",
+  "target_uid": "",
+  "brief": "任务异常结束",
+  "detail": "",
+  "extra": {
+    "task_type": 1,
+    "task_status": 3,
+    "title": "Weekly project sync 2024-06-12",
+    "room_no": "818595664",
+    "gw": "mcu-gw-01"
+  },
+  "alarm_at": 1718250917
 }
 ```
 
-(The `alarm_brief` above means "Task ended abnormally".) Use it to feed your own alerting system. Recording is billed continuously, and if no one notices an abnormal interruption, what you lose is the recording itself.
+(The `brief` above means "Task ended abnormally".)
 
-**Push tasks that keep failing also use this event** (see [Media output guide · Push failure alarms](/en/rtc/server-api/guides/media-output#push-failure-alarms)):
+| Field | Description |
+| --- | --- |
+| `alarm_id` | Alarm ID |
+| `source` | Alarm source: `mcu` cloud recording / stream mixing task, `stream_push` live push, `agent` AI agent |
+| `kind` | Subtype within the source; see the table below |
+| `level` | Level: `1` info, `2` warning, `3` critical |
+| `channel` | Channel the alarm belongs to; empty if it doesn't belong to a channel |
+| `resource` | Alarm target: MCU task ID / push task ID (`push_id`) / AI agent task ID |
+| `target_uid` | Channel user the alarm is about (for example, a person the AI saw leave their seat); empty if none |
+| `brief` | One-line summary |
+| `detail` | Details; present only for alarms reported by AI agents, empty for other sources |
+| `extra` | Source-specific extra information; see the table below |
+| `alarm_at` | Time the alarm was raised (Unix timestamp in seconds) |
 
-+ `task_type` `0` means it's a push alarm, and `task_id` is then the push task's `push_id`, not an MCU task, so don't pass it to `mcu/*` endpoints
-+ `task_type` greater than `0` means an MCU task alarm, with the same bit meanings as `mcu_task`
+| `source` | `kind` | `resource` | `extra` |
+| --- | --- | --- | --- |
+| `mcu` | `mcu_task`: task error | MCU task ID | `task_type`, `task_status` (same meanings as in `mcu_task`), `title`, `room_no`, `gw` (gateway running the task; giving us this value speeds up troubleshooting a lot), `op_uid`, `op_name` |
+| `stream_push` | `push_retry`: push keeps failing and is retrying | `push_id` | Same as `mcu`, with `task_type` always `0` |
+| `agent` | `agent_failed`: the agent failed to join the channel; any other value is the custom type the agent reported (`agent_alarm` if none was given) | AI agent task ID | `agent_id`, `agent_name`, `task_id`, plus the custom fields the agent reported; `agent_failed` also has `reason` (same as the task's end reason) |
+
+Use it to feed your own alerting system. Recording is billed continuously, and if no one notices an abnormal interruption, what you lose is the recording itself.
+
++ An alarm **doesn't mean the task has stopped**; rely on `task_status` in `mcu_task` and `status` in the push task list for task state
++ When `source` is `stream_push`, `resource` is the push task's `push_id`, not an MCU task, so don't pass it to `mcu/*` endpoints;
+  see [Media output guide · Push failure alarms](/en/rtc/server-api/guides/media-output#push-failure-alarms)
++ For how AI agents report alarms, see the [AI agent integration guide](/en/rtc/server-api/guides/ai-agent#report-alarms)
+
+<Warning>
+  Starting with SRTC server v1.19.0, this event replaces `mcu_alarm`, which is no longer sent. When upgrading, subscribe to `alarm` instead and parse the structure above:
+  the former `task_id` is now `resource`, `alarm_brief` is now `brief`, and `task_type` / `task_status` / `title` / `room_no` / `gw` have moved into `extra`;
+  push alarms used to be identified by `task_type` `0`—now check whether `source` is `stream_push`.
+</Warning>
 
 ### `talkrec_task` — Voice recording task status changes
 

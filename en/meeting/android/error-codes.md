@@ -29,7 +29,7 @@ So don't force callback error codes into a closed enum, and don't assume every e
 
 Non-2xx HTTP responses retain the original status code and status message. Local Meeting network failures use `202007`, timeouts use `202353`, cancellation uses `202354`, empty response bodies use `202355`, and parsing failures or missing required fields use `202356`. These local errors all have empty messages.
 
-MQTT `mcu_task.err_desc`, `mcu_alarm.alarm_brief`, chat content, and custom messages pass through their existing business events unchanged, with existing filtering rules preserved. They are not rewritten as SDK error messages.
+MQTT `mcu_task.err_desc`, `meeting_alarm.brief`, chat content, and custom messages pass through their existing business events unchanged, with existing filtering rules preserved. They are not rewritten as SDK error messages.
 
 ## MeetingErrorCode
 

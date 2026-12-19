@@ -16,7 +16,7 @@ Requests a pull URL (HTTP-FLV or RTSP) for audio and video in a channel. Video a
 video is the channel's composite video, one of a user's video tracks, or none; audio is the channel's mixed audio, one of a user's audio tracks, or none, following the video by default.
 For example, "presenter's video + channel mixed audio" is video=user, video_uid=presenter, audio=mix.
 
-- When the composite video or the channel's mixed audio is used, the channel must have a stream mixing task in progress (task_type of mcu/start includes 2); otherwise error code 1073 is returned
+- When the composite video or the channel's mixed audio is used, the channel must have a stream mixing task in progress (task_type of mcu/start includes 2); otherwise error code 1103 is returned
 - flv: video must be H264 (no transcoding; if the publisher uses VP8, no video can be pulled, so have the publisher use H264); audio is transcoded to AAC
 - rtsp: only RTSP over TCP is supported (the player must use TCP, for example ffplay with `-rtsp_transport tcp`); video is passed through as is (H264 or VP8),
 audio is transcoded to AAC by default; pass rtsp_audio=opus to pass Opus through as is and skip server-side transcoding
@@ -138,7 +138,7 @@ Request a multichannel PCM pull URL (RTSP): puts the audio of each specified use
 - To add people or change the mapping midway, request a new URL with the new members and pull again; the stream on the old URL is unaffected, just disconnect it
 - The URL is signed and can be pulled repeatedly by multiple players until it expires; after expiry, new pull requests are rejected, while playback already in progress is not affected
 - The server subscribes only when someone pulls and unsubscribes automatically after the last player disconnects; there is no stop endpoint to call
-- The channel must already be open, otherwise error code 1024 is returned; if no media gateway is available, 1070 is returned; if the gateway fails to issue the URL (for example, the gateway version is too old), 1071 is returned
+- The channel must already be open, otherwise error code 1024 is returned; if no media gateway is available, 1100 is returned; if the gateway fails to issue the URL (for example, the gateway version is too old), 1101 is returned
 
 **Request parameters**
 
@@ -235,8 +235,8 @@ The source parameters are the same as for requesting a pull URL, and a channel c
 + The channel must already be open, otherwise error code 1024 is returned; when the channel is destroyed, all of its pushes stop automatically
 + Calling again for the same push URL in the same channel doesn't start another push, and the push_id stays the same: if the sources are unchanged, it returns directly; if they changed, this push is updated to the new sources (the push is re-established with the new sources, so the live room may briefly drop), and the sources in the push task list are updated accordingly
 + While a source doesn't exist yet (for example, the stream mixing task hasn't started, or the user to push hasn't published), the push stays in waiting; this is not a failure, and pushing starts automatically once the source appears
-+ Pushes reconnect automatically after a disconnection; persistent failures are reported through the MCU alarm callback (mcu_alarm): task_type 0 means it's a push alarm, and task_id is then the push_id (same format as an MCU task ID but not an MCU task; don't pass it to mcu/detail or other mcu/* endpoints)
-+ Query push status with List push tasks; error code 1072 is returned when no push service is available, 1075 when the push URL is invalid, and 1076 when the push service rejects the push
++ Pushes reconnect automatically after a disconnection; persistent failures are reported through the alarm callback (alarm, with source stream_push and resource set to the push_id)
++ Query push status with List push tasks; error code 1102 is returned when no push service is available, 1105 when the push URL is invalid, and 1106 when the push service rejects the push
 
 **Request parameters**
 
@@ -323,7 +323,7 @@ Response example:
 
 Authentication: required (see [Overview](/en/rtc/server-api/overview))
 
-Stops a push. Stopping a push that has already stopped is treated as success; error code 1074 is returned if the push_id doesn't exist.
+Stops a push. Stopping a push that has already stopped is treated as success; error code 1104 is returned if the push_id doesn't exist.
 
 **Request parameters**
 

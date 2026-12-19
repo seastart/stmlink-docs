@@ -29,7 +29,7 @@ Video and audio each choose their own source, for both pulling and pushing:
 
 + Use `meeting_id` to specify the meeting instead of SRTC's `channel`
 + `video_uid` / `audio_uid` take the in-meeting user ID
-+ **Stopping a push requires both `meeting_id` and `push_id`**; `1074` is returned if the push doesn't belong to this meeting
++ **Stopping a push requires both `meeting_id` and `push_id`**; `1104` is returned if the push doesn't belong to this meeting
 + Starting a push requires the meeting to be in progress (someone is in the meeting); when the meeting ends and everyone leaves, all of its pushes stop automatically
 + Requesting a pull URL or starting a push returns `2101` if the meeting for `meeting_id` doesn't exist
 
@@ -40,7 +40,7 @@ When the composite video (`video=mcu`) or the meeting's mixed audio is used, the
 + **Composite-mode meetings** start a stream mixing task automatically on the server once people enter, so you can use it directly
 + **Regular meetings** need you to [start a recording task](/en/meeting/server-api/mcu) first with `task_type` including `2` (for example, `2` for stream mixing only, `3` for video recording + stream mixing). The layout is configured there; see the [Cloud recording and stream mixing guide](/en/meeting/server-api/guides/recording)
 
-Without a stream mixing task, pulling returns `1073` right away; a push can be created in advance, stays in `waiting`, and starts automatically once the stream mixing task starts.
+Without a stream mixing task, pulling returns `1103` right away; a push can be created in advance, stays in `waiting`, and starts automatically once the stream mixing task starts.
 Using only a single user's video and audio doesn't depend on a stream mixing task.
 
 ## Key points of pulling and pushing
@@ -76,8 +76,8 @@ For format, bitrate, pulling and other details, see [Multichannel PCM](/en/rtc/s
 
 ## Push failure alarms
 
-When a push keeps failing (retrying for about 90 seconds), you are notified through the [`mcu_alarm` callback](/en/meeting/server-api/guides/callbacks):
-**`task_type` `0` means it's a push alarm, and `task_id` is then the `push_id`**—not a recording task, so don't pass it to `mcu/*` endpoints.
+When a push keeps failing (retrying for about 90 seconds), you are notified through the [`alarm` callback](/en/meeting/server-api/guides/callbacks#alarm-—-business-alarm):
+**`source` `stream_push` means it's a push alarm, and `resource` is then the `push_id`**—not a recording task, so don't pass it to `mcu/*` endpoints.
 An alarm doesn't mean the push has stopped; rely on `status` in the push list.
 
 ## Migrating from the old usage
@@ -88,4 +88,4 @@ The old live streaming endpoints and usage have been removed with no compatibili
 | --- | --- |
 | `layout_data.push_url` / `push_audio*` of `mcu/start` | Removed. Use `stream/push/start` with `video=mcu`, and `audio` equivalent to the old `push_audio`; stop with `stream/push/stop` |
 | `task_type` including `8` (live stream) | Type `8` has been removed; use `2` (stream mixing) plus the media output endpoints above. Passing `8` or a combination that includes `8` (such as `9`) to `mcu/start` or `mcu/stop` returns parameter error `10070` (invalid request parameters); at upgrade time, the `task_type` of historical tasks has `8` replaced with `2` (for example, `9` → `3`) |
-| `mcu/live-url` | Removed. Use `stream/pull-url` (`protocol=flv`, `video=mcu`), which returns `url` and `expire_at`; when no stream mixing task is in progress, error code `1073` is returned (previously success with `data` null) |
+| `mcu/live-url` | Removed. Use `stream/pull-url` (`protocol=flv`, `video=mcu`), which returns `url` and `expire_at`; when no stream mixing task is in progress, error code `1103` is returned (previously success with `data` null) |

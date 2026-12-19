@@ -62,14 +62,19 @@ A `code` of `0` in the response body means success. Any other value means failur
 | `1066` | AiTemplateNotFound | Summary template not found |
 | `1067` | AiConfigVersionConflict | The AI configuration has been modified by someone else; please refresh and save again |
 | `1068` | AiProfileNotFound | AI profile not found |
-| `1070` | StreamOutGatewayNotFound | No stream output gateway available |
-| `1071` | StreamOutGatewayFailed | Stream output gateway failed to issue the stream URL |
-| `1072` | LivePushGatewayNotFound | No live push gateway available |
-| `1073` | StreamNoMcuTask | No composition task is running in the channel |
-| `1074` | StreamPushNotFound | Push task not found |
-| `1075` | StreamPushUrlInvalid | Invalid push URL |
-| `1076` | StreamPushGatewayFailed | The live push gateway rejected the push request |
-| `1080` | NetCheckTooFrequent | Too many network checks, please try again later |
+| `1069` | AiAgentNotFound | AI agent not found |
+| `1070` | AiAgentDisabled | AI agent is disabled |
+| `1071` | AiAgentTaskNotFound | AI task not found |
+| `1072` | AiAgentTaskTokenInvalid | Invalid AI task token |
+| `1073` | AiAgentTaskEnded | AI task has ended |
+| `1100` | StreamOutGatewayNotFound | No stream output gateway available |
+| `1101` | StreamOutGatewayFailed | Stream output gateway failed to issue the stream URL |
+| `1102` | LivePushGatewayNotFound | No live push gateway available |
+| `1103` | StreamNoMcuTask | No composition task is running in the channel |
+| `1104` | StreamPushNotFound | Push task not found |
+| `1105` | StreamPushUrlInvalid | Invalid push URL |
+| `1106` | StreamPushGatewayFailed | The live push gateway rejected the push request |
+| `1110` | NetCheckTooFrequent | Too many network checks, please try again later |
 
 ## Common framework error codes
 

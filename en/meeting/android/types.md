@@ -191,15 +191,21 @@ Snapshot of a member in the current meeting.
 | `chatDisabled` | `Boolean` | Whether chat is prohibited |
 | `extendInfo` | `JsonElement?` | Parsed business extension JSON |
 
-### McuAlarm
+### MeetingAlarm
+
+In-meeting alarm; see [`onMeetingAlarm`](/en/meeting/android/api-reference/MeetingRoomEvent#onmeetingalarm-alarm).
 
 | Property | Type | Description |
 | --- | --- | --- |
-| `taskId` | `String` | MCU task ID |
-| `taskStatus` | `McuAlarmStatus` | MCU task status |
-| `gw` | `String` | Gateway where the alarm occurred |
-| `alarmAt` | `Long` | Alarm timestamp |
-| `alarmBrief` | `String` | Alarm summary |
+| `alarmId` | `String` | Alarm ID |
+| `source` | `String` | Alarm source: `mcu` cloud recording / stream mixing task, `stream_push` live push, `agent` AI agent |
+| `kind` | `String` | Alarm type, a subtype within the source; for alarms reported by an AI agent, its custom type |
+| `level` | `Int` | Alarm level: `2` warning, `3` critical |
+| `brief` | `String` | One-line summary |
+| `detail` | `String` | Details; present only for alarms reported by AI agents |
+| `targetUid` | `String` | UID of the member the alarm is about; empty if none. Use it to locate their video |
+| `targetName` | `String` | Display name of the member the alarm is about |
+| `alarmAt` | `Long` | Time the alarm was raised (Unix timestamp in seconds) |
 
 ## Pre-meeting models
 

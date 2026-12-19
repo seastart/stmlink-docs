@@ -116,8 +116,8 @@
   "en/meeting/android/api-reference/MeetingRoomEvent": {
     "reviewed": false,
     "source": "zh/meeting/android/api-reference/MeetingRoomEvent.md",
-    "zh_blob": "26cafbeee2fd9bea3ae9790b8fab757c94224a12",
-    "zh_commit": "883441334802721460da07f718254c5a4e281df7"
+    "zh_blob": "ef507ff7bdec2d78df68b7b73f97925aa03865da",
+    "zh_commit": "13e60b781ae8892f693c272ec1705ca13c7467f5"
   },
   "en/meeting/android/api-reference/MeetingScreenCaptureEvent": {
     "reviewed": false,
@@ -152,26 +152,26 @@
   "en/meeting/android/changelog": {
     "reviewed": false,
     "source": "zh/meeting/android/changelog.mdx",
-    "zh_blob": "6895d509eb900430e90307c05285ce90ab7bfde2",
-    "zh_commit": "64a939eae778e6aea5d1b106eeef5237f9147ccd"
+    "zh_blob": "693bb085c4c92d84720dbcda9b27d7aa1f447853",
+    "zh_commit": "13e60b781ae8892f693c272ec1705ca13c7467f5"
   },
   "en/meeting/android/enums": {
     "reviewed": false,
     "source": "zh/meeting/android/enums.md",
-    "zh_blob": "78588279a5e83b6c68f2a5cf4dac661528081f9a",
-    "zh_commit": "8f3c039876625709a4ad4d51092a37b4f27cf415"
+    "zh_blob": "cefc207ca145889dce6ab515eb39d424cdfb684e",
+    "zh_commit": "13e60b781ae8892f693c272ec1705ca13c7467f5"
   },
   "en/meeting/android/error-codes": {
     "reviewed": false,
     "source": "zh/meeting/android/error-codes.md",
-    "zh_blob": "4a034dab13eaf6f798177b4394edc7752407f729",
-    "zh_commit": "37c118da74175c43569401926d8ed29dcf2a5dd1"
+    "zh_blob": "343270977e5739311bcdcc8a4645148645c25323",
+    "zh_commit": "13e60b781ae8892f693c272ec1705ca13c7467f5"
   },
   "en/meeting/android/integration": {
     "reviewed": false,
     "source": "zh/meeting/android/integration.md",
-    "zh_blob": "52ca7ca893709a2a21ea85dd2b863529a22554b8",
-    "zh_commit": "64a939eae778e6aea5d1b106eeef5237f9147ccd"
+    "zh_blob": "d08046de792cd6a44b9aab6ad2f68248de119380",
+    "zh_commit": "13e60b781ae8892f693c272ec1705ca13c7467f5"
   },
   "en/meeting/android/media-quality": {
     "reviewed": false,
@@ -212,8 +212,8 @@
   "en/meeting/android/types": {
     "reviewed": false,
     "source": "zh/meeting/android/types.md",
-    "zh_blob": "37435e147bbe54845f049e3f95c82b5765d448e1",
-    "zh_commit": "46dba04beaf027ceaf11508769b9092ca5bf66ee"
+    "zh_blob": "ecf7777386ff5e87355a5a4df9d08c137d1201b9",
+    "zh_commit": "13e60b781ae8892f693c272ec1705ca13c7467f5"
   },
   "en/meeting/error-codes": {
     "reviewed": false,
@@ -296,8 +296,8 @@
   "en/meeting/key-concepts": {
     "reviewed": false,
     "source": "zh/meeting/key-concepts.md",
-    "zh_blob": "a5b25fa4c9a76dfecf25e92d934afad67d520c0b",
-    "zh_commit": "3082506d96eeaf177aacfc1d89d0c2b9ee849228"
+    "zh_blob": "cfdb444c41b4c4491ee90892c95ed9230a7d408b",
+    "zh_commit": "13e60b781ae8892f693c272ec1705ca13c7467f5"
   },
   "en/meeting/overview": {
     "reviewed": true,
@@ -317,11 +317,17 @@
     "zh_blob": "ff6cfc51f405a8e615422e67e80cd113bd018047",
     "zh_commit": "4d9b079a118161abbcfc204f4c34900ba618bdbe"
   },
+  "en/meeting/server-api/guides/ai-agent": {
+    "reviewed": false,
+    "source": "zh/meeting/server-api/guides/ai-agent.md",
+    "zh_blob": "355708deb2d29a0e6e7be55a1762a23c8a712ebf",
+    "zh_commit": "13e60b781ae8892f693c272ec1705ca13c7467f5"
+  },
   "en/meeting/server-api/guides/callbacks": {
     "reviewed": false,
     "source": "zh/meeting/server-api/guides/callbacks.md",
-    "zh_blob": "5e21cbe94d01597376adf997890e38fb95520f0f",
-    "zh_commit": "897a84ce130febf5593f4dbd0d7298557d3e3b9c"
+    "zh_blob": "ec3881d76284e5b1637b15641605e3793c5126e4",
+    "zh_commit": "13e60b781ae8892f693c272ec1705ca13c7467f5"
   },
   "en/meeting/server-api/guides/invite-and-kickout": {
     "reviewed": false,
@@ -332,8 +338,8 @@
   "en/meeting/server-api/guides/media-output": {
     "reviewed": false,
     "source": "zh/meeting/server-api/guides/media-output.md",
-    "zh_blob": "aa5d24a669179affebf5a3cc7eb1f6f30d387e33",
-    "zh_commit": "c2c6fbcaba96b97a7bf5643c5aefe26bdc62486b"
+    "zh_blob": "09a4a3a541873613afcbd9a06dcf5c794dc9ab83",
+    "zh_commit": "13e60b781ae8892f693c272ec1705ca13c7467f5"
   },
   "en/meeting/server-api/guides/recording": {
     "reviewed": false,
@@ -602,8 +608,8 @@
   "en/meeting/web/changelog": {
     "reviewed": false,
     "source": "zh/meeting/web/changelog.mdx",
-    "zh_blob": "19473bc7a326e3136b84d3f37a581255ebaf9e10",
-    "zh_commit": "3082506d96eeaf177aacfc1d89d0c2b9ee849228"
+    "zh_blob": "2999db6b1cf4ed8264040b559c70aa2846c53901",
+    "zh_commit": "13e60b781ae8892f693c272ec1705ca13c7467f5"
   },
   "en/meeting/web/error-codes": {
     "reviewed": false,
@@ -614,8 +620,8 @@
   "en/meeting/web/events": {
     "reviewed": false,
     "source": "zh/meeting/web/events.md",
-    "zh_blob": "45b794481026d9a7d8a1b0cde2fbe0ffb4b305fb",
-    "zh_commit": "37c118da74175c43569401926d8ed29dcf2a5dd1"
+    "zh_blob": "be7a37c436ce45b31f0a806532c578dc9a733d72",
+    "zh_commit": "13e60b781ae8892f693c272ec1705ca13c7467f5"
   },
   "en/meeting/web/integration": {
     "reviewed": true,
@@ -1301,6 +1307,12 @@
     "zh_blob": "5868e9748db60689ea33851a5b070a999dd127ba",
     "zh_commit": "c24389c2fe2b294a03c7d9f1ef39446e9290bfda"
   },
+  "en/rtc/python/api-reference/agent": {
+    "reviewed": false,
+    "source": "zh/rtc/python/api-reference/agent.md",
+    "zh_blob": "70e53a4aa6fed1c76d4b34c85a40633a92ca9a05",
+    "zh_commit": "13e60b781ae8892f693c272ec1705ca13c7467f5"
+  },
   "en/rtc/python/api-reference/audio": {
     "reviewed": false,
     "source": "zh/rtc/python/api-reference/audio.md",
@@ -1322,8 +1334,8 @@
   "en/rtc/python/changelog": {
     "reviewed": false,
     "source": "zh/rtc/python/changelog.mdx",
-    "zh_blob": "c5b70cc55fd10db24cd305026e6756b57d06aff0",
-    "zh_commit": "ebf1be657c4e4cbab9144fe0082d557a7ff91cb5"
+    "zh_blob": "b752bf21fe4b5099f433f2c3af7b89332dad3b1f",
+    "zh_commit": "13e60b781ae8892f693c272ec1705ca13c7467f5"
   },
   "en/rtc/python/error-codes": {
     "reviewed": false,
@@ -1361,17 +1373,23 @@
     "zh_blob": "c16c2b68cc28e5450714c3f3ac87229935bc4d48",
     "zh_commit": "4fe1be283fa86d9e2c79b94d71fe67eba421c3da"
   },
+  "en/rtc/server-api/guides/ai-agent": {
+    "reviewed": false,
+    "source": "zh/rtc/server-api/guides/ai-agent.md",
+    "zh_blob": "12fc2001d13cba51bdef510b62eff6561b88b39e",
+    "zh_commit": "13e60b781ae8892f693c272ec1705ca13c7467f5"
+  },
   "en/rtc/server-api/guides/callbacks": {
     "reviewed": false,
     "source": "zh/rtc/server-api/guides/callbacks.md",
-    "zh_blob": "8a0b32b0efafcad4190ba22882f7933f06d28f4b",
-    "zh_commit": "4d9b079a118161abbcfc204f4c34900ba618bdbe"
+    "zh_blob": "27978018496ef7dcc99c41a558b21e1a1dd7e7ae",
+    "zh_commit": "13e60b781ae8892f693c272ec1705ca13c7467f5"
   },
   "en/rtc/server-api/guides/media-output": {
     "reviewed": false,
     "source": "zh/rtc/server-api/guides/media-output.md",
-    "zh_blob": "fe14d419463ab5f733e325839daf3415248298c6",
-    "zh_commit": "c2c6fbcaba96b97a7bf5643c5aefe26bdc62486b"
+    "zh_blob": "19c1f97e39372c1304b3c275c4417ea25ab9a0ab",
+    "zh_commit": "13e60b781ae8892f693c272ec1705ca13c7467f5"
   },
   "en/rtc/server-api/guides/recording": {
     "reviewed": false,

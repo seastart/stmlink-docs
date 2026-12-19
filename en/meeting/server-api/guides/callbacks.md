@@ -50,7 +50,7 @@ A non-200 status, a non-JSON body, or a non-zero `code` counts as a failure.
 | `meeting_status_change` | The meeting status changes (between not started, in progress, and ended)|
 | `mcu_status_change` | The status of a recording or stream mixing task changes |
 | `mcu_record_done` | A recording file is ready and you can get its playback URL (sent once per file when a recording produces several) |
-| `mcu_alarm` | A recording task encounters an error, or a push task keeps failing |
+| `alarm` | Business alarm: a recording task encounters an error, a push task keeps failing, or an AI agent detects an issue or fails to enter the meeting |
 | `user_mic_state_change` | A user turns the microphone on or off |
 | `user_camera_state_change` | A user turns the camera on or off |
 | `user_extra_screen_state_change` | A user starts or stops pushing an extra screen (a secondary screen pushed by a client) |
@@ -58,10 +58,11 @@ A non-200 status, a non-JSON body, or a non-zero `code` counts as a failure.
 | `device_invite_failed` | A device invited by the platform failed to enter (busy, declined, no answer, unreachable, stream pull failed, entry refused, and so on) |
 | `user_online` | A user comes online: a person establishes an IM connection, or a device registers with the device gateway / becomes reachable by probing, regardless of whether they're in a meeting |
 | `user_offline` | A user goes offline: a person's IM connection closes, or a device unregisters / times out on heartbeat / becomes unreachable by probing, regardless of whether they're in a meeting |
+| `user_invite` | The platform invites a person to enter (call, entry reminder, forced entry), so you can notify the invitee through your own IM |
 
 <Note>
   Subscribing is all it takes: the server enables the underlying events it needs based on the `events` you subscribe to when you [Configure event notifications](/en/meeting/server-api/meet#configure-event-notifications), with no configuration by the deployer.
-  This applies from SMeeting server v1.8.0. In earlier versions, `device_invite_failed`, `user_online` / `user_offline`, `mcu_record_done`, and `mcu_alarm`
+  This applies from SMeeting server v1.8.0. In earlier versions, `device_invite_failed`, `user_online` / `user_offline`, `mcu_record_done`, and `mcu_alarm` (now `alarm`)
   are sent only after the deployer appends the corresponding underlying events to `rtc.callback_events` in the server configuration (`agent_invite_failed`; `im_connect`, `im_disconnect`, `agent_online`, `agent_offline`; `mcu_record`; `mcu_alarm` respectively).
 </Note>
 
@@ -172,27 +173,54 @@ is split into segments by duration, and a recording that resumes after an interr
   It returns every segment, sorted by segment number.
 </Tip>
 
-### `mcu_alarm` — Recording task error
+### `alarm` — Business alarm
+
+Sent when a recording / stream mixing task fails, a push keeps failing, or an AI agent reports an issue or fails to enter the meeting. Only alarms belonging to a meeting are sent, and only once while the same issue persists.
 
 ```json
 {
   "meeting_id": "sny038",
-  "task_id": "sxjgwy",
-  "title": "Weekly sync",
-  "task_type": 1,
-  "task_status": 1,
-  "gw": "mcu-gw-01",
-  "alarm_at": 1718250917,
-  "alarm_brief": "推流中断"
+  "room_no": "803707296",
+  "alarm_id": "skq4n8",
+  "source": "agent",
+  "kind": "leave_seat",
+  "level": 2,
+  "resource": "t3n8vx",
+  "target_uid": "1001",
+  "target_name": "Alice",
+  "brief": "Alice has been away from the seat for over 30 seconds",
+  "detail": "No one in view since 14:02:10",
+  "extra": { "agent_id": "a8k2mq", "agent_name": "AI behavior analysis", "task_id": "t3n8vx" },
+  "alarm_at": 1718250917
 }
 ```
 
-(The `alarm_brief` above means "Stream push interrupted".) `gw` is the gateway node running the task. Giving us this value speeds up troubleshooting a lot. Note that an alarm **doesn't mean the task has stopped**—
-rely on `task_status` in `mcu_status_change`.
+| Field | Description |
+| --- | --- |
+| `meeting_id` / `room_no` | Meeting ID / meeting number |
+| `alarm_id` | Alarm ID |
+| `source` | Alarm source: `mcu` cloud recording / stream mixing task, `stream_push` live push, `agent` AI agent |
+| `kind` | Subtype within the source: `mcu_task` recording task error, `push_retry` push keeps failing, `agent_failed` the agent failed to enter the meeting; for alarms reported by an AI agent, its custom type |
+| `level` | Level: `1` info, `2` warning, `3` critical |
+| `resource` | Alarm target: recording task ID / push task ID (`push_id`) / AI agent task ID |
+| `target_uid` | In-meeting user ID the alarm is about; empty if none |
+| `target_name` | In-meeting display name of the member the alarm is about; empty if the member isn't in the meeting |
+| `brief` | One-line summary |
+| `detail` | Details; present only for alarms reported by AI agents |
+| `extra` | Source-specific extra information: recording / push alarms carry `task_type`, `task_status`, `title`, `gw` (gateway running the task; giving us this value speeds up troubleshooting a lot), and so on; AI agent alarms carry `agent_id`, `agent_name`, `task_id`, plus the custom fields the agent reported |
+| `alarm_at` | Time the alarm was raised (Unix timestamp in seconds) |
 
-**Push tasks that keep failing also use this event**: `task_type` `0` means it's a push alarm, and `task_id` is then the push task's `push_id`,
-not a recording task, so don't pass it to `mcu/*` endpoints; whether the push has recovered is shown by `status` in [List push tasks](/en/meeting/server-api/stream#list-push-tasks).
-See the [Media output guide](/en/meeting/server-api/guides/media-output).
+An alarm **doesn't mean the task has stopped**—for recordings, rely on `task_status` in `mcu_status_change`; for pushes, rely on `status` in [List push tasks](/en/meeting/server-api/stream#list-push-tasks).
+When `source` is `stream_push`, `resource` is the push task's `push_id`, not a recording task, so don't pass it to `mcu/*` endpoints. See the [Media output guide](/en/meeting/server-api/guides/media-output).
+
+Alarms at warning level or above are also sent privately as the in-meeting message `meeting_alarm` to members in the meeting who are allowed to see alarms (the host and co-hosts by default),
+and client SDKs can show a prompt on receipt. See [AI agents](/en/meeting/server-api/guides/ai-agent#in-meeting-alarm-prompts).
+
+<Warning>
+  Starting with SMeeting server v1.15.0, this event replaces `mcu_alarm`, which is no longer sent. When upgrading, subscribe to `alarm` instead and parse the structure above:
+  the former `task_id` is now `resource`, `alarm_brief` is now `brief`, and `task_type` / `task_status` / `title` / `gw` have moved into `extra`;
+  push alarms used to be identified by `task_type` `0`—now check whether `source` is `stream_push`.
+</Warning>
 
 ### `user_mic_state_change` / `user_camera_state_change` / `user_extra_screen_state_change` — User media status changes
 
@@ -352,6 +380,49 @@ A device goes offline (`user_offline` has two more fields than `user_online`, `r
   For SMeeting server versions earlier than v1.8.0, the deployer also needs to append
   `im_connect`, `im_disconnect` (people online / offline) and `agent_online`, `agent_offline` (devices online / offline) to `rtc.callback_events` in the server configuration; if you only need people or only devices, appending the corresponding two is enough.
 </Warning>
+
+### `user_invite` — A person is invited to enter
+
+This event is sent when members are invited during a meeting, reminded to enter, invited through [Invite users](/en/meeting/server-api/guides/invite-and-kickout#invite-users:-call-users) (`call-users`), or automatically reminded before a scheduled meeting starts.
+
+Calls and reminders go only to our clients by default, so invitees receive them only if they have our app / web client open. When you embed the meeting page in your own IM / OA
+(see [Server integration](/en/meeting/ui-sdk/server-integration)), users don't usually have our client open, so rely on this event: notify the invitee through your own IM on receipt,
+and once they accept, [get a login-free token](/en/meeting/ui-sdk/server-integration#step-2:-get-a-login-free-token) and [open the meeting page](/en/meeting/ui-sdk/server-integration#step-3:-open-the-meeting-page).
+
+```json
+{
+  "invite_type": 1,
+  "meeting_id": "sny038",
+  "room_no": "021890611",
+  "title": "Weekly sync",
+  "from_user_id": "1001",
+  "from_nickname": "Alice",
+  "user_ids": ["1002", "1003"],
+  "expire_at": 1765700000,
+  "ts_ms": 1765699880000
+}
+```
+
+| Field | Type | Description |
+| --- | --- | --- |
+| `invite_type` | integer | Invitation type: `1` call to enter (show an incoming-call prompt), `2` entry reminder (the meeting has started or is about to start), `3` forced entry (no prompt; open the meeting page directly) |
+| `meeting_id` | string | Meeting ID |
+| `room_no` | string | Room number, used when opening the meeting page |
+| `title` | string | Meeting title |
+| `from_user_id` | string | User ID of the inviter; empty when initiated by the Server API, the platform admin console, or a scheduled automatic reminder |
+| `from_nickname` | string | Inviter's display name; "管理员" (Administrator) when initiated by the Server API or the platform admin console, empty for scheduled automatic reminders |
+| `user_ids` | string[] | All user IDs invited this time |
+| `expire_at` | integer | Expiry, Unix timestamp in seconds (2 minutes after sending). After it expires, don't show an incoming call or ring; you can display it as a regular message |
+| `ts_ms` | integer | Invitation time in milliseconds |
+
++ **Sent in addition**: our clients still receive the call / reminder as usual; this event is sent to you separately. If the same person also has our client open, they get two reminders and can enter from either
++ **No extra authorization needed to enter**: invitees are added to the participants at invitation time and are exempt from the meeting password for 30 minutes, so opening the meeting page with a token is enough
++ Entry reminders exclude people already in the meeting and the initiator; calls don't apply this filter
++ One event per invitation, and `user_ids` may contain several people; inviting a meeting room display to cast isn't sent
+
+<Note>
+  This event is available from SMeeting server v1.12.0. Subscribe through [Configure event notifications](/en/meeting/server-api/meet#configure-event-notifications); it doesn't depend on any underlying event.
+</Note>
 
 ## Idempotency and retry
 

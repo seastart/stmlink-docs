@@ -58,7 +58,7 @@ Without a stream mixing task, pulling and pushing behave differently:
 
 | | Pull | Push |
 | --- | --- | --- |
-| Behavior | Returns error code `1073` right away instead of issuing a URL that can't be pulled | Can be created in advance; the push stays in `waiting` and starts automatically once the stream mixing task starts |
+| Behavior | Returns error code `1103` right away instead of issuing a URL that can't be pulled | Can be created in advance; the push stays in `waiting` and starts automatically once the stream mixing task starts |
 | Reason | Once a URL is issued it's out of our control, and an unpullable URL just leaves the player waiting | Matches the habit of "set up the push first, then start the meeting" |
 
 Using only a single user's video and audio (`video=user`, `audio=auto` or `user`) doesn't depend on a stream mixing task and doesn't use MCU resources.
@@ -114,7 +114,7 @@ to put **each specified person's audio on its own channel** of a single RTSP aud
 + **Adding or replacing people midway**: the mapping is signed into the URL and can't be changed. Request a new URL with the new `members` and pull again; the old stream is unaffected, so you can connect the new stream before disconnecting the old one to avoid missing speech
 + The duration of each RTP packet depends on the number of channels (for example, 5 ms for 8 channels); parse by the actual packet length instead of hard-coding it
 + UDP doesn't retransmit lost packets. This is usually fine when the player and the media gateway are on the same internal network; use TCP if the network is unstable
-+ Signing, expiry and on-demand subscription work the same as for regular pull URLs; if the channel isn't open, `1024` is returned; if the media gateway version is too old, `1071` is returned
++ Signing, expiry and on-demand subscription work the same as for regular pull URLs; if the channel isn't open, `1024` is returned; if the media gateway version is too old, `1101` is returned
 
 To verify, pull 10 seconds into a wav file with ffmpeg:
 
@@ -129,7 +129,7 @@ which you use to [stop the push](/en/rtc/server-api/stream#stop-a-push) and [che
 
 + **A channel can push multiple streams at once**: for example, the composite video to WeChat Channels and a guest's own video to another platform at the same time
 + **Starting again for the same push URL in the same channel doesn't start another push**: if the sources are unchanged, the existing `push_id` is returned; if they changed, this push is updated to the new sources—so you don't need to stop and restart to switch the video
-+ Push URLs support `rtmp://` and `rtmps://` and must include the stream key (URLs with an empty stream name such as `rtmp://host/app/` return `1075`)
++ Push URLs support `rtmp://` and `rtmps://` and must include the stream key (URLs with an empty stream name such as `rtmp://host/app/` return `1105`)
 + The channel must already be open; **when the channel is destroyed, all of its pushes stop automatically**
 + Video is pushed as H264 only, without transcoding (the composite video is always H264; when pushing a single user's video, have the publisher use H264); audio is transcoded from Opus to AAC
 + Push URLs in the push list are masked (the stream key is replaced with `***`); the full URL exists only in your own copy
@@ -154,9 +154,9 @@ When the source returns, the platform is reconnected, and the platform usually t
 
 ### Push failure alarms
 
-When a push keeps failing (stays in `retrying` for about 90 seconds), you are notified once through the [`mcu_alarm` callback](/en/rtc/server-api/guides/callbacks):
+When a push keeps failing (stays in `retrying` for about 90 seconds), you are notified once through the [`alarm` callback](/en/rtc/server-api/guides/callbacks#alarm-—-business-alarm):
 
-+ **`task_type` `0`** means it's a push alarm, and **`task_id` is then the `push_id`**
++ **`source` is `stream_push`** and `kind` is `push_retry`, and **`resource` is then the `push_id`**
 + `push_id` has the same format as an MCU task ID but isn't an MCU task—**don't pass it to `mcu/detail` or other `mcu/*` endpoints**
 + An alarm doesn't mean the push has stopped; the gateway keeps retrying. Whether it has recovered is shown by `status` in the push list
 
@@ -166,13 +166,18 @@ When a push keeps failing (stays in `retrying` for about 90 seconds), you are no
 
 | Error code | Meaning | What to do |
 | --- | --- | --- |
-| `1070` | No stream output gateway available | Pulling requires the media gateway with the pull module enabled; for self-hosted deployments, check with whoever deployed it |
-| `1071` | The stream output gateway failed to issue a pull URL | Retry later; contact us if it keeps failing |
-| `1072` | No live push gateway available | Pushing requires the media gateway with the push module enabled |
-| `1073` | No stream mixing task in progress in the channel | Start a stream mixing task with `task_type` including `2` first, or use a single user's video / audio instead |
-| `1074` | Push task not found | Check the `push_id` |
-| `1075` | Invalid push URL | Use `rtmp://` or `rtmps://` and include the stream key |
-| `1076` | The live push gateway rejected the push request | Retry later; contact us if it keeps failing |
+| `1100` | No stream output gateway available | Pulling requires the media gateway with the pull module enabled; for self-hosted deployments, check with whoever deployed it |
+| `1101` | The stream output gateway failed to issue a pull URL | Retry later; contact us if it keeps failing |
+| `1102` | No live push gateway available | Pushing requires the media gateway with the push module enabled |
+| `1103` | No stream mixing task in progress in the channel | Start a stream mixing task with `task_type` including `2` first, or use a single user's video / audio instead |
+| `1104` | Push task not found | Check the `push_id` |
+| `1105` | Invalid push URL | Use `rtmp://` or `rtmps://` and include the stream key |
+| `1106` | The live push gateway rejected the push request | Retry later; contact us if it keeps failing |
+
+<Warning>
+  Starting with SRTC server v1.19.0, the media output error codes have been renumbered: the former `1070`–`1076` are now `1100`–`1106` in order.
+  If your code branches on error codes, update it when upgrading; `1070`–`1073` are now AI agent error codes.
+</Warning>
 
 For all error codes, see [Error codes](/en/rtc/server-api/error-codes).
 
@@ -193,6 +198,6 @@ The old single-stream and live streaming endpoints have been removed with no com
 | `layout_data.push_url` / `push_audio*` of `mcu/start` | `stream/push/start` with `video=mcu`, and `audio` equivalent to the old `push_audio`; stop with `stream/push/stop`—it no longer stops together with the MCU task |
 | `task_type` including `8` (live stream) | Type `8` has been removed; use `2` (stream mixing) plus the media output endpoints above: the stream mixing task publishes the composite video back to the channel, then you pull or push it. Passing `8` or a combination that includes `8` (such as `9`) to `mcu/start` or `mcu/stop` returns parameter error `10070` (invalid request parameters) |
 
-+ Error code `1047` (invalid MCU push URL) has been removed and replaced by `1075`; `1048` (task in push mode has no playback URL) has been removed—pulling and pushing are independent, so this case no longer exists
++ Error code `1047` (invalid MCU push URL) has been removed and replaced by `1105` (formerly `1075`); `1048` (task in push mode has no playback URL) has been removed—pulling and pushing are independent, so this case no longer exists
 + At upgrade time, the `task_type` of historical tasks (including ended ones) has `8` replaced with `2` (for example, `9` → `3`, `12` → `6`), so `8` no longer appears in queries or callbacks
-+ The `mcu_alarm` callback for push alarms adds the `task_type=0` case; use `task_type` to tell MCU task alarms from push alarms
++ Push alarms use the [`alarm` callback](/en/rtc/server-api/guides/callbacks#alarm-—-business-alarm) (`source` is `stream_push`); the former `mcu_alarm` callback has been removed

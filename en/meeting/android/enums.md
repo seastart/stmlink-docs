@@ -97,16 +97,6 @@ description: "Meeting, member, device, message, sharing, recording, roll call, a
 | HeartbeatTimeout | 4 | Heartbeat timeout |
 | ChannelDestroy | 5 | Channel destroyed |
 
-### McuAlarmStatus
-
-| Enum name | Value | Description |
-| --- | --- | --- |
-| PendingStart | 0 | Pending start |
-| InProgress | 1 | In progress |
-| PendingEnd | 2 | Pending end |
-| AbnormalEnd | 3 | Ended abnormally |
-| Finished | 4 | Ended |
-
 ### MeetingMode
 
 | Enum name | Value | Description |

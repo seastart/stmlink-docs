@@ -3,6 +3,12 @@ title: "Changelog"
 description: "Release history of the SRTC Python SDK (PyPI package srtc): what each version added or changed, and whether you can upgrade directly. Read before upgrading."
 ---
 
+### [0.2.7] - 2026.12.19
+Bundled C library is still 0.5.3. **New APIs only; you can upgrade directly.**
+
+#### Added
++ **AI agent toolkit `srtc.agent`**: works with the server-side [AI agent integration](/en/rtc/server-api/guides/ai-agent) to turn your AI into an agent the platform can dispatch into channels. `parse_webhook` verifies and parses the platform's dispatch notifications (`AgentStart` carries an audience token, `AgentStop` tells you to leave), `report_alarm` / `report_alarm_sync` report alarms back with the task token, and there are also `sign`, `WEBHOOK_OK`, `ALARM_*` and other constants. It uses only the standard library, so the webhook service can be deployed separately from the process that joins channels. See [srtc.agent](/en/rtc/python/api-reference/agent)
+
 ### [0.2.6] - 2026.12.07
 Bundled C library is still 0.5.3. **No API changes; you can upgrade directly.**
 

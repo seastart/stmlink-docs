@@ -244,20 +244,19 @@ Parameters:
 
 Returns: None (`Unit`).
 
-### onMcuAlarmReceived(operatorUid, alarm)
+### onMeetingAlarm(alarm)
 
 ```kotlin
-fun onMcuAlarmReceived(operatorUid: String, alarm: McuAlarm)
+fun onMeetingAlarm(alarm: MeetingAlarm)
 ```
 
-Description: Received an MCU alarm sent privately to this user.
+Description: Received an in-meeting alarm (recording error, push failure, an issue detected by an AI agent, and so on). The server sends it only to members allowed to see alarms: the host and co-hosts when custom roles aren't enabled, or roles whose `perms` include `alarm` when they are. Replaces `onMcuAlarmReceived` from 2.1.5.
 
 Parameters:
 
 | Parameter | Description |
 | --- | --- |
-| `operatorUid` | Message sender UID. |
-| `alarm` | Task, gateway, time, and summary information. |
+| `alarm` | Alarm content; see [`MeetingAlarm`](/en/meeting/android/types#meetingalarm). |
 
 Returns: None (`Unit`).
 

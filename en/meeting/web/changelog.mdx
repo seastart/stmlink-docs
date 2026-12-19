@@ -13,6 +13,11 @@ npm info @seastart/smeeting-web-sdk version
 
 ---
 
+### v0.6.1 - 2026-12-19
+
+#### Added
++ **In-meeting alarms**: new room event `MEETING_ALARM` (`'meeting_alarm'`) with data `MeetingAlarmEventData`, sent on recording errors, push failures, issues detected by AI agents, and so on; use `target_uid` to locate the video of the member the alarm is about. Only members allowed to see alarms receive it (the host and co-hosts by default), and it requires an SMeeting server that supports in-meeting alarms. See [Events](/en/meeting/web/events)
+
 ### v0.6.0 - 2026-12-18
 
 #### Added
