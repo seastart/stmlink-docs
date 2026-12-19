@@ -332,8 +332,8 @@
   "en/meeting/server-api/guides/media-output": {
     "reviewed": false,
     "source": "zh/meeting/server-api/guides/media-output.md",
-    "zh_blob": "9e03b4a6e200a878921ff56e7aa995affd20498e",
-    "zh_commit": "a5c32a054a02a9ca0a0d556d8a7aa78b23c736b1"
+    "zh_blob": "aa5d24a669179affebf5a3cc7eb1f6f30d387e33",
+    "zh_commit": "c2c6fbcaba96b97a7bf5643c5aefe26bdc62486b"
   },
   "en/meeting/server-api/guides/recording": {
     "reviewed": false,
@@ -830,8 +830,8 @@
   "en/product/deploy/ports": {
     "reviewed": false,
     "source": "zh/product/deploy/ports.md",
-    "zh_blob": "64db42f5d8e81c2d686e01ca93838233e814f89a",
-    "zh_commit": "d78cc61d8b6d77905e305139d06ecd60bc8f2cd3"
+    "zh_blob": "5fced3c26c33882f78968bf152cd7fd1063c51bc",
+    "zh_commit": "c2c6fbcaba96b97a7bf5643c5aefe26bdc62486b"
   },
   "en/product/device-access/faq": {
     "reviewed": false,
@@ -1370,8 +1370,8 @@
   "en/rtc/server-api/guides/media-output": {
     "reviewed": false,
     "source": "zh/rtc/server-api/guides/media-output.md",
-    "zh_blob": "a5f9f8958be3adb033bcfb081b3136b51d7d19fd",
-    "zh_commit": "a5c32a054a02a9ca0a0d556d8a7aa78b23c736b1"
+    "zh_blob": "fe14d419463ab5f733e325839daf3415248298c6",
+    "zh_commit": "c2c6fbcaba96b97a7bf5643c5aefe26bdc62486b"
   },
   "en/rtc/server-api/guides/recording": {
     "reviewed": false,

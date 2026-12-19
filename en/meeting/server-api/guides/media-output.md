@@ -1,6 +1,6 @@
 ---
 title: "Media output guide"
-description: "Send a meeting's video and audio out: HTTP-FLV / RTSP pull URLs and RTMP / RTMPS push tasks. Video from the composite video or any one user, audio from the meeting's mixed audio or any one user, in any combination; covers the stream mixing dependency, protocol limits, push status and alarms, and migrating from the old endpoints"
+description: "Send a meeting's video and audio out: HTTP-FLV / RTSP pull URLs and RTMP / RTMPS push tasks. Video from the composite video or any one user, audio from the meeting's mixed audio or any one user, in any combination; you can also put several people's audio on separate channels of one PCM stream for speech recognition; covers the stream mixing dependency, protocol limits, push status and alarms, and migrating from the old endpoints"
 ---
 
 This page covers how media output works at the meeting layer. For the parameters and response structure of each endpoint, see [Media output](/en/meeting/server-api/stream).
@@ -51,6 +51,28 @@ Using only a single user's video and audio doesn't depend on a stream mixing tas
 + **Pushes**: a meeting can push multiple streams at once; starting again for the same push URL in the same meeting returns the existing `push_id` (updated to the new sources if they changed)
 + Push status is `waiting` / `connecting` / `publishing` / `retrying` / `stopped`; check it with [List push tasks](/en/meeting/server-api/stream#list-push-tasks)
 + Audio only (`video=none`) has limits: HTTP-FLV doesn't fill in silence when the audio drops out, and many live streaming platforms don't accept audio-only pushes
+
+## Multichannel PCM
+
+[Request a multichannel PCM pull URL (RTSP)](/en/meeting/server-api/stream#request-a-multichannel-pcm-pull-url-rtsp) puts the audio of each specified participant on its own channel
+of a single RTSP audio stream (16 kHz, 16-bit, big-endian L16, pullable over TCP or UDP), so that speech recognition can tell speakers apart by channel:
+
+```json
+{
+  "meeting_id": "jd8w2k",
+  "audio_channels": 8,
+  "members": [
+    {"audio_channel": 1, "uid": "1001"},
+    {"audio_channel": 2, "uid": "1002"}
+  ]
+}
+```
+
++ `uid` is the in-meeting user ID; channel numbers start from 1, and each person can occupy only one channel
++ While a person hasn't joined, is muted, or has dropped, their channel is silent and its position doesn't change; to add people midway, request a new URL with the new `members` and pull again
++ The meeting must have started, otherwise `1024` is returned
+
+For format, bitrate, pulling and other details, see [Multichannel PCM](/en/rtc/server-api/guides/media-output#multichannel-pcm) in the SRTC guide.
 
 ## Push failure alarms
 

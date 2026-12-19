@@ -124,6 +124,105 @@ Response example:
 
 ---
 
+## Request a multichannel PCM pull URL (RTSP)
+
+`POST /server/v1/stream/pcm-url`
+
+Authentication: required (see [Overview](/en/meeting/server-api/overview))
+
+Request a multichannel PCM pull URL (RTSP): puts the audio of each specified user in the meeting on its own audio channel and combines them into one audio stream, so that speech recognition and similar systems can process each speaker separately.
+
+- Audio is fixed at 16 kHz, 16-bit linear PCM with interleaved channels, packaged as RTP-standard L16 (big-endian); the SDP is `L16/16000/<total channels>`
+- Channels are assigned by members; channel 1 corresponds to audio_channel=1. While a user hasn't joined, is muted, or has dropped, that channel is silent; the channel position doesn't change, and the user stays on the same channel after returning
+- Both RTSP over TCP and UDP are supported (UDP must be enabled on the media gateway); the same URL works with either
+- To add people or change the mapping midway, request a new URL with the new members and pull again; the stream on the old URL is unaffected, just disconnect it
+- The URL is signed and can be pulled repeatedly by multiple players until it expires; after expiry, new pull requests are rejected, while playback already in progress is not affected
+- The server subscribes only when someone pulls and unsubscribes automatically after the last player disconnects; there is no stop endpoint to call
+- The meeting must have started (the channel is open), otherwise error code 1024 is returned; if the meeting doesn't exist, 2101 is returned; if no media gateway is available, 1070 is returned; if the gateway fails to issue the URL (for example, the gateway version is too old), 1071 is returned
+
+**Request parameters**
+
+<ParamField body="meeting_id" type="string" required>
+  Meeting ID
+  Example: `jd8w2k`
+</ParamField>
+
+<ParamField body="audio_channels" type="integer" required>
+  Total number of channels, 1–32
+  Example: `8`
+</ParamField>
+
+<ParamField body="members" type="array<object>" required>
+  Mapping of users to channels. Channels with no user assigned are always silent
+  <Expandable title="Element fields">
+    <ParamField body="audio_channel" type="integer" required>
+      Channel number, starting from 1; must not exceed the total number of channels and must not repeat
+      Example: `1`
+    </ParamField>
+
+    <ParamField body="uid" type="string" required>
+      In-meeting user ID; each user can occupy only one channel (max length 64)
+      Example: `1001`
+    </ParamField>
+
+    <ParamField body="audio_desc" type="string">
+      When the user publishes multiple audio tracks, selects one of them (exact match on the track description); if omitted, the first track to arrive is used (max length 50)
+      Example: `mic`
+    </ParamField>
+
+  </Expandable>
+</ParamField>
+
+<ParamField body="expire" type="integer">
+  URL validity in seconds; defaults to 24 hours if omitted, up to one day
+  Example: `86400`
+</ParamField>
+
+
+Request example:
+
+```json
+{
+  "audio_channels": 8,
+  "expire": 86400,
+  "meeting_id": "jd8w2k",
+  "members": [
+    {
+      "audio_channel": 1,
+      "audio_desc": "mic",
+      "uid": "1001"
+    }
+  ]
+}
+```
+
+**Response parameters**
+
+<ResponseField name="url" type="string">
+  Pull URL; signed, and can be pulled repeatedly by multiple players until it expires
+  Example: `http://1.2.3.4:8080/f/eyJhcHBpZCI6....flv`
+</ResponseField>
+
+<ResponseField name="expire_at" type="integer">
+  URL expiry time, Unix timestamp in seconds; after expiry, new pull requests are rejected, while playback already in progress is not affected
+  Example: `1718198266`
+</ResponseField>
+
+
+Response example:
+
+```json
+{
+  "code": 0,
+  "data": {
+    "expire_at": 1718198266,
+    "url": "http://1.2.3.4:8080/f/eyJhcHBpZCI6....flv"
+  }
+}
+```
+
+---
+
 ## Start a push
 
 `POST /server/v1/stream/push/start`

@@ -1,6 +1,6 @@
 ---
 title: "Media output guide"
-description: "Send a channel's video and audio out: HTTP-FLV / RTSP pull URLs and RTMP / RTMPS push tasks. Video from the composite video or any one user, audio from the channel's mixed audio or any one user, in any combination; covers the stream mixing dependency, protocol limits, push status and alarms, and migration from the old endpoints"
+description: "Send a channel's video and audio out: HTTP-FLV / RTSP pull URLs and RTMP / RTMPS push tasks. Video from the composite video or any one user, audio from the channel's mixed audio or any one user, in any combination; you can also put several people's audio on separate channels of one PCM stream for speech recognition; covers the stream mixing dependency, protocol limits, push status and alarms, and migration from the old endpoints"
 ---
 
 This page covers how media output works as a whole: how to choose video and audio, the limits of pulling and pushing, and how to manage push tasks.
@@ -85,6 +85,43 @@ Using only a single user's video and audio (`video=user`, `audio=auto` or `user`
 Audio-only HTTP-FLV has no video timeline, so **it doesn't fill in silence when the audio source drops out**: if the source stops sending for more than 3 seconds, the audio in the FLV has a gap,
 web players may stall buffering, and it resumes when the source comes back (the connection isn't closed). If you need continuous audio, use RTSP, or include video.
 
+## Multichannel PCM
+
+When a speech recognition system needs to tell speakers apart, use [Request a multichannel PCM pull URL](/en/rtc/server-api/stream#request-a-multichannel-pcm-pull-url)
+to put **each specified person's audio on its own channel** of a single RTSP audio stream; the recognizer then knows who is speaking from the channel.
+
+| Item | Description |
+| --- | --- |
+| Format | 16 kHz, 16-bit linear PCM, interleaved channels; RTP-standard L16 packaging (**big-endian**); the SDP is `L16/16000/<total channels>` |
+| Channels | 1–32 in total, set by the caller; `members` maps channel numbers to uids, starting from channel 1. Each person can occupy only one channel; the channel's mixed audio (`__mcu__`) isn't supported |
+| Transport | Both RTSP over TCP and UDP are supported with the same URL. UDP must be enabled on the media gateway with the corresponding ports open; see [Network and port requirements](/en/product/deploy/ports) |
+| Bitrate | 256 kbps per channel, about 2 Mbps for 8 channels |
+
+```json
+{
+  "channel": "court-101",
+  "audio_channels": 8,
+  "members": [
+    {"audio_channel": 1, "uid": "judge"},
+    {"audio_channel": 2, "uid": "plaintiff"},
+    {"audio_channel": 3, "uid": "defendant"}
+  ]
+}
+```
+
++ **Channel positions are fixed**: channels with no one assigned are always silent; while a person hasn't joined, is muted, or has dropped, their channel is silent, and they stay on the same channel after returning. The recognizer doesn't need to handle channels being added or removed
++ **No need to wait for everyone**: the stream can be pulled as soon as the channel is open, and audio appears as people speak
++ **Adding or replacing people midway**: the mapping is signed into the URL and can't be changed. Request a new URL with the new `members` and pull again; the old stream is unaffected, so you can connect the new stream before disconnecting the old one to avoid missing speech
++ The duration of each RTP packet depends on the number of channels (for example, 5 ms for 8 channels); parse by the actual packet length instead of hard-coding it
++ UDP doesn't retransmit lost packets. This is usually fine when the player and the media gateway are on the same internal network; use TCP if the network is unstable
++ Signing, expiry and on-demand subscription work the same as for regular pull URLs; if the channel isn't open, `1024` is returned; if the media gateway version is too old, `1071` is returned
+
+To verify, pull 10 seconds into a wav file with ffmpeg:
+
+```bash
+ffmpeg -rtsp_transport tcp -i "rtsp://..." -t 10 test.wav
+```
+
 ## Push tasks
 
 A push is a separate task: [Start a push](/en/rtc/server-api/stream#start-a-push) returns a `push_id`,
@@ -141,7 +178,7 @@ For all error codes, see [Error codes](/en/rtc/server-api/error-codes).
 
 ## Self-hosted deployment
 
-Media output is handled by the media gateway, which must be deployed separately with the pull ports open (RTSP 8554, HTTP-FLV 8556)
+Media output is handled by the media gateway, which must be deployed separately with the pull ports open (RTSP 8554, HTTP-FLV 8556, plus 8558 and 8559 when multichannel PCM is pulled over UDP)
 and outbound access to the live streaming platforms allowed (RTMP 1935 / RTMPS 443). See [Network and port requirements](/en/product/deploy/ports).
 
 ## Migrating from the old endpoints

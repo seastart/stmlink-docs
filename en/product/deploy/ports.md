@@ -85,6 +85,7 @@ Needed only when the media gateway is deployed and you pull streams with [media 
 | --- | --- | --- |
 | 8554 | TCP | RTSP pull (a single user's video or the composite video, with audio) |
 | 8556 | TCP | HTTP-FLV pull (a single user's video or the composite video, with audio) |
+| 8558, 8559 | UDP | Pulling multichannel PCM over UDP (for speech recognition); not needed if you only pull over TCP |
 
 Pull URLs are signed and expire, but don't open the ports to the whole internet; for public audiences, we recommend reverse proxying them through 443.
 Pushing to a live streaming platform needs outbound access from the media gateway; see "Outbound connections from servers" below.
