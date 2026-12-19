@@ -3,6 +3,9 @@ title: "即时通讯"
 description: "iOS SRTC 音视频 SDK 即时消息（IM）功能集成指南"
 ---
 
+<Warning>
+**本 SDK 已停止维护。** Objective-C 版 `RTCEngineKit` 自 2026-12-19 起不再新增功能、不再修复问题，本页仅供存量工程参考。新接入与现有工程请迁移到 [SRTC Swift SDK](/zh/rtc/swift/integration)（同时支持 iOS 与 macOS）。
+</Warning>
 ### step 1：初始化SDK
 在调用 SDK 的任何其他函数之前，需要进行 SDK 初始化。详情请参看 [组件初始化](/zh/rtc/ios/quickstart)。
 

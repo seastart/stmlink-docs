@@ -3,6 +3,9 @@ title: "MeetingKitRoomDelegate"
 description: "会议房间事件回调协议：进出房间、房间设置与主持人操作、成员状态、聊天消息、云录制、屏幕共享、码流质量与签到，每个回调都带事件来源房间实例"
 ---
 
+<Warning>
+**本 SDK 已停止维护。** Objective-C 版 `MeetingKit` 自 2026-12-19 起不再新增功能、不再修复问题，本页仅供存量工程参考。新接入与现有工程请迁移到 [SMeeting Swift SDK](/zh/meeting/swift/integration)（同时支持 iOS 与 macOS）。
+</Warning>
 本协议承载房间内的一切事件。**全部回调的首参都是事件来源的 [MeetingKitRoom](/zh/meeting/ios/api-reference/MeetingKitRoom) 实例**，多房间场景下通过首参区分事件归属，房间号与会议标识可从 `room.roomNo`、`room.meetingId` 读取。
 
 账号级与设备级事件（音频路由变更、应用性能）请实现 [MeetingKitDelegate](/zh/meeting/ios/api-reference/MeetingKitDelegate)。

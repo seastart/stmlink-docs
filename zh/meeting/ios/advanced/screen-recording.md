@@ -3,6 +3,9 @@ title: "屏幕录制"
 description: "iOS SMeeting 会议 SDK 屏幕录制功能配置指南"
 ---
 
+<Warning>
+**本 SDK 已停止维护。** Objective-C 版 `MeetingKit` 自 2026-12-19 起不再新增功能、不再修复问题，本页仅供存量工程参考。新接入与现有工程请迁移到 [SMeeting Swift SDK](/zh/meeting/swift/integration)（同时支持 iOS 与 macOS）。
+</Warning>
 ## 开发环境准备
 Xcode 14.0 及以上的版本；手机需为 iOS 16.0 及以上（SDK 自 `2.1.0` 起的最低系统要求；`2.1.0` 之前的版本需 iOS 12 以上才能使用录屏特性）。
 

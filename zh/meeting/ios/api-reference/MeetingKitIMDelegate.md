@@ -3,6 +3,9 @@ title: "MeetingKitIMDelegate"
 description: "会议外消息通道的回调协议：连接状态、来电呼叫、会议提醒、等候室移入、子会议求助"
 ---
 
+<Warning>
+**本 SDK 已停止维护。** Objective-C 版 `MeetingKit` 自 2026-12-19 起不再新增功能、不再修复问题，本页仅供存量工程参考。新接入与现有工程请迁移到 [SMeeting Swift SDK](/zh/meeting/swift/integration)（同时支持 iOS 与 macOS）。
+</Warning>
 ## 连接相关回调
 ### onImConnectSucceed:sessionId:()
 `- (void)onImConnectSucceed:(NSString *)userId sessionId:(NSString *)sessionId`

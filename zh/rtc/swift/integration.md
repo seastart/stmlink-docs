@@ -17,7 +17,7 @@ macOS 的 12.3 是屏幕共享所用 ScreenCaptureKit 的起点。低于下限�
 </Warning>
 
 <Note>
-**苹果平台有两套 SRTC SDK，先确认你要用哪一套。** 本章是 Swift 原生 SDK（`import SRTC`，Swift Package 形态，同时支持 iOS 与 macOS）；另有一套 Objective-C 的 `RTCEngineKit`（CocoaPods 分发，仅 iOS），见 [iOS SDK](/zh/rtc/ios/integration)。
+**苹果平台请用本章的 Swift SDK。** 本章是 Swift 原生 SDK（`import SRTC`，Swift Package 形态，同时支持 iOS 与 macOS）；另一套 Objective-C 的 `RTCEngineKit`（CocoaPods 分发，仅 iOS）已于 2026-12-19 停止维护，文档见 [iOS SDK](/zh/rtc/ios/integration)，仅供存量工程参考。
 
 **新项目建议用本章的 Swift SDK。** 两套 API 不能混用，也不要在同一工程里同时引入。
 </Note>

@@ -3,6 +3,9 @@ title: "RTCEngineChannel"
 description: "单频道实例：加入与离开频道、成员与频道数据查询、码流发布与订阅、音频发送、屏幕共享推送与自定义流"
 ---
 
+<Warning>
+**本 SDK 已停止维护。** Objective-C 版 `RTCEngineKit` 自 2026-12-19 起不再新增功能、不再修复问题，本页仅供存量工程参考。新接入与现有工程请迁移到 [SRTC Swift SDK](/zh/rtc/swift/integration)（同时支持 iOS 与 macOS）。
+</Warning>
 `RTCEngineChannel` 表示一个独立的 RTC 频道，由 `-[RTCEngineKit createChannelWithDelegate:]` 创建。每个实例独立持有信令频道、媒体连接、成员缓存与远端渲染状态，同一进程可以同时存在多个实例，实例之间的成员数据、码流统计与渲染互不干扰。
 
 摄像头、音频路由、ReplayKit 采集、美颜渲染等进程级共享能力由 [RTCEngineKit](/zh/rtc/ios/api-reference/RTCEngineKit) 单例统一提供，频道实例不重复暴露。

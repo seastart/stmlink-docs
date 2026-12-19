@@ -253,36 +253,6 @@
                 ]
               },
               {
-                "group": "iOS SDK",
-                "pages": [
-                  "zh/rtc/ios/integration",
-                  "zh/rtc/ios/quickstart",
-                  "zh/rtc/ios/instant-messaging",
-                  {
-                    "group": "进阶实践",
-                    "pages": [
-                      "zh/rtc/ios/advanced/screen-recording",
-                      "zh/rtc/ios/advanced/beauty",
-                      "zh/rtc/ios/advanced/virtual-background"
-                    ]
-                  },
-                  {
-                    "group": "接口文档",
-                    "pages": [
-                      "zh/rtc/ios/api-reference/RTCEngineKit",
-                      "zh/rtc/ios/api-reference/RTCEngineChannel",
-                      "zh/rtc/ios/api-reference/RTCEngineDelegate",
-                      "zh/rtc/ios/api-reference/RTCEngineChannelDelegate",
-                      "zh/rtc/ios/api-reference/RTCEngineIMDelegate"
-                    ]
-                  },
-                  "zh/rtc/ios/types",
-                  "zh/rtc/ios/error-codes",
-                  "zh/rtc/ios/changelog",
-                  "zh/rtc/ios/faq"
-                ]
-              },
-              {
                 "group": "HarmonyOS SDK",
                 "pages": [
                   "zh/rtc/harmony/integration",
@@ -363,6 +333,36 @@
                   "zh/rtc/python/types",
                   "zh/rtc/python/error-codes",
                   "zh/rtc/python/changelog"
+                ]
+              },
+              {
+                "group": "iOS SDK（Objective-C，已停止维护）",
+                "pages": [
+                  "zh/rtc/ios/integration",
+                  "zh/rtc/ios/quickstart",
+                  "zh/rtc/ios/instant-messaging",
+                  {
+                    "group": "进阶实践",
+                    "pages": [
+                      "zh/rtc/ios/advanced/screen-recording",
+                      "zh/rtc/ios/advanced/beauty",
+                      "zh/rtc/ios/advanced/virtual-background"
+                    ]
+                  },
+                  {
+                    "group": "接口文档",
+                    "pages": [
+                      "zh/rtc/ios/api-reference/RTCEngineKit",
+                      "zh/rtc/ios/api-reference/RTCEngineChannel",
+                      "zh/rtc/ios/api-reference/RTCEngineDelegate",
+                      "zh/rtc/ios/api-reference/RTCEngineChannelDelegate",
+                      "zh/rtc/ios/api-reference/RTCEngineIMDelegate"
+                    ]
+                  },
+                  "zh/rtc/ios/types",
+                  "zh/rtc/ios/error-codes",
+                  "zh/rtc/ios/changelog",
+                  "zh/rtc/ios/faq"
                 ]
               },
               {
@@ -592,33 +592,6 @@
                 ]
               },
               {
-                "group": "iOS SDK",
-                "pages": [
-                  "zh/meeting/ios/quickstart",
-                  {
-                    "group": "进阶实践",
-                    "pages": [
-                      "zh/meeting/ios/advanced/screen-recording",
-                      "zh/meeting/ios/advanced/virtual-background"
-                    ]
-                  },
-                  {
-                    "group": "接口列表",
-                    "pages": [
-                      "zh/meeting/ios/api-reference/MeetingKit",
-                      "zh/meeting/ios/api-reference/MeetingKitRoom",
-                      "zh/meeting/ios/api-reference/MeetingKitDelegate",
-                      "zh/meeting/ios/api-reference/MeetingKitRoomDelegate",
-                      "zh/meeting/ios/api-reference/MeetingKitIMDelegate"
-                    ]
-                  },
-                  "zh/meeting/ios/types",
-                  "zh/meeting/ios/error-codes",
-                  "zh/meeting/ios/changelog",
-                  "zh/meeting/ios/faq"
-                ]
-              },
-              {
                 "group": "HarmonyOS SDK",
                 "pages": [
                   "zh/meeting/harmony/integration",
@@ -658,6 +631,33 @@
                   "zh/meeting/harmony/types",
                   "zh/meeting/harmony/error-codes",
                   "zh/meeting/harmony/changelog"
+                ]
+              },
+              {
+                "group": "iOS SDK（Objective-C，已停止维护）",
+                "pages": [
+                  "zh/meeting/ios/quickstart",
+                  {
+                    "group": "进阶实践",
+                    "pages": [
+                      "zh/meeting/ios/advanced/screen-recording",
+                      "zh/meeting/ios/advanced/virtual-background"
+                    ]
+                  },
+                  {
+                    "group": "接口列表",
+                    "pages": [
+                      "zh/meeting/ios/api-reference/MeetingKit",
+                      "zh/meeting/ios/api-reference/MeetingKitRoom",
+                      "zh/meeting/ios/api-reference/MeetingKitDelegate",
+                      "zh/meeting/ios/api-reference/MeetingKitRoomDelegate",
+                      "zh/meeting/ios/api-reference/MeetingKitIMDelegate"
+                    ]
+                  },
+                  "zh/meeting/ios/types",
+                  "zh/meeting/ios/error-codes",
+                  "zh/meeting/ios/changelog",
+                  "zh/meeting/ios/faq"
                 ]
               },
               {
@@ -938,36 +938,6 @@
                 ]
               },
               {
-                "group": "iOS SDK (Objective-C)",
-                "pages": [
-                  "en/rtc/ios/integration",
-                  "en/rtc/ios/quickstart",
-                  "en/rtc/ios/instant-messaging",
-                  {
-                    "group": "Advanced",
-                    "pages": [
-                      "en/rtc/ios/advanced/screen-recording",
-                      "en/rtc/ios/advanced/beauty",
-                      "en/rtc/ios/advanced/virtual-background"
-                    ]
-                  },
-                  {
-                    "group": "API reference",
-                    "pages": [
-                      "en/rtc/ios/api-reference/RTCEngineKit",
-                      "en/rtc/ios/api-reference/RTCEngineChannel",
-                      "en/rtc/ios/api-reference/RTCEngineDelegate",
-                      "en/rtc/ios/api-reference/RTCEngineChannelDelegate",
-                      "en/rtc/ios/api-reference/RTCEngineIMDelegate"
-                    ]
-                  },
-                  "en/rtc/ios/types",
-                  "en/rtc/ios/error-codes",
-                  "en/rtc/ios/changelog",
-                  "en/rtc/ios/faq"
-                ]
-              },
-              {
                 "group": "C SDK (server/embedded)",
                 "pages": [
                   "en/rtc/capi/integration",
@@ -1018,6 +988,36 @@
                   "en/rtc/python/types",
                   "en/rtc/python/error-codes",
                   "en/rtc/python/changelog"
+                ]
+              },
+              {
+                "group": "iOS SDK (Objective-C, deprecated)",
+                "pages": [
+                  "en/rtc/ios/integration",
+                  "en/rtc/ios/quickstart",
+                  "en/rtc/ios/instant-messaging",
+                  {
+                    "group": "Advanced",
+                    "pages": [
+                      "en/rtc/ios/advanced/screen-recording",
+                      "en/rtc/ios/advanced/beauty",
+                      "en/rtc/ios/advanced/virtual-background"
+                    ]
+                  },
+                  {
+                    "group": "API reference",
+                    "pages": [
+                      "en/rtc/ios/api-reference/RTCEngineKit",
+                      "en/rtc/ios/api-reference/RTCEngineChannel",
+                      "en/rtc/ios/api-reference/RTCEngineDelegate",
+                      "en/rtc/ios/api-reference/RTCEngineChannelDelegate",
+                      "en/rtc/ios/api-reference/RTCEngineIMDelegate"
+                    ]
+                  },
+                  "en/rtc/ios/types",
+                  "en/rtc/ios/error-codes",
+                  "en/rtc/ios/changelog",
+                  "en/rtc/ios/faq"
                 ]
               },
               {
@@ -1247,7 +1247,7 @@
                 ]
               },
               {
-                "group": "iOS SDK (Objective-C)",
+                "group": "iOS SDK (Objective-C, deprecated)",
                 "pages": [
                   "en/meeting/ios/quickstart",
                   {

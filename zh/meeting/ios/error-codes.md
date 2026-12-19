@@ -3,6 +3,9 @@ title: "错误码"
 description: "iOS SMeeting 会议 SDK 错误码枚举与处理说明"
 ---
 
+<Warning>
+**本 SDK 已停止维护。** Objective-C 版 `MeetingKit` 自 2026-12-19 起不再新增功能、不再修复问题，本页仅供存量工程参考。新接入与现有工程请迁移到 [SMeeting Swift SDK](/zh/meeting/swift/integration)（同时支持 iOS 与 macOS）。
+</Warning>
 `SEAError` 是失败回调 `SEAFailedBlock` 的 `code`，也是 `onError`、`onImDisconnected` 等回调的 `errCode` 类型。`0`（`SEAErrorOK`）代表成功，非 0 都是错误。
 
 <Note>

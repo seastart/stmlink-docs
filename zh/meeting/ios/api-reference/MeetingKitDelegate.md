@@ -3,6 +3,9 @@ title: "MeetingKitDelegate"
 description: "会议组件全局事件回调协议：音频路由变更与应用性能，与加入了几个房间无关"
 ---
 
+<Warning>
+**本 SDK 已停止维护。** Objective-C 版 `MeetingKit` 自 2026-12-19 起不再新增功能、不再修复问题，本页仅供存量工程参考。新接入与现有工程请迁移到 [SMeeting Swift SDK](/zh/meeting/swift/integration)（同时支持 iOS 与 macOS）。
+</Warning>
 本协议只承载账号级与设备级的全局事件，通过 `-[MeetingKit addDelegate:]` 设置。
 
 房间内的一切事件请实现 [MeetingKitRoomDelegate](/zh/meeting/ios/api-reference/MeetingKitRoomDelegate)，并在 `createRoomWithDelegate:` 创建房间时传入。

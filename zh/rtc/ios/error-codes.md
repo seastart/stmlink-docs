@@ -3,6 +3,9 @@ title: "错误码"
 description: "iOS SRTC 音视频 SDK 错误码枚举与处理说明"
 ---
 
+<Warning>
+**本 SDK 已停止维护。** Objective-C 版 `RTCEngineKit` 自 2026-12-19 起不再新增功能、不再修复问题，本页仅供存量工程参考。新接入与现有工程请迁移到 [SRTC Swift SDK](/zh/rtc/swift/integration)（同时支持 iOS 与 macOS）。
+</Warning>
 <Note>
 自 **3.2.0** 起错误码按[跨端统一码表](/zh/rtc/error-codes)重排为「iOS 前缀 `103` + 低 3 位」，枚举名保留、取值改变，需用新版头文件重新编译。下表「3.1.2 及以前」列为旧取值，完整说明见[更新日志](/zh/rtc/ios/changelog)。
 </Note>

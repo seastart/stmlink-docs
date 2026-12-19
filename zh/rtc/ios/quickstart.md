@@ -3,6 +3,9 @@ title: "快速开始"
 description: "iOS SRTC 音视频 SDK 快速集成，10 分钟跑通基础功能"
 ---
 
+<Warning>
+**本 SDK 已停止维护。** Objective-C 版 `RTCEngineKit` 自 2026-12-19 起不再新增功能、不再修复问题，本页仅供存量工程参考。新接入与现有工程请迁移到 [SRTC Swift SDK](/zh/rtc/swift/integration)（同时支持 iOS 与 macOS）。
+</Warning>
 <Note>
 自 `3.0.0` 起，SDK 分为两层：`RTCEngineKit` 是进程级单例，负责初始化、共享硬件（摄像头、音频路由、屏幕采集）与频道实例的创建；`RTCEngineChannel` 是频道实例，负责加入频道、发布与订阅码流。同一进程可以创建多个频道实例并同时加入多个频道。
 </Note>

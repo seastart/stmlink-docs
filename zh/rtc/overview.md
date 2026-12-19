@@ -27,7 +27,7 @@ SRTC 只负责音视频通道本身，**不带用户体系、不带业务规则*
 | Android | 手机、盒子、嵌入式设备 | [集成](/zh/rtc/android/integration) · [快速开始](/zh/rtc/android/quickstart) |
 | Windows | 桌面客户端，C++ 接口 | [集成](/zh/rtc/windows/integration) · [快速开始](/zh/rtc/windows/quickstart-cpp) |
 | Swift | iOS 与 macOS，`import SRTC` | [集成](/zh/rtc/swift/integration) · [快速开始](/zh/rtc/swift/quickstart) |
-| iOS | Objective-C，`RTCEngineKit` | [集成](/zh/rtc/ios/integration) · [快速开始](/zh/rtc/ios/quickstart) |
+| iOS（已停止维护） | Objective-C，`RTCEngineKit`；新接入请用上面的 Swift | [集成](/zh/rtc/ios/integration) · [快速开始](/zh/rtc/ios/quickstart) |
 | C | 服务端与嵌入式，纯 C 接口 | [集成](/zh/rtc/capi/integration) · [快速开始](/zh/rtc/capi/quickstart) |
 | Python | 服务端 AI 场景（语音机器人、录音、转写），收发 PCM，支持 pipecat | [集成](/zh/rtc/python/integration) · [快速开始](/zh/rtc/python/quickstart) |
 | 服务端 | HTTP 接口与事件回调 | [服务端 API](/zh/rtc/server-api/overview) |

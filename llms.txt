@@ -162,30 +162,6 @@
 - [SRTCEngine](https://docs.stmlink.com/zh/rtc/swift/api-reference/SRTCEngine.md): Swift 音视频 SDK 的主入口：加入频道、创建本地轨道、配置日志与音频处理器
 - [Channel 与 Track](https://docs.stmlink.com/zh/rtc/swift/api-reference/media-tracks.md): Channel 会话对象与本地/远端轨道类：发布、订阅、渲染与采集控制
 
-## SRTC 音视频 SDK · iOS SDK
-
-- [集成方式](https://docs.stmlink.com/zh/rtc/ios/integration.md): iOS SRTC 音视频 SDK 环境配置与 SDK 安装指南
-- [快速开始](https://docs.stmlink.com/zh/rtc/ios/quickstart.md): iOS SRTC 音视频 SDK 快速集成，10 分钟跑通基础功能
-- [即时通讯](https://docs.stmlink.com/zh/rtc/ios/instant-messaging.md): iOS SRTC 音视频 SDK 即时消息（IM）功能集成指南
-- [类型定义](https://docs.stmlink.com/zh/rtc/ios/types.md): iOS SRTC 音视频 SDK 完整类型与结构体定义
-- [错误码](https://docs.stmlink.com/zh/rtc/ios/error-codes.md): iOS SRTC 音视频 SDK 错误码枚举与处理说明
-- [更新日志](https://docs.stmlink.com/zh/rtc/ios/changelog.md): iOS SRTC 音视频 SDK 版本更新记录
-- [常见问题](https://docs.stmlink.com/zh/rtc/ios/faq.md): iOS SRTC 音视频 SDK 集成与使用常见问题解答
-
-## SRTC 音视频 SDK · iOS SDK · 进阶实践
-
-- [屏幕录制](https://docs.stmlink.com/zh/rtc/ios/advanced/screen-recording.md): iOS SRTC 音视频 SDK 屏幕录制功能配置指南
-- [视频美颜](https://docs.stmlink.com/zh/rtc/ios/advanced/beauty.md): iOS SRTC 音视频 SDK 视频渲染与美颜组件集成
-- [虚拟背景与人像打码](https://docs.stmlink.com/zh/rtc/ios/advanced/virtual-background.md): iOS SRTC 音视频 SDK 的虚拟背景与人像打码：人像分割后做背景虚化、背景替换或给人像打马赛克；本页交代授权码怎么设置、打码场景下确认生效后再开摄像头、与美颜的先后顺序、低端机保帧率的两个参数、真机实测的单帧耗时与 CPU 占用，以及必须补上的 onnxruntime 依赖
-
-## SRTC 音视频 SDK · iOS SDK · 接口文档
-
-- [RTCEngineKit](https://docs.stmlink.com/zh/rtc/ios/api-reference/RTCEngineKit.md): 进程级引擎单例：初始化与销毁、频道实例的创建与查询、即时通讯、摄像头采集预览、音频路由、屏幕采集进程接入、网络测速、会前网络检测与美颜渲染
-- [RTCEngineChannel](https://docs.stmlink.com/zh/rtc/ios/api-reference/RTCEngineChannel.md): 单频道实例：加入与离开频道、成员与频道数据查询、码流发布与订阅、音频发送、屏幕共享推送与自定义流
-- [RTCEngineDelegate](https://docs.stmlink.com/zh/rtc/ios/api-reference/RTCEngineDelegate.md): 进程级引擎事件回调协议：音频路由变更、网络测速结果与应用性能，与具体频道无关
-- [RTCEngineChannelDelegate](https://docs.stmlink.com/zh/rtc/ios/api-reference/RTCEngineChannelDelegate.md): 频道级会话事件回调协议：连接与重连、成员进出、自定义消息、音频状态、码流质量与屏幕共享，每个回调都带事件来源频道实例
-- [RTCEngineIMDelegate](https://docs.stmlink.com/zh/rtc/ios/api-reference/RTCEngineIMDelegate.md): 频道外消息通道（IM）的回调协议：连接状态变化与消息接收
-
 ## SRTC 音视频 SDK · HarmonyOS SDK
 
 - [集成方式](https://docs.stmlink.com/zh/rtc/harmony/integration.md): SRTC HarmonyOS SDK 的环境要求、HAR 集成方式与权限配置
@@ -250,6 +226,30 @@
 - [事件回调](https://docs.stmlink.com/zh/rtc/python/api-reference/events.md): Python SDK 的 ChannelHandler 事件列表：连接状态、断线原因、成员进出、轨道增删、音视频帧、说话人、网络质量、自定义消息，各自的触发时机、参数和顺序保证。
 - [音视频数据](https://docs.stmlink.com/zh/rtc/python/api-reference/audio.md): Python SDK 的媒体数据类型：发布用的 AudioTrack（write 推 PCM、clear 打断、背压与实时控速），以及收到的 AudioFrame / VideoFrame 的字段、时间轴与静音帧语义，和格式参数 AudioFormat。
 - [srtc.agent](https://docs.stmlink.com/zh/rtc/python/api-reference/agent.md): AI 智能体接入工具（0.2.7 起）：校验并解析平台派发的 webhook 通知（agent_start / agent_stop），用任务凭证回写告警。把自己的 AI 做成可被平台派进频道的智能体时读这页。
+
+## SRTC 音视频 SDK · iOS SDK（Objective-C，已停止维护）
+
+- [集成方式](https://docs.stmlink.com/zh/rtc/ios/integration.md): iOS SRTC 音视频 SDK 环境配置与 SDK 安装指南
+- [快速开始](https://docs.stmlink.com/zh/rtc/ios/quickstart.md): iOS SRTC 音视频 SDK 快速集成，10 分钟跑通基础功能
+- [即时通讯](https://docs.stmlink.com/zh/rtc/ios/instant-messaging.md): iOS SRTC 音视频 SDK 即时消息（IM）功能集成指南
+- [类型定义](https://docs.stmlink.com/zh/rtc/ios/types.md): iOS SRTC 音视频 SDK 完整类型与结构体定义
+- [错误码](https://docs.stmlink.com/zh/rtc/ios/error-codes.md): iOS SRTC 音视频 SDK 错误码枚举与处理说明
+- [更新日志](https://docs.stmlink.com/zh/rtc/ios/changelog.md): iOS SRTC 音视频 SDK 版本更新记录
+- [常见问题](https://docs.stmlink.com/zh/rtc/ios/faq.md): iOS SRTC 音视频 SDK 集成与使用常见问题解答
+
+## SRTC 音视频 SDK · iOS SDK（Objective-C，已停止维护） · 进阶实践
+
+- [屏幕录制](https://docs.stmlink.com/zh/rtc/ios/advanced/screen-recording.md): iOS SRTC 音视频 SDK 屏幕录制功能配置指南
+- [视频美颜](https://docs.stmlink.com/zh/rtc/ios/advanced/beauty.md): iOS SRTC 音视频 SDK 视频渲染与美颜组件集成
+- [虚拟背景与人像打码](https://docs.stmlink.com/zh/rtc/ios/advanced/virtual-background.md): iOS SRTC 音视频 SDK 的虚拟背景与人像打码：人像分割后做背景虚化、背景替换或给人像打马赛克；本页交代授权码怎么设置、打码场景下确认生效后再开摄像头、与美颜的先后顺序、低端机保帧率的两个参数、真机实测的单帧耗时与 CPU 占用，以及必须补上的 onnxruntime 依赖
+
+## SRTC 音视频 SDK · iOS SDK（Objective-C，已停止维护） · 接口文档
+
+- [RTCEngineKit](https://docs.stmlink.com/zh/rtc/ios/api-reference/RTCEngineKit.md): 进程级引擎单例：初始化与销毁、频道实例的创建与查询、即时通讯、摄像头采集预览、音频路由、屏幕采集进程接入、网络测速、会前网络检测与美颜渲染
+- [RTCEngineChannel](https://docs.stmlink.com/zh/rtc/ios/api-reference/RTCEngineChannel.md): 单频道实例：加入与离开频道、成员与频道数据查询、码流发布与订阅、音频发送、屏幕共享推送与自定义流
+- [RTCEngineDelegate](https://docs.stmlink.com/zh/rtc/ios/api-reference/RTCEngineDelegate.md): 进程级引擎事件回调协议：音频路由变更、网络测速结果与应用性能，与具体频道无关
+- [RTCEngineChannelDelegate](https://docs.stmlink.com/zh/rtc/ios/api-reference/RTCEngineChannelDelegate.md): 频道级会话事件回调协议：连接与重连、成员进出、自定义消息、音频状态、码流质量与屏幕共享，每个回调都带事件来源频道实例
+- [RTCEngineIMDelegate](https://docs.stmlink.com/zh/rtc/ios/api-reference/RTCEngineIMDelegate.md): 频道外消息通道（IM）的回调协议：连接状态变化与消息接收
 
 ## SRTC 音视频 SDK · 服务端 API
 
@@ -434,27 +434,6 @@
 - [会议管理](https://docs.stmlink.com/zh/meeting/swift/api-reference/admin-actions.md): SMeeting Swift SDK 管理类接口参考：房间管控、成员管理、等候室、分组讨论、录制、资源与签到
 - [SMeetingRemoteVideoView](https://docs.stmlink.com/zh/meeting/swift/api-reference/SMeetingRemoteVideoView.md): 渲染远端成员画面的 SwiftUI 组件，视图出现与消失时自动完成订阅和退订
 
-## SMeeting 会议 SDK · iOS SDK
-
-- [快速开始](https://docs.stmlink.com/zh/meeting/ios/quickstart.md): iOS SMeeting 会议 SDK 快速集成，10 分钟跑通基础功能
-- [类型定义](https://docs.stmlink.com/zh/meeting/ios/types.md): iOS SMeeting 会议 SDK 完整类型与结构体定义
-- [错误码](https://docs.stmlink.com/zh/meeting/ios/error-codes.md): iOS SMeeting 会议 SDK 错误码枚举与处理说明
-- [更新日志](https://docs.stmlink.com/zh/meeting/ios/changelog.md): iOS SMeeting 会议 SDK 版本更新记录
-- [常见问题](https://docs.stmlink.com/zh/meeting/ios/faq.md): iOS SMeeting 会议 SDK 集成与使用常见问题解答
-
-## SMeeting 会议 SDK · iOS SDK · 进阶实践
-
-- [屏幕录制](https://docs.stmlink.com/zh/meeting/ios/advanced/screen-recording.md): iOS SMeeting 会议 SDK 屏幕录制功能配置指南
-- [虚拟背景与人像打码](https://docs.stmlink.com/zh/meeting/ios/advanced/virtual-background.md): iOS SMeeting 会议 SDK 的虚拟背景与人像打码：人像分割后做背景虚化、背景替换或给人像打马赛克；本页交代授权码怎么设置、打码场景下确认生效后再开摄像头、它为什么是设备级配置、切换摄像头与断线重连后不用自己补，以及低端机保帧率的两个参数
-
-## SMeeting 会议 SDK · iOS SDK · 接口列表
-
-- [MeetingKit](https://docs.stmlink.com/zh/meeting/ios/api-reference/MeetingKit.md): 会议组件全局入口单例：登录登出、即时通讯、会议查询与预约、房间实例的创建与查询、聊天文件等资源的预签名上传下载、本地采集预览、音频路由、屏幕采集进程接入与会前网络检测
-- [MeetingKitRoom](https://docs.stmlink.com/zh/meeting/ios/api-reference/MeetingKitRoom.md): 会议房间实例：进出房间、本端音视频与共享、聊天与举手、主持人管理、云录制、等候室、分组讨论、签到与房间数据查询
-- [MeetingKitDelegate](https://docs.stmlink.com/zh/meeting/ios/api-reference/MeetingKitDelegate.md): 会议组件全局事件回调协议：音频路由变更与应用性能，与加入了几个房间无关
-- [MeetingKitRoomDelegate](https://docs.stmlink.com/zh/meeting/ios/api-reference/MeetingKitRoomDelegate.md): 会议房间事件回调协议：进出房间、房间设置与主持人操作、成员状态、聊天消息、云录制、屏幕共享、码流质量与签到，每个回调都带事件来源房间实例
-- [MeetingKitIMDelegate](https://docs.stmlink.com/zh/meeting/ios/api-reference/MeetingKitIMDelegate.md): 会议外消息通道的回调协议：连接状态、来电呼叫、会议提醒、等候室移入、子会议求助
-
 ## SMeeting 会议 SDK · HarmonyOS SDK
 
 - [集成方式](https://docs.stmlink.com/zh/meeting/harmony/integration.md): SMeeting HarmonyOS SDK 的环境要求、HAR 集成方式与权限配置
@@ -490,6 +469,27 @@
 - [会控接口](https://docs.stmlink.com/zh/meeting/harmony/api-reference/admin-actions.md): SMeetingEngine 的 admin* 会控方法、等候室、子会议、录制、签到与资源接口
 - [设备与音频路由接口](https://docs.stmlink.com/zh/meeting/harmony/api-reference/devices.md): SMeetingEngine 上的设备枚举、热插拔监听与音频输出路由接口
 - [SMeetingRemoteVideoView](https://docs.stmlink.com/zh/meeting/harmony/api-reference/SMeetingRemoteVideoView.md): 远端画面组件的参数、订阅生命周期管理，以及同一路画面渲染在多处时的限制
+
+## SMeeting 会议 SDK · iOS SDK（Objective-C，已停止维护）
+
+- [快速开始](https://docs.stmlink.com/zh/meeting/ios/quickstart.md): iOS SMeeting 会议 SDK 快速集成，10 分钟跑通基础功能
+- [类型定义](https://docs.stmlink.com/zh/meeting/ios/types.md): iOS SMeeting 会议 SDK 完整类型与结构体定义
+- [错误码](https://docs.stmlink.com/zh/meeting/ios/error-codes.md): iOS SMeeting 会议 SDK 错误码枚举与处理说明
+- [更新日志](https://docs.stmlink.com/zh/meeting/ios/changelog.md): iOS SMeeting 会议 SDK 版本更新记录
+- [常见问题](https://docs.stmlink.com/zh/meeting/ios/faq.md): iOS SMeeting 会议 SDK 集成与使用常见问题解答
+
+## SMeeting 会议 SDK · iOS SDK（Objective-C，已停止维护） · 进阶实践
+
+- [屏幕录制](https://docs.stmlink.com/zh/meeting/ios/advanced/screen-recording.md): iOS SMeeting 会议 SDK 屏幕录制功能配置指南
+- [虚拟背景与人像打码](https://docs.stmlink.com/zh/meeting/ios/advanced/virtual-background.md): iOS SMeeting 会议 SDK 的虚拟背景与人像打码：人像分割后做背景虚化、背景替换或给人像打马赛克；本页交代授权码怎么设置、打码场景下确认生效后再开摄像头、它为什么是设备级配置、切换摄像头与断线重连后不用自己补，以及低端机保帧率的两个参数
+
+## SMeeting 会议 SDK · iOS SDK（Objective-C，已停止维护） · 接口列表
+
+- [MeetingKit](https://docs.stmlink.com/zh/meeting/ios/api-reference/MeetingKit.md): 会议组件全局入口单例：登录登出、即时通讯、会议查询与预约、房间实例的创建与查询、聊天文件等资源的预签名上传下载、本地采集预览、音频路由、屏幕采集进程接入与会前网络检测
+- [MeetingKitRoom](https://docs.stmlink.com/zh/meeting/ios/api-reference/MeetingKitRoom.md): 会议房间实例：进出房间、本端音视频与共享、聊天与举手、主持人管理、云录制、等候室、分组讨论、签到与房间数据查询
+- [MeetingKitDelegate](https://docs.stmlink.com/zh/meeting/ios/api-reference/MeetingKitDelegate.md): 会议组件全局事件回调协议：音频路由变更与应用性能，与加入了几个房间无关
+- [MeetingKitRoomDelegate](https://docs.stmlink.com/zh/meeting/ios/api-reference/MeetingKitRoomDelegate.md): 会议房间事件回调协议：进出房间、房间设置与主持人操作、成员状态、聊天消息、云录制、屏幕共享、码流质量与签到，每个回调都带事件来源房间实例
+- [MeetingKitIMDelegate](https://docs.stmlink.com/zh/meeting/ios/api-reference/MeetingKitIMDelegate.md): 会议外消息通道的回调协议：连接状态、来电呼叫、会议提醒、等候室移入、子会议求助
 
 ## SMeeting 会议 SDK · 服务端 API
 
@@ -709,30 +709,6 @@
 - [SRTCEngine](https://docs.stmlink.com/en/rtc/swift/api-reference/SRTCEngine.md): API reference for SRTCEngine, the main entry point of the SRTC Swift SDK: joining and leaving one or more channels, creating microphone, camera, screen, and custom tracks, log level, audio processors, default video processors, and the virtual background methods.
 - [Channel and Track](https://docs.stmlink.com/en/rtc/swift/api-reference/media-tracks.md): API reference for the SRTC Swift SDK's Channel session object and the local/remote track classes: publishing, subscribing, and looking up tracks on Channel; capture, mute, device, and renderer methods on each track type; and the SRTCVideoView / VideoView / SRTCVideoRenderer components.
 
-## [EN] SRTC Audio & Video SDK · iOS SDK (Objective-C)
-
-- [Integration](https://docs.stmlink.com/en/rtc/ios/integration.md): Add the Objective-C SRTC SDK (RTCEngineKit) to an iOS app: system requirements (iOS 16.0 since 3.1.0, no simulator, Bitcode off), manual framework integration with required system libraries and onnxruntime, or CocoaPods. Read before the iOS quickstart.
-- [Quickstart](https://docs.stmlink.com/en/rtc/ios/quickstart.md): The minimal Objective-C SRTC flow on iOS: initialize RTCEngineKit, implement RTCEngineDelegate and RTCEngineChannelDelegate, create a channel instance and join, preview and publish the camera, subscribe to remote video by track ID, then leave and destroy. Read after completing integration.
-- [IM](https://docs.stmlink.com/en/rtc/ios/instant-messaging.md): Use out-of-channel IM messages in the Objective-C SRTC SDK on iOS: enable IM with a token via enableImWithToken:delegate:, implement RTCEngineIMDelegate connection, reconnection, disconnection, and message callbacks, then disable IM and release resources.
-- [Types](https://docs.stmlink.com/en/rtc/ios/types.md): Field and enum reference for the iOS (Objective-C) SRTC SDK: engine, user, track, channel, media, QoS, debug, and speed test models, stream statistics and quality samples, plus enums such as RTCLeaveReason, RTCCodecType, and RTCAudioRoute. Read when you need the meaning of a field or enum value.
-- [Error codes](https://docs.stmlink.com/en/rtc/ios/error-codes.md): RTCEngineError values for the iOS (Objective-C) SRTC SDK: since 3.2.0, SDK errors are the iOS prefix 103 plus the low 3 digits of the cross-platform unified table, and backend business codes (1000–99999) are passed through. Includes the old (3.1.2 and earlier) values. Read when handling or logging errors from iOS SDK callbacks or upgrading from 3.1.x.
-- [Changelog](https://docs.stmlink.com/en/rtc/ios/changelog.md): iOS (Objective-C) SRTC SDK (RTCEngineKit) release history: fixes, new features, and breaking changes such as the 3.0.0 multi-channel RTCEngineChannel split, the iOS 16.0 minimum in 3.1.0, virtual background, and callback signature changes. Read before upgrading the iOS SDK.
-- [FAQ](https://docs.stmlink.com/en/rtc/ios/faq.md): Common iOS (Objective-C) SRTC SDK integration problems: build failures, network requests failing (ATS), App Store upload failures, dyld Library not loaded crashes with manual integration, and ITMS-90171 / ITMS-90166 rejections. Read when integration or App Store submission fails.
-
-## [EN] SRTC Audio & Video SDK · iOS SDK (Objective-C) · Advanced
-
-- [Screen recording](https://docs.stmlink.com/en/rtc/ios/advanced/screen-recording.md): Set up screen sharing with ReplayKit in the Objective-C SRTC SDK on iOS: create a Broadcast Upload Extension, add the SDK and background modes, implement RTCScreenDelegate in SampleHandler, and publish per channel with publishScreenRecord: only after the RTCScreenRecordStatusStart callback.
-- [Beauty filter](https://docs.stmlink.com/en/rtc/ios/advanced/beauty.md): Add beauty filters in the Objective-C SRTC SDK on iOS: install the video render module with a license key, set smoothing, whitening, rosiness, sharpening, and filter parameters, choose from the built-in filters, toggle the beauty filter on or off, and uninstall the module.
-- [Virtual background and person masking](https://docs.stmlink.com/en/rtc/ios/advanced/virtual-background.md): Virtual background and person masking in the Objective-C SRTC SDK on iOS: background blur, replacement, or a mosaic over the person. Covers license codes, confirming masking before opening the camera, use with beauty filters, and frame-rate settings for low-end devices.
-
-## [EN] SRTC Audio & Video SDK · iOS SDK (Objective-C) · API reference
-
-- [RTCEngineKit](https://docs.stmlink.com/en/rtc/ios/api-reference/RTCEngineKit.md): API reference for RTCEngineKit, the process-level engine singleton in the Objective-C SRTC SDK on iOS: init and destroy, creating and querying channel instances, IM, camera capture and preview, audio routing, screen capture extension, speed tests, the pre-call network check, beauty filters, and virtual background.
-- [RTCEngineChannel](https://docs.stmlink.com/en/rtc/ios/api-reference/RTCEngineChannel.md): API reference for RTCEngineChannel, a single channel instance in the Objective-C SRTC SDK on iOS: joining and leaving, user and channel data queries, publishing and subscribing to streams, audio sending, screen sharing publishing, and custom streams. Look up any per-channel method here.
-- [RTCEngineDelegate](https://docs.stmlink.com/en/rtc/ios/api-reference/RTCEngineDelegate.md): API reference for RTCEngineDelegate, the process-level engine event protocol in the Objective-C SRTC SDK on iOS: audio route changes, network speed test results, and app performance, independent of any channel. Look here for events not tied to a channel.
-- [RTCEngineChannelDelegate](https://docs.stmlink.com/en/rtc/ios/api-reference/RTCEngineChannelDelegate.md): iOS (Objective-C) channel-level event protocol: connection and reconnection, users joining and leaving, custom messages, audio status, stream quality, and screen sharing. Every callback carries the source channel instance. Read when implementing channel event handling on iOS.
-- [RTCEngineIMDelegate](https://docs.stmlink.com/en/rtc/ios/api-reference/RTCEngineIMDelegate.md): iOS (Objective-C) callback protocol for IM (out-of-channel messaging): connection success, reconnecting, reconnected, disconnect, and incoming IM messages. Read when handling IM connection state or messages on iOS.
-
 ## [EN] SRTC Audio & Video SDK · C SDK (server/embedded)
 
 - [Integration](https://docs.stmlink.com/en/rtc/capi/integration.md): What the SRTC C SDK does and doesn't do, supported platforms and architectures, the library files in the package, and how to compile and link them. Read this page before integrating the C SDK into a server-side or embedded project.
@@ -773,6 +749,30 @@
 - [Event callbacks](https://docs.stmlink.com/en/rtc/python/api-reference/events.md): The ChannelHandler event list of the SRTC Python SDK: connection state, disconnect reasons, users joining and leaving, tracks added and removed, audio and video frames, active speakers, network quality, and custom messages, with when each fires, its parameters, and ordering guarantees.
 - [Audio and video data](https://docs.stmlink.com/en/rtc/python/api-reference/audio.md): Media data types of the SRTC Python SDK: AudioTrack for publishing (write to push PCM, clear to interrupt, backpressure and real-time pacing), the fields, timeline, and silence-frame semantics of received AudioFrame / VideoFrame, and the AudioFormat format parameter.
 - [srtc.agent](https://docs.stmlink.com/en/rtc/python/api-reference/agent.md): AI agent toolkit (since 0.2.7): verify and parse the webhook notifications the platform dispatches (agent_start / agent_stop) and report alarms back with the task token. Read when turning your AI into an agent the platform can dispatch into channels.
+
+## [EN] SRTC Audio & Video SDK · iOS SDK (Objective-C, deprecated)
+
+- [Integration](https://docs.stmlink.com/en/rtc/ios/integration.md): Add the Objective-C SRTC SDK (RTCEngineKit) to an iOS app: system requirements (iOS 16.0 since 3.1.0, no simulator, Bitcode off), manual framework integration with required system libraries and onnxruntime, or CocoaPods. Read before the iOS quickstart.
+- [Quickstart](https://docs.stmlink.com/en/rtc/ios/quickstart.md): The minimal Objective-C SRTC flow on iOS: initialize RTCEngineKit, implement RTCEngineDelegate and RTCEngineChannelDelegate, create a channel instance and join, preview and publish the camera, subscribe to remote video by track ID, then leave and destroy. Read after completing integration.
+- [IM](https://docs.stmlink.com/en/rtc/ios/instant-messaging.md): Use out-of-channel IM messages in the Objective-C SRTC SDK on iOS: enable IM with a token via enableImWithToken:delegate:, implement RTCEngineIMDelegate connection, reconnection, disconnection, and message callbacks, then disable IM and release resources.
+- [Types](https://docs.stmlink.com/en/rtc/ios/types.md): Field and enum reference for the iOS (Objective-C) SRTC SDK: engine, user, track, channel, media, QoS, debug, and speed test models, stream statistics and quality samples, plus enums such as RTCLeaveReason, RTCCodecType, and RTCAudioRoute. Read when you need the meaning of a field or enum value.
+- [Error codes](https://docs.stmlink.com/en/rtc/ios/error-codes.md): RTCEngineError values for the iOS (Objective-C) SRTC SDK: since 3.2.0, SDK errors are the iOS prefix 103 plus the low 3 digits of the cross-platform unified table, and backend business codes (1000–99999) are passed through. Includes the old (3.1.2 and earlier) values. Read when handling or logging errors from iOS SDK callbacks or upgrading from 3.1.x.
+- [Changelog](https://docs.stmlink.com/en/rtc/ios/changelog.md): iOS (Objective-C) SRTC SDK (RTCEngineKit) release history: fixes, new features, and breaking changes such as the 3.0.0 multi-channel RTCEngineChannel split, the iOS 16.0 minimum in 3.1.0, virtual background, and callback signature changes. Read before upgrading the iOS SDK.
+- [FAQ](https://docs.stmlink.com/en/rtc/ios/faq.md): Common iOS (Objective-C) SRTC SDK integration problems: build failures, network requests failing (ATS), App Store upload failures, dyld Library not loaded crashes with manual integration, and ITMS-90171 / ITMS-90166 rejections. Read when integration or App Store submission fails.
+
+## [EN] SRTC Audio & Video SDK · iOS SDK (Objective-C, deprecated) · Advanced
+
+- [Screen recording](https://docs.stmlink.com/en/rtc/ios/advanced/screen-recording.md): Set up screen sharing with ReplayKit in the Objective-C SRTC SDK on iOS: create a Broadcast Upload Extension, add the SDK and background modes, implement RTCScreenDelegate in SampleHandler, and publish per channel with publishScreenRecord: only after the RTCScreenRecordStatusStart callback.
+- [Beauty filter](https://docs.stmlink.com/en/rtc/ios/advanced/beauty.md): Add beauty filters in the Objective-C SRTC SDK on iOS: install the video render module with a license key, set smoothing, whitening, rosiness, sharpening, and filter parameters, choose from the built-in filters, toggle the beauty filter on or off, and uninstall the module.
+- [Virtual background and person masking](https://docs.stmlink.com/en/rtc/ios/advanced/virtual-background.md): Virtual background and person masking in the Objective-C SRTC SDK on iOS: background blur, replacement, or a mosaic over the person. Covers license codes, confirming masking before opening the camera, use with beauty filters, and frame-rate settings for low-end devices.
+
+## [EN] SRTC Audio & Video SDK · iOS SDK (Objective-C, deprecated) · API reference
+
+- [RTCEngineKit](https://docs.stmlink.com/en/rtc/ios/api-reference/RTCEngineKit.md): API reference for RTCEngineKit, the process-level engine singleton in the Objective-C SRTC SDK on iOS: init and destroy, creating and querying channel instances, IM, camera capture and preview, audio routing, screen capture extension, speed tests, the pre-call network check, beauty filters, and virtual background.
+- [RTCEngineChannel](https://docs.stmlink.com/en/rtc/ios/api-reference/RTCEngineChannel.md): API reference for RTCEngineChannel, a single channel instance in the Objective-C SRTC SDK on iOS: joining and leaving, user and channel data queries, publishing and subscribing to streams, audio sending, screen sharing publishing, and custom streams. Look up any per-channel method here.
+- [RTCEngineDelegate](https://docs.stmlink.com/en/rtc/ios/api-reference/RTCEngineDelegate.md): API reference for RTCEngineDelegate, the process-level engine event protocol in the Objective-C SRTC SDK on iOS: audio route changes, network speed test results, and app performance, independent of any channel. Look here for events not tied to a channel.
+- [RTCEngineChannelDelegate](https://docs.stmlink.com/en/rtc/ios/api-reference/RTCEngineChannelDelegate.md): iOS (Objective-C) channel-level event protocol: connection and reconnection, users joining and leaving, custom messages, audio status, stream quality, and screen sharing. Every callback carries the source channel instance. Read when implementing channel event handling on iOS.
+- [RTCEngineIMDelegate](https://docs.stmlink.com/en/rtc/ios/api-reference/RTCEngineIMDelegate.md): iOS (Objective-C) callback protocol for IM (out-of-channel messaging): connection success, reconnecting, reconnected, disconnect, and incoming IM messages. Read when handling IM connection state or messages on iOS.
 
 ## [EN] SRTC Audio & Video SDK · Server API
 
@@ -957,7 +957,7 @@
 - [Meeting management](https://docs.stmlink.com/en/meeting/swift/api-reference/admin-actions.md): SMeeting Swift SDK management API reference: room controls, member management, invitees and devices, waiting room, sub-meetings, layout and recording, resources, and sign-in, plus the shared login / in-meeting preconditions and error rules. Read when implementing host controls.
 - [SMeetingRemoteVideoView](https://docs.stmlink.com/en/meeting/swift/api-reference/SMeetingRemoteVideoView.md): SMeetingRemoteVideoView, the SwiftUI component that renders a remote member's video and subscribes and unsubscribes automatically as the view appears and disappears: initializer parameters, behavior guarantees, and when to use other entry points instead. Read when rendering remote video in SwiftUI.
 
-## [EN] SMeeting Conferencing SDK · iOS SDK (Objective-C)
+## [EN] SMeeting Conferencing SDK · iOS SDK (Objective-C, deprecated)
 
 - [Quickstart](https://docs.stmlink.com/en/meeting/ios/quickstart.md): Get the SMeeting iOS (Objective-C) MeetingKit SDK running: install via CocoaPods, set permissions, log in, create a room, create a MeetingKitRoom instance and enter it, handle room events, turn the camera and microphone on or off, and subscribe to remote video. Read this first.
 - [Types](https://docs.stmlink.com/en/meeting/ios/types.md): Every model and enum of the iOS SMeeting SDK (Objective-C): meeting and entry parameters, user and room data, chat, member, recording, layout, media config, sign-in, and waiting room models, plus device, role, sharing, exit reason, and quality enums. Read for a field's meaning or an enum value.
@@ -965,12 +965,12 @@
 - [Changelog](https://docs.stmlink.com/en/meeting/ios/changelog.md): Release history of the iOS SMeeting SDK (Objective-C MeetingKit) from 0.0.1-alpha.1 to 2.1.0: new APIs, fixes, and RTCEngineKit dependency upgrades per version, including the 2.0.0 multi-room MeetingKitRoom refactor and the 2.1.0 iOS 16 minimum. Read before upgrading.
 - [FAQ](https://docs.stmlink.com/en/meeting/ios/faq.md): Common problems when integrating the iOS SMeeting SDK (Objective-C): build failures, network requests failing after network permission is granted, App Store upload failures, and the dyld Library not loaded crash with manual integration. Read when an integration or packaging step fails.
 
-## [EN] SMeeting Conferencing SDK · iOS SDK (Objective-C) · Advanced
+## [EN] SMeeting Conferencing SDK · iOS SDK (Objective-C, deprecated) · Advanced
 
 - [Screen recording](https://docs.stmlink.com/en/meeting/ios/advanced/screen-recording.md): Screen sharing for the SMeeting iOS (Objective-C) SDK: create a Broadcast Upload Extension, add the MeetingKit dependency and background mode, handle screen capture status in MeetingKitRoomDelegate, and start capture and send frames from SampleHandler.
 - [Virtual background and person masking](https://docs.stmlink.com/en/meeting/ios/advanced/virtual-background.md): Virtual background and person masking in the SMeeting iOS (Objective-C) SDK: background blur, replacement, or a mosaic over the person. Covers license codes, confirming masking before opening the camera, frame-rate settings for low-end devices, and preview consistency.
 
-## [EN] SMeeting Conferencing SDK · iOS SDK (Objective-C) · API reference
+## [EN] SMeeting Conferencing SDK · iOS SDK (Objective-C, deprecated) · API reference
 
 - [MeetingKit](https://docs.stmlink.com/en/meeting/ios/api-reference/MeetingKit.md): Global singleton of the SMeeting iOS (Objective-C) SDK: login and logout, IM, meeting queries and scheduling, creating and querying room instances, presigned upload and download of resources such as chat files, local capture and preview, audio routing, virtual background, screen capture extension, and pre-call network check APIs. Read this for account- and device-level APIs.
 - [MeetingKitRoom](https://docs.stmlink.com/en/meeting/ios/api-reference/MeetingKitRoom.md): Meeting room instance of the SMeeting iOS (Objective-C) SDK: enter and exit the room, local audio, video, and sharing, chat and raise hand, host controls, cloud recording, waiting room, sub-meetings, sign-in, and room data queries. Read this for all in-meeting APIs.

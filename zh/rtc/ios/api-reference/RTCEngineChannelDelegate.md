@@ -3,6 +3,9 @@ title: "RTCEngineChannelDelegate"
 description: "频道级会话事件回调协议：连接与重连、成员进出、自定义消息、音频状态、码流质量与屏幕共享，每个回调都带事件来源频道实例"
 ---
 
+<Warning>
+**本 SDK 已停止维护。** Objective-C 版 `RTCEngineKit` 自 2026-12-19 起不再新增功能、不再修复问题，本页仅供存量工程参考。新接入与现有工程请迁移到 [SRTC Swift SDK](/zh/rtc/swift/integration)（同时支持 iOS 与 macOS）。
+</Warning>
 本协议承载频道内的连接、成员、消息、码流、音频与屏幕共享事件。**全部回调的首参都是事件来源的 [RTCEngineChannel](/zh/rtc/ios/api-reference/RTCEngineChannel) 实例**，多频道场景下通过首参区分事件归属，频道名称可从 `channel.channel` 读取。
 
 进程级共享能力事件（音频路由、网络测速、应用性能）请实现 [RTCEngineDelegate](/zh/rtc/ios/api-reference/RTCEngineDelegate)。

@@ -3,6 +3,9 @@ title: "MeetingKit"
 description: "会议组件全局入口单例：登录登出、即时通讯、会议查询与预约、房间实例的创建与查询、聊天文件等资源的预签名上传下载、本地采集预览、音频路由、屏幕采集进程接入与会前网络检测"
 ---
 
+<Warning>
+**本 SDK 已停止维护。** Objective-C 版 `MeetingKit` 自 2026-12-19 起不再新增功能、不再修复问题，本页仅供存量工程参考。新接入与现有工程请迁移到 [SMeeting Swift SDK](/zh/meeting/swift/integration)（同时支持 iOS 与 macOS）。
+</Warning>
 `MeetingKit` 是一个进程内只存在一个实例的单例对象，只承载**账号级与设备级**能力：登录、即时通讯、本地采集与预览、音频路由、屏幕采集进程侧接入、会前网络检测，以及会议的查询与预约。
 
 会中的一切操作与事件都属于房间维度，通过 `createRoomWithDelegate:` 创建 [MeetingKitRoom](/zh/meeting/ios/api-reference/MeetingKitRoom) 实例进行。同一账号可以同时创建并加入多个房间，各房间的媒体与业务状态相互独立。

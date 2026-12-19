@@ -28,7 +28,7 @@ description: "终端本地运行的音视频 AI 处理：AI 降噪（RNNoise、D
 
 ### SRTC 音视频 SDK
 
-| 能力 | Web | Android | iOS（Objective-C） | Swift | Windows | 微信小程序 |
+| 能力 | Web | Android | iOS（Objective-C，已停止维护） | Swift | Windows | 微信小程序 |
 | --- | --- | --- | --- | --- | --- | --- |
 | AI 降噪 · RNNoise | [✅](/zh/rtc/web/advanced/rnnoise) | | | | | |
 | AI 降噪 · DeepFilterNet | [✅](/zh/rtc/web/advanced/deepfilternet) | [✅](/zh/rtc/android/advanced/deepfilternet) | | [✅](/zh/rtc/swift/advanced/deepfilternet) | | |
@@ -39,7 +39,7 @@ description: "终端本地运行的音视频 AI 处理：AI 降噪（RNNoise、D
 
 ### SMeeting 会议 SDK
 
-| 能力 | Web | Android | iOS（Objective-C） | Swift | Windows |
+| 能力 | Web | Android | iOS（Objective-C，已停止维护） | Swift | Windows |
 | --- | --- | --- | --- | --- | --- |
 | AI 降噪 · DeepFilterNet | [✅](/zh/meeting/web/advanced/deepfilternet) | [✅](/zh/meeting/android/advanced/deepfilternet) | | [✅](/zh/meeting/swift/advanced/deepfilternet) | |
 | AI 降噪（SDK 内置模式） | | | | | [✅](/zh/meeting/windows/api-reference/smeeting-settings) 降噪模式 |

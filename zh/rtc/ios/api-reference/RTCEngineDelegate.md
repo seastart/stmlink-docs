@@ -3,6 +3,9 @@ title: "RTCEngineDelegate"
 description: "进程级引擎事件回调协议：音频路由变更、网络测速结果与应用性能，与具体频道无关"
 ---
 
+<Warning>
+**本 SDK 已停止维护。** Objective-C 版 `RTCEngineKit` 自 2026-12-19 起不再新增功能、不再修复问题，本页仅供存量工程参考。新接入与现有工程请迁移到 [SRTC Swift SDK](/zh/rtc/swift/integration)（同时支持 iOS 与 macOS）。
+</Warning>
 本协议只承载 [RTCEngineKit](/zh/rtc/ios/api-reference/RTCEngineKit) 单例范围内的共享能力事件，与具体频道无关。
 
 频道内的连接、成员、消息、码流、音频与屏幕共享事件请实现 [RTCEngineChannelDelegate](/zh/rtc/ios/api-reference/RTCEngineChannelDelegate)。

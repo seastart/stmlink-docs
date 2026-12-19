@@ -11,7 +11,6 @@
     "Windows SDK": "Windows SDK",
     "快速开始": "Quickstart",
     "Swift SDK（iOS/macOS）": "Swift SDK (iOS/macOS)",
-    "iOS SDK": "iOS SDK (Objective-C)",
     "HarmonyOS SDK": "HarmonyOS SDK",
     "C SDK（服务端/嵌入式）": "C SDK (server/embedded)",
     "Python SDK（服务端 AI）": "Python SDK (server-side AI)",
@@ -26,7 +25,8 @@
     "设备接入（会议室连接器）": "Room Connector",
     "AI 能力": "AI capabilities",
     "终端产品": "Endpoint apps",
-    "私有化部署": "Self-hosted deployment"
+    "私有化部署": "Self-hosted deployment",
+    "iOS SDK（Objective-C，已停止维护）": "iOS SDK (Objective-C, deprecated)"
   },
   "footer": {
     "socials": {

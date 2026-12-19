@@ -67,7 +67,7 @@ SMeeting 是一套完整的音视频会议 SDK。它建在 [SRTC 音视频能力
 | Android | [Android SDK](/zh/meeting/android/integration) |
 | Windows | [Windows SDK](/zh/meeting/windows/integration) |
 | iOS / macOS（Swift） | [Swift SDK](/zh/meeting/swift/integration) |
-| iOS（Objective-C） | [iOS SDK](/zh/meeting/ios/quickstart) |
+| iOS（Objective-C，已停止维护） | [iOS SDK](/zh/meeting/ios/quickstart) |
 | 服务端 | [服务端 API](/zh/meeting/server-api/overview) |
 
 <Note>

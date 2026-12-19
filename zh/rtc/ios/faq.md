@@ -3,6 +3,9 @@ title: "常见问题"
 description: "iOS SRTC 音视频 SDK 集成与使用常见问题解答"
 ---
 
+<Warning>
+**本 SDK 已停止维护。** Objective-C 版 `RTCEngineKit` 自 2026-12-19 起不再新增功能、不再修复问题，本页仅供存量工程参考。新接入与现有工程请迁移到 [SRTC Swift SDK](/zh/rtc/swift/integration)（同时支持 iOS 与 macOS）。
+</Warning>
 #### 1、集成SDK，Build失败问题
 > 目前SDK最低支持 iOS 16.0 及以上（`3.1.0` 起，此前为 iOS 10.0），Xcode 14.0 及以上。请确保配置达到要求。另外Bitcode编译需要改为NO。
 >

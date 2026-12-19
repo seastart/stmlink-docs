@@ -3,6 +3,9 @@ title: "常见问题"
 description: "iOS SMeeting 会议 SDK 集成与使用常见问题解答"
 ---
 
+<Warning>
+**本 SDK 已停止维护。** Objective-C 版 `MeetingKit` 自 2026-12-19 起不再新增功能、不再修复问题，本页仅供存量工程参考。新接入与现有工程请迁移到 [SMeeting Swift SDK](/zh/meeting/swift/integration)（同时支持 iOS 与 macOS）。
+</Warning>
 #### 集成组建后，Build失败问题
 > 目前SDK最低支持 iOS 16.0 及以上（`2.1.0` 起，此前为 iOS 10.0），Xcode 14.0 及以上。请确保配置达到要求。另外 Bitcode 编译需要改为NO。
 >

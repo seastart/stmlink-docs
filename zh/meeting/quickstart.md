@@ -105,7 +105,7 @@ sequenceDiagram
 | Android | [集成](/zh/meeting/android/integration) · [快速开始](/zh/meeting/android/quickstart) |
 | Windows | [集成](/zh/meeting/windows/integration) · [快速开始](/zh/meeting/windows/quickstart) |
 | Swift（iOS / macOS） | [集成](/zh/meeting/swift/integration) · [快速开始](/zh/meeting/swift/quickstart) |
-| iOS（Objective-C） | [快速开始](/zh/meeting/ios/quickstart) |
+| iOS（Objective-C，已停止维护） | [快速开始](/zh/meeting/ios/quickstart) |
 | 服务端 | [服务端 API](/zh/meeting/server-api/overview) |
 
 ---

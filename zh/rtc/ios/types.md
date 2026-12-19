@@ -3,6 +3,9 @@ title: "类型定义"
 description: "iOS SRTC 音视频 SDK 完整类型与结构体定义"
 ---
 
+<Warning>
+**本 SDK 已停止维护。** Objective-C 版 `RTCEngineKit` 自 2026-12-19 起不再新增功能、不再修复问题，本页仅供存量工程参考。新接入与现有工程请迁移到 [SRTC Swift SDK](/zh/rtc/swift/integration)（同时支持 iOS 与 macOS）。
+</Warning>
 ### RTCEngineConfig
 初始化RTC配置参数
 

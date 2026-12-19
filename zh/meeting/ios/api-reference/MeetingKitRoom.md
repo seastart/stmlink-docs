@@ -3,6 +3,9 @@ title: "MeetingKitRoom"
 description: "会议房间实例：进出房间、本端音视频与共享、聊天与举手、主持人管理、云录制、等候室、分组讨论、签到与房间数据查询"
 ---
 
+<Warning>
+**本 SDK 已停止维护。** Objective-C 版 `MeetingKit` 自 2026-12-19 起不再新增功能、不再修复问题，本页仅供存量工程参考。新接入与现有工程请迁移到 [SMeeting Swift SDK](/zh/meeting/swift/integration)（同时支持 iOS 与 macOS）。
+</Warning>
 `MeetingKitRoom` 表示一个独立的会议房间，由 `-[MeetingKit createRoomWithDelegate:]` 创建。每个实例独立持有自己的房间上下文（房间号、会议标识、成员缓存、媒体连接），同一账号可以同时创建并加入多个房间，各房间的媒体与业务状态相互独立。
 
 登录、即时通讯、会议查询与预约、本地摄像头采集与预览、音频路由、屏幕采集进程接入等账号级与设备级能力由 [MeetingKit](/zh/meeting/ios/api-reference/MeetingKit) 单例统一提供，房间实例不重复暴露。

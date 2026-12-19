@@ -3,6 +3,9 @@ title: "RTCEngineKit"
 description: "进程级引擎单例：初始化与销毁、频道实例的创建与查询、即时通讯、摄像头采集预览、音频路由、屏幕采集进程接入、网络测速、会前网络检测与美颜渲染"
 ---
 
+<Warning>
+**本 SDK 已停止维护。** Objective-C 版 `RTCEngineKit` 自 2026-12-19 起不再新增功能、不再修复问题，本页仅供存量工程参考。新接入与现有工程请迁移到 [SRTC Swift SDK](/zh/rtc/swift/integration)（同时支持 iOS 与 macOS）。
+</Warning>
 `RTCEngineKit` 是一个进程内只存在一个实例的单例对象，只承载**账号级与共享硬件级**能力：摄像头采集与预览、音频路由、ReplayKit 屏幕采集、美颜渲染、网络测速、会前网络检测、即时通讯，以及频道实例的生命周期管理。
 
 频道内的加入与离开、成员数据、码流发布与订阅、音频发送等能力由 [RTCEngineChannel](/zh/rtc/ios/api-reference/RTCEngineChannel) 承载，通过 `createChannelWithDelegate:` 创建。同一进程可以同时存在多个频道实例，实例之间的成员数据、码流统计与渲染互不干扰。

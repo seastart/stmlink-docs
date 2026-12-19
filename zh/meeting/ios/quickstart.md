@@ -3,6 +3,9 @@ title: "快速开始"
 description: "iOS SMeeting 会议 SDK 快速集成，10 分钟跑通基础功能"
 ---
 
+<Warning>
+**本 SDK 已停止维护。** Objective-C 版 `MeetingKit` 自 2026-12-19 起不再新增功能、不再修复问题，本页仅供存量工程参考。新接入与现有工程请迁移到 [SMeeting Swift SDK](/zh/meeting/swift/integration)（同时支持 iOS 与 macOS）。
+</Warning>
 <Note>
 **苹果平台有两套 SMeeting SDK，先确认你要用哪一套。** 本章是 Objective-C 的 `MeetingKit`（CocoaPods 分发，仅 iOS）；另有一套 Swift 原生 SDK（`import SMeeting`，Swift Package 形态，同时支持 iOS 与 macOS），见 [Swift SDK](/zh/meeting/swift/integration)。
 

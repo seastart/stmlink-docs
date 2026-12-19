@@ -3,6 +3,9 @@ title: "iOS UI SDK 极简对接"
 description: "SMeeting iOS UI 套件快速集成指南"
 ---
 
+<Warning>
+**iOS UI 套件已停止维护。** 本套件基于 Objective-C 版 `MeetingKit`，随其自 2026-12-19 起不再新增功能、不再修复问题，本页仅供存量工程参考。自研会议界面请使用 [SMeeting Swift SDK](/zh/meeting/swift/integration)。
+</Warning>
 视频会议 SDK 提供了上层 UI 开源套件，目前 iOS 平台仅支持 Objective-C 语言，通过简单 API 调用即可唤起会议 UI。
 
 > 说明：如果您有自己的 UI 设计，想结合会议业务自行开发，我们同时提供有灵活性更好，功能更全面的 MeetingKit SDK，您可以通过查看我们的 [MeetingKit API](/zh/meeting/ios/api-reference/MeetingKit) 文档，了解更多功能。

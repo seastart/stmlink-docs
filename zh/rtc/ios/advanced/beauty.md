@@ -3,6 +3,11 @@ title: "视频美颜"
 description: "iOS SRTC 音视频 SDK 视频渲染与美颜组件集成"
 ---
 
+<Warning>
+**本 SDK 已停止维护。** Objective-C 版 `RTCEngineKit` 自 2026-12-19 起不再新增功能、不再修复问题，本页仅供存量工程参考。新接入与现有工程请迁移到 [SRTC Swift SDK](/zh/rtc/swift/integration)（同时支持 iOS 与 macOS）。
+
+Swift SDK 不提供美颜，迁移后该能力不再可用。
+</Warning>
 ### step 1：**加载视频渲染组件**
 使用视频渲染组件密钥加载并初始化美颜服务可设置日志等级，建议程序启动时对视频渲染组件进行装载。
 

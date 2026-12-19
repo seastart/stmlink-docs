@@ -3,6 +3,9 @@ title: "类型定义"
 description: "iOS SMeeting 会议 SDK 完整类型与结构体定义"
 ---
 
+<Warning>
+**本 SDK 已停止维护。** Objective-C 版 `MeetingKit` 自 2026-12-19 起不再新增功能、不再修复问题，本页仅供存量工程参考。新接入与现有工程请迁移到 [SMeeting Swift SDK](/zh/meeting/swift/integration)（同时支持 iOS 与 macOS）。
+</Warning>
 ## 结构体类型
 ### SEALogConfig
 日志配置
