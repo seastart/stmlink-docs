@@ -96,7 +96,7 @@ try await meeting.requestShare(source: source, excludedWindowIds: ids)
 try await meeting.requestShare(source: source, audioPreset: .default, excludedWindowIds: ids)
 ```
 
-声音与画面是同一条采集，随共享一起发布、随 `stopShare()` 一起停止，不需要另外处理。本 App 自己发出的声音默认不会被采进去。
+声音与画面是同一条采集，随共享一起发布、随 `stopShare()` 一起停止，不需要另外处理。本 App 自己发出的声音默认不会被采进去。电脑声音不经过 AI 降噪、变声，原样发给其他成员（自 1.21.1 起）。
 
 #### 本地预览
 
@@ -121,7 +121,7 @@ class SampleHandler: SRTCBroadcastSampleHandler {}
 `SRTCBroadcastKit` 是音视频层 `srtc-swift-sdk` 的产物，而 SwiftPM 不允许使用传递依赖的产品，所以要在工程里**再加一条依赖**，版本与 SMeeting 内部锁定的 SRTC 版本保持一致（见 [集成方式](/zh/meeting/swift/integration)）：
 
 ```swift
-.package(url: "https://github.com/seastart/srtc-swift-sdk.git", exact: "1.16.2"),
+.package(url: "https://github.com/seastart/srtc-swift-sdk.git", exact: "1.16.3"),
 ```
 
 <Warning>

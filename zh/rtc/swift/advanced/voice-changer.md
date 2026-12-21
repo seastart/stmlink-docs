@@ -129,4 +129,5 @@ srtc.audioCaptureProcessor = chain
 
 + 变声在本机完成，对端、云端录制、语音转写拿到的都是**变声后的声音**，转写准确率可能下降，请按实际场景测试。
 + 变声只改变音色，不改变语气、用词和口音。
++ 只变麦克风的声音。macOS 共享的电脑声音（屏幕音频）与自定义音频（`pushAudioBuffer`）在变声之后才混入，保持原样（自 1.16.3 起）。
 + 在会议层（SMeeting Swift SDK）中使用见 [会议里的变声](/zh/meeting/swift/advanced/voice-changer)。

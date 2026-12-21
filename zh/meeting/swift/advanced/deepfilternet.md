@@ -17,8 +17,8 @@ description: "在会议里给麦克风开启 AI 降噪：加 srtc-swift-sdk 的 
 
 ```swift
 dependencies: [
-    .package(url: "https://github.com/seastart/smeeting-swift-sdk.git", from: "1.21.0"),
-    .package(url: "https://github.com/seastart/srtc-swift-sdk.git", exact: "1.16.2"),
+    .package(url: "https://github.com/seastart/smeeting-swift-sdk.git", from: "1.21.1"),
+    .package(url: "https://github.com/seastart/srtc-swift-sdk.git", exact: "1.16.3"),
 ],
 targets: [
     .target(
@@ -90,6 +90,7 @@ denoiser?.setEnabled(true)         // 恢复降噪，同时清除算力不足导
 + **SDK 对处理器是弱引用**：业务方要自己持有处理器对象（上例的 `denoiser`），否则它会被立即释放，降噪静默失效。
 + **全局生效**：同一时刻只能挂一个处理器，挂一次对之后的会议都有效，不需要每次入会重挂。
 + **挂载时按插件的声明关闭 WebRTC 自带的软件降噪**，卸载后恢复，避免两道降噪叠加让人声发闷。iOS / macOS 系统自带的语音处理（回声消除等）始终保留。
++ **只处理麦克风**。macOS 共享屏幕时一起共享的电脑声音在降噪之后才混入，原样发出，不会被当成噪声压掉（自 1.21.1 起；此前会一起被降噪）。
 + 本端音量（说话人电平）反映的是降噪前的音量。
 
 ---
