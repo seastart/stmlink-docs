@@ -1096,6 +1096,7 @@
                   "en/meeting/web/integration",
                   "en/meeting/web/quickstart",
                   "en/meeting/web/whiteboard",
+                  "en/meeting/web/vue-components",
                   {
                     "group": "Advanced",
                     "pages": [

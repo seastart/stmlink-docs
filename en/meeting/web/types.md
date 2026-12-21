@@ -35,7 +35,28 @@ export enum HandupType {
     /**
      * Request to chat
      */
-    Chat = 3
+    Chat = 3,
+    /**
+     * Request to share
+     */
+    Share = 4,
+    /**
+     * Request to draw (since 0.7.0)
+     */
+    Draw = 5,
+}
+```
+
+#### Pending raise-hand request HandupInfo
+```typescript
+/**
+ * A pending raise-hand request (element of getHandupList and of the HANDUP_LIST_CHANGED data) (since 0.7.0)
+ */
+export interface HandupInfo {
+    /** The member who raised a hand */
+    uid: string;
+    /** Raise-hand type (request microphone / camera / chat / sharing / drawing) */
+    type: HandupType;
 }
 ```
 
@@ -186,6 +207,13 @@ export interface ChatMsgInfo {
     sender_id: string;
     /** Sender name */
     sender_name: string;
+    /**
+     * Private message recipient uid; an empty string means a public message (since 0.7.0). Requires SMeeting server v1.17.0 or later,
+     * whose history returns only public messages and private messages you sent or received.
+     * Older servers do not send this field (and do not filter other people's private messages); private messages stored before the server
+     * added this field also have an empty string and cannot be told apart from public messages
+     */
+    target_id?: string;
     /** Creation time (timestamp in seconds) */
     created_at: number;
 }
@@ -310,6 +338,13 @@ export interface SdkInitParams {
      * Fields you don't override use the built-in Chinese / English text chosen by `language`. See SRTC's AutoPlayDialogText for the type.
      */
     autoPlayDialogText?: AutoPlayDialogText;
+    /**
+     * Whether to show the SDK's built-in "click to play" dialog when the browser's autoplay policy blocks remote audio; defaults to true (since 0.7.0).
+     * When false, no dialog is shown and the room event `TRACK_AUTOPLAY_FAIL` fires instead, so your app prompts the user to click and play again.
+     * Applies to `toggleRemoteAudioMute` / `startPlayRemoteAudio` (if a call passes disableAutoPlayDialog explicitly in opt, opt wins)
+     * and to interpretation audio (a blocked sentence is skipped)
+     */
+    autoPlayDialog?: boolean;
 }
 ```
 
@@ -372,6 +407,21 @@ export interface MeetingEnterReq {
     avatar?: string;
     /** Extension field */
     extend_info?: string;
+}
+```
+
+#### Streaming vendor StreamVendor
+```typescript
+/**
+ * Streaming vendor (the return value of getStreamVendor() and the stream_vendor returned by enterRoom)
+ */
+export enum StreamVendor {
+    /** ook streaming (retired) */
+    Ook = "ook",
+    /** seastart streaming: the SDK switches between high and low streams automatically by display size */
+    Seastart = "seastart",
+    /** Wangsu CDN: subscribe to camera_small explicitly if you want the low stream */
+    WangsuCDN = "wangsucdn"
 }
 ```
 

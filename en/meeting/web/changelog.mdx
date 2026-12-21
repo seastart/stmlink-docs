@@ -13,6 +13,26 @@ npm info @seastart/smeeting-web-sdk version
 
 ---
 
+### v0.7.0 - 2026-12-22
+
+#### Added
++ **Multiple event listeners**: room events add `on` / `once` / `off`, and out-of-meeting message (IM) events add `onIm` / `onceIm` / `offIm`, so you can listen in several places at once. `on` / `once` return an unsubscribe function, and `'*'` listens to all events. The callback receives `{ type, data }`, with the data type inferred from the event name (type maps `WebRoomEventDataMap` / `RoomEventDataMap` / `ImEventDataMap`). The existing `onNotifyRoomEvent` / `onNotifyImEvent` still work and are called before the new listeners; an exception in one listener does not affect the others; listeners are not removed automatically when you leave the meeting. See [Events](/en/meeting/web/events)
++ **Enter / exit events**: `ROOM_ENTERED` (entering is complete and the meeting snapshot is readable) and `ROOM_EXITED` (you have left and the meeting state is cleared). `ROOM_EXITED` covers an explicit `exitRoom`, a passive disconnect, and the host ending the meeting with `adminDestroyRoom`, and fires only once per session.
++ **Snapshot refresh events**: `USER_INFO_UPDATED` (a member snapshot was refreshed, data `{ uid }`) and `ROOM_INFO_UPDATED` (the room snapshot was refreshed). Specific events such as name or role changes may arrive before the snapshot is refreshed; to read the latest `getUserInfo` / `getRoomInfo`, rely on these two events.
++ **Raised-hand list**: `getHandupList()` returns the pending raised hands (for the host and co-hosts), and `HANDUP_LIST_CHANGED` fires when it changes; `HandupType` adds `Draw = 5` (request to draw).
++ **Chat**: the `ROOM_CHAT_MSG` data adds the server message `id` (the same as the history message `id`, usable for deduplication) and the private message recipient `target_id`; history messages (`ChatMsgInfo`) add `target_id`. Requires SMeeting server v1.17.0 or later; from that version the server returns only public messages and private messages involving you in the history. See [Chat and file messages](/en/meeting/web/advanced/chat)
++ The `container` of `requestOpenCamera` / `requestShare` is now optional: without it the SDK only captures and publishes, without rendering, and you render the returned track yourself.
++ Initialization parameter `autoPlayDialog`: when set to `false`, the SDK no longer shows its built-in dialog when the browser's autoplay policy blocks remote audio, and instead fires the room event `TRACK_AUTOPLAY_FAIL` (data is the blocked track) so your app can prompt the user to click and play again.
++ `getStreamVendor()` returns the streaming vendor of the current meeting.
++ The companion Vue component library [`@seastart/smeeting-vue`](/en/meeting/web/vue-components) 0.1.0 is released on the same day.
+
+#### Fixed
++ Your own snapshot from `getUserInfo` (`mic_state` / `camera_state` / `share_state` / `track_descs`) is now updated, and `USER_INFO_UPDATED` fires, when you turn the microphone, camera, or sharing on or off (including being turned off by the host); earlier it might not match the actual state.
+
+<Note>
+When the host ends the meeting with `adminDestroyRoom`, the SDK does not leave the channel itself: once the request succeeds, it clears the meeting state right away and fires `ROOM_EXITED`, and the channel and local tracks stop only when the server disconnects them shortly after (usually within 1 to 2 seconds); this disconnect no longer fires `DISCONNECTED`.
+</Note>
+
 ### v0.6.3 - 2026-12-21
 
 #### Added

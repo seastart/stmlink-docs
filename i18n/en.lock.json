@@ -572,8 +572,8 @@
   "en/meeting/web/advanced/chat": {
     "reviewed": false,
     "source": "zh/meeting/web/advanced/chat.md",
-    "zh_blob": "f6c634915efbbe4581e435d96458ebd89963784e",
-    "zh_commit": "1e1b90d7e67983d4bcf28713519685f818a724c2"
+    "zh_blob": "30709828775ce14bba4390250ff69f48c40a87ba",
+    "zh_commit": "46af6fd84d82b74a4181d5e934e0665b99c3f4ad"
   },
   "en/meeting/web/advanced/deepfilternet": {
     "reviewed": false,
@@ -602,14 +602,14 @@
   "en/meeting/web/api-reference/SMeeting": {
     "reviewed": false,
     "source": "zh/meeting/web/api-reference/SMeeting.md",
-    "zh_blob": "9af6005d1604883b4bc5400fa4d81e1e57d0100e",
-    "zh_commit": "d0613ab8bc725574180c7d5b6c801f561a5959da"
+    "zh_blob": "15ea91c0444ee2a13738522337533afd30d224f2",
+    "zh_commit": "46af6fd84d82b74a4181d5e934e0665b99c3f4ad"
   },
   "en/meeting/web/changelog": {
     "reviewed": false,
     "source": "zh/meeting/web/changelog.mdx",
-    "zh_blob": "cdae313ab532611671d5d50b71c6511632664b21",
-    "zh_commit": "d0613ab8bc725574180c7d5b6c801f561a5959da"
+    "zh_blob": "c0c10203aa3ee9c7f031d307824776775c584b3e",
+    "zh_commit": "46af6fd84d82b74a4181d5e934e0665b99c3f4ad"
   },
   "en/meeting/web/error-codes": {
     "reviewed": false,
@@ -620,8 +620,8 @@
   "en/meeting/web/events": {
     "reviewed": false,
     "source": "zh/meeting/web/events.md",
-    "zh_blob": "597504d42b289eb3b09f1780a021a4b4495838df",
-    "zh_commit": "d0613ab8bc725574180c7d5b6c801f561a5959da"
+    "zh_blob": "aeb748bcb4a2f073086da613850f19ba50352fcb",
+    "zh_commit": "46af6fd84d82b74a4181d5e934e0665b99c3f4ad"
   },
   "en/meeting/web/integration": {
     "reviewed": true,
@@ -638,8 +638,14 @@
   "en/meeting/web/types": {
     "reviewed": false,
     "source": "zh/meeting/web/types.md",
-    "zh_blob": "e3081ea50b9165927c334014f02daa41fe9d9923",
-    "zh_commit": "3082506d96eeaf177aacfc1d89d0c2b9ee849228"
+    "zh_blob": "0f3b66dde7fec7d7f29be534933c83dbe538766f",
+    "zh_commit": "46af6fd84d82b74a4181d5e934e0665b99c3f4ad"
+  },
+  "en/meeting/web/vue-components": {
+    "reviewed": false,
+    "source": "zh/meeting/web/vue-components.md",
+    "zh_blob": "4f9f2ae253f1dca822c14ca2181bb4cf3c793757",
+    "zh_commit": "46af6fd84d82b74a4181d5e934e0665b99c3f4ad"
   },
   "en/meeting/web/whiteboard": {
     "reviewed": true,
@@ -1676,8 +1682,8 @@
   "en/rtc/web/vue-components": {
     "reviewed": false,
     "source": "zh/rtc/web/vue-components.md",
-    "zh_blob": "b7b9435341ee261df8df526e8a55daf3bced937b",
-    "zh_commit": "d0613ab8bc725574180c7d5b6c801f561a5959da"
+    "zh_blob": "0b4adbe3e6cc6d6fdbed75af3b20d21c6766e04c",
+    "zh_commit": "46af6fd84d82b74a4181d5e934e0665b99c3f4ad"
   },
   "en/rtc/whiteboard": {
     "reviewed": true,

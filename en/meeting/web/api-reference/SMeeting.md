@@ -8,9 +8,52 @@ SMeeting is the entry point for most operations.
 ```typescript
 
     /**
-     * Room event notification callback
+     * Room event notification callback (single). Not cleared when you leave; use on to listen in several places
      */
     onNotifyRoomEvent?: ((event: RoomEvent) => void);
+    /**
+     * Out-of-meeting message event notification callback (single). Not cleared on logout or leaving; use onIm to listen in several places
+     */
+    onNotifyImEvent?: ((event: ImEvent) => void);
+    /**
+     * Listen to room events (multiple listeners allowed, independent of onNotifyRoomEvent) (since 0.7.0).
+     * onNotifyRoomEvent is called first, then listeners in registration order (type-specific first, '*' wildcard last);
+     * an exception in one listener is only logged; listeners are not removed when you leave, so unsubscribe with the returned function or off
+     * @param type Event type (RoomEventType.XXX); '*' means all room events
+     * @param listener Listener receiving { type, data }, with the data type inferred from the event type
+     * @returns A function that removes the listener
+     */
+    on<K extends keyof WebRoomEventDataMap>(type: K, listener: (event: RoomEventOf<K, WebRoomEventDataMap>) => void): () => void;
+    on(type: '*', listener: (event: AnyRoomEvent<WebRoomEventDataMap>) => void): () => void;
+    /**
+     * Listen to a room event once; the listener is removed after it fires. Same semantics as on (since 0.7.0)
+     * @returns A function that removes the listener (can cancel before it fires)
+     */
+    once<K extends keyof WebRoomEventDataMap>(type: K, listener: (event: RoomEventOf<K, WebRoomEventDataMap>) => void): () => void;
+    once(type: '*', listener: (event: AnyRoomEvent<WebRoomEventDataMap>) => void): () => void;
+    /**
+     * Remove a room event listener (every registration of this function under this type); '*' removes only the wildcard registration (since 0.7.0)
+     */
+    off<K extends keyof WebRoomEventDataMap>(type: K, listener: (event: RoomEventOf<K, WebRoomEventDataMap>) => void): void;
+    off(type: '*', listener: (event: AnyRoomEvent<WebRoomEventDataMap>) => void): void;
+    /**
+     * Listen to out-of-meeting message (IM) events (multiple listeners allowed, independent of onNotifyImEvent) (since 0.7.0).
+     * IM events share some type names with room events, so they have their own methods; other rules are the same as on
+     * @param type Event type (CommonImEventType.XXX); '*' means all IM events
+     * @returns A function that removes the listener
+     */
+    onIm<K extends keyof ImEventDataMap>(type: K, listener: (event: ImEventOf<K>) => void): () => void;
+    onIm(type: '*', listener: (event: AnyImEvent) => void): () => void;
+    /**
+     * Listen to an IM event once; the listener is removed after it fires (since 0.7.0)
+     */
+    onceIm<K extends keyof ImEventDataMap>(type: K, listener: (event: ImEventOf<K>) => void): () => void;
+    onceIm(type: '*', listener: (event: AnyImEvent) => void): () => void;
+    /**
+     * Remove an IM event listener (since 0.7.0)
+     */
+    offIm<K extends keyof ImEventDataMap>(type: K, listener: (event: ImEventOf<K>) => void): void;
+    offIm(type: '*', listener: (event: AnyImEvent) => void): void;
     /**
      * SDK build info
      * @returns
@@ -60,6 +103,12 @@ SMeeting is the entry point for most operations.
      */
     getRoleConfig(): RoleConfig | undefined;
     /**
+     * Streaming vendor of the current meeting (same as the stream_vendor returned by enterRoom), readable after entering (since 0.7.0).
+     * With seastart the SDK switches between high and low streams by display size; with other vendors, subscribe to camera_small explicitly for the low stream
+     * @returns undefined if not in a meeting or the server did not send it
+     */
+    getStreamVendor(): StreamVendor | undefined;
+    /**
      * Meetings you need to attend
      * @param req Pagination parameters
      */
@@ -95,7 +144,7 @@ SMeeting is the entry point for most operations.
         _meta: MetaRes;
     }>;
     /**
-     * Exit the meeting
+     * Exit the meeting. Fires ROOM_EXITED when done; neither onNotifyRoomEvent nor listeners registered with on() are removed, and they stay in effect for the next meeting
      */
     exitRoom(): Promise<void>;
     /**
@@ -198,7 +247,18 @@ SMeeting is the entry point for most operations.
      */
     cancelHandup(code: HandupType): Promise<void>;
     /**
-     * End the meeting (dismiss)
+     * Snapshot of pending raise-hand requests (since 0.7.0). Only the host and co-hosts receive raise-hand messages, so the list is usually empty for regular members;
+     * it is cleared when you are demoted from host / co-host to a regular member.
+     * The SDK accumulates it from USER_HANDUP and related events: a member raising a hand adds an entry (one per member per type); a member lowering the hand,
+     * a host handling it (removed once any host handles it), a member responding to an unmute / camera request, or the room allowing members to unmute / turn on the camera / share
+     * removes entries of that type; a member leaving removes all of their entries; leaving or re-entering clears the list. HANDUP_LIST_CHANGED fires when it changes.
+     * Known limitation: the server has no raise-hand list API, so hands raised before you became host and events missed while reconnecting cannot be recovered
+     * @returns An immutable array (in raise order); the same reference is returned while the content is unchanged
+     */
+    getHandupList(): ReadonlyArray<Readonly<HandupInfo>>;
+    /**
+     * End the meeting (dismiss). Once the request succeeds, the meeting state is cleared right away and ROOM_EXITED fires; the SDK does not leave the channel itself,
+     * and the channel and local tracks stop only when the server disconnects them shortly after (usually within 1 to 2 seconds), which no longer fires DISCONNECTED
      */
     adminDestroyRoom(): Promise<void>;
     /**
@@ -360,14 +420,15 @@ SMeeting is the entry point for most operations.
      * is already open as the meeting camera, calling it with publish: false just returns the track in use (only adding the preview container).
      * Always close with closeCamera; to remove only the preview container you added, use track.removePlayView(container).
      * A camera opened before entering a meeting is published when you call it again after entering.
-     * @param container Preview container
+     * @param container Preview container; if omitted (undefined / null), the SDK only captures and publishes without rendering, and you render the returned track yourself
+     *   (with publish false and no container, it only captures) (optional since 0.7.0)
      * @param deviceId Camera device ID
      * @param preset Camera preset
      * @param byAdmin Whether this is a host operation
      * @param adminUid Host ID (which host made the request)
      * @param publish Whether to open it as the meeting camera and publish it, default true; false only captures for a preview (since 0.3.5)
      */
-    requestOpenCamera(container: HTMLElement, deviceId?: string, preset?: CameraPreset, byAdmin?: boolean, adminUid?: string, publish?: boolean): Promise<LocalCameraTrack>;
+    requestOpenCamera(container?: HTMLElement | null, deviceId?: string, preset?: CameraPreset, byAdmin?: boolean, adminUid?: string, publish?: boolean): Promise<LocalCameraTrack>;
     /**
      * Switch the camera
      * @param deviceId Camera device ID; on mobile, omit it to toggle between front and rear cameras; on desktop, you can specify a camera
@@ -433,9 +494,13 @@ SMeeting is the entry point for most operations.
     /**
      * Start sharing
      * @param shareType Sharing type
-     * @param container Preview container
+     * @param preset Sharing preset
+     * @param audioPreset Sharing audio preset
+     * @param container Preview container; if omitted (undefined / null), the SDK only captures and publishes without rendering
+     * @param byAdmin Whether this responds to a host's sharing request (pass true when agreeing after ADMIN_REQUEST_OPEN_SHARE)
+     * @param adminUid Host ID (which host made the request, i.e. the event's data.op_uid)
      */
-    requestShare(shareType?: ShareType, preset?: ScreenPreset, container?: HTMLElement): Promise<void>;
+    requestShare(shareType?: ShareType, preset?: ScreenPreset, audioPreset?: ScreenAudioPreset, container?: HTMLElement | null, byAdmin?: boolean, adminUid?: string): Promise<void>;
     /**
      * Stop sharing
      */

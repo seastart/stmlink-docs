@@ -1,6 +1,6 @@
 ---
 title: "In-meeting chat and file messages"
-description: "Group and private in-meeting chat, sending chat files (presignedPutObject for a signed URL → PUT the file yourself → sendRoomChatMessage with the key), the JSON format of file messages, receiving and downloading (presignedGetObject), and fetching history with roomChatMsgList"
+description: "Group and private in-meeting chat, sending chat files (presignedPutObject for a signed URL → PUT the file yourself → sendRoomChatMessage with the key), the JSON format of file messages, receiving and downloading (presignedGetObject), fetching history with roomChatMsgList, and who can see private messages (target_id)"
 ---
 
 ### Overview
@@ -135,19 +135,18 @@ All your clients (Web / Android / iOS, etc.) must use the same `msg` structure; 
 ### Receive messages
 
 ```typescript
-import { RoomEvent, RoomEventType, ChatMsgType, RoomChatMsgEventData } from '@seastart/smeeting-web-sdk';
+import { RoomEventType, ChatMsgType } from '@seastart/smeeting-web-sdk';
 
-smeeting.onNotifyRoomEvent = (event: RoomEvent) => {
-  if (event.type !== RoomEventType.ROOM_CHAT_MSG) return;
-  const data = event.data as RoomChatMsgEventData;
-
+// on returns an unsubscribe function (since 0.7.0; on older versions, check type in onNotifyRoomEvent)
+const offChat = smeeting.on(RoomEventType.ROOM_CHAT_MSG, ({ data }) => {
+  // data is inferred as RoomChatMsgEventData
   if (data.msg_type === ChatMsgType.File) {
     const file = JSON.parse(data.msg); // { key, name, size }
     showFileMessage(data.uid, file, data.private);
   } else {
     showTextMessage(data.uid, data.msg, data.private);
   }
-};
+});
 ```
 
 `RoomChatMsgEventData`:
@@ -162,10 +161,17 @@ interface RoomChatMsgEventData {
     uid?: string;
     /** Whether it's a private message */
     private: boolean;
+    /** Message id, the same as the history message id, usable for deduplication (since 0.7.0; absent with older servers and for custom messages) */
+    id?: string;
+    /** Private message recipient uid, absent for public messages (since 0.7.0; older servers don't send it, so only private tells you) */
+    target_id?: string;
 }
 ```
 
-Messages you send also come back through this event (`uid` equals your own), so don't append them to the UI a second time.
+**Group** messages you send also come back through this event (`uid` equals your own), so don't append them to the UI a second time.
+**Private** messages are pushed only to the recipient and don't come back to the sender, so append them locally after `sendRoomChatMessage` succeeds.
+
+Live messages and history (see below) can overlap, for example when you receive a few live messages after entering and then fetch history. When the server sends `id`, deduplicate by `id`.
 
 ---
 
@@ -197,12 +203,20 @@ Pass the `key` (the first argument). The server doesn't support the `id` paramet
 
 ### Fetch message history
 
-People who join later don't see earlier events; use `roomChatMsgList` to fetch them:
+People who join later don't see earlier events; use `roomChatMsgList` to fetch them. Which private messages the history contains depends on the server version:
+
++ **SMeeting server v1.17.0 or later**: returns only public messages and private messages involving you (sent by you or to you); private messages carry the recipient `target_id`, and messages whose `target_id` is an empty string are public
++ **Older servers**: no filtering, so any member can fetch other people's private messages, and there is no `target_id` to tell them apart from public messages. Until the server is upgraded, we recommend not showing history in your UI, or at least not offering private chat
+
+<Warning>
+Private messages created before the server was upgraded to v1.17.0 have no recipient stored: after the upgrade their `target_id` is still an empty string, so they are returned to everyone as public messages and cannot be told apart.
+</Warning>
 
 ```typescript
 const { data, _meta } = await smeeting.roomChatMsgList(meetingId, 1, 50);
 for (const m of data) {
   const content = m.msg_type === ChatMsgType.File ? JSON.parse(m.msg) : m.msg;
+  const isPrivate = !!m.target_id; // private: m.sender_id sent it to m.target_id
   // m.sender_id / m.sender_name / m.created_at (timestamp in seconds)
 }
 ```
@@ -227,6 +241,8 @@ interface ChatMsgInfo {
     sender_id: string;
     /** Sender name */
     sender_name: string;
+    /** Private message recipient uid; an empty string means public (since 0.7.0, requires server v1.17.0+) */
+    target_id?: string;
     /** Creation time (timestamp in seconds) */
     created_at: number;
 }

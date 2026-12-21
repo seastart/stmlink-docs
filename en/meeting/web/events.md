@@ -1,31 +1,81 @@
 ---
 title: "Events"
-description: "Every room event the SMeeting Web SDK delivers through onNotifyRoomEvent: the RoomEvent structure, each CommonRoomEventType and RoomEventType value, when it fires, and which data type it carries."
+description: "Every room event the SMeeting Web SDK delivers through on() or onNotifyRoomEvent: how to listen, the RoomEvent structure, each CommonRoomEventType and RoomEventType value, when it fires, and which data type it carries."
 ---
 
-You can listen to every event through `smeeting.onNotifyRoomEvent`
+## Listen to room events
+
+We recommend `on` / `once` / `off` (since 0.7.0). You can listen in several places at once, and the data type is inferred from the event name:
 
 ```typescript
-// Handle callback events
+import { RoomEventType } from '@seastart/smeeting-web-sdk';
+
+// on returns an unsubscribe function; call it when you no longer need the listener
+const offChat = smeeting.on(RoomEventType.ROOM_CHAT_MSG, ({ data }) => {
+  console.log(data.uid, data.msg); // data is inferred as RoomChatMsgEventData
+});
+
+// Listen only once; the listener is removed after it fires
+smeeting.once(RoomEventType.ROOM_ENTERED, () => {
+  console.log('Entered; getRoomInfo / getUsersInfo are now readable');
+});
+
+// '*' listens to all room events; data is narrowed inside each switch (evt.type) branch
+smeeting.on('*', (evt) => {
+  console.log('Received room event', evt.type, evt.data);
+});
+
+offChat(); // same as smeeting.off(RoomEventType.ROOM_CHAT_MSG, listener)
+```
+
++ The callback receives `{ type, data }`; `once` also returns an unsubscribe function, so you can cancel it before it fires
++ Dispatch order: `onNotifyRoomEvent` first, then listeners in registration order (type-specific ones first, `'*'` last)
++ An exception in one listener is only logged and does not affect other listeners or the SDK
++ **Listeners are not removed automatically when you leave the meeting** (nor is `onNotifyRoomEvent` cleared), and they stay in effect the next time you enter; unsubscribe with the returned function or `off` when you no longer need them
++ The type → data map is `WebRoomEventDataMap` (Web-only events plus the shared `RoomEventDataMap`); a single event is `RoomEventOf<K, M>`, and the union of all events is `AnyRoomEvent<M>`
+
+If you need only one listener, you can keep using the single callback `onNotifyRoomEvent`:
+
+```typescript
 smeeting.onNotifyRoomEvent = (evt: RoomEvent) => {
   console.log('Received room event', evt);
   switch (evt.type) {
       // ...
   }
-})
+};
 ```
 
 RoomEvent is defined as follows:
 
 ```typescript
-/** Room event notification */
+/** Room event notification (what both onNotifyRoomEvent and on() listeners receive) */
 declare class RoomEvent {
-    /** Event type */
-    type: CommonRoomEventType;
+    /** Event type; values are the static members of RoomEventType / CommonRoomEventType */
+    type: string;
     /** Data carried by the event */
     data?: any;
 }
 ```
+
+## Enter, exit and snapshot refresh events (since 0.7.0)
+
+| Event | When it fires |
+| --- | --- |
+| `ROOM_ENTERED` | After `enterRoom` has built the meeting snapshot and before it returns. Useful for a state layer (such as a component library) that attaches listeners before entering and needs to know when the snapshot is readable |
+| `ROOM_EXITED` | You have left and the meeting state is cleared. **Fires only once per session**, in all three cases: an explicit `exitRoom` (after the channel is left and local tracks are stopped; a `DISCONNECTED` with reason Self comes first); a passive disconnect (right after `DISCONNECTED`); the host ending the meeting with `adminDestroyRoom` (right after the request succeeds) |
+| `USER_INFO_UPDATED` | After a member snapshot (`getUserInfo` / `getUsersInfo`) is written; data is `{ uid }`. Not fired when members enter or leave (see `USER_ENTER` / `USER_EXIT`). Your own microphone, camera, and sharing state is written by this client when you toggle them, which also fires it |
+| `ROOM_INFO_UPDATED` | After the room snapshot (`getRoomInfo`) is written; no data. Not fired for the initial build when entering |
+| `HANDUP_LIST_CHANGED` | After the pending raised-hand list (`getHandupList()`) actually changes; data is the new list. Dispatched before the `USER_HANDUP` / `ADMIN_CONFIRM_HANDUP` / `USER_EXIT` and other events that caused the change |
+
+<Note>
+Specific events such as `USER_NAME_CHANGED`, `USER_ROLE_CHANGED`, and `ROOM_LOCKED_CHANGED` may arrive before the snapshot is refreshed. Use the specific events to learn what changed; to read the latest snapshot, rely on `USER_INFO_UPDATED` / `ROOM_INFO_UPDATED`.
+</Note>
+
+<Warning>
+When the host ends the meeting with `adminDestroyRoom`, the SDK does not leave the channel itself: after `ROOM_EXITED` fires, the channel and local tracks stop only when the server disconnects them shortly after (usually within 1 to 2 seconds), and this disconnect no longer fires `DISCONNECTED`.
+</Warning>
+
+## Event types
 
 CommonRoomEventType and the corresponding `data` are defined as follows:
 
@@ -36,6 +86,10 @@ CommonRoomEventType and the corresponding `data` are defined as follows:
     static readonly RECONNECTED = 'reconnected';
     /** You were forced to exit the meeting (removed, replaced by another login, heartbeat timeout, meeting ended, etc.); data is DisconnectEventData. The SDK clears its meeting state once the callback returns, so you can call enterRoom again directly (since v0.3.3) */
     static readonly DISCONNECTED = 'disconnected';
+    /** You have entered the meeting (the meeting snapshot is readable), no data (since 0.7.0) */
+    static readonly ROOM_ENTERED = 'room_entered';
+    /** You have left the meeting and the meeting state is cleared, no data; fires only once per session (since 0.7.0) */
+    static readonly ROOM_EXITED = 'room_exited';
 
     /** Another user entered the meeting; data is UserInfo */
     static readonly USER_ENTER = 'user_enter';
@@ -55,6 +109,12 @@ CommonRoomEventType and the corresponding `data` are defined as follows:
     static readonly USER_CHAT_DISABLED_CHANGED = 'user_chat_disabled_changed';
     /** User raise-hand events (received only by the host and co-hosts); data is UserHandupEventData */
     static readonly USER_HANDUP = 'user_handup';
+    /** A member snapshot was refreshed; data is UserInfoUpdatedEventData (since 0.7.0) */
+    static readonly USER_INFO_UPDATED = 'user_info_updated';
+    /** The room snapshot was refreshed, no data (since 0.7.0) */
+    static readonly ROOM_INFO_UPDATED = 'room_info_updated';
+    /** The pending raised-hand list (getHandupList) changed; data is the new list ReadonlyArray<HandupInfo> (since 0.7.0) */
+    static readonly HANDUP_LIST_CHANGED = 'handup_list_changed';
 
     /** The room's camera-disabled state changed; data is RoomCameraStateChangeEventData */
     static readonly ROOM_CAMREA_STATE_CHANGED = 'room_camera_state_changed';
@@ -156,6 +216,12 @@ export class RoomEventType extends CommonRoomEventType {
       * if `fallbackToRaw: true` was passed when setting it, the SDK has detached the processor and sends the original content instead
       */
      static readonly TRACK_PROCESSOR_ERROR = 'track_processor_error';
+     /**
+      * The browser's autoplay policy blocked remote audio playback; data is the blocked track BaseTrack (since 0.7.0).
+      * Fires only with the initialization parameter `autoPlayDialog: false` (the SDK's built-in dialog disabled): call
+      * `toggleRemoteAudioMute(false)` / `startPlayRemoteAudio(uid)` (or `track.startPlay()`) again inside a user gesture such as a click to resume playback
+      */
+     static readonly TRACK_AUTOPLAY_FAIL = 'track_autoplay_fail';
 }
 
 ```
@@ -199,6 +265,20 @@ export interface RoomJoinFailedEventData {
 ### Member state
 
 ```typescript
+/** USER_INFO_UPDATED: a member snapshot was refreshed (since 0.7.0); re-read getUserInfo(uid) */
+export interface UserInfoUpdatedEventData {
+    /** The member whose snapshot was refreshed */
+    uid: string;
+}
+
+/** Element of the HANDUP_LIST_CHANGED data and of getHandupList() (since 0.7.0) */
+export interface HandupInfo {
+    /** The member who raised a hand */
+    uid: string;
+    /** Raised-hand type (request microphone / camera / chat / sharing / drawing) */
+    type: HandupType;
+}
+
 /** USER_CAMREA_STATE_CHANGED: a user's camera state changed */
 export interface UserCameraStateChangeEventData {
     /** User */
@@ -380,6 +460,11 @@ export interface RoomShareStopEventData {
 
 /** ROOM_CHAT_MSG: room chat message */
 export interface RoomChatMsgEventData {
+    /**
+     * Message ID, the same value as the id of history messages (roomChatMsgList), usable for deduplication (since 0.7.0).
+     * Older servers do not send this field; custom-type messages are not stored and have no id
+     */
+    id?: string;
     /** Message type */
     msg_type: ChatMsgType;
     /** Message content */
@@ -388,6 +473,11 @@ export interface RoomChatMsgEventData {
     uid?: string;
     /** Whether it is a private message */
     private: boolean;
+    /**
+     * Private message recipient uid (same meaning as target_id of history messages); absent for public messages (since 0.7.0).
+     * Older servers do not send this field, so only private tells you it is private
+     */
+    target_id?: string;
 }
 
 /** ROOM_CUSTOM_MSG: room custom message */
@@ -690,7 +780,19 @@ export interface AdminRequestOpenShareEventData {
 
 ## Out-of-meeting message events
 
-After enabling out-of-meeting messages with `smeeting.enableIm()`, listen for them via `smeeting.onNotifyImEvent`:
+After enabling out-of-meeting messages with `smeeting.enableIm()`, listen for them with `onIm` / `onceIm` / `offIm` (since 0.7.0).
+IM events share some type names with room events (`reconnecting`, `disconnected`, etc.), so they have their own set of methods and are not mixed with `on`;
+the unsubscribe function, the `'*'` wildcard, exception isolation, and not being removed on logout or leaving work the same as `on`. The type → data map is `ImEventDataMap`.
+
+```typescript
+import { CommonImEventType } from '@seastart/smeeting-web-sdk';
+
+const offCall = smeeting.onIm(CommonImEventType.CALL_CALLING, ({ data }) => {
+  console.log('Someone is calling you into a meeting', data.content.room_no);
+});
+```
+
+You can also keep using the single callback `smeeting.onNotifyImEvent`:
 
 ```typescript
 smeeting.onNotifyImEvent = (evt: ImEvent) => {
