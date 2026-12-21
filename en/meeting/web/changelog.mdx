@@ -13,6 +13,14 @@ npm info @seastart/smeeting-web-sdk version
 
 ---
 
+### v0.6.3 - 2026-12-21
+
+#### Added
++ **Change the live translation language mid-meeting**: while transcription is running, the host or co-host can call `adminAsrSetTranslateLang(lang)` to switch the translation language without interrupting transcription. All members get the room event `ROOM_ASR_TRANS_LANG_CHANGED` (data `RoomAsrTransLangChangeEventData`), and `getAsrTransLang()` returns the language in effect.
++ **Explicit "no translation"**: the new constant `TRANSLATE_LANG_NONE` (`'none'`) can be passed to `adminAsrStart` / `adminAsrSetTranslateLang` to explicitly not translate this session, even if the app has a default translation language. Omitting the language works as before (follows the app's AI settings).
++ `getAppTranslateLang()` returns the app's default translation language so a language picker's default item can match the actual behavior. The `ROOM_ASR_STATE_CHANGED` data adds `trans_lang`, and `getInterpLangs()` adds `translate_lang` and `app_translate_lang`.
++ These require SMeeting server v1.16.0 and SRTC server v1.20.0. With older servers the new methods throw and the new fields are empty strings; existing features are unaffected.
+
 ### v0.6.2 - 2026-12-21
 
 #### Fixed

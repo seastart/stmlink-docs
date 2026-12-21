@@ -1060,7 +1060,14 @@ export interface InterpLangs {
     default_lang: string;
     /** Members who have set a language: uid → language */
     langs: Record<string, string>;
+    /** The live translation language in effect while transcription is on; an empty string means no translation or transcription is off (since 0.6.3) */
+    translate_lang: string;
+    /** The app's default translation language from its AI settings; an empty string if default translation is off, and on older servers (since 0.6.3) */
+    app_translate_lang: string;
 }
+
+/** The value meaning "no translation": pass it to adminAsrStart / adminAsrSetTranslateLang to explicitly not translate this session, even if the app has a default translation language (since 0.6.3) */
+export const TRANSLATE_LANG_NONE = 'none';
 ```
 
 #### Pre-call network check types (since 0.3.8)

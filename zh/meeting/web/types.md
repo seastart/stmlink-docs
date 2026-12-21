@@ -1060,7 +1060,14 @@ export interface InterpLangs {
     default_lang: string;
     /** 设过语言的成员：uid → 语言 */
     langs: Record<string, string>;
+    /** 转写开启时本场实际生效的实时翻译语言，空串表示不翻译 / 没在转写（0.6.3 起） */
+    translate_lang: string;
+    /** 应用 AI 设置的默认翻译语言，未开启默认翻译为空串；旧版服务端为空串（0.6.3 起） */
+    app_translate_lang: string;
 }
+
+/** 实时翻译「不翻译」的约定值：adminAsrStart / adminAsrSetTranslateLang 传它表示本场明确不翻译，即使应用开了默认翻译（0.6.3 起） */
+export const TRANSLATE_LANG_NONE = 'none';
 ```
 
 #### 会前网络检测相关（0.3.8 起）

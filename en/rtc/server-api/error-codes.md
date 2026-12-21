@@ -67,6 +67,7 @@ A `code` of `0` in the response body means success. Any other value means failur
 | `1071` | AiAgentTaskNotFound | AI task not found |
 | `1072` | AiAgentTaskTokenInvalid | Invalid AI task token |
 | `1073` | AiAgentTaskEnded | AI task has ended |
+| `1074` | AsrNotRunning | Speech recognition is not running in the channel |
 | `1100` | StreamOutGatewayNotFound | No stream output gateway available |
 | `1101` | StreamOutGatewayFailed | Stream output gateway failed to issue the stream URL |
 | `1102` | LivePushGatewayNotFound | No live push gateway available |

@@ -67,6 +67,7 @@ description: "服务端 API 响应体中 code 的取值"
 | `1071` | AiAgentTaskNotFound | AI 任务不存在 |
 | `1072` | AiAgentTaskTokenInvalid | AI 任务凭证无效 |
 | `1073` | AiAgentTaskEnded | AI 任务已结束 |
+| `1074` | AsrNotRunning | 频道未开启语音识别 |
 | `1100` | StreamOutGatewayNotFound | 没有可用的流输出网关 |
 | `1101` | StreamOutGatewayFailed | 流输出网关签发拉流地址失败 |
 | `1102` | LivePushGatewayNotFound | 没有可用的直播推流网关 |

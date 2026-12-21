@@ -86,6 +86,8 @@ CommonRoomEventType及对应`data`定义如下：
     static readonly ROOM_JOIN_FAILED = 'room_join_failed';
     /** 会议转写（字幕）开关状态改变，对应data为 RoomAsrStateChangeEventData（0.3.6 起） */
     static readonly ROOM_ASR_STATE_CHANGED = 'room_asr_state_changed';
+    /** 本场实时翻译语言改变（主持人会中切换），对应data为 RoomAsrTransLangChangeEventData（0.6.3 起） */
+    static readonly ROOM_ASR_TRANS_LANG_CHANGED = 'room_asr_trans_lang_changed';
     /** 转写结果（字幕原文），对应data为 AsrResultEventData（0.3.6 起） */
     static readonly ASR_RESULT = 'asr_result';
     /** 转写译文（实时翻译），对应data为 AsrTranslationEventData（0.3.6 起） */
@@ -471,6 +473,16 @@ export interface RoomAsrStateChangeEventData {
     enabled: boolean;
     /** 开启失败时的错误描述 */
     err_desc: string;
+    /** 开启时本场实际生效的实时翻译语言（如 en），空串表示不翻译；关闭时为空串。旧版服务端为空串（0.6.3 起） */
+    trans_lang: string;
+}
+
+/** ROOM_ASR_TRANS_LANG_CHANGED：主持人会中调 adminAsrSetTranslateLang 切换了实时翻译语言（0.6.3 起） */
+export interface RoomAsrTransLangChangeEventData {
+    /** 实际生效的语言（如 en），空串表示不翻译 */
+    lang: string;
+    /** 主持人的设置值：语言码 / 'none'（不翻译）/ 空串（按应用 AI 设置） */
+    translate_lang: string;
 }
 
 /** ASR_RESULT：转写结果（字幕原文） */

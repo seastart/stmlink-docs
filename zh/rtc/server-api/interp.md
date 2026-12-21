@@ -178,6 +178,7 @@ interp_enabled / interp_duck_volume 同步更新，后入会的成员从频道�
 查询频道的同传状态与成员语言表，入会时取一次全量，之后按频道消息 interp_enabled / interp_lang 增量更新。
 
 langs 只含设过语言的成员，没设的按 default_lang。
+另带实时翻译信息：translate_lang 为正在识别的场次实际生效的翻译语言，app_translate_lang 为应用 AI 设置的默认翻译语言（未开启为空）。
 
 **请求参数**
 
@@ -215,6 +216,16 @@ langs 只含设过语言的成员，没设的按 default_lang。
   示例：`{"1001":"en"}`
 </ResponseField>
 
+<ResponseField name="translate_lang" type="string">
+  识别中场次实际生效的翻译目标语言，没在识别或不翻译为空
+  示例：`en`
+</ResponseField>
+
+<ResponseField name="app_translate_lang" type="string">
+  应用 AI 设置的默认翻译语言（asr/start 不传 translate_lang 时用它），未开启默认翻译为空
+  示例：`en`
+</ResponseField>
+
 
 响应示例：
 
@@ -222,12 +233,14 @@ langs 只含设过语言的成员，没设的按 default_lang。
 {
   "code": 0,
   "data": {
+    "app_translate_lang": "en",
     "default_lang": "zh",
     "duck_volume": 0,
     "enabled": false,
     "langs": {
       "1001": "en"
-    }
+    },
+    "translate_lang": "en"
   }
 }
 ```

@@ -551,10 +551,28 @@ SMeeting is the entry point for most operations.
     isAsrEnabled(): boolean;
     /**
      * The host turns on transcription. All members get ROOM_ASR_STATE_CHANGED; captions arrive via ASR_RESULT / ASR_TRANSLATION (since 0.3.6)
-     * @param translateLang Target language for live translation (e.g. en / zh); omit to transcribe only
+     * @param translateLang Target language for live translation (e.g. en / zh). Pass TRANSLATE_LANG_NONE ('none') to explicitly not translate this session (since 0.6.3).
+     *                      If omitted, the app's AI settings apply: captions are translated into the app's default language if one is enabled (see getAppTranslateLang), otherwise transcription only
      * @returns The transcription session id
      */
     adminAsrStart(translateLang?: string): Promise<{ session_id: string }>;
+    /**
+     * The host or co-host changes the live translation language while transcription is running. Transcription is not interrupted; later sentences are translated into the new language.
+     * All members then get ROOM_ASR_TRANS_LANG_CHANGED. Throws if transcription is off (since 0.6.3; requires SMeeting server v1.16.0 and SRTC server v1.20.0)
+     * @param translateLang Language code (e.g. en / zh / ja); TRANSLATE_LANG_NONE for no translation; an empty string to follow the app's AI settings
+     * @returns The language now in effect; an empty string means no translation
+     */
+    adminAsrSetTranslateLang(translateLang: string): Promise<{ lang: string }>;
+    /**
+     * The live translation target language in effect for this session while transcription is on (e.g. en). An empty string means no translation or transcription is off.
+     * While simultaneous interpretation is on, captions follow each member's own language and this value does not apply (since 0.6.3)
+     */
+    getAsrTransLang(): string;
+    /**
+     * The app's default translation language from its AI settings (used when adminAsrStart is called without a language); an empty string if default translation is off.
+     * Use it so the default item of a language picker matches the actual behavior; always an empty string on older servers (since 0.6.3)
+     */
+    getAppTranslateLang(): string;
     /**
      * The host turns off transcription. If minutes are enabled for the app, they are generated next and AI_SUMMARY_READY fires when done (since 0.3.6)
      */

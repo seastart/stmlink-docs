@@ -86,6 +86,8 @@ CommonRoomEventType and the corresponding `data` are defined as follows:
     static readonly ROOM_JOIN_FAILED = 'room_join_failed';
     /** Meeting transcription (captions) turned on or off; data is RoomAsrStateChangeEventData (since 0.3.6) */
     static readonly ROOM_ASR_STATE_CHANGED = 'room_asr_state_changed';
+    /** The live translation language for this session changed (switched by the host mid-meeting); data is RoomAsrTransLangChangeEventData (since 0.6.3) */
+    static readonly ROOM_ASR_TRANS_LANG_CHANGED = 'room_asr_trans_lang_changed';
     /** Transcription result (caption text); data is AsrResultEventData (since 0.3.6) */
     static readonly ASR_RESULT = 'asr_result';
     /** Translated caption (live translation); data is AsrTranslationEventData (since 0.3.6) */
@@ -472,6 +474,16 @@ export interface RoomAsrStateChangeEventData {
     enabled: boolean;
     /** Error description when turning on failed */
     err_desc: string;
+    /** When turned on, the live translation language in effect for this session (e.g. en); an empty string means no translation. Empty when turned off, and on older servers (since 0.6.3) */
+    trans_lang: string;
+}
+
+/** ROOM_ASR_TRANS_LANG_CHANGED: the host changed the live translation language mid-meeting with adminAsrSetTranslateLang (since 0.6.3) */
+export interface RoomAsrTransLangChangeEventData {
+    /** The language now in effect (e.g. en); an empty string means no translation */
+    lang: string;
+    /** The host's setting: a language code / 'none' (no translation) / an empty string (follow the app's AI settings) */
+    translate_lang: string;
 }
 
 /** ASR_RESULT: transcription result (caption text) */

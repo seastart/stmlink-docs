@@ -2270,7 +2270,7 @@ Transcription, translation, and minutes depend on the speech recognition and lar
 </ParamField>
 
 <ParamField body="translate_lang" type="string">
-  Target language for real-time translation; empty means transcription only, without translation (max length 10)
+  Live translation target language; none means no translation; if omitted, the app's AI settings apply (translated into the app's default language if one is enabled) (max length 10)
   Example: `en`
 </ParamField>
 
@@ -2336,6 +2336,58 @@ Response example:
 {
   "code": 0,
   "data": null
+}
+```
+
+---
+
+## Change live translation language
+
+`POST /server/v1/meet/asr-set-translate-lang`
+
+Authentication: required (see [Overview](/en/meeting/server-api/overview))
+
+Changes the live translation target language mid-meeting without interrupting transcription; later sentences are translated into the new language. Returns the language in effect as lang (empty means no translation).
+
++ Pass a language code in translate_lang to translate into that language, none for no translation, or an empty value to follow the app's AI settings again
++ The meeting must be transcribing; after the change, all members in the meeting get the channel message asr_trans_lang
++ While simultaneous interpretation is on, captions are translated into each member's own language and this setting takes effect after interpretation is turned off
+
+**Request parameters**
+
+<ParamField body="meeting_id" type="string" required>
+  Meeting ID; the meeting must be transcribing
+</ParamField>
+
+<ParamField body="translate_lang" type="string">
+  Translation target language; none means no translation; empty means follow the app's AI settings (max length 10)
+  Example: `ja`
+</ParamField>
+
+
+Request example:
+
+```json
+{
+  "meeting_id": "",
+  "translate_lang": "ja"
+}
+```
+
+**Response parameters**
+
+<ResponseField name="lang" type="string">
+</ResponseField>
+
+
+Response example:
+
+```json
+{
+  "code": 0,
+  "data": {
+    "lang": ""
+  }
 }
 ```
 
@@ -2866,6 +2918,14 @@ Request example:
   Members who have set a language: uid → language
 </ResponseField>
 
+<ResponseField name="translate_lang" type="string">
+  The translation target language in effect while transcribing; empty if not translating or not transcribing
+</ResponseField>
+
+<ResponseField name="app_translate_lang" type="string">
+  The app's default translation language from its AI settings (empty if not enabled); clients show "Default" as this language
+</ResponseField>
+
 
 Response example:
 
@@ -2873,10 +2933,12 @@ Response example:
 {
   "code": 0,
   "data": {
+    "app_translate_lang": "",
     "default_lang": "",
     "duck_volume": 0,
     "enabled": false,
-    "langs": {}
+    "langs": {},
+    "translate_lang": ""
   }
 }
 ```

@@ -178,6 +178,7 @@ Authentication: required (see [Overview](/en/rtc/server-api/overview))
 Get the channel's interpretation status and member language table. Fetch the full table once on joining, then update incrementally from the channel messages interp_enabled / interp_lang.
 
 langs only contains members who have set a language; the others use default_lang.
+It also carries live translation info: translate_lang is the translation language in effect for the running session, and app_translate_lang is the app's default translation language from its AI settings (empty if not enabled).
 
 **Request parameters**
 
@@ -215,6 +216,16 @@ Request example:
   Example: `{"1001":"en"}`
 </ResponseField>
 
+<ResponseField name="translate_lang" type="string">
+  The translation target language in effect for the running session; empty if recognition is not running or there is no translation
+  Example: `en`
+</ResponseField>
+
+<ResponseField name="app_translate_lang" type="string">
+  The app's default translation language from its AI settings (used when asr/start is called without translate_lang); empty if default translation is off
+  Example: `en`
+</ResponseField>
+
 
 Response example:
 
@@ -222,12 +233,14 @@ Response example:
 {
   "code": 0,
   "data": {
+    "app_translate_lang": "en",
     "default_lang": "zh",
     "duck_volume": 0,
     "enabled": false,
     "langs": {
       "1001": "en"
-    }
+    },
+    "translate_lang": "en"
   }
 }
 ```

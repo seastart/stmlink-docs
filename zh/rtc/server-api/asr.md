@@ -24,6 +24,8 @@ description: "ASR 语音识别的启停与结果回调"
 应用开启了自动纪要时，场次结束后会生成会议纪要，完成后发频道消息 ai_summary_ready；
 同一场次再次启动并结束后，按全部转写内容重新生成并覆盖原纪要；
 传了 translate_lang（或应用开启了实时翻译）时，每句定稿后的译文通过频道消息 asr_trans 下发；
+translate_lang 传 none 表示本场不翻译，即使应用开启了默认翻译；会中换语言用「切换实时翻译语言」，不必先停止；
+开启后频道消息 asr_enabled 的 trans_lang 与频道属性 props.asr_trans_lang 是本场实际生效的翻译语言（空=不翻译）；
 大模型超时或出错没翻出来时，trans_text 下发目标语言的占位文案（如「（翻译超时：AI 服务响应慢）」）并带 trans_error（timeout / error），
 占位文案不保存，句子列表里该句译文为空。
 
@@ -35,7 +37,7 @@ description: "ASR 语音识别的启停与结果回调"
 </ParamField>
 
 <ParamField body="translate_lang" type="string">
-  实时翻译目标语言，传了则本场每句定稿后自动翻译，译文通过频道消息 asr_trans 下发；不传按应用设置（最大长度 16）
+  实时翻译目标语言，传了则本场每句定稿后自动翻译，译文通过频道消息 asr_trans 下发；不传按应用设置；传 none 表示本场不翻译（不用应用设置的默认翻译）（最大长度 16）
   示例：`en`
 </ParamField>
 
@@ -105,6 +107,62 @@ description: "ASR 语音识别的启停与结果回调"
 {
   "code": 0,
   "data": null
+}
+```
+
+---
+
+## 切换实时翻译语言
+
+`POST /server/v1/asr/set-translate-lang`
+
+鉴权：需要（见[概览](/zh/rtc/server-api/overview)）
+
+会中切换本场的实时翻译目标语言，语音识别不中断，之后定稿的句子按新语言翻译。
+
++ translate_lang 传语言码（如 en / zh / ja）翻译成该语言；传 none 不翻译；传空恢复按应用 AI 设置
++ 频道须正在语音识别，否则报「频道未开启语音识别」
++ 成功后发频道消息 asr_trans_lang（translate_lang 为设置值、lang 为实际生效的语言，空=不翻译），
+频道属性 props.asr_trans_lang 同步更新，后入会的成员从频道属性取当前语言
++ 同声传译开启时按每位成员的「我的语言」翻译，本设置暂不生效，关闭同传后生效
+
+**请求参数**
+
+<ParamField body="channel" type="string" required>
+  频道名
+  示例：`fire`
+</ParamField>
+
+<ParamField body="translate_lang" type="string">
+  翻译目标语言码（zh-CN 这类带地区的按 zh 处理）；none=不翻译；空=按应用设置（最大长度 16）
+  示例：`en`
+</ParamField>
+
+
+请求示例：
+
+```json
+{
+  "channel": "fire",
+  "translate_lang": "en"
+}
+```
+
+**响应参数**
+
+<ResponseField name="lang" type="string">
+  实际生效的翻译目标语言，空=不翻译
+</ResponseField>
+
+
+响应示例：
+
+```json
+{
+  "code": 0,
+  "data": {
+    "lang": ""
+  }
 }
 ```
 

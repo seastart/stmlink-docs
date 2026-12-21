@@ -20,12 +20,14 @@ Start real-time speech recognition for a channel to transcribe what's said into 
 + Stopping and starting again during the meeting (for example, to change the translation language) keeps the original session and returns the original session_id, so a meeting produces only one set of minutes; a new meeting after the channel is destroyed is a new session
 + Query transcription results by session or by channel with "List speech recognition sentences"
 
-Charges accrue continuously once started; it stops automatically when the channel is destroyed. You can also end it early with "Stop speech recognition".
-If the app has automatic minutes enabled, meeting minutes are generated when the session ends, and the channel message ai_summary_ready is sent when they are ready;
-if the same session is started again and ends, the minutes are regenerated from all transcripts and overwrite the original ones;
-if translate_lang is passed (or the app has real-time translation enabled), the translation of each finalized sentence is delivered through the channel message asr_trans;
-if the LLM times out or fails to translate, trans_text carries placeholder text in the target language (such as "(Translation timed out: AI service responding slowly)") together with trans_error (timeout / error);
-the placeholder is not saved, and the sentence's translation is empty in the sentence list.
+Charges accrue continuously once started; it stops automatically when the channel is destroyed, or you can end it early with "Stop speech recognition".
+If automatic minutes are enabled for the app, minutes are generated after the session ends and the channel message ai_summary_ready is sent when done;
+if the same session is started and ended again, the minutes are regenerated from the full transcript and overwrite the previous ones;
+when translate_lang is passed (or live translation is enabled for the app), the translation of each finalized sentence is sent via the channel message asr_trans;
+pass none in translate_lang to not translate this session even if the app has a default translation language; to change the language mid-meeting use "Change live translation language" without stopping first;
+once started, trans_lang in the channel message asr_enabled and the channel property props.asr_trans_lang are the translation language in effect (empty means no translation);
+when the LLM times out or fails, trans_text carries a placeholder in the target language (such as "(Translation timed out: AI service is slow)") together with trans_error (timeout / error);
+the placeholder is not saved, so the translation of that sentence is empty in the sentence list.
 
 **Request parameters**
 
@@ -35,7 +37,7 @@ the placeholder is not saved, and the sentence's translation is empty in the sen
 </ParamField>
 
 <ParamField body="translate_lang" type="string">
-  Target language for real-time translation. If set, each finalized sentence in this session is translated automatically and the translation is delivered through the channel message asr_trans; if omitted, the app's setting applies (max length 16)
+  Live translation target language. If set, each finalized sentence of this session is translated automatically and sent via the channel message asr_trans; if omitted, the app settings apply; pass none to not translate this session (ignoring the app's default translation) (max length 16)
   Example: `en`
 </ParamField>
 
@@ -105,6 +107,62 @@ Response example:
 {
   "code": 0,
   "data": null
+}
+```
+
+---
+
+## Change live translation language
+
+`POST /server/v1/asr/set-translate-lang`
+
+Authentication: required (see [Overview](/en/rtc/server-api/overview))
+
+Changes the live translation target language of the current session without interrupting speech recognition; sentences finalized afterwards are translated into the new language.
+
++ Pass a language code in translate_lang (e.g. en / zh / ja) to translate into that language; pass none for no translation; pass an empty value to follow the app's AI settings again
++ Speech recognition must be running in the channel, otherwise the error "Speech recognition is not running in the channel" is returned
++ On success, the channel message asr_trans_lang is sent (translate_lang is the setting, lang is the language in effect; empty means no translation),
+and the channel property props.asr_trans_lang is updated, so members who join later read the current language from it
++ While simultaneous interpretation is on, captions are translated into each member's own language and this setting takes effect only after interpretation is turned off
+
+**Request parameters**
+
+<ParamField body="channel" type="string" required>
+  Channel name
+  Example: `fire`
+</ParamField>
+
+<ParamField body="translate_lang" type="string">
+  Translation target language code (regional codes such as zh-CN are treated as zh); none means no translation; empty means follow the app settings (max length 16)
+  Example: `en`
+</ParamField>
+
+
+Request example:
+
+```json
+{
+  "channel": "fire",
+  "translate_lang": "en"
+}
+```
+
+**Response parameters**
+
+<ResponseField name="lang" type="string">
+  The translation target language in effect; empty means no translation
+</ResponseField>
+
+
+Response example:
+
+```json
+{
+  "code": 0,
+  "data": {
+    "lang": ""
+  }
 }
 ```
 

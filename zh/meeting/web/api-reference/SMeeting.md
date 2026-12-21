@@ -547,10 +547,28 @@ SMeeting是绝大多数操作的入口。
     isAsrEnabled(): boolean;
     /**
      * 主持人开启会议转写。开启后所有成员收到 ROOM_ASR_STATE_CHANGED，字幕通过 ASR_RESULT / ASR_TRANSLATION 下发（0.3.6 起）
-     * @param translateLang 实时翻译目标语言（如 en / zh），不传只转写不翻译
+     * @param translateLang 实时翻译目标语言（如 en / zh）；传 TRANSLATE_LANG_NONE（'none'）表示本场明确不翻译（0.6.3 起）；
+     *                      不传按应用 AI 设置：应用开了默认翻译就翻成默认语言（见 getAppTranslateLang），否则只转写
      * @returns 本次转写的场次 id
      */
     adminAsrStart(translateLang?: string): Promise<{ session_id: string }>;
+    /**
+     * 主持人 / 联席主持人在转写进行中切换实时翻译语言，转写不中断，之后的句子按新语言翻译。
+     * 所有成员随后收到 ROOM_ASR_TRANS_LANG_CHANGED；转写没开时报错（0.6.3 起，需 SMeeting 服务端 v1.16.0 + SRTC 服务端 v1.20.0）
+     * @param translateLang 语言码（如 en / zh / ja）；TRANSLATE_LANG_NONE 表示不翻译；空串表示按应用 AI 设置
+     * @returns 实际生效的语言，空串表示不翻译
+     */
+    adminAsrSetTranslateLang(translateLang: string): Promise<{ lang: string }>;
+    /**
+     * 转写开启时本场实际生效的实时翻译目标语言（如 en），空串表示不翻译或没在转写。
+     * 同传开启时按每人的「我的语言」翻译，这个值暂不生效（0.6.3 起）
+     */
+    getAsrTransLang(): string;
+    /**
+     * 应用 AI 设置的默认翻译语言（adminAsrStart 不传语言时按它翻译），未开启默认翻译返回空串。
+     * 可用来让语言下拉框的默认项与实际行为一致；旧版服务端恒为空串（0.6.3 起）
+     */
+    getAppTranslateLang(): string;
     /**
      * 主持人关闭会议转写。应用开启纪要时随后自动生成本场纪要，完成后触发 AI_SUMMARY_READY（0.3.6 起）
      */

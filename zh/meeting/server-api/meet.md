@@ -2270,7 +2270,7 @@ description: "会前会后的会议编排：创建、修改、取消、查询，
 </ParamField>
 
 <ParamField body="translate_lang" type="string">
-  实时翻译目标语言，空表示只转写不翻译（最大长度 10）
+  实时翻译目标语言；none 表示不翻译；不传按应用 AI 设置（应用开了默认翻译就翻成默认语言）（最大长度 10）
   示例：`en`
 </ParamField>
 
@@ -2336,6 +2336,58 @@ description: "会前会后的会议编排：创建、修改、取消、查询，
 {
   "code": 0,
   "data": null
+}
+```
+
+---
+
+## 切换实时翻译语言
+
+`POST /server/v1/meet/asr-set-translate-lang`
+
+鉴权：需要（见[概览](/zh/meeting/server-api/overview)）
+
+会中切换实时翻译的目标语言，转写不中断，之后的句子按新语言翻译。返回实际生效的语言 lang（空表示不翻译）。
+
++ translate_lang 传语言码翻译成该语言，传 none 不翻译，传空恢复按应用 AI 设置
++ 会议须正在转写；切换后会中所有成员收到频道消息 asr_trans_lang
++ 同声传译开启时按每位成员的「我的语言」翻译，本设置在关闭同传后生效
+
+**请求参数**
+
+<ParamField body="meeting_id" type="string" required>
+  会议ID，必须是正在转写的会议
+</ParamField>
+
+<ParamField body="translate_lang" type="string">
+  翻译目标语言；none 表示不翻译；空表示按应用 AI 设置（最大长度 10）
+  示例：`ja`
+</ParamField>
+
+
+请求示例：
+
+```json
+{
+  "meeting_id": "",
+  "translate_lang": "ja"
+}
+```
+
+**响应参数**
+
+<ResponseField name="lang" type="string">
+</ResponseField>
+
+
+响应示例：
+
+```json
+{
+  "code": 0,
+  "data": {
+    "lang": ""
+  }
 }
 ```
 
@@ -2866,6 +2918,14 @@ description: "会前会后的会议编排：创建、修改、取消、查询，
   设过语言的成员: uid → 语言
 </ResponseField>
 
+<ResponseField name="translate_lang" type="string">
+  正在转写时实际生效的翻译目标语言, 不翻译/没在转写为空
+</ResponseField>
+
+<ResponseField name="app_translate_lang" type="string">
+  应用 AI 设置的默认翻译语言(未开启为空), 客户端把「默认」显示成该语言
+</ResponseField>
+
 
 响应示例：
 
@@ -2873,10 +2933,12 @@ description: "会前会后的会议编排：创建、修改、取消、查询，
 {
   "code": 0,
   "data": {
+    "app_translate_lang": "",
     "default_lang": "",
     "duck_volume": 0,
     "enabled": false,
-    "langs": {}
+    "langs": {},
+    "translate_lang": ""
   }
 }
 ```

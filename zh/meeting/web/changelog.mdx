@@ -13,6 +13,14 @@ npm info @seastart/smeeting-web-sdk version
 
 ---
 
+### v0.6.3 - 2026-12-21
+
+#### 新增
++ **会中切换实时翻译语言**：主持人 / 联席主持人在转写进行中调 `adminAsrSetTranslateLang(lang)` 直接换翻译语言，转写不中断；所有成员收到房间事件 `ROOM_ASR_TRANS_LANG_CHANGED`（data 为 `RoomAsrTransLangChangeEventData`），`getAsrTransLang()` 读当前生效的语言。
++ **显式「不翻译」**：新增常量 `TRANSLATE_LANG_NONE`（`'none'`），`adminAsrStart` / `adminAsrSetTranslateLang` 传它表示本场明确不翻译，即使应用在后台开了默认翻译。不传语言的行为不变（按应用 AI 设置）。
++ `getAppTranslateLang()` 返回应用默认翻译语言，可让语言下拉框的默认项与实际行为一致；`ROOM_ASR_STATE_CHANGED` 的 data 新增 `trans_lang`，`getInterpLangs()` 返回值新增 `translate_lang`、`app_translate_lang`。
++ 以上需要 SMeeting 服务端 v1.16.0 + SRTC 服务端 v1.20.0；搭旧版服务端时新方法报错、新字段为空串，原有功能不受影响。
+
 ### v0.6.2 - 2026-12-21
 
 #### 修复
