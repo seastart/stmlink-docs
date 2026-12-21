@@ -91,12 +91,15 @@ extension MeetingController: SMeetingDelegate {
 | `meeting(_:shareBroadcastDidFinish:)` | 仅 iOS 全屏共享：出帧结束 | `ShareBroadcastStopEventData` |
 | `meeting(_:roomMcuTask:)` | 录制 / 合流任务状态变化 | `RoomMcuTaskEventData` |
 | `meeting(_:roomJoinDidFail:)` | 有成员入会失败 | `RoomJoinFailedEventData` |
+| `meeting(_:meetingAlarm:)` | 会中告警：云录制 / 合流异常、直播推流失败、AI 智能体发现的异常等（1.21.0 起） | `MeetingAlarmEventData` |
 
 屏幕共享的 `roomShareDidStart` 以 RTC 媒体轨道为准，远端 screen 轨道到达即上报，收到时可以直接渲染共享画面。
 
 `shareBroadcastDidStart` / `shareBroadcastDidFinish` 只在 iOS 全屏共享、且只在共享方自己这一端触发，用于区分「监听已挂上」和「真的有画面了」，接法见 [屏幕共享](/zh/meeting/swift/advanced/screen-sharing)。
 
 当主持人开启「全体静音」或「全体禁画」时，非主持人成员的本地设备会被 SDK 自动关闭，并额外上报一次对应的成员媒体状态事件。
+
+`meetingAlarm` 只发给角色有告警权限的在会成员：未启用自定义角色时为主持人、联席主持人；启用时为权限里含 `alarm` 的角色。普通成员收不到，属正常现象。
 
 `roomTitleDidChange` 的载荷带 `title` 与 `previousTitle`，主会议改名和小组会议改名（`adminUpdateSubMeetingTitle`）都会触发。它**没有 `opUid`**：会议改名没有独立的广播指令，事件是频道属性更新后比对标题得出的，属性里只有结果没有操作者，编一个操作者出来反而会误导调用方。
 

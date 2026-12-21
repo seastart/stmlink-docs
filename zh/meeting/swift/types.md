@@ -330,6 +330,7 @@ result.meta      // MetaRes
 | `ShareBroadcastStopEventData` | `uid`、`reason`（结束原因，来自扩展侧或系统） |
 | `RoomMcuTaskEventData` | `taskType: McuTaskType`、`taskStatus: McuTaskStatus`、`errDesc`、`taskTypeRaw`、`taskStatusRaw`（服务端原始值，枚举为 `.unknown` 时用） |
 | `RoomJoinFailedEventData` | `uid`、`name`、`errDesc`、`failedType` |
+| `MeetingAlarmEventData` | `alarmId`、`source`（`mcu` 云录制 / 合流任务、`stream_push` 直播推流、`agent` AI 智能体）、`kind`（同一来源下的细分类型）、`level`（2 警告、3 严重）、`brief`（一句话说明）、`detail`（详细说明，仅 AI 智能体上报的有）、`targetUid` / `targetName`（告警针对的成员，无则为空）、`alarmAt`（触发时间，秒）。服务端缺字段时取空值或 0（1.21.0 起） |
 
 #### 消息
 

@@ -29,9 +29,9 @@ description: "Swift SMeeting 会议 SDK 的虚拟背景与人像打码：引入 
 
 ```swift
 dependencies: [
-    .package(url: "https://github.com/seastart/smeeting-swift-sdk.git", from: "1.20.2"),
+    .package(url: "https://github.com/seastart/smeeting-swift-sdk.git", from: "1.21.0"),
     // 版本必须与 SMeeting 内部锁定的 SRTC 版本一致
-    .package(url: "https://github.com/seastart/srtc-swift-sdk.git", exact: "1.16.1"),
+    .package(url: "https://github.com/seastart/srtc-swift-sdk.git", exact: "1.16.2"),
 ],
 targets: [
     .target(
