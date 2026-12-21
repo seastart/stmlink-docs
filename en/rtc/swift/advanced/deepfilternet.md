@@ -116,6 +116,7 @@ AI noise suppression needs a certain amount of CPU power. The SDK handles this i
 + **The system's voice processing stays on.** During calls on iOS / macOS, the system's own echo cancellation and noise suppression can't be turned off separately; AI noise suppression runs on top of it. Listen on your target devices before going live.
 + The model loads in the background (usually in under 1 second). Until it's loaded, audio passes through unchanged and capture isn't blocked.
 + It works only with 48 kHz capture. When capture drops to 8 kHz / 16 kHz (for example, Bluetooth headsets in call mode), it bypasses automatically and resumes when capture returns to 48 kHz.
++ **It processes only the microphone.** Computer audio shared on macOS (screen audio) and custom audio (`pushAudioBuffer`) are mixed in after noise suppression and sent unchanged, so they are not suppressed as noise (since 1.16.3; earlier versions suppressed them too).
 + There is only one `audioCaptureProcessor`, applied to all channels. To combine it with other processing such as voice changing, chain them with `AudioProcessorChain`, noise suppression first; see [Voice changer](/en/rtc/swift/advanced/voice-changer#chain-with-ai-noise-suppression).
 + License: DeepFilterNet itself is Apache-2.0/MIT; verify the license of the model weights yourself before distribution.
 

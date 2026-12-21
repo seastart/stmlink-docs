@@ -3,6 +3,14 @@ title: "Changelog"
 description: "Release history of the SRTC Swift SDK and its SRTCBroadcastKit companion: new features, behavior changes, fixes, breaking changes, and system requirement bumps for each version. Read before upgrading to see what changed and whether your code needs updates."
 ---
 
+### [1.16.3] - 2026.12.21
+#### Fixed
++ On macOS, computer audio shared with the screen is no longer processed by capture processors such as AI noise suppression (`SRTCDeepFilterNet`) and the voice changer. Previously, sharing a video or music with AI noise suppression on treated the background music and sound effects as noise and suppressed them, so remote users could barely hear them. `audioCaptureProcessor` now processes only the microphone; screen audio and custom audio (`pushAudioBuffer`) are mixed in after it and sent unchanged.
+
+<Note>
+No API changes: code written against 1.16.2 compiles as is, and the minimum platforms are unchanged (iOS 16 / macOS 12.3). Screen audio and custom audio are buffered for about 40ms before being mixed in; if the capturer delivers audio unevenly, the buffer grows automatically, up to 120ms. `SRTCBroadcastKit` is **1.0.35** in this release (no functional changes); if you do iOS full-screen sharing, upgrade the extension target's dependency as well.
+</Note>
+
 ### [1.16.2] - 2026.12.21
 #### Fixed
 + On macOS, when the microphone and screen audio (computer audio sharing) are published together, remote users no longer see the wrong microphone state. Previously, if you started sharing computer audio and then turned on the microphone, remote users kept seeing the microphone as off; if you shared computer audio with the microphone on and then turned it off, they kept seeing it as on. The audio stream's `desc` is now `mic` while the microphone is published and otherwise the other audio source's `desc`, and it updates right after the microphone is turned on or off.

@@ -96,7 +96,7 @@ Pass `audioPreset` to share the audio playing on the computer as well (available
 try await meeting.requestShare(source: source, audioPreset: .default, excludedWindowIds: ids)
 ```
 
-The audio comes from the same capture as the picture: it is published with the share and stops with `stopShare()`, with nothing else for you to handle. Sound from your own app isn't captured by default.
+The audio comes from the same capture as the picture: it is published with the share and stops with `stopShare()`, with nothing else for you to handle. Sound from your own app isn't captured by default. Computer audio skips AI noise suppression and the voice changer and reaches other members unchanged (since 1.21.1).
 
 #### Local preview
 
@@ -121,7 +121,7 @@ class SampleHandler: SRTCBroadcastSampleHandler {}
 `SRTCBroadcastKit` is a product of the audio and video layer's `srtc-swift-sdk`, and SwiftPM doesn't allow using products of transitive dependencies, so you must **add one more dependency** to your project, with a version matching the SRTC version pinned inside SMeeting (see [Integration](/en/meeting/swift/integration)):
 
 ```swift
-.package(url: "https://github.com/seastart/srtc-swift-sdk.git", exact: "1.16.2"),
+.package(url: "https://github.com/seastart/srtc-swift-sdk.git", exact: "1.16.3"),
 ```
 
 <Warning>

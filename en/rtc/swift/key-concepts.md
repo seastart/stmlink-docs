@@ -78,7 +78,7 @@ A key implementation detail of the current Swift SDK: **local audio is sent in m
 
 This means:
 
-+ The microphone, custom audio, and screen audio first go into the internal `AudioMixer`
++ The microphone, custom audio, and screen audio are mixed into one stream: the microphone first goes through `audioCaptureProcessor` (AI noise suppression, voice changer, and so on), and custom audio and screen audio are mixed in after it, unaffected by capture processors (since 1.16.3)
 + What the PeerConnection actually sends is a single internal `audio_mix` audio track
 + Your code can still control creation, muting, and stopping capture of each audio source separately
 

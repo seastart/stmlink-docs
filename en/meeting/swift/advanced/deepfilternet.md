@@ -17,8 +17,8 @@ The plugin lives in the `srtc-swift-sdk` distribution repository, so declare an 
 
 ```swift
 dependencies: [
-    .package(url: "https://github.com/seastart/smeeting-swift-sdk.git", from: "1.21.0"),
-    .package(url: "https://github.com/seastart/srtc-swift-sdk.git", exact: "1.16.2"),
+    .package(url: "https://github.com/seastart/smeeting-swift-sdk.git", from: "1.21.1"),
+    .package(url: "https://github.com/seastart/srtc-swift-sdk.git", exact: "1.16.3"),
 ],
 targets: [
     .target(
@@ -90,6 +90,7 @@ denoiser?.setEnabled(true)         // Resume noise suppression and clear any pau
 + **The SDK holds the processor weakly**: keep your own reference to the processor (`denoiser` above); otherwise it's released immediately and noise suppression silently stops working.
 + **Global**: only one processor can be attached at a time. Attach it once and it applies to later meetings too; you don't need to reattach it every time you enter a meeting.
 + **When attached, the WebRTC built-in software noise suppression is turned off as the plugin declares**, and restored when detached, so two layers of noise suppression don't stack up and muffle the voice. The voice processing built into iOS / macOS (echo cancellation and so on) always stays on.
++ **It processes only the microphone.** Computer audio shared together with the screen on macOS is mixed in after noise suppression and sent unchanged, so it is not suppressed as noise (since 1.21.1; earlier versions suppressed it too).
 + Your local volume (speaker level) reflects the volume before noise suppression.
 
 ---

@@ -129,4 +129,5 @@ If the voice changer fails or gets an unsupported sample rate (8000–96000 Hz i
 
 + Processing happens on the device. The remote side, cloud recording, and transcription all get the **changed voice**. Transcription may be less accurate, so test it in your scenario.
 + It only changes the timbre, not the tone, wording, or accent.
++ It changes only the microphone's voice. Computer audio shared on macOS (screen audio) and custom audio (`pushAudioBuffer`) are mixed in after the voice changer and stay unchanged (since 1.16.3).
 + For use in the meeting layer (SMeeting Swift SDK), see [Voice changer in meetings](/en/meeting/swift/advanced/voice-changer).
