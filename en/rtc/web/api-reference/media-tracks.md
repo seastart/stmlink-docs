@@ -124,7 +124,10 @@ isPlaying(): boolean
 
 #### setProcessor
 
-Attaches an audio processor (such as RNN noise suppression or voice changing). Call it after `startCapture` has produced a track; when you pass an array, the processors are chained in order. Published tracks can also have processors attached, and the SDK switches without renegotiation; after a device switch, processors are reattached automatically. See [Audio/video processors](/en/rtc/web/advanced/audio-processor).
+Attaches an audio processor (such as RNN noise suppression or voice changing). Call it after `startCapture` has produced a track; when you pass an array, the processors are chained in order. Published tracks can also have processors attached, and the SDK switches without renegotiation. See [Audio/video processors](/en/rtc/web/advanced/audio-processor).
+
++ **Never leaks the original voice** (since v0.7.13): silence is sent until processing is ready; if initialization fails, the call rejects and the processor stays attached, still sending silence. To restore the original voice, call `removeProcessor`
++ When the device is switched, the default device is restored automatically after a device is unplugged, or a noise suppression plugin requires recapture, the processor is rebuilt from the new source automatically, with silence in the meantime; if the rebuild fails, silence continues and the track event `'processor_error'` and the channel event `TRACK_PROCESSOR_ERROR` are emitted
 
 ```typescript
 setProcessor(processor: TrackProcessor | TrackProcessor[]): Promise<void>
@@ -314,7 +317,7 @@ getSimulcastTrack(opt: VideoPublishOptions, owidth?: number, oheight?: number): 
 
 #### setProcessor
 
-Attaches a video processor (such as virtual background, person masking, or a beauty filter). Call it after `startCapture` has produced a track; when you pass an array, the processors are chained in order. Published tracks can also have processors attached, and the SDK switches without renegotiation; after a device switch, processors are reattached automatically. When capture stops (including the automatic stop when you leave the channel), the SDK releases the processor but keeps it attached, and reinitializes it automatically on the next `startCapture` (since v0.7.10). If attaching fails, it throws, and the track still carries the original video. For virtual background and person masking, see [the plugin guide](/en/rtc/web/advanced/virtual-background); for how processors work, see [Audio/video processors](/en/rtc/web/advanced/audio-processor).
+Attaches a video processor (such as virtual background, person masking, or a beauty filter). Call it after `startCapture` has produced a track; when you pass an array, the processors are chained in order. Published tracks can also have processors attached, and the SDK switches without renegotiation; after a device switch, processors are reattached automatically. When capture stops (including the automatic stop when you leave the channel), the SDK releases the processor but keeps it attached, and reinitializes it automatically on the next `startCapture` (since v0.7.10). Until processing is ready, black frames are sent (and shown in the local preview); if initialization fails, the call rejects and the processor stays attached, still sending black frames. To restore the original video, call `removeProcessor` (since v0.7.13; previously the track fell back to the original video). When you switch devices or front/rear cameras, or the default device is restored automatically after a device is unplugged, the processor is rebuilt from the new source automatically, with black frames in the meantime; if the rebuild fails, black frames continue and the track event `'processor_error'` and the channel event `TRACK_PROCESSOR_ERROR` are emitted. For virtual background and person masking, see [the plugin guide](/en/rtc/web/advanced/virtual-background); for how processors work, see [Audio/video processors](/en/rtc/web/advanced/audio-processor).
 
 ```typescript
 setProcessor(processor: VideoTrackProcessor | VideoTrackProcessor[]): Promise<void>
@@ -384,7 +387,7 @@ switchFacingMode(): Promise<void>
 
 Sets the mirroring switch for the local preview. The front camera is mirrored by default (like looking in a mirror), which you can adjust here; the rear camera doesn't support mirroring, and calling this has no effect.
 
-Mirroring only affects rendering of the local preview (including picture-in-picture and pop-out windows) and **doesn't change the published data or the video remote users see**. Switching between front and rear cameras recalculates the mirroring state automatically and keeps the user's on/off preference for the front camera.
+Mirroring only affects rendering of the local preview (including picture-in-picture and pop-out windows) and **doesn't change the published data or the video remote users see**. Switching between front and rear cameras recalculates the mirroring state automatically and keeps the user's on/off preference for the front camera. When the mirroring state actually changes, the track emits the `'mirror_changed'` event (since v0.7.13; `camera.on('mirror_changed', ...)`), which you can use to keep the UI in sync when the same track is rendered in several places.
 
 ```typescript
 setMirror(enabled: boolean): void

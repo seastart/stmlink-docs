@@ -127,6 +127,41 @@ onNotifyImEvent?: ((event: ImEvent) => void) | null
 
 ---
 
+### on / once / off
+
+Listens for channel events; multiple listeners are supported and don't affect `onNotifyChannelEvent` (since v0.7.13). The events received are the same as `onNotifyChannelEvent`: channel events of the default channel, plus channel-independent events such as device plug/unplug and track muted / ended.
+
+```typescript
+on<K extends keyof ChannelEventDataMap>(type: K, listener: (event: ChannelEventOf<K>) => void): () => void
+on(type: '*', listener: (event: ChannelEvent) => void): () => void
+once(type, listener): () => void
+off(type, listener): void
+```
+
+| Parameter | Type | Required | Description |
+| --- | --- | :---: | --- |
+| `type` | `string` | Yes | Event type (`ChannelEventType.XXX`); `'*'` means all channel events |
+| `listener` | `(event) => void` | Yes | Listener function; `event.data` is narrowed automatically by `type` |
+
+**Return value:** `on` / `once` return a function that removes the listener (only this registration); `off` removes every registration of this function for the type, and `'*'` removes only the wildcard registrations.
+
+On dispatch, `onNotifyChannelEvent` is called first, then listeners in registration order (type-specific ones first, `'*'` last); a listener that throws is only logged and doesn't affect other listeners or the SDK flow. For usage, see [Events · Multiple listeners](/en/rtc/web/events#multiple-listeners).
+
+---
+
+### onIm / onceIm / offIm
+
+Listens for out-of-channel IM events, with the same semantics as `on` / `once` / `off` (since v0.7.13); pass `ImEventType.XXX` or `'*'` as `type`. IM events share some type names with channel events (`reconnecting` / `disconnected`, etc.), so they have a separate set of methods.
+
+```typescript
+onIm<K extends keyof ImEventDataMap>(type: K, listener: (event: ImEventOf<K>) => void): () => void
+onIm(type: '*', listener: (event: ImEvent) => void): () => void
+onceIm(type, listener): () => void
+offIm(type, listener): void
+```
+
+---
+
 ### join
 
 Joins a channel and returns that channel's **Channel object**. Get the channel info with `channel.getInfo()`.

@@ -70,7 +70,8 @@ For masking styles, strength, and rules such as masking the whole frame until a 
 Starting with meeting SDK `0.5.0`, once a video processor is set, the camera is published only if the processor is attached:
 
 + **The attach fails when the camera opens** (for example, if the model fails to load): `requestOpenCamera` throws and the camera doesn't open.
-+ **When you switch cameras or replace the processor**: the SDK pauses publishing and resumes it once the processor is attached, so the remote side sees the camera turn off briefly and then on again. If the attach fails, the camera closes and the call throws.
++ **Setting or replacing the processor while the camera is on**: only black frames are sent while it attaches, then the processed video takes over. If it fails, the camera closes and the call throws (since `0.6.2`).
++ **Switching cameras, or falling back to the default device after a device is unplugged**: only black frames are sent during the switch, and the masked video resumes automatically once the processor is ready on the new device; the remote side no longer sees the camera turn off and on again (since `0.6.2`). If the rebuild fails, the camera closes (the camera-closed event fires as usual), then the room event `TRACK_PROCESSOR_ERROR` fires with `device_closed` set to `true`. See [Events](/en/meeting/web/events).
 
 So just set the processor first, then open the camera. You only need to handle the error:
 
@@ -84,9 +85,9 @@ try {
 ```
 
 <Warning>
-If the camera is already on with the original video, a failure in the first `setVideoProcessor` call only throws: the camera stays as it was and keeps publishing the original video. When masking, set the processor before you open the camera.
+Don't pass `fallbackToRaw` for masking.
 
-`0.4.1` doesn't have this protection: it sends the original video when the attach fails and while cameras switch. Upgrade to `0.5.0` if you use masking.
+`0.6.1` and earlier: if the camera is already on with the original video, a failure in the first `setVideoProcessor` call only throws, and the camera keeps publishing the original video; `0.4.1` sends the original video when the attach fails and while cameras switch. Upgrade to `0.6.2` if you use masking.
 </Warning>
 
 ---
@@ -95,7 +96,7 @@ If the camera is already on with the original video, a failure in the first `set
 
 + **The SDK remembers the setting**: the camera track in a meeting is created anew every time the camera opens, so the SDK keeps the processor and attaches it every time the camera opens, after capture and before preview and publishing, and detaches it when the camera closes or you leave the meeting. The setting is kept after you leave, and it applies again when you open the camera in the next meeting.
 + **The same instance can be reused**: the processor is released when the camera closes and reinitialized when it opens again; parameters adjusted at runtime (such as the background) are kept by the processor itself, so you don't need a new instance each time. When the camera switches, it's rebuilt automatically with the new picture.
-+ **If you only use virtual background and don't want a failed attach to block the camera**: pass `setVideoProcessor(vk, { fallbackToRaw: true })` (since `0.5.0`). On failure, the camera opens with the original video and a warning is logged to the console, and switching cameras doesn't interrupt publishing. Don't use this option for person masking.
++ **If you only use virtual background and don't want a failed attach to block the camera**: pass `setVideoProcessor(vk, { fallbackToRaw: true })` (since `0.5.0`). If the attach fails when the camera opens, the camera still opens with the original video and a warning is logged to the console; if the rebuild fails after you switch cameras, the SDK detaches the processor, sends the original video instead, and fires the room event `TRACK_PROCESSOR_ERROR` (with `fallback_to_raw` set to `true`, since `0.6.2`). Don't use this option for person masking.
 + **Camera only** (the picture opened by `requestOpenCamera`); the document camera and screen sharing aren't affected.
 + Pass an array to chain multiple processors in order; see [Audio and video processors](/en/rtc/web/advanced/audio-processor#chaining-multiple-processors) in the SRTC docs for the rules.
 + Plugin `0.2.0` requires SRTC Web `0.7.11` or later, which meeting SDK `0.5.0` already depends on.

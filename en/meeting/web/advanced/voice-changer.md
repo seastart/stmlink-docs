@@ -48,7 +48,8 @@ await meeting.setAudioProcessor([denoiser, vc]);
 Starting with meeting SDK `0.5.0`, once an audio processor is set, the microphone is published only if the processor is attached:
 
 + **The attach fails when the microphone opens**: `requestOpenMic` throws and the microphone doesn't open.
-+ **When you switch microphones or replace the processor**: the SDK pauses publishing and resumes it once the processor is attached. If the attach fails, the microphone closes and the call throws.
++ **Setting or replacing the processor while the microphone is on**: only silence is sent while it attaches, then the changed voice takes over. If it fails, the microphone closes and the call throws (since `0.6.2`).
++ **Switching microphones, or falling back to the default device after a device is unplugged**: only silence is sent during the switch, and the changed voice resumes automatically once the voice changer is ready on the new device (since `0.6.2`; earlier versions paused publishing and resumed it). If the rebuild fails, the microphone closes (the microphone-closed event fires as usual), then the room event `TRACK_PROCESSOR_ERROR` fires with `device_closed` set to `true`. See [Events](/en/meeting/web/events).
 
 So just set the voice changer first, then open the microphone. You only need to handle the error:
 
@@ -62,9 +63,9 @@ try {
 ```
 
 <Warning>
-If the microphone is already on with the original voice, a failure in the first `setAudioProcessor` call only throws: the microphone stays as it was and keeps publishing the original voice. To hide the original voice, set the voice changer before you open the microphone, and don't pass `fallbackToRaw`.
+To hide the original voice, don't pass `fallbackToRaw`.
 
-`0.4.1` and earlier don't have this protection: they send the original voice when the attach fails and while microphones switch. Upgrade to `0.5.0`.
+`0.6.1` and earlier: if the microphone is already on with the original voice, a failure in the first `setAudioProcessor` call only throws, and the microphone keeps publishing the original voice; `0.4.1` and earlier send the original voice when the attach fails and while microphones switch. Upgrade to `0.6.2`.
 </Warning>
 
 If the voice changer fails while running, it outputs silence, never the original voice.

@@ -778,6 +778,7 @@
                   "en/rtc/web/key-concepts",
                   "en/rtc/web/channel-messages",
                   "en/rtc/web/network-quality",
+                  "en/rtc/web/vue-components",
                   {
                     "group": "Advanced",
                     "pages": [

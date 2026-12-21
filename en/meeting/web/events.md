@@ -147,6 +147,13 @@ export class RoomEventType extends CommonRoomEventType {
      static readonly TRACK_UNMUTED = 'track_unmuted';
      /** The active speaker list changed; data is ActiveSpeakersEventData (full snapshot, sorted by level descending). Only fired by the SeaStart SFU engine */
      static readonly ACTIVE_SPEAKERS_CHANGED = 'active_speakers_changed';
+     /**
+      * The local camera / mic processor (set with setVideoProcessor / setAudioProcessor) failed to rebuild after the source changed
+      * (switching devices, falling back to the default device after a device is unplugged, etc.); data is TrackProcessorErrorEventData (since 0.6.2).
+      * By default the SDK has closed the device (the device-closed event fires first, then this one);
+      * if `fallbackToRaw: true` was passed when setting it, the SDK has detached the processor and sends the original content instead
+      */
+     static readonly TRACK_PROCESSOR_ERROR = 'track_processor_error';
 }
 
 ```
@@ -423,6 +430,35 @@ export interface MeetingAlarmEventData {
     /** Time the alarm was raised (seconds) */
     alarm_at: number;
 }
+```
+
+### Local processors (since 0.6.2)
+
+```typescript
+/** TRACK_PROCESSOR_ERROR: a local processor failed to rebuild after the source changed */
+export interface TrackProcessorErrorEventData {
+    /** The device that failed: camera or mic */
+    kind: 'camera' | 'mic';
+    /** The local track that failed */
+    track: LocalCameraTrack | LocalMicTrack;
+    /** Cause of the error */
+    error: Error;
+    /** true: per fallbackToRaw, the processor was detached and the original content is sent instead */
+    fallback_to_raw: boolean;
+    /** true: fallbackToRaw wasn't set, so the SDK closed the device */
+    device_closed: boolean;
+}
+```
+
+```typescript
+smeeting.onNotifyRoomEvent = (evt: RoomEvent) => {
+  if (evt.type === RoomEventType.TRACK_PROCESSOR_ERROR) {
+    const data = evt.data as TrackProcessorErrorEventData;
+    if (data.device_closed) {
+      // Masking / the voice changer couldn't be rebuilt on the new device and the camera or mic was closed; ask the user to turn it back on
+    }
+  }
+};
 ```
 
 ### Transcription and minutes (since 0.3.6)

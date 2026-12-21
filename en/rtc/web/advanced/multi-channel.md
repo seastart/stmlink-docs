@@ -30,14 +30,14 @@ The channel-level methods on the Channel object have **exactly the same semantic
 | Subscribing | `subscribeRemoteAudioMixTrack` / `subscribeRemoteAudioTrack` / `subscribeRemoteVideoTrack` / `subscribeRemoteVideoMcuTrack` / `unsubscribeRemoteTrack` |
 | Quality statistics | `getStreamMetric()`, `getNetworkStats()`, `getConnectionQuality()` |
 | Playback control | `setRemoteUserVolume(uid, volume, rampMs?)`, `getRemoteUserVolume(uid)`, `playAudioClip(data, opt?)` |
-| Events | `onNotifyEvent` callback property, `on()` / `once()` / `off()` typed listeners |
+| Events | `onNotifyEvent` callback property, `on()` / `once()` / `off()` typed listeners (`on` / `once` return a function that removes the listener) |
 | Leaving | `leave()` |
 
 The Channel object can only be created by `srtc.join()`; `new` isn't allowed.
 
 ### Per-channel event isolation
 
-Each channel's events are emitted on its own Channel object. Use either approach:
+Each channel's events are emitted on its own Channel object. There are two ways to listen:
 
 ```typescript
 // Option 1: callback property (the same discriminated union as srtc.onNotifyChannelEvent)
@@ -49,11 +49,19 @@ intercom.onNotifyEvent = (evt) => {
   }
 };
 
-// Option 2: typed listener for a single event
-meeting.on(ChannelEventType.CONNECTION_QUALITY_CHANGED, (evt) => { ... });
+// Option 2: typed listeners, multiple allowed; returns a function that removes the listener
+const off = meeting.on(ChannelEventType.CONNECTION_QUALITY_CHANGED, (evt) => { ... });
+meeting.on('*', (evt) => { ... });   // '*' listens for all events of this channel
+off();                                // remove; or meeting.off(type, listener)
 ```
 
-`srtc.onNotifyChannelEvent` still works: it receives channel events of the **default channel** (see the next section), plus device-level events unrelated to any channel, such as devices being plugged in or unplugged. In multi-channel apps, we recommend handling all channel events through `channel.onNotifyEvent` and leaving `srtc.onNotifyChannelEvent` for device-level events only.
+You can use both at the same time. On dispatch, `onNotifyEvent` is called first, then listeners in registration order; a listener that throws is only logged and doesn't affect other listeners or the SDK's cleanup on leaving. Listeners on a channel are cleared automatically after you leave it.
+
+<Note>
+Since v0.7.13, `channel.on()` / `once()` return a function that removes the listener (previously they returned the channel object itself for chaining), and Channel no longer extends Node's `EventEmitter`: `emit`, `addListener`, `removeListener`, `removeAllListeners`, `listenerCount`, and similar methods are no longer available. Use `on` / `off` instead.
+</Note>
+
+`srtc.onNotifyChannelEvent` still works: it receives channel events of the **default channel** (see the next section), plus device-level events unrelated to any channel, such as devices being plugged in or unplugged. In multi-channel apps, we recommend handling all channel events through `channel.onNotifyEvent` / `channel.on()` and leaving `srtc.onNotifyChannelEvent` (or `srtc.on()`, which receives the same events) for device-level events only.
 
 ### Single-channel compatibility: the default channel rule
 

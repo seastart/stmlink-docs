@@ -5,7 +5,7 @@ description: "Full list of Web SDK events and when they fire: in-channel events 
 
 ### In-channel events (onNotifyChannelEvent)
 
-Register a callback with `srtc.onNotifyChannelEvent`; we recommend setting it before `join`:
+Register a callback with `srtc.onNotifyChannelEvent`; we recommend setting it before `join` (when several modules need to listen, use `srtc.on`; see [Multiple listeners](#multiple-listeners)):
 
 ```typescript
 srtc.onNotifyChannelEvent = (evt: ChannelEvent) => {
@@ -65,7 +65,7 @@ srtc.onNotifyChannelEvent = (evt: ChannelEvent) => {
 | `TRACK_PIP_EXIT` | `'track_pip_exit'` | A video track exited picture-in-picture mode | `BaseTrack` |
 | `TRACK_POPOUT_OPEN` | `'track_popout_open'` | A video track popped out to a separate window | `BaseTrack` |
 | `TRACK_POPOUT_CLOSE` | `'track_popout_close'` | A video track closed its separate window | `BaseTrack` |
-| `TRACK_PROCESSOR_ERROR` | `'track_processor_error'` | A remote track's processor failed to rebuild after resubscribing or reconnecting, or failed while running. The track then outputs only black frames / silence and never falls back to the original video or voice; call `setProcessor` again to retry, or `removeProcessor` to restore the original output (since v0.7.12) | `ProcessorErrorEventData` (`{ track, error }`) |
+| `TRACK_PROCESSOR_ERROR` | `'track_processor_error'` | A track's processor failed asynchronously: for a local track, it failed to rebuild after the source changed, e.g., switching devices or front/rear cameras, or automatically switching back to the default device after a device was unplugged (since v0.7.13); for a remote track, it failed to rebuild after resubscribing or reconnecting, or failed while running (since v0.7.12). The track then outputs (for a local track, sends) only black frames / silence and never falls back to the original video or voice; call `setProcessor` again to retry, or `removeProcessor` to restore the original output. An initialization failure when you call `setProcessor` yourself is reported by the rejected Promise it returns, not by this event | `ProcessorErrorEventData` (`{ track, error }`) |
 | `DEVICE_ADD` | `'device_add'` | A device was plugged in | `MediaDeviceInfo` |
 | `DEVICE_REMOVE` | `'device_remove'` | A device was unplugged | `MediaDeviceInfo` |
 
@@ -81,6 +81,23 @@ srtc.onNotifyChannelEvent = (evt: ChannelEvent) => {
 | `ACTIVE_SPEAKERS_CHANGED` | `'active_speakers_changed'` | The current active speaker list changed; only supported by the SeaStart SFU | `ActiveSpeakersEventData` |
 
 `data.speakers` of `ACTIVE_SPEAKERS_CHANGED` is a full snapshot of the users currently speaking, sorted by `level` from high to low; when nobody is speaking it's an empty array. Your app can overwrite the UI state directly, without merging increments yourself.
+
+---
+
+#### Track events
+
+Some events are emitted only on the track object. Listen with `track.on(type, listener)`; the listener's argument is the event data:
+
+| Event | When it fires | `data` type |
+| --- | --- | --- |
+| `'mirror_changed'` | `setMirror` on a local video track actually changed the mirror state (since v0.7.13). Read the current state with `isMirrored()`; the rendering layer can refresh mirror-related UI accordingly | `BaseTrack` |
+| `'processor_error'` | A processor failed asynchronously, at the same times as the channel event `TRACK_PROCESSOR_ERROR`; tracks created or subscribed through `srtc` emit both | `ProcessorErrorEventData` (`{ track, error }`) |
+
+```typescript
+camera.on('mirror_changed', (track) => {
+  mirrorSwitch.checked = camera.isMirrored();
+});
+```
 
 ---
 
@@ -105,3 +122,36 @@ srtc.onNotifyImEvent = (evt: ImEvent) => {
 | `RECONNECTING` | `'reconnecting'` | IM connection dropped; reconnection started | None |
 | `RECONNECTED` | `'reconnected'` | IM reconnected successfully | None |
 | `DISCONNECTED` | `'disconnected'` | IM was forcibly disconnected | `ImDisconnectEventData` |
+
+---
+
+### Multiple listeners
+
+`onNotifyChannelEvent` / `onNotifyImEvent` are single callback properties: a later assignment overwrites an earlier one. When several modules in your app (e.g., individual components) need to listen, use `on` / `once` / `off` (since v0.7.13):
+
+```typescript
+// Channel events: the same events onNotifyChannelEvent receives
+const offJoin = srtc.on(ChannelEventType.USER_JOIN, (evt) => {
+  // evt.data is automatically narrowed to UserInfo
+});
+srtc.once(ChannelEventType.JOIN_SUCCEED, (evt) => { /* fires only once */ });
+const offAll = srtc.on('*', (evt) => { /* all channel events */ });
+
+// Out-of-channel IM events; call enableIm first
+const offIm = srtc.onIm(ImEventType.IM_MSG, (evt) => { /* evt.data is ImMsgData */ });
+
+// Remove a listener: call the returned function, or use off / offIm
+offJoin();
+srtc.off('*', handler);
+```
+
+| Method | Description |
+| --- | --- |
+| `on(type, listener)` | Listens for a channel event and returns a function that removes the listener. Pass `ChannelEventType.XXX` as `type`, or `'*'` for all events |
+| `once(type, listener)` | Listens only once and is removed automatically after it fires; the returned function can cancel it before it fires |
+| `off(type, listener)` | Removes every registration of this function for the type; `'*'` removes only the wildcard registrations |
+| `onIm` / `onceIm` / `offIm` | Same as above, for out-of-channel IM events (`ImEventType.XXX`). IM events share some type names with channel events (`reconnecting` / `disconnected`, etc.), so they have a separate set of methods |
+
++ `srtc.on` receives the channel events of the **default channel**, plus channel-independent events such as device plug/unplug and local track muted / ended. With multiple channels, use `channel.on()` for the other channels' events; see [Multi-channel](/en/rtc/web/advanced/multi-channel#per-channel-event-isolation)
++ You can use listeners together with the callback properties. Dispatch order: `onNotifyChannelEvent` / `onNotifyImEvent` first, then listeners in registration order (type-specific ones first, `'*'` last)
++ A listener (or callback) that throws is only logged; it doesn't affect other listeners or interrupt the SDK's internal flow (such as cleanup on leaving)

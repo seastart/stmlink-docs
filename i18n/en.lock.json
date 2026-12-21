@@ -578,8 +578,8 @@
   "en/meeting/web/advanced/deepfilternet": {
     "reviewed": false,
     "source": "zh/meeting/web/advanced/deepfilternet.md",
-    "zh_blob": "812b77204a5eec5fa4558e5ca11c77fa7484c416",
-    "zh_commit": "a00d221f9e79e7ab8fbdfec34b265634d8a8c821"
+    "zh_blob": "4d301aba3ea015e9c1bd0baec9233bfce4489dbd",
+    "zh_commit": "d0613ab8bc725574180c7d5b6c801f561a5959da"
   },
   "en/meeting/web/advanced/device-check": {
     "reviewed": false,
@@ -590,26 +590,26 @@
   "en/meeting/web/advanced/virtual-background": {
     "reviewed": false,
     "source": "zh/meeting/web/advanced/virtual-background.md",
-    "zh_blob": "a18b03c0a4661974af6604c78f5bf5dcf5b1833c",
-    "zh_commit": "a00d221f9e79e7ab8fbdfec34b265634d8a8c821"
+    "zh_blob": "1c88ca5ddeb57f31285205bc300b984879a99d7b",
+    "zh_commit": "d0613ab8bc725574180c7d5b6c801f561a5959da"
   },
   "en/meeting/web/advanced/voice-changer": {
     "reviewed": false,
     "source": "zh/meeting/web/advanced/voice-changer.md",
-    "zh_blob": "245fee9a156f0e76eed12063fcf8fb5ce9ecc7b3",
-    "zh_commit": "a00d221f9e79e7ab8fbdfec34b265634d8a8c821"
+    "zh_blob": "ac16325b1b9a9ad76d773f83a3c9bf44812c5d2e",
+    "zh_commit": "d0613ab8bc725574180c7d5b6c801f561a5959da"
   },
   "en/meeting/web/api-reference/SMeeting": {
     "reviewed": false,
     "source": "zh/meeting/web/api-reference/SMeeting.md",
-    "zh_blob": "1ea08e8b6c061fae4b5064626c40525ca1b8bc3e",
-    "zh_commit": "3082506d96eeaf177aacfc1d89d0c2b9ee849228"
+    "zh_blob": "9af6005d1604883b4bc5400fa4d81e1e57d0100e",
+    "zh_commit": "d0613ab8bc725574180c7d5b6c801f561a5959da"
   },
   "en/meeting/web/changelog": {
     "reviewed": false,
     "source": "zh/meeting/web/changelog.mdx",
-    "zh_blob": "2999db6b1cf4ed8264040b559c70aa2846c53901",
-    "zh_commit": "13e60b781ae8892f693c272ec1705ca13c7467f5"
+    "zh_blob": "cdae313ab532611671d5d50b71c6511632664b21",
+    "zh_commit": "d0613ab8bc725574180c7d5b6c801f561a5959da"
   },
   "en/meeting/web/error-codes": {
     "reviewed": false,
@@ -620,8 +620,8 @@
   "en/meeting/web/events": {
     "reviewed": false,
     "source": "zh/meeting/web/events.md",
-    "zh_blob": "be7a37c436ce45b31f0a806532c578dc9a733d72",
-    "zh_commit": "13e60b781ae8892f693c272ec1705ca13c7467f5"
+    "zh_blob": "597504d42b289eb3b09f1780a021a4b4495838df",
+    "zh_commit": "d0613ab8bc725574180c7d5b6c801f561a5959da"
   },
   "en/meeting/web/integration": {
     "reviewed": true,
@@ -1532,8 +1532,8 @@
   "en/rtc/web/advanced/audio-processor": {
     "reviewed": false,
     "source": "zh/rtc/web/advanced/audio-processor.md",
-    "zh_blob": "c407be8f8c79cd0e54c956807c51e9055331e1d1",
-    "zh_commit": "64869ea8f21965558697f5293214dc222f0b3a2a"
+    "zh_blob": "81913b264a95691a6e806abc39b04847afcaaa6d",
+    "zh_commit": "d0613ab8bc725574180c7d5b6c801f561a5959da"
   },
   "en/rtc/web/advanced/custom-track": {
     "reviewed": true,
@@ -1556,8 +1556,8 @@
   "en/rtc/web/advanced/multi-channel": {
     "reviewed": false,
     "source": "zh/rtc/web/advanced/multi-channel.md",
-    "zh_blob": "b4f7df497dfbe62c438e41e3444b386172355c4e",
-    "zh_commit": "fff22c7713ddfd74dd03326add1c1e556c855469"
+    "zh_blob": "c6b531fdddfbbc1ef89e09ee696741aa18a79b34",
+    "zh_commit": "d0613ab8bc725574180c7d5b6c801f561a5959da"
   },
   "en/rtc/web/advanced/multi-window-video-layout": {
     "reviewed": true,
@@ -1592,32 +1592,32 @@
   "en/rtc/web/advanced/virtual-background": {
     "reviewed": false,
     "source": "zh/rtc/web/advanced/virtual-background.md",
-    "zh_blob": "00c2ce423e7cb3c9010be8858c5c18439cba97da",
-    "zh_commit": "3082506d96eeaf177aacfc1d89d0c2b9ee849228"
+    "zh_blob": "8b721166d3f1406a46fb50ab8f18778a3197dd76",
+    "zh_commit": "d0613ab8bc725574180c7d5b6c801f561a5959da"
   },
   "en/rtc/web/advanced/voice-changer": {
     "reviewed": false,
     "source": "zh/rtc/web/advanced/voice-changer.md",
-    "zh_blob": "37f20d49d8e64051d097ed9755c47aa8b4436599",
-    "zh_commit": "3082506d96eeaf177aacfc1d89d0c2b9ee849228"
+    "zh_blob": "f097328a8c4d778ec31f6db01c4d14240276cdb5",
+    "zh_commit": "d0613ab8bc725574180c7d5b6c801f561a5959da"
   },
   "en/rtc/web/api-reference/SRTC": {
     "reviewed": false,
     "source": "zh/rtc/web/api-reference/SRTC.md",
-    "zh_blob": "848a4e4a815b01638a11a728ae0bd93e836079a5",
-    "zh_commit": "3082506d96eeaf177aacfc1d89d0c2b9ee849228"
+    "zh_blob": "56fbbf17db03aefff0866874e4b619d0db1c40ff",
+    "zh_commit": "d0613ab8bc725574180c7d5b6c801f561a5959da"
   },
   "en/rtc/web/api-reference/media-tracks": {
     "reviewed": false,
     "source": "zh/rtc/web/api-reference/media-tracks.md",
-    "zh_blob": "260a87191cb0991236e563637a46170a174bb0e3",
-    "zh_commit": "3082506d96eeaf177aacfc1d89d0c2b9ee849228"
+    "zh_blob": "cb8d58b12ec213f32cb1a24d6b18af8d5353bf3c",
+    "zh_commit": "d0613ab8bc725574180c7d5b6c801f561a5959da"
   },
   "en/rtc/web/changelog": {
     "reviewed": false,
     "source": "zh/rtc/web/changelog.mdx",
-    "zh_blob": "75c7c77d7cb204a3e4898960269a924ce93e0ce4",
-    "zh_commit": "3082506d96eeaf177aacfc1d89d0c2b9ee849228"
+    "zh_blob": "32beee6b23b955d406a4858757ed3859d4912bd4",
+    "zh_commit": "d0613ab8bc725574180c7d5b6c801f561a5959da"
   },
   "en/rtc/web/channel-messages": {
     "reviewed": false,
@@ -1634,8 +1634,8 @@
   "en/rtc/web/events": {
     "reviewed": false,
     "source": "zh/rtc/web/events.md",
-    "zh_blob": "ceee35cd99013d2c1a4cbeb4165898cbb65d5ece",
-    "zh_commit": "3082506d96eeaf177aacfc1d89d0c2b9ee849228"
+    "zh_blob": "65a19274be4774354ec77464ec663bcf38805295",
+    "zh_commit": "d0613ab8bc725574180c7d5b6c801f561a5959da"
   },
   "en/rtc/web/faq": {
     "reviewed": true,
@@ -1650,10 +1650,10 @@
     "zh_commit": "87a30b8bad2becfd0b3313f728dd2f05a0613d2a"
   },
   "en/rtc/web/key-concepts": {
-    "reviewed": true,
+    "reviewed": false,
     "source": "zh/rtc/web/key-concepts.md",
-    "zh_blob": "f44f86e5075e9bf8bab5d49894c6ea0c70a442ca",
-    "zh_commit": "87a30b8bad2becfd0b3313f728dd2f05a0613d2a"
+    "zh_blob": "2bd496191c5432dc1df34c455576c3a031ed7460",
+    "zh_commit": "d0613ab8bc725574180c7d5b6c801f561a5959da"
   },
   "en/rtc/web/network-quality": {
     "reviewed": true,
@@ -1672,6 +1672,12 @@
     "source": "zh/rtc/web/types.md",
     "zh_blob": "30b079ecaabdc7561e7fc2a78ff17ae0de036723",
     "zh_commit": "fff22c7713ddfd74dd03326add1c1e556c855469"
+  },
+  "en/rtc/web/vue-components": {
+    "reviewed": false,
+    "source": "zh/rtc/web/vue-components.md",
+    "zh_blob": "b7b9435341ee261df8df526e8a55daf3bced937b",
+    "zh_commit": "d0613ab8bc725574180c7d5b6c801f561a5959da"
   },
   "en/rtc/whiteboard": {
     "reviewed": true,

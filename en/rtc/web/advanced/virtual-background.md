@@ -115,7 +115,7 @@ await vk.setBackground({
 The preview, the remote side, and recordings all show the masked video. To avoid exposing the person, masking mode follows these rules:
 
 + **The whole frame is masked until a person is recognized**: right after masking turns on, or when recognition stalls for about 1 second or more, the whole frame is masked. It goes back to masking only the person once recognition recovers.
-+ **If attaching fails, the track still carries the original video**: when `setProcessor` throws (the model fails to load, the browser doesn't support WebGL2, and so on), don't publish.
++ **Even if attaching fails, the original video isn't sent** (requires SDK `0.7.13` or later): black frames are sent while `setProcessor` initializes; on failure (the model fails to load, the browser doesn't support WebGL2, and so on) it throws, and the processor stays attached, still sending black frames. Don't publish in that case, or stop capture; `removeProcessor()` goes back to the original video.
 
 ```typescript
 await camera.startCapture();
@@ -123,21 +123,24 @@ try {
   await camera.setProcessor(vk);            // vk's background is already set to anonymize
   await srtc.publishLocalTrack(camera);     // publish only after masking is confirmed
 } catch (e) {
-  camera.stopCapture();                     // failed: don't publish the original video
+  camera.stopCapture();                     // failed: don't publish; prompt the user to retry
   throw e;
 }
 ```
 
-<Warning>
-When you switch cameras or restart capture, the SDK rebuilds the processor for the new picture in the background. **Until that finishes, and if it fails, the track carries the original video.** When masking, stop publishing first, then switch, confirm that the processor is attached, and publish again:
++ **Switching cameras or unplugging a device doesn't leak the original video** (requires SDK `0.7.13` or later): with a processor attached, when you switch cameras or front/rear cameras, or the default device is restored automatically after a device is unplugged, the SDK rebuilds the processor for the new picture and sends black frames in the meantime, then switches to the masked video once it's ready. A published track doesn't need to be unpublished first. If the rebuild fails, black frames continue and the channel event `TRACK_PROCESSOR_ERROR` is emitted (data is `{ track, error }`); your app can notify the user, turn off the camera, or call `setProcessor` again:
 
 ```typescript
-await srtc.unpublishLocalTrack(camera);
-await camera.removeProcessor();
-await camera.changeDeviceId(deviceId);
-await camera.setProcessor(vk);              // throws on failure; don't publish in that case
-await srtc.publishLocalTrack(camera);
+srtc.on(ChannelEventType.TRACK_PROCESSOR_ERROR, (evt) => {
+  if (evt.data.track === camera) {
+    // The track is still sending black frames and never exposes the original video; turn off the camera or retry as your app requires
+  }
+});
+await camera.changeDeviceId(deviceId);      // can switch directly even when published
 ```
+
+<Warning>
+SDK `0.7.12` and earlier: if attaching fails, the track carries the original video, and when you switch cameras or restart capture it also carries the original video until the rebuild finishes, so masking requires unpublishing before switching. For masking, upgrade to `0.7.13`.
 
 `setBackground({ type: "none" })` and `removeProcessor()` go back to the original video. If the track is published, the remote side sees it immediately.
 </Warning>

@@ -19,6 +19,23 @@ npm info @seastart/srtc-web-sdk version
 
 ### Recent updates
 
+### v0.7.13 - 2026-12-21
+
++ **Events support multiple listeners**: `SRTC` adds `on` / `once` / `off` (channel events, the same events `onNotifyChannelEvent` receives) and `onIm` / `onceIm` / `offIm` (out-of-channel IM events). Pass `ChannelEventType.XXX` / `ImEventType.XXX` as the type, or `'*'` to listen for all; `on` / `once` return a function that removes the listener, handy for unbinding when a component unmounts. The existing `onNotifyChannelEvent` / `onNotifyImEvent` usage is unchanged; on dispatch the callback is called first, then listeners in registration order. See [Events · Multiple listeners](/en/rtc/web/events#multiple-listeners)
++ **`Channel.on` / `once` now return a function that removes the listener** (previously they returned `this`, so chaining no longer works), and `'*'` wildcard is added; `Channel` no longer extends Node's `EventEmitter`, so `emit` / `addListener` / `removeListener` / `removeAllListeners` / `listenerCount` and similar are no longer available. Use `on` / `off`. The dispatch order is now `onNotifyEvent` first, then listeners
++ Fixed: when an event listener (or the `onNotifyEvent` callback) threw, other listeners were interrupted and the SDK's internal cleanup on leaving was skipped
++ Local video tracks add the track event `'mirror_changed'`: fired when `setMirror` actually changes the mirror state, so the rendering layer can refresh mirror-related UI
++ Fixed: while paused with `disableLocalTrack`, switching devices or front/rear cameras (including automatically switching back to the default device after a device was unplugged) or attaching / removing processors could silently resume sending or briefly send the original video or voice; attaching a virtual background / voice changer while paused caused a black screen / no audio after resuming
++ **Switching devices with a processor attached no longer leaks the original video or voice**: with a virtual background / masking, voice changer, noise suppression, or other processor attached, when you switch devices or front/rear cameras, the default device is restored automatically after a device is unplugged, or a noise suppression plugin requires recapture, black frames / silence are sent while the processor is rebuilt on the new device, then the track switches to the processed video / audio once it's ready. If the rebuild fails, black frames / silence continue and the track event `'processor_error'` and the channel event `TRACK_PROCESSOR_ERROR` are emitted. The local preview matches what is sent
++ Fixed: stopping capture while a processor was being attached didn't release the processor (virtual background inference / audio processing kept running idle); with a processor attached, device unplugging and clicking "Stop sharing" in the browser are now detected on the original capture track
+
+<Warning>
+**Behavior changes**:
+
++ A local track's `setProcessor` sends black frames / silence while initializing; **if initialization fails, the processor stays attached and keeps sending black frames / silence** (previously it fell back to the original video or voice). To restore the original video / audio, call `removeProcessor`. If you only use noise suppression or virtual background and want the original content to keep flowing on failure, call `removeProcessor()` in the `catch`
++ If you use `Channel`'s `EventEmitter` methods or chain `on()` calls, update your code as described above
+</Warning>
+
 ### v0.7.12 - 2026-12-18
 
 + **Processors on remote audio and video tracks**: `RemoteVideoTrack` and `RemoteAudioTrack` add `setProcessor` / `removeProcessor` / `getProcessor`, so the person masking and voice changer plugins can run on the receiving side. Each receiver decides for itself whether it sees masked video or hears a changed voice, so the same person can look and sound different to different viewers. Until processing is ready, and whenever it fails, the track outputs black frames / silence and never the original video or voice. See [Person masking](/en/rtc/web/advanced/virtual-background#receiver-side-masking) and [Voice changer](/en/rtc/web/advanced/voice-changer#receiver-side-voice-changing)

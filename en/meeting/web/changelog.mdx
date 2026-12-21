@@ -13,6 +13,19 @@ npm info @seastart/smeeting-web-sdk version
 
 ---
 
+### v0.6.2 - 2026-12-21
+
+#### Fixed
++ **Switching devices no longer briefly sends the original video or voice**: with a processor set (person masking, voice changer, virtual background, noise suppression, etc.), when you switch cameras or microphones, or the SDK falls back to the default device after a device is unplugged, black frames or silence are sent during the switch, and the processed content resumes automatically once the processor is ready; publishing is no longer paused and resumed as before.
+
+#### Added
++ Room event `TRACK_PROCESSOR_ERROR` (`'track_processor_error'`) with data `TrackProcessorErrorEventData { kind, track, error, fallback_to_raw, device_closed }`: fired when a processor fails to rebuild after the source changes, such as switching devices. Without `fallbackToRaw`, the SDK first closes the device (the closed event fires as usual) and then notifies you, with `device_closed` set to `true`; with `fallbackToRaw: true`, the SDK sends the original content instead, with `fallback_to_raw` set to `true`. See [Events](/en/meeting/web/events)
++ The dependencies are upgraded to SRTC Web SDK 0.7.13 and SRTC WeChat Mini Program SDK 0.3.3.
+
+<Warning>
+**Behavior change**: while the camera or microphone is on, a failed `setVideoProcessor` / `setAudioProcessor` call closes that device and throws (earlier, a failure in the first setting only threw, and the device stayed as it was and kept sending the original content). With `fallbackToRaw: true`, the original content is still used as before.
+</Warning>
+
 ### v0.6.1 - 2026-12-19
 
 #### Added

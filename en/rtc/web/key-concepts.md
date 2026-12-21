@@ -130,6 +130,8 @@ srtc.onNotifyImEvent = (evt: ImEvent) => {
 };
 ```
 
+Each callback property holds only one function; a later assignment overwrites an earlier one. When several modules in your app need to listen, use `srtc.on(type, listener)` / `srtc.onIm(type, listener)` (since v0.7.13): they support multiple listeners and return a function that removes the listener. See [Multiple listeners](/en/rtc/web/events#multiple-listeners).
+
 For the full event list, see [Events](/en/rtc/web/events).
 
 ---

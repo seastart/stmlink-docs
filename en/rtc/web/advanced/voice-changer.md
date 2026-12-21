@@ -41,14 +41,16 @@ try {
   await mic.setProcessor(vc);
   await srtc.publishLocalTrack(mic);
 } catch (e) {
-  // If initialization fails, the track still carries the original voice: don't publish it
+  // Initialization failed: don't publish; prompt the user to retry
   mic.stopCapture();
   throw e;
 }
 ```
 
+Since SDK `0.7.13`, silence is sent while `setProcessor` initializes; if it throws, the processor stays attached and keeps sending silence, so the original voice isn't sent. Only `removeProcessor()` restores the original voice.
+
 <Warning>
-If `setProcessor` throws, the microphone track **still carries the original voice**. If you need to hide it, publish only after `setProcessor` succeeds; on failure, tell the user and stop capturing.
+SDK `0.7.12` and earlier: if `setProcessor` throws, the microphone track **still carries the original voice**. If you need to hide it, publish only after `setProcessor` succeeds; on failure, tell the user and stop capturing, or upgrade to `0.7.13`.
 </Warning>
 
 Adjust it at runtime without reattaching:
@@ -112,15 +114,18 @@ await mic.setProcessor([
 ### Errors and device switching
 
 + **If an error occurs while running, the output is silence**, never the original voice, and `onError` is called.
-+ **When you switch microphones or restart capture**, the SDK rebuilds the processor for the new device in the background. Until that finishes, and if it fails, the track carries the original voice. If you need to hide it, stop publishing first, then switch, confirm that the processor is attached, and publish again:
++ **When you switch microphones, the default device is restored automatically after a device is unplugged, or capture restarts**, the SDK rebuilds the processor for the new device and sends silence in the meantime, then switches to the changed voice once it's ready. A published track doesn't need to be unpublished first (requires SDK `0.7.13` or later). If the rebuild fails, silence continues and the channel event `TRACK_PROCESSOR_ERROR` is emitted (data is `{ track, error }`); your app can notify the user, turn off the microphone, or call `setProcessor` again:
 
 ```typescript
-await srtc.unpublishLocalTrack(mic);
-await mic.removeProcessor();
-await mic.changeDeviceId(deviceId);
-await mic.setProcessor(vc);          // throws on failure; don't publish in that case
-await srtc.publishLocalTrack(mic);
+srtc.on(ChannelEventType.TRACK_PROCESSOR_ERROR, (evt) => {
+  if (evt.data.track === mic) {
+    // The track is still sending silence and never leaks the original voice; turn off the mic or retry as your app requires
+  }
+});
+await mic.changeDeviceId(deviceId);  // can switch directly even when published
 ```
+
+With SDK `0.7.12` and earlier, the track carries the original voice until the rebuild finishes and if it fails, so to hide the original voice you must unpublish first, switch, confirm that the processor is attached, and publish again. We recommend upgrading to `0.7.13`.
 
 ---
 

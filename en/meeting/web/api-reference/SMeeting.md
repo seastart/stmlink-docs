@@ -379,9 +379,13 @@ SMeeting is the entry point for most operations.
      *
      * Can be called before or after entering a meeting: if the camera is already on, it's attached immediately (replacing the old processor; seamless to the remote side if published).
      * After that it's attached every time the camera opens and detached when it closes, and the setting is kept after you leave; when the camera switches, it's rebuilt with the new picture. The same instance can be reused.
-     * Camera only; the document camera and screen sharing aren't affected. Since 0.5.0, a failed attach never sends the original video: if it fails when the camera opens,
-     * requestOpenCamera throws and the camera doesn't open; when you switch cameras or replace the processor, publishing pauses first, and on failure the camera closes and the call throws.
-     * If the camera had no processor and you set one for the first time during the meeting, a failure only throws and the camera stays as it was. For usage, see the "Virtual background" guide.
+     * Camera only; the document camera and screen sharing aren't affected. A failed attach never sends the original video: if it fails when the camera opens,
+     * requestOpenCamera throws and the camera doesn't open; if setting or replacing the processor fails while the camera is on, the camera closes and the call throws (since 0.6.2;
+     * earlier, a failure in the first setting only threw and the camera stayed as it was); if the rebuild fails after the source changes (switching cameras, falling back to
+     * the default device after a device is unplugged, etc.), the camera closes as well and the room event TRACK_PROCESSOR_ERROR fires. Both kinds of closing fire the camera-closed event as usual.
+     * While attaching, replacing the processor, or switching cameras, only black frames are sent; the processed video takes over once ready (since 0.6.2).
+     * With { fallbackToRaw: true }, none of these failures close the camera; the SDK detaches the processor and sends the original video instead (a failure while setting still throws).
+     * For usage, see the "Virtual background" guide.
      * @param processor Video processor; `undefined` clears it
      * @param options.fallbackToRaw Send the original video if the attach fails, default false (since 0.5.0). Don't turn it on for person masking
      */
@@ -415,9 +419,12 @@ SMeeting is the entry point for most operations.
      * Can be called before or after entering a meeting: if the mic is on, the processor is attached immediately (replacing the old one);
      * after that it is attached every time the mic opens and detached when the mic closes, and the setting persists after leaving the meeting.
      * The processor is destroyed when the mic closes and initialized again when it opens, so the same instance can be reused.
-     * Since 0.5.0, a failed attach never sends the original voice: if it fails when the mic opens, requestOpenMic throws and the mic doesn't open;
-     * when you switch mics or replace the processor, publishing pauses first, and on failure the mic closes and the call throws. If the mic had no
-     * processor and you set one for the first time during the meeting, a failure only throws and the mic stays as it was.
+     * A failed attach never sends the original voice: if it fails when the mic opens, requestOpenMic throws and the mic doesn't open; if setting or replacing
+     * the processor fails while the mic is on, the mic closes and the call throws (since 0.6.2; earlier, a failure in the first setting only threw and the mic stayed
+     * as it was); if the rebuild fails after the source changes (switching mics, falling back to the default device after a device is unplugged, etc.), the mic
+     * closes as well and the room event TRACK_PROCESSOR_ERROR fires. Both kinds of closing fire the mic-closed event as usual.
+     * While attaching, replacing the processor, or switching mics, only silence is sent (since 0.6.2).
+     * With { fallbackToRaw: true }, none of these failures close the mic; the SDK detaches the processor and sends the original voice instead (a failure while setting still throws).
      * See the "AI noise suppression" and "Voice changer" advanced guides.
      * @param processor Audio processor; `undefined` clears it
      * @param options.fallbackToRaw Send the original voice if the attach fails, default false (since 0.5.0). Recommended if you only use AI noise suppression; don't turn it on for the voice changer
