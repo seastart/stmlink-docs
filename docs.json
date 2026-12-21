@@ -92,6 +92,7 @@
                   "zh/rtc/web/key-concepts",
                   "zh/rtc/web/channel-messages",
                   "zh/rtc/web/network-quality",
+                  "zh/rtc/web/vue-components",
                   {
                     "group": "进阶实践",
                     "pages": [

@@ -130,6 +130,8 @@ srtc.onNotifyImEvent = (evt: ImEvent) => {
 };
 ```
 
+两个回调属性各自只能设一个函数，后设的会覆盖先设的。业务里多个模块都要监听时，用 `srtc.on(type, listener)` / `srtc.onIm(type, listener)`（v0.7.13 起），可多处监听，返回取消监听的函数，见[多处监听](/zh/rtc/web/events#多处监听)。
+
 完整事件列表详见 [事件参考](/zh/rtc/web/events)。
 
 ---

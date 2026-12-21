@@ -13,6 +13,12 @@ npm info @seastart/srtc-wx-sdk version
 
 ---
 
+### v0.3.3 - 2026-12-21
+
++ **事件可以多处监听**：`SRTC` 新增 `on` / `once` / `off`（频道事件）与 `onIm` / `onceIm` / `offIm`（频道外 IM 事件），`'*'` 监听全部，`on` / `once` 返回取消监听的函数；原 `onNotifyChannelEvent` / `onNotifyImEvent` 写法不变，先调回调再调监听器。见 [事件参考 · 多处监听](/zh/rtc/wechat-miniprogram/events#多处监听)
++ **`Channel.on` / `once` 改为返回取消监听的函数**（原返回 `this`，不能再链式调用），新增 `'*'` 通配；`Channel` 不再继承 `EventEmitter`，`emit` / `addListener` / `removeListener` / `removeAllListeners` 等不再提供，请用 `on` / `off`
++ 修复：某个事件监听器抛错时，会中断其它监听器并跳过 SDK 内部的离会清理
+
 ### v0.3.2 - 2026-12-18
 
 + 与 Web SDK 0.7.12 同步共用的内部代码，小程序端功能和行为没有变化，可不升级

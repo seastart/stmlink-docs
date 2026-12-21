@@ -124,7 +124,10 @@ isPlaying(): boolean
 
 #### setProcessor
 
-挂载音频处理器（如 RNN 降噪、变声）。需先 `startCapture` 采集到轨道后调用；传入数组时按顺序串联。已发布的轨道也可挂载，SDK 会免重协商地切换；切换设备后处理器会自动重挂。详见[音视频处理器](/zh/rtc/web/advanced/audio-processor)。
+挂载音频处理器（如 RNN 降噪、变声）。需先 `startCapture` 采集到轨道后调用；传入数组时按顺序串联。已发布的轨道也可挂载，SDK 会免重协商地切换。详见[音视频处理器](/zh/rtc/web/advanced/audio-processor)。
+
++ **不会漏出原声**（v0.7.13 起）：处理就绪前发送静音；初始化失败时 reject，处理器保持挂载、继续发送静音，要恢复原声须调用 `removeProcessor`
++ 切换设备、设备拔出后自动换回默认设备、降噪插件要求的重新采集时自动用新源重建，期间静音；重建失败保持静音，并抛轨道事件 `'processor_error'` 与频道事件 `TRACK_PROCESSOR_ERROR`
 
 ```typescript
 setProcessor(processor: TrackProcessor | TrackProcessor[]): Promise<void>
@@ -314,7 +317,7 @@ getSimulcastTrack(opt: VideoPublishOptions, owidth?: number, oheight?: number): 
 
 #### setProcessor
 
-挂载视频处理器（如虚拟背景、人像打码、美颜）。需先 `startCapture` 采集到轨道后调用；传入数组时按顺序串联。已发布的轨道也可挂载，SDK 会免重协商地切换；切换设备后处理器会自动重挂。停止采集（含离开频道时自动停止）时 SDK 会释放处理器但保持挂载，下次 `startCapture` 自动重新初始化（v0.7.10 起）。挂载失败会抛错，此时轨道仍是原始画面。虚拟背景与人像打码见[插件说明](/zh/rtc/web/advanced/virtual-background)，处理器机制见[音视频处理器](/zh/rtc/web/advanced/audio-processor)。
+挂载视频处理器（如虚拟背景、人像打码、美颜）。需先 `startCapture` 采集到轨道后调用；传入数组时按顺序串联。已发布的轨道也可挂载，SDK 会免重协商地切换；切换设备后处理器会自动重挂。停止采集（含离开频道时自动停止）时 SDK 会释放处理器但保持挂载，下次 `startCapture` 自动重新初始化（v0.7.10 起）。处理就绪前发送（及本地预览）黑帧；初始化失败时 reject，处理器保持挂载、继续发送黑帧，要恢复原始画面须调用 `removeProcessor`（v0.7.13 起，此前为退回原始画面）。切换设备、切前后置、设备拔出后自动换回默认设备时自动用新源重建，期间黑帧；重建失败保持黑帧，并抛轨道事件 `'processor_error'` 与频道事件 `TRACK_PROCESSOR_ERROR`。虚拟背景与人像打码见[插件说明](/zh/rtc/web/advanced/virtual-background)，处理器机制见[音视频处理器](/zh/rtc/web/advanced/audio-processor)。
 
 ```typescript
 setProcessor(processor: VideoTrackProcessor | VideoTrackProcessor[]): Promise<void>
@@ -384,7 +387,7 @@ switchFacingMode(): Promise<void>
 
 设置本地预览镜像开关。前置摄像头默认开启镜像（如同照镜子），可在此调整；后置摄像头不支持镜像，调用无任何反应。
 
-镜像只影响本地预览的渲染（含画中画、弹出窗口），**不会改变推流数据与远端看到的画面**。切换前后置摄像头会自动重新计算镜像状态，并保留用户对前置摄像头的开关偏好。
+镜像只影响本地预览的渲染（含画中画、弹出窗口），**不会改变推流数据与远端看到的画面**。切换前后置摄像头会自动重新计算镜像状态，并保留用户对前置摄像头的开关偏好。镜像状态实际改变时，轨道抛 `'mirror_changed'` 事件（v0.7.13 起，`camera.on('mirror_changed', ...)`），多处渲染同一轨道时可据此同步界面。
 
 ```typescript
 setMirror(enabled: boolean): void

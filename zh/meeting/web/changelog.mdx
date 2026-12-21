@@ -13,6 +13,19 @@ npm info @seastart/smeeting-web-sdk version
 
 ---
 
+### v0.6.2 - 2026-12-21
+
+#### 修复
++ **切换设备时不再短暂发出原始画面或原声**：设置了打码、变声、虚拟背景、降噪等处理器后，切换摄像头或麦克风、设备拔出后自动换默认设备时，切换期间发送黑帧或静音，处理器就绪后自动恢复处理后的内容；不再像此前那样先暂停发布再恢复。
+
+#### 新增
++ 房间事件 `TRACK_PROCESSOR_ERROR`（`'track_processor_error'`），data 为 `TrackProcessorErrorEventData { kind, track, error, fallback_to_raw, device_closed }`：切换设备等换源后处理器重建失败时触发。未设 `fallbackToRaw` 时 SDK 先关闭对应设备（照常发关闭事件）再通知，`device_closed` 为 `true`；设了 `fallbackToRaw: true` 时自动改发原始内容，`fallback_to_raw` 为 `true`。见 [事件参考](/zh/meeting/web/events)
++ 依赖升级到 SRTC Web SDK 0.7.13、SRTC 小程序 SDK 0.3.3。
+
+<Warning>
+**行为变化**：摄像头或麦克风开着时，`setVideoProcessor` / `setAudioProcessor` 设置失败会关闭该设备并抛错（此前第一次设置失败只抛错，设备保持原状、继续发原始内容）。设了 `fallbackToRaw: true` 的仍照常使用原始内容。
+</Warning>
+
 ### v0.6.1 - 2026-12-19
 
 #### 新增

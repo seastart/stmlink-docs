@@ -127,6 +127,41 @@ onNotifyImEvent?: ((event: ImEvent) => void) | null
 
 ---
 
+### on / once / off
+
+监听频道事件，可多处监听，与 `onNotifyChannelEvent` 互不影响（v0.7.13 起）。收到的事件与 `onNotifyChannelEvent` 相同：默认频道的频道事件，外加设备插拔、轨道 muted / ended 等与频道无关的事件。
+
+```typescript
+on<K extends keyof ChannelEventDataMap>(type: K, listener: (event: ChannelEventOf<K>) => void): () => void
+on(type: '*', listener: (event: ChannelEvent) => void): () => void
+once(type, listener): () => void
+off(type, listener): void
+```
+
+| 参数 | 类型 | 必填 | 说明 |
+| --- | --- | :---: | --- |
+| `type` | `string` | 是 | 事件类型（`ChannelEventType.XXX`），`'*'` 表示全部频道事件 |
+| `listener` | `(event) => void` | 是 | 监听函数，`event.data` 随 `type` 自动收窄 |
+
+**返回值**：`on` / `once` 返回取消监听的函数（只取消这一次登记）；`off` 移除该类型下这个函数的全部登记，`'*'` 只移除通配登记。
+
+派发时先调 `onNotifyChannelEvent`，再按注册顺序调监听器（同类型的在前，`'*'` 在后）；单个监听器抛错只记日志，不影响其它监听器与 SDK 流程。用法见[事件参考 · 多处监听](/zh/rtc/web/events#多处监听)。
+
+---
+
+### onIm / onceIm / offIm
+
+监听频道外 IM 事件，语义同 `on` / `once` / `off`（v0.7.13 起），`type` 传 `ImEventType.XXX` 或 `'*'`。IM 事件与频道事件有同名类型（`reconnecting` / `disconnected` 等），所以单独一组方法。
+
+```typescript
+onIm<K extends keyof ImEventDataMap>(type: K, listener: (event: ImEventOf<K>) => void): () => void
+onIm(type: '*', listener: (event: ImEvent) => void): () => void
+onceIm(type, listener): () => void
+offIm(type, listener): void
+```
+
+---
+
 ### join
 
 加入频道，返回该频道的 **Channel 对象**。频道信息通过 `channel.getInfo()` 获取。

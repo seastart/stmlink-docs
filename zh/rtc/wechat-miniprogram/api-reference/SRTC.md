@@ -41,6 +41,20 @@ cancelNetworkCheck(): void;
 onNotifyChannelEvent?: ((event: ChannelEvent) => void) | null;
 
 /**
+ * 监听频道事件，可多处监听，与 onNotifyChannelEvent 互不影响（v0.3.3 起）。
+ * 收到的事件与 onNotifyChannelEvent 相同；派发时先调 onNotifyChannelEvent，再按注册顺序调监听器。
+ * 单个监听器抛错只记日志，不影响其它监听器与 SDK 流程
+ * @param type 事件类型（ChannelEventType.XXX），'*' 表示全部频道事件
+ * @param listener 监听函数
+ * @returns 取消监听的函数
+ */
+on(type: string, listener: (event: ChannelEvent) => void): () => void;
+/** 监听一次频道事件，触发后自动移除，返回取消监听的函数（v0.3.3 起） */
+once(type: string, listener: (event: ChannelEvent) => void): () => void;
+/** 移除频道事件监听（该类型下该函数的全部登记），'*' 只移除通配登记（v0.3.3 起） */
+off(type: string, listener: (event: ChannelEvent) => void): void;
+
+/**
  * 加入频道
  * @param token 加入频道token
  * @returns 频道对象（v0.2.0 起返回值由频道信息改为 Channel 对象，
@@ -183,6 +197,18 @@ updatePlayerStateChange(uid: string, trackId: string, detail: any): void;
  * 频道外im事件通知回调
  */
 onNotifyImEvent?: ((event: ImEvent) => void) | null;
+
+/**
+ * 监听频道外 im 事件，语义同 on（v0.3.3 起）。
+ * im 事件与频道事件有同名类型（reconnecting / disconnected 等），所以单独一组方法
+ * @param type 事件类型（ImEventType.XXX），'*' 表示全部 im 事件
+ * @returns 取消监听的函数
+ */
+onIm(type: string, listener: (event: ImEvent) => void): () => void;
+/** 监听一次频道外 im 事件，触发后自动移除（v0.3.3 起） */
+onceIm(type: string, listener: (event: ImEvent) => void): () => void;
+/** 移除频道外 im 事件监听（v0.3.3 起） */
+offIm(type: string, listener: (event: ImEvent) => void): void;
 
 /**
  * 启用频道外消息

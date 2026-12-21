@@ -41,14 +41,16 @@ try {
   await mic.setProcessor(vc);
   await srtc.publishLocalTrack(mic);
 } catch (e) {
-  // 初始化失败时轨道仍是原声，不要发布
+  // 初始化失败：不发布，提示用户重试
   mic.stopCapture();
   throw e;
 }
 ```
 
+SDK `0.7.13` 起，`setProcessor` 初始化期间发送静音；抛错时处理器保持挂载、继续发送静音，不会发出原声，`removeProcessor()` 才会恢复原声。
+
 <Warning>
-`setProcessor` 抛错时，麦克风轨道**仍是原声**。需要隐藏原声的业务必须等它成功后再发布，失败时提示用户并停止采集。
+SDK `0.7.12` 及更早版本：`setProcessor` 抛错时麦克风轨道**仍是原声**。需要隐藏原声的业务必须等它成功后再发布，失败时提示用户并停止采集，或升级到 `0.7.13`。
 </Warning>
 
 运行时调整，不需要重新挂载：
@@ -112,15 +114,18 @@ await mic.setProcessor([
 ### 出错与切换设备
 
 + **运行中出错时输出静音**，不会退回原声，同时回调 `onError`。
-+ **切换麦克风、重新采集时**，SDK 在后台用新设备重建处理器；重建完成前，以及重建失败时，轨道是原声。需要隐藏原声的业务请先停止发布，换好并确认挂载成功后再发布：
++ **切换麦克风、设备拔出后自动换回默认设备、重新采集时**，SDK 用新设备重建处理器，期间发送静音，就绪后切到变声后的声音，已发布的轨道不需要先停止发布（需 SDK `0.7.13` 及以上）。重建失败保持静音，并抛频道事件 `TRACK_PROCESSOR_ERROR`（data 为 `{ track, error }`），业务可提示用户、关闭麦克风或重新 `setProcessor`：
 
 ```typescript
-await srtc.unpublishLocalTrack(mic);
-await mic.removeProcessor();
-await mic.changeDeviceId(deviceId);
-await mic.setProcessor(vc);          // 失败会抛错，此时不要发布
-await srtc.publishLocalTrack(mic);
+srtc.on(ChannelEventType.TRACK_PROCESSOR_ERROR, (evt) => {
+  if (evt.data.track === mic) {
+    // 轨道仍在发静音，不会漏出原声；按业务决定关麦或重试
+  }
+});
+await mic.changeDeviceId(deviceId);  // 已发布也可直接切换
 ```
+
+SDK `0.7.12` 及更早版本重建完成前、重建失败时轨道是原声，需要隐藏原声的业务须先停止发布、换好并确认挂载成功后再发布，建议升级到 `0.7.13`。
 
 ---
 

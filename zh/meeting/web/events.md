@@ -147,6 +147,12 @@ export class RoomEventType extends CommonRoomEventType {
      static readonly TRACK_UNMUTED = 'track_unmuted';
      /** 活跃说话人列表变化，对应data为 ActiveSpeakersEventData（全量快照，按 level 降序）。仅 SeaStart SFU 引擎触发 */
      static readonly ACTIVE_SPEAKERS_CHANGED = 'active_speakers_changed';
+     /**
+      * 本地摄像头 / 麦克风的处理器（setVideoProcessor / setAudioProcessor 设置的）在切换设备、设备拔出自动换默认设备等
+      * 换源后重建失败，对应data为 TrackProcessorErrorEventData（0.6.2 起）。默认 SDK 已关闭该设备（先发设备关闭事件，再发本事件）；
+      * 设置时传了 `fallbackToRaw: true` 的，SDK 已自动卸下处理器、改发原始内容
+      */
+     static readonly TRACK_PROCESSOR_ERROR = 'track_processor_error';
 }
 
 ```
@@ -423,6 +429,35 @@ export interface MeetingAlarmEventData {
     /** 触发时间（秒） */
     alarm_at: number;
 }
+```
+
+### 本地处理器（0.6.2 起）
+
+```typescript
+/** TRACK_PROCESSOR_ERROR：本地处理器换源后重建失败 */
+export interface TrackProcessorErrorEventData {
+    /** 出错的设备：camera 摄像头 / mic 麦克风 */
+    kind: 'camera' | 'mic';
+    /** 出错的本地轨道 */
+    track: LocalCameraTrack | LocalMicTrack;
+    /** 错误原因 */
+    error: Error;
+    /** true：已按 fallbackToRaw 卸下处理器、改发原始内容 */
+    fallback_to_raw: boolean;
+    /** true：未设 fallbackToRaw，SDK 已关闭该设备 */
+    device_closed: boolean;
+}
+```
+
+```typescript
+smeeting.onNotifyRoomEvent = (evt: RoomEvent) => {
+  if (evt.type === RoomEventType.TRACK_PROCESSOR_ERROR) {
+    const data = evt.data as TrackProcessorErrorEventData;
+    if (data.device_closed) {
+      // 打码 / 变声没能在新设备上重建，摄像头或麦克风已被关闭，提示用户重新打开
+    }
+  }
+};
 ```
 
 ### 转写与纪要（0.3.6 起）

@@ -115,7 +115,7 @@ await vk.setBackground({
 预览、对端和录制看到的都是打码后的画面。为了不露出本人，打码模式下：
 
 + **还没识别出人像时打整个画面**：刚开启、或人像识别停顿约 1 秒以上时，自动改为整画面打码，恢复后再回到只打人像。
-+ **挂载失败时轨道仍是原始画面**：`setProcessor` 抛错（模型加载失败、浏览器不支持 WebGL2 等）时不要发布。
++ **挂载失败时也不会发出原始画面**（需 SDK `0.7.13` 及以上）：`setProcessor` 初始化期间发送黑帧；失败（模型加载失败、浏览器不支持 WebGL2 等）时抛错，处理器保持挂载、继续发送黑帧。此时不要发布，或停止采集；`removeProcessor()` 会回到原始画面。
 
 ```typescript
 await camera.startCapture();
@@ -123,21 +123,24 @@ try {
   await camera.setProcessor(vk);            // vk 的 background 已设为 anonymize
   await srtc.publishLocalTrack(camera);     // 确认打码生效后再发布
 } catch (e) {
-  camera.stopCapture();                     // 失败：不发布原始画面
+  camera.stopCapture();                     // 失败：不发布，提示用户重试
   throw e;
 }
 ```
 
-<Warning>
-切换摄像头、重新采集时，SDK 在后台用新画面重建处理器；**重建完成前，以及重建失败时，轨道是原始画面**。打码场景请先停止发布，换好并确认挂载成功后再发布：
++ **切换摄像头、设备拔出不会漏出原画**（需 SDK `0.7.13` 及以上）：挂着处理器时切换摄像头、切前后置、设备拔出后自动换回默认设备，SDK 用新画面重建处理器，期间发送黑帧，就绪后切到打码后的画面，已发布的轨道不需要先停止发布。重建失败保持黑帧，并抛频道事件 `TRACK_PROCESSOR_ERROR`（data 为 `{ track, error }`），业务可提示用户、关闭摄像头或重新 `setProcessor`：
 
 ```typescript
-await srtc.unpublishLocalTrack(camera);
-await camera.removeProcessor();
-await camera.changeDeviceId(deviceId);
-await camera.setProcessor(vk);              // 失败会抛错，此时不要发布
-await srtc.publishLocalTrack(camera);
+srtc.on(ChannelEventType.TRACK_PROCESSOR_ERROR, (evt) => {
+  if (evt.data.track === camera) {
+    // 轨道仍在发黑帧，不会露出原画；按业务决定关闭摄像头或重试
+  }
+});
+await camera.changeDeviceId(deviceId);      // 已发布也可直接切换
 ```
+
+<Warning>
+SDK `0.7.12` 及更早版本：挂载失败时轨道是原始画面，切换摄像头、重新采集时重建完成前也是原始画面，打码场景须先停止发布再切换。打码场景请升级到 `0.7.13`。
 
 `setBackground({ type: "none" })` 和 `removeProcessor()` 会回到原始画面，已发布时对端能立即看到。
 </Warning>

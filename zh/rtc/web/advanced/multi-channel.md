@@ -30,14 +30,14 @@ Channel 对象的频道级方法与 `srtc` 实例上的同名方法**语义完�
 | 订阅 | `subscribeRemoteAudioMixTrack` / `subscribeRemoteAudioTrack` / `subscribeRemoteVideoTrack` / `subscribeRemoteVideoMcuTrack` / `unsubscribeRemoteTrack` |
 | 质量统计 | `getStreamMetric()`、`getNetworkStats()`、`getConnectionQuality()` |
 | 收听控制 | `setRemoteUserVolume(uid, volume, rampMs?)`、`getRemoteUserVolume(uid)`、`playAudioClip(data, opt?)` |
-| 事件 | `onNotifyEvent` 回调属性、`on()` / `once()` / `off()` 类型化监听 |
+| 事件 | `onNotifyEvent` 回调属性、`on()` / `once()` / `off()` 类型化监听（`on` / `once` 返回取消监听的函数） |
 | 离会 | `leave()` |
 
 Channel 对象只能由 `srtc.join()` 创建，不允许 `new`。
 
 ### 事件按频道隔离
 
-每个频道的事件在各自的 Channel 对象上抛出，二选一：
+每个频道的事件在各自的 Channel 对象上抛出，有两种监听方式：
 
 ```typescript
 // 方式一：回调属性（与 srtc.onNotifyChannelEvent 一样的判别联合）
@@ -49,11 +49,19 @@ intercom.onNotifyEvent = (evt) => {
   }
 };
 
-// 方式二：类型化监听单个事件
-meeting.on(ChannelEventType.CONNECTION_QUALITY_CHANGED, (evt) => { ... });
+// 方式二：类型化监听，可多处监听；返回取消监听的函数
+const off = meeting.on(ChannelEventType.CONNECTION_QUALITY_CHANGED, (evt) => { ... });
+meeting.on('*', (evt) => { ... });   // '*' 监听本频道全部事件
+off();                                // 取消；也可 meeting.off(type, listener)
 ```
 
-`srtc.onNotifyChannelEvent` 仍然可用：它收到**默认频道**（见下节）的频道事件，外加设备插拔等与频道无关的设备级事件。多频道应用建议频道事件一律走 `channel.onNotifyEvent`，`srtc.onNotifyChannelEvent` 只留给设备级事件。
+两种方式可以同时使用，派发时先调 `onNotifyEvent`，再按注册顺序调监听器；单个监听器抛错只记日志，不影响其它监听器与 SDK 的离会清理。离会后频道上的监听器自动清空。
+
+<Note>
+v0.7.13 起 `channel.on()` / `once()` 返回取消监听的函数（此前返回频道对象本身，可链式调用），且 Channel 不再继承 Node 的 `EventEmitter`：`emit`、`addListener`、`removeListener`、`removeAllListeners`、`listenerCount` 等方法已不提供，请改用 `on` / `off`。
+</Note>
+
+`srtc.onNotifyChannelEvent` 仍然可用：它收到**默认频道**（见下节）的频道事件，外加设备插拔等与频道无关的设备级事件。多频道应用建议频道事件一律走 `channel.onNotifyEvent` / `channel.on()`，`srtc.onNotifyChannelEvent`（或 `srtc.on()`，收到的事件相同）只留给设备级事件。
 
 ### 单频道兼容：默认频道规则
 

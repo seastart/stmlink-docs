@@ -144,5 +144,7 @@ export class MyDenoiser implements AudioTrackProcessor {
 
 - 必须先 `startCapture` 采集到轨道，再 `setProcessor`，否则抛错。
 - `setProcessor` 幂等：重复调用会先卸载已有处理器再挂载新的。
-- **自动重挂**：切换设备（`changeDeviceId`）或重新 `startCapture` 后，SDK 会自动用新源轨道重建处理器，无需重新调用 `setProcessor`。重建在后台进行，完成前或失败时轨道是未处理的原始音视频；人像打码、变声等不能露出原始内容的场景，请先停止发布再切换，见[变声插件](/zh/rtc/web/advanced/voice-changer#出错与切换设备)。
+- **不会漏出原始内容**（v0.7.13 起）：`setProcessor` 初始化期间发送黑帧 / 静音；初始化失败时 reject，处理器保持挂载、继续发送黑帧 / 静音，要恢复原始内容须调用 `removeProcessor`。只做降噪、虚拟背景，希望失败时照常发原始内容的，在 `catch` 里调 `removeProcessor()`。
+- **自动重挂**：切换设备（`changeDeviceId`）、切前后置、设备拔出后自动换回默认设备，或重新 `startCapture` 后，SDK 会自动用新源轨道重建处理器，无需重新调用 `setProcessor`。重建期间发送黑帧 / 静音，就绪后切到处理后的内容（v0.7.13 起，此前重建完成前是原始内容）；重建失败保持黑帧 / 静音，并抛轨道事件 `'processor_error'` 与频道事件 [`TRACK_PROCESSOR_ERROR`](/zh/rtc/web/events#轨道与外设)，可重新 `setProcessor` 再试，或 `removeProcessor` 恢复原始内容。
+- `disableLocalTrack` 暂停期间挂 / 卸处理器、切换设备，都保持暂停，不会悄悄恢复发送（v0.7.13 起）。
 - 处理器多依赖 `AudioContext`/WASM，需在 HTTPS（或 localhost）环境，且可能需用户手势后才能运行。

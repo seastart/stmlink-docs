@@ -19,6 +19,23 @@ npm info @seastart/srtc-web-sdk version
 
 ### 近期更新
 
+### v0.7.13 - 2026-12-21
+
++ **事件可以多处监听**：`SRTC` 新增 `on` / `once` / `off`（频道事件，收到的事件与 `onNotifyChannelEvent` 相同）与 `onIm` / `onceIm` / `offIm`（频道外 IM 事件）；类型传 `ChannelEventType.XXX` / `ImEventType.XXX`，传 `'*'` 监听全部；`on` / `once` 返回取消监听的函数，适合组件卸载时解绑。原 `onNotifyChannelEvent` / `onNotifyImEvent` 写法不变，派发时先调回调、再按注册顺序调监听器。见 [事件参考 · 多处监听](/zh/rtc/web/events#多处监听)
++ **`Channel.on` / `once` 改为返回取消监听的函数**（原返回 `this`，不能再链式调用），新增 `'*'` 通配；`Channel` 不再继承 Node 的 `EventEmitter`，`emit` / `addListener` / `removeListener` / `removeAllListeners` / `listenerCount` 等不再提供，请用 `on` / `off`。派发顺序改为先 `onNotifyEvent` 再监听器
++ 修复：某个事件监听器（或 `onNotifyEvent` 回调）抛错时，会中断其它监听器，并跳过 SDK 内部的离会清理
++ 本地视频轨新增轨道事件 `'mirror_changed'`：`setMirror` 实际改变镜像状态时触发，渲染层可据此刷新镜像相关的界面状态
++ 修复：`disableLocalTrack` 暂停期间切换设备 / 前后置（含设备拔出后自动换回默认设备）、挂 / 卸处理器，会悄悄恢复发送或短暂发出原画原声；暂停中挂上虚拟背景 / 变声，恢复后黑屏 / 无声
++ **本地轨挂着处理器时换设备不再漏出原画原声**：挂着虚拟背景 / 打码、变声、降噪等处理器时，切换设备 / 前后置、设备拔出后自动换回默认设备、降噪插件要求的重新采集，处理器用新设备重建期间发送黑帧 / 静音，就绪后切到处理后的画面 / 声音；重建失败保持黑帧 / 静音，并抛轨道事件 `'processor_error'` 与频道事件 `TRACK_PROCESSOR_ERROR`。本地预览与发送内容一致
++ 修复：挂处理器途中停止采集时处理器不被释放（虚拟背景推理 / 音频处理一直空转）；挂着处理器时设备拔出、浏览器里点「停止共享」改为从原始采集轨道上感知
+
+<Warning>
+**行为变化**：
+
++ 本地轨 `setProcessor` 初始化期间发送黑帧 / 静音；**初始化失败时处理器保持挂载、继续发送黑帧 / 静音**（原为退回原画原声），需要恢复原始画面 / 声音请调用 `removeProcessor`。只做降噪、虚拟背景，希望失败时照常发原始内容的，在 `catch` 里调 `removeProcessor()`
++ 用到 `Channel` 的 `EventEmitter` 方法或 `on()` 链式调用的，需要按上文改写
+</Warning>
+
 ### v0.7.12 - 2026-12-18
 
 + **远端音视频轨可以挂处理器**：`RemoteVideoTrack`、`RemoteAudioTrack` 新增 `setProcessor` / `removeProcessor` / `getProcessor`，人像打码、变声插件可以挂在接收端，由接收方自己决定看到打码画面、听到变声，实现「同一个人，不同的人看到 / 听到的不一样」。处理就绪前、失败时一律黑帧 / 静音，不会露出原画原声，见 [人像打码](/zh/rtc/web/advanced/virtual-background#接收端打码) 与 [变声](/zh/rtc/web/advanced/voice-changer#接收端变声)

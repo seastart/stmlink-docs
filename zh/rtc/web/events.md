@@ -5,7 +5,7 @@ description: "Web SRTC 音视频 SDK 事件列表与触发时机说明"
 
 ### 频道内事件（onNotifyChannelEvent）
 
-通过 `srtc.onNotifyChannelEvent` 注册回调，建议在 `join` 前设置：
+通过 `srtc.onNotifyChannelEvent` 注册回调，建议在 `join` 前设置（多个模块都要监听时用 `srtc.on`，见[多处监听](#多处监听)）：
 
 ```typescript
 srtc.onNotifyChannelEvent = (evt: ChannelEvent) => {
@@ -65,7 +65,7 @@ srtc.onNotifyChannelEvent = (evt: ChannelEvent) => {
 | `TRACK_PIP_EXIT` | `'track_pip_exit'` | 某视频轨道退出画中画模式 | `BaseTrack` |
 | `TRACK_POPOUT_OPEN` | `'track_popout_open'` | 某视频轨道弹出到独立窗口 | `BaseTrack` |
 | `TRACK_POPOUT_CLOSE` | `'track_popout_close'` | 某视频轨道关闭独立窗口 | `BaseTrack` |
-| `TRACK_PROCESSOR_ERROR` | `'track_processor_error'` | 远端轨道的处理器在重新订阅、断线重连后重建失败，或运行中出错。此时该轨道只输出黑帧 / 静音，不会退回原画原声；可重新 `setProcessor` 再试，或 `removeProcessor` 恢复原始输出（v0.7.12 起） | `ProcessorErrorEventData`（`{ track, error }`） |
+| `TRACK_PROCESSOR_ERROR` | `'track_processor_error'` | 轨道的处理器异步失败：本地轨为切换设备 / 前后置、设备拔出后自动换回默认设备等换源后重建失败（v0.7.13 起）；远端轨为重新订阅、断线重连后重建失败，或运行中出错（v0.7.12 起）。此时该轨道只输出（本地轨即只发送）黑帧 / 静音，不会退回原画原声；可重新 `setProcessor` 再试，或 `removeProcessor` 恢复原始输出。主动调用 `setProcessor` 时的初始化失败由其返回的 Promise reject 告知，不抛本事件 | `ProcessorErrorEventData`（`{ track, error }`） |
 | `DEVICE_ADD` | `'device_add'` | 外设插入 | `MediaDeviceInfo` |
 | `DEVICE_REMOVE` | `'device_remove'` | 外设拔出 | `MediaDeviceInfo` |
 
@@ -81,6 +81,23 @@ srtc.onNotifyChannelEvent = (evt: ChannelEvent) => {
 | `ACTIVE_SPEAKERS_CHANGED` | `'active_speakers_changed'` | 当前活跃说话人列表发生变化，仅 SeaStart SFU 支持 | `ActiveSpeakersEventData` |
 
 `ACTIVE_SPEAKERS_CHANGED` 的 `data.speakers` 为当前正在说话用户的全量快照，按 `level` 从高到低排序；无人说话时返回空数组，业务层可直接覆盖 UI 状态，无需自行合并增量。
+
+---
+
+#### 轨道事件
+
+部分事件只在轨道对象上抛出，用 `track.on(type, listener)` 监听，`listener` 的参数就是事件 data：
+
+| 事件 | 触发时机 | data 类型 |
+| --- | --- | --- |
+| `'mirror_changed'` | 本地视频轨调用 `setMirror` 实际改变了镜像状态（v0.7.13 起）。当前状态用 `isMirrored()` 读取，渲染层可据此刷新镜像相关的界面 | `BaseTrack` |
+| `'processor_error'` | 处理器异步失败，时机同频道事件 `TRACK_PROCESSOR_ERROR`；经 `srtc` 创建或订阅的轨道两者都会抛 | `ProcessorErrorEventData`（`{ track, error }`） |
+
+```typescript
+camera.on('mirror_changed', (track) => {
+  mirrorSwitch.checked = camera.isMirrored();
+});
+```
 
 ---
 
@@ -105,3 +122,36 @@ srtc.onNotifyImEvent = (evt: ImEvent) => {
 | `RECONNECTING` | `'reconnecting'` | IM 连接断开，开始重连 | 无 |
 | `RECONNECTED` | `'reconnected'` | IM 重连成功 | 无 |
 | `DISCONNECTED` | `'disconnected'` | IM 被强制断开 | `ImDisconnectEventData` |
+
+---
+
+### 多处监听
+
+`onNotifyChannelEvent` / `onNotifyImEvent` 是单个回调属性，后赋值的会覆盖先赋值的。业务里多个模块（如各个组件）都要监听时，用 `on` / `once` / `off`（v0.7.13 起）：
+
+```typescript
+// 频道事件：收到的事件与 onNotifyChannelEvent 相同
+const offJoin = srtc.on(ChannelEventType.USER_JOIN, (evt) => {
+  // evt.data 自动收窄为 UserInfo
+});
+srtc.once(ChannelEventType.JOIN_SUCCEED, (evt) => { /* 只触发一次 */ });
+const offAll = srtc.on('*', (evt) => { /* 全部频道事件 */ });
+
+// 频道外 IM 事件，需先 enableIm
+const offIm = srtc.onIm(ImEventType.IM_MSG, (evt) => { /* evt.data 为 ImMsgData */ });
+
+// 取消监听：调用返回的函数，或 off / offIm
+offJoin();
+srtc.off('*', handler);
+```
+
+| 方法 | 说明 |
+| --- | --- |
+| `on(type, listener)` | 监听频道事件，返回取消监听的函数。`type` 传 `ChannelEventType.XXX`，传 `'*'` 监听全部 |
+| `once(type, listener)` | 只监听一次，触发后自动移除；返回的函数可在触发前提前取消 |
+| `off(type, listener)` | 移除该类型下这个函数的全部登记；`'*'` 只移除通配登记 |
+| `onIm` / `onceIm` / `offIm` | 同上，监听频道外 IM 事件（`ImEventType.XXX`）。IM 事件与频道事件有同名类型（`reconnecting` / `disconnected` 等），所以单独一组方法 |
+
++ `srtc.on` 收到的是**默认频道**的频道事件，外加设备插拔、本地轨道 muted / ended 等与频道无关的事件；多频道时其它频道的事件用 `channel.on()`，见[多频道](/zh/rtc/web/advanced/multi-channel#事件按频道隔离)
++ 与回调属性可以同时使用。派发顺序：先调 `onNotifyChannelEvent` / `onNotifyImEvent`，再按注册顺序调监听器（同类型的在前，`'*'` 在后）
++ 单个监听器（或回调）抛错只记日志，不影响其它监听器，也不会打断 SDK 内部流程（如离会清理）
