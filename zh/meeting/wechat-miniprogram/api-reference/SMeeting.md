@@ -11,6 +11,25 @@ SMeeting是绝大多数操作的入口。
      * 房间事件通知回调
      */
     onNotifyRoomEvent?: ((event: RoomEvent) => void);
+    /**
+     * 监听房间事件（可多处监听，与 onNotifyRoomEvent 互不影响）（0.3.0 起）。
+     * 离会不会自动移除，不再需要时用返回的取消函数或 off 解绑
+     * @param type 事件类型（CommonRoomEventType.XXX），'*' 表示全部房间事件
+     * @param listener 监听函数，参数为 { type, data }，data 类型按事件类型推导
+     * @returns 取消监听的函数
+     */
+    on<K extends keyof RoomEventDataMap>(type: K, listener: (event: RoomEventOf<K>) => void): () => void;
+    on(type: '*', listener: (event: AnyRoomEvent) => void): () => void;
+    /** 监听一次房间事件，触发后自动移除（0.3.0 起） */
+    once<K extends keyof RoomEventDataMap>(type: K, listener: (event: RoomEventOf<K>) => void): () => void;
+    once(type: '*', listener: (event: AnyRoomEvent) => void): () => void;
+    /** 移除房间事件监听（0.3.0 起） */
+    off<K extends keyof RoomEventDataMap>(type: K, listener: (event: RoomEventOf<K>) => void): void;
+    off(type: '*', listener: (event: AnyRoomEvent) => void): void;
+    /** 监听 / 监听一次 / 移除会议外消息（IM）事件，用法同 on（0.3.0 起） */
+    onIm<K extends keyof ImEventDataMap>(type: K, listener: (event: ImEventOf<K>) => void): () => void;
+    onceIm<K extends keyof ImEventDataMap>(type: K, listener: (event: ImEventOf<K>) => void): () => void;
+    offIm<K extends keyof ImEventDataMap>(type: K, listener: (event: ImEventOf<K>) => void): void;
     constructor(initParams: SdkInitParams);
     /**
      * sdk编译信息
@@ -71,6 +90,15 @@ SMeeting是绝大多数操作的入口。
      */
     getUsersInfo(map: true): Record<string, UserInfo>;
     getUsersInfo(map: false): UserInfo[];
+    /**
+     * 待处理的举手申请快照（只有主持人 / 联席主持人会收到举手），变化时发 HANDUP_LIST_CHANGED（0.3.0 起）。
+     * 服务端没有举手列表接口，中途成为主持人之前的举手、断线重连期间错过的举手都无法补回
+     */
+    getHandupList(): ReadonlyArray<Readonly<HandupInfo>>;
+    /**
+     * 本次会议的流媒体供应商，入会后可读；未入会或服务端没下发时返回 undefined（0.3.0 起）
+     */
+    getStreamVendor(): StreamVendor | undefined;
     /**
      * 关闭摄像头
      * @param byAdmin 是否管理员强制关闭

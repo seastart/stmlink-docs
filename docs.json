@@ -439,6 +439,7 @@
                   "zh/meeting/web/integration",
                   "zh/meeting/web/quickstart",
                   "zh/meeting/web/whiteboard",
+                  "zh/meeting/web/vue-components",
                   {
                     "group": "进阶实践",
                     "pages": [

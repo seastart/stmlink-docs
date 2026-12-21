@@ -35,7 +35,28 @@ export enum HandupType {
     /**
      * 申请聊天
      */
-    Chat = 3
+    Chat = 3,
+    /**
+     * 申请共享
+     */
+    Share = 4,
+    /**
+     * 申请涂鸦（绘画）（0.7.0 起）
+     */
+    Draw = 5,
+}
+```
+
+#### 待处理的举手 HandupInfo
+```typescript
+/**
+ * 一条待处理的举手申请（getHandupList 的元素、HANDUP_LIST_CHANGED 的 data 元素）（0.7.0 起）
+ */
+export interface HandupInfo {
+    /** 举手的成员 */
+    uid: string;
+    /** 举手类型（申请开麦克风 / 摄像头 / 聊天 / 共享 / 涂鸦） */
+    type: HandupType;
 }
 ```
 
@@ -186,6 +207,11 @@ export interface ChatMsgInfo {
     sender_id: string;
     /** 发送者名称 */
     sender_name: string;
+    /**
+     * 私聊接收者 uid，空串为公开消息（0.7.0 起）。需 SMeeting 服务端 v1.17.0 及以上，历史只返回公开消息与本人收发的私聊。
+     * 旧版服务端不带此字段（也不过滤别人的私聊）；服务端加此字段之前的旧私聊同样为空串，无法与公开消息区分
+     */
+    target_id?: string;
     /** 创建时间（秒级时间戳） */
     created_at: number;
 }
@@ -310,6 +336,13 @@ export interface SdkInitParams {
      * 未覆盖的字段按 `language` 取内置中 / 英文案。类型见 SRTC 的 AutoPlayDialogText。
      */
     autoPlayDialogText?: AutoPlayDialogText;
+    /**
+     * 播放远端声音被浏览器自动播放策略拦截时，是否弹 SDK 自带的「点击播放」弹窗，默认 true（0.7.0 起）。
+     * 设为 false 时不弹窗，改抛房间事件 `TRACK_AUTOPLAY_FAIL`，由业务自己引导用户点击后重新播放；
+     * 作用于 `toggleRemoteAudioMute` / `startPlayRemoteAudio`（调用时 opt 显式传了 disableAutoPlayDialog 的以 opt 为准）
+     * 与同传译音（被拦时跳过该句）
+     */
+    autoPlayDialog?: boolean;
 }
 ```
 
@@ -372,6 +405,21 @@ export interface MeetingEnterReq {
     avatar?: string;
     /** 扩展字段 */
     extend_info?: string;
+}
+```
+
+#### 流媒体供应商 StreamVendor
+```typescript
+/**
+ * 流媒体供应商（getStreamVendor() 返回值、enterRoom 返回的 stream_vendor）
+ */
+export enum StreamVendor {
+    /** ook流媒体（已退役） */
+    Ook = "ook",
+    /** seastart流媒体：SDK 按显示尺寸自动切换大小流 */
+    Seastart = "seastart",
+    /** 网宿cdn：要小流须显式订阅 camera_small */
+    WangsuCDN = "wangsucdn"
 }
 ```
 

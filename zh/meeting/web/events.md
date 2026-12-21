@@ -3,29 +3,79 @@ title: "事件参考"
 description: "Web SMeeting 会议 SDK 全量事件列表与触发时机说明"
 ---
 
-所有事件都可通过`smeeting.onNotifyRoomEvent`来监听
+## 监听房间事件
+
+推荐用 `on` / `once` / `off`（0.7.0 起）监听，可在多处同时监听，data 类型按事件名自动推导：
 
 ```typescript
-// 回调事件响应
+import { RoomEventType } from '@seastart/smeeting-web-sdk';
+
+// on 返回取消函数，不再需要时调用即可解绑
+const offChat = smeeting.on(RoomEventType.ROOM_CHAT_MSG, ({ data }) => {
+  console.log(data.uid, data.msg); // data 自动推导为 RoomChatMsgEventData
+});
+
+// 只监听一次，触发后自动移除
+smeeting.once(RoomEventType.ROOM_ENTERED, () => {
+  console.log('入会完成，可以读 getRoomInfo / getUsersInfo 了');
+});
+
+// '*' 监听全部房间事件，switch (evt.type) 的分支里 data 自动收窄
+smeeting.on('*', (evt) => {
+  console.log('收到房间事件', evt.type, evt.data);
+});
+
+offChat(); // 等同于 smeeting.off(RoomEventType.ROOM_CHAT_MSG, listener)
+```
+
++ 回调参数为 `{ type, data }`；`once` 也返回取消函数，触发前可提前取消
++ 派发顺序：先 `onNotifyRoomEvent`，再按注册顺序调用监听器（同类型的在前，`'*'` 在后）
++ 单个监听器抛错只记日志，不影响其它监听器和 SDK 流程
++ **离会不会自动移除监听器**（`onNotifyRoomEvent` 也不会被置空），下次入会继续生效；不再需要时用取消函数或 `off` 解绑
++ type → data 的映射表为 `WebRoomEventDataMap`（Web 独有事件 + 共有事件 `RoomEventDataMap`），单个事件的形态为 `RoomEventOf<K, M>`，全部事件的联合为 `AnyRoomEvent<M>`
+
+只需要一个监听时，也可以继续用单个回调 `onNotifyRoomEvent`：
+
+```typescript
 smeeting.onNotifyRoomEvent = (evt: RoomEvent) => {
   console.log('收到房间事件', evt);
   switch (evt.type) {
       // ...
   }
-})
+};
 ```
 
 RoomEvent 定义如下：
 
 ```typescript
-/** 房间事件通知 */
+/** 房间事件通知（onNotifyRoomEvent 与 on() 监听器收到的都是它） */
 declare class RoomEvent {
-    /** 事件类型 */
-    type: CommonRoomEventType;
+    /** 事件类型，取值见 RoomEventType / CommonRoomEventType 的静态成员 */
+    type: string;
     /** 事件携带的数据 */
     data?: any;
 }
 ```
+
+## 入会、离会与快照刷新事件（0.7.0 起）
+
+| 事件 | 触发时机 |
+| --- | --- |
+| `ROOM_ENTERED` | `enterRoom` 建好会议快照后、返回之前触发。适合在入会前就挂好监听的状态层（如组件库）得知「可以读快照了」 |
+| `ROOM_EXITED` | 本端已离会、会议状态已清空。**每次会话只发一次**，三种情况都会触发：主动 `exitRoom`（频道已离开、本地轨道已停止后发，之前还会先收到一次 `DISCONNECTED`，reason 为 Self）；被动断开（紧随 `DISCONNECTED` 之后）；主持人调 `adminDestroyRoom` 结束会议（请求成功后立即发） |
+| `USER_INFO_UPDATED` | 成员快照（`getUserInfo` / `getUsersInfo`）写入之后触发，data 为 `{ uid }`。成员入会 / 离会不发本事件（见 `USER_ENTER` / `USER_EXIT`）。本人的麦克风、摄像头、共享状态由本端开关时写入，同样会触发 |
+| `ROOM_INFO_UPDATED` | 房间快照（`getRoomInfo`）写入之后触发，无 data。入会时的首次构建不发 |
+| `HANDUP_LIST_CHANGED` | 待处理的举手列表（`getHandupList()`）真正变化后触发，data 为变化后的列表，先于引起变化的 `USER_HANDUP` / `ADMIN_CONFIRM_HANDUP` / `USER_EXIT` 等事件派发 |
+
+<Note>
+`USER_NAME_CHANGED`、`USER_ROLE_CHANGED`、`ROOM_LOCKED_CHANGED` 等专项事件可能早于快照刷新到达。只想知道「什么变了」用专项事件；要读最新快照，以 `USER_INFO_UPDATED` / `ROOM_INFO_UPDATED` 为准。
+</Note>
+
+<Warning>
+主持人调 `adminDestroyRoom` 结束会议时，SDK 不主动离开频道：`ROOM_EXITED` 发出后，频道与本地轨道要等服务端随后断开（通常 1~2 秒内）才停止，这次断开不再发 `DISCONNECTED`。
+</Warning>
+
+## 事件类型
 
 CommonRoomEventType及对应`data`定义如下：
 
@@ -36,6 +86,10 @@ CommonRoomEventType及对应`data`定义如下：
     static readonly RECONNECTED = 'reconnected';
     /** 自己被强制退出会议（被踢、被顶号、心跳超时、会议结束等），对应data为 DisconnectEventData。回调返回后 SDK 即清理会议状态，可直接 enterRoom 重新入会（v0.3.3 起） */
     static readonly DISCONNECTED = 'disconnected';
+    /** 本端入会完成（会议快照已可读），无data（0.7.0 起） */
+    static readonly ROOM_ENTERED = 'room_entered';
+    /** 本端已离会、会议状态已清空，无data；每次会话只发一次（0.7.0 起） */
+    static readonly ROOM_EXITED = 'room_exited';
 
     /** 其他用户进入会议，对应data为 UserInfo */
     static readonly USER_ENTER = 'user_enter';
@@ -55,6 +109,12 @@ CommonRoomEventType及对应`data`定义如下：
     static readonly USER_CHAT_DISABLED_CHANGED = 'user_chat_disabled_changed';
     /** 用户举手相关事件(管理员才会收到)，对应data为 UserHandupEventData */
     static readonly USER_HANDUP = 'user_handup';
+    /** 成员快照被刷新，对应data为 UserInfoUpdatedEventData（0.7.0 起） */
+    static readonly USER_INFO_UPDATED = 'user_info_updated';
+    /** 房间快照被刷新，无data（0.7.0 起） */
+    static readonly ROOM_INFO_UPDATED = 'room_info_updated';
+    /** 待处理的举手列表（getHandupList）变化，对应data为变化后的列表 ReadonlyArray<HandupInfo>（0.7.0 起） */
+    static readonly HANDUP_LIST_CHANGED = 'handup_list_changed';
 
     /** 房间摄像头禁用状态改变，对应data为 RoomCameraStateChangeEventData */
     static readonly ROOM_CAMREA_STATE_CHANGED = 'room_camera_state_changed';
@@ -155,6 +215,12 @@ export class RoomEventType extends CommonRoomEventType {
       * 设置时传了 `fallbackToRaw: true` 的，SDK 已自动卸下处理器、改发原始内容
       */
      static readonly TRACK_PROCESSOR_ERROR = 'track_processor_error';
+     /**
+      * 播放远端声音被浏览器自动播放策略拦截，对应data为被拦的轨道 BaseTrack（0.7.0 起）。
+      * 只在初始化参数 `autoPlayDialog: false`（关闭 SDK 自带弹窗）时触发：在用户点击等手势里
+      * 再调一次 `toggleRemoteAudioMute(false)` / `startPlayRemoteAudio(uid)`（或 `track.startPlay()`）即可恢复播放
+      */
+     static readonly TRACK_AUTOPLAY_FAIL = 'track_autoplay_fail';
 }
 
 ```
@@ -198,6 +264,20 @@ export interface RoomJoinFailedEventData {
 ### 成员状态
 
 ```typescript
+/** USER_INFO_UPDATED：成员快照被刷新（0.7.0 起），收到后重读 getUserInfo(uid) 即可 */
+export interface UserInfoUpdatedEventData {
+    /** 快照被刷新的成员 */
+    uid: string;
+}
+
+/** HANDUP_LIST_CHANGED 的 data 元素，也是 getHandupList() 的元素（0.7.0 起） */
+export interface HandupInfo {
+    /** 举手的成员 */
+    uid: string;
+    /** 举手类型（申请开麦克风 / 摄像头 / 聊天 / 共享 / 涂鸦） */
+    type: HandupType;
+}
+
 /** USER_CAMREA_STATE_CHANGED：用户摄像头状态变化 */
 export interface UserCameraStateChangeEventData {
     /** 用户 */
@@ -379,6 +459,11 @@ export interface RoomShareStopEventData {
 
 /** ROOM_CHAT_MSG：房间聊天消息 */
 export interface RoomChatMsgEventData {
+    /**
+     * 消息id，与历史消息（roomChatMsgList）的 id 是同一个值，可用来去重（0.7.0 起）。
+     * 旧版服务端不带此字段；自定义类型的消息不入库，也没有 id
+     */
+    id?: string;
     /** 消息类型 */
     msg_type: ChatMsgType;
     /** 消息内容 */
@@ -387,6 +472,11 @@ export interface RoomChatMsgEventData {
     uid?: string;
     /** 是否私聊 */
     private: boolean;
+    /**
+     * 私聊接收者 uid（与历史消息的 target_id 同义），公开消息不带（0.7.0 起）。
+     * 旧版服务端不带此字段，私聊只能看 private
+     */
+    target_id?: string;
 }
 
 /** ROOM_CUSTOM_MSG：房间自定义消息 */
@@ -689,7 +779,19 @@ export interface AdminRequestOpenShareEventData {
 
 ## 会外消息事件
 
-调用 `smeeting.enableIm()` 启用会外消息后，会外消息事件通过 `smeeting.onNotifyImEvent` 监听：
+调用 `smeeting.enableIm()` 启用会外消息后，会外消息事件用 `onIm` / `onceIm` / `offIm`（0.7.0 起）监听。
+IM 事件与房间事件有同名类型（`reconnecting`、`disconnected` 等），所以是单独一组方法，不与 `on` 混用；
+返回取消函数、`'*'` 通配、异常隔离、登出 / 离会不自动移除等规则与 `on` 相同，type → data 的映射表为 `ImEventDataMap`。
+
+```typescript
+import { CommonImEventType } from '@seastart/smeeting-web-sdk';
+
+const offCall = smeeting.onIm(CommonImEventType.CALL_CALLING, ({ data }) => {
+  console.log('有人呼叫入会', data.content.room_no);
+});
+```
+
+也可以继续用单个回调 `smeeting.onNotifyImEvent`：
 
 ```typescript
 smeeting.onNotifyImEvent = (evt: ImEvent) => {

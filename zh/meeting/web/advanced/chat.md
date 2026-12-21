@@ -1,6 +1,6 @@
 ---
 title: "聊天与文件消息"
-description: "会中群聊 / 私聊、发送聊天文件（presignedPutObject 换签名地址 → 自己 PUT 上传 → sendRoomChatMessage 发 key）、文件消息的 JSON 格式、收消息与下载（presignedGetObject）、拉历史消息 roomChatMsgList"
+description: "会中群聊 / 私聊、发送聊天文件（presignedPutObject 换签名地址 → 自己 PUT 上传 → sendRoomChatMessage 发 key）、文件消息的 JSON 格式、收消息与下载（presignedGetObject）、拉历史消息 roomChatMsgList 与私聊的可见范围（target_id）"
 ---
 
 ### 概述
@@ -135,19 +135,18 @@ presignedPutObject(type: PresignedPutObjectType, meetingId: string, ext: string)
 ### 收消息
 
 ```typescript
-import { RoomEvent, RoomEventType, ChatMsgType, RoomChatMsgEventData } from '@seastart/smeeting-web-sdk';
+import { RoomEventType, ChatMsgType } from '@seastart/smeeting-web-sdk';
 
-smeeting.onNotifyRoomEvent = (event: RoomEvent) => {
-  if (event.type !== RoomEventType.ROOM_CHAT_MSG) return;
-  const data = event.data as RoomChatMsgEventData;
-
+// on 返回取消函数（0.7.0 起；旧版用 onNotifyRoomEvent 判断 type 即可）
+const offChat = smeeting.on(RoomEventType.ROOM_CHAT_MSG, ({ data }) => {
+  // data 自动推导为 RoomChatMsgEventData
   if (data.msg_type === ChatMsgType.File) {
     const file = JSON.parse(data.msg); // { key, name, size }
     showFileMessage(data.uid, file, data.private);
   } else {
     showTextMessage(data.uid, data.msg, data.private);
   }
-};
+});
 ```
 
 `RoomChatMsgEventData`：
@@ -162,10 +161,17 @@ interface RoomChatMsgEventData {
     uid?: string;
     /** 是否私聊 */
     private: boolean;
+    /** 消息 id，与历史消息的 id 相同，可用来去重（0.7.0 起；旧版服务端、自定义消息没有） */
+    id?: string;
+    /** 私聊接收者 uid，公开消息不带（0.7.0 起；旧版服务端不带，私聊只能看 private） */
+    target_id?: string;
 }
 ```
 
-自己发出的消息也会通过这个事件回来（`uid` 等于自己），界面上不要再重复追加一条。
+自己发出的**群聊**消息也会通过这个事件回来（`uid` 等于自己），界面上不要再重复追加一条。
+**私聊**服务端只推给接收方，发送方收不到回推，`sendRoomChatMessage` 成功后要自己在本地追加。
+
+实时消息与历史消息（见下文）可能重叠，例如入会后先收到几条实时消息、再拉历史。服务端带 `id` 时按 `id` 去重即可。
 
 ---
 
@@ -197,12 +203,20 @@ presignedGetObject(resKey?: string, id?: string): Promise<{ url: string }>
 
 ### 拉历史消息
 
-后入会的人看不到之前的事件，用 `roomChatMsgList` 补拉：
+后入会的人看不到之前的事件，用 `roomChatMsgList` 补拉。历史里有哪些私聊取决于服务端版本：
+
++ **SMeeting 服务端 v1.17.0 及以上**：只返回公开消息和与本人相关（自己发出或发给自己）的私聊，私聊带接收人 `target_id`，`target_id` 为空串的是公开消息
++ **更早的服务端**：不过滤，任何成员都能拉到别人的私聊，且没有 `target_id`，无法与公开消息区分。服务端没升级前，建议不要在界面上展示历史消息，或至少不要开放私聊
+
+<Warning>
+服务端升级到 v1.17.0 之前产生的私聊，库里没有记录接收人：升级后它们的 `target_id` 仍为空串，会被当成公开消息返回给所有人，无法区分。
+</Warning>
 
 ```typescript
 const { data, _meta } = await smeeting.roomChatMsgList(meetingId, 1, 50);
 for (const m of data) {
   const content = m.msg_type === ChatMsgType.File ? JSON.parse(m.msg) : m.msg;
+  const isPrivate = !!m.target_id; // 私聊：m.sender_id 发给 m.target_id
   // m.sender_id / m.sender_name / m.created_at（秒级时间戳）
 }
 ```
@@ -210,6 +224,7 @@ for (const m of data) {
 ```typescript
 roomChatMsgList(meetingId: string, page: number, perPage: number): Promise<{ data: ChatMsgInfo[], _meta: MetaRes }>
 ```
+
 
 `ChatMsgInfo`：
 
@@ -227,6 +242,8 @@ interface ChatMsgInfo {
     sender_id: string;
     /** 发送者名称 */
     sender_name: string;
+    /** 私聊接收者 uid，空串为公开消息（0.7.0 起，需服务端 v1.17.0+） */
+    target_id?: string;
     /** 创建时间（秒级时间戳） */
     created_at: number;
 }

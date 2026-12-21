@@ -27,7 +27,7 @@
 - [核心概念](https://docs.stmlink.com/zh/rtc/web/key-concepts.md): Web SRTC 音视频 SDK 核心概念与架构说明
 - [频道消息](https://docs.stmlink.com/zh/rtc/web/channel-messages.md): Web SRTC 音视频 SDK 的频道外 IM 消息通道（启用、收发、重连与断开），以及同声传译相关的频道内消息 interp_enabled / interp_lang / asr_trans 的字段与译音播放做法
 - [网络质量](https://docs.stmlink.com/zh/rtc/web/network-quality.md): Web SRTC 音视频 SDK 流媒体网络质量监测接口说明
-- [Vue 组件库](https://docs.stmlink.com/zh/rtc/web/vue-components.md): @seastart/srtc-vue：基于 Web SDK 的 Vue 3 组件库，提供成员、本地媒体、远端画面、设备、发言者、网络质量等 composables 和画面、成员卡片、开关按钮、设备选择、宫格 / 聚焦布局、入会预览、控制栏等组件。用 Vue 3 做音视频界面时先读这页。
+- [Vue 组件库](https://docs.stmlink.com/zh/rtc/web/vue-components.md): @seastart/srtc-vue：基于 Web SDK 的 Vue 3 组件库，提供成员、本地媒体、远端画面、设备、发言者、网络质量等 composables 和画面、成员卡片、开关按钮、设备选择、宫格 / 聚焦布局、入会预览、控制栏等组件；状态层可替换（provideMediaRoom）。用 Vue 3 做音视频界面、或从 0.1.x 升级时先读这页。
 - [事件参考](https://docs.stmlink.com/zh/rtc/web/events.md): Web SRTC 音视频 SDK 事件列表与触发时机说明
 - [类型定义](https://docs.stmlink.com/zh/rtc/web/types.md): Web SRTC 音视频 SDK 主要类型与结构体定义
 - [错误码](https://docs.stmlink.com/zh/rtc/web/error-codes.md): Web SRTC SDK（0.7.0 起）的错误码：SdkError 的 code / baseCode 怎么判断、language 参数如何影响服务端报错语言，以及 106xxx 客户端错误码的含义、常见原因与建议给用户的提示。处理入会、采集、发布订阅失败时读。
@@ -307,6 +307,7 @@
 - [集成](https://docs.stmlink.com/zh/meeting/web/integration.md): Web SMeeting 会议 SDK 环境配置与 SDK 安装指南
 - [快速开始](https://docs.stmlink.com/zh/meeting/web/quickstart.md): Web SMeeting 会议 SDK 快速集成，10 分钟跑通基础功能
 - [白板共享](https://docs.stmlink.com/zh/meeting/web/whiteboard.md): 会议里怎么开白板：用 getWhiteBoard() 取页面地址内嵌 iframe，用 requestShare(ShareType.WhiteBoard) 广播共享状态，以及中途入会时如何恢复现场
+- [Vue 组件库](https://docs.stmlink.com/zh/meeting/web/vue-components.md): @seastart/smeeting-vue：基于会议 Web SDK 的 Vue 3 组件库，在 srtc-vue 通用组件之上提供会议状态层与成员列表、举手、聊天、字幕、录制状态、会议控制栏等组件和 composables。用 Vue 3 做会议界面时先读这页。
 - [事件参考](https://docs.stmlink.com/zh/meeting/web/events.md): Web SMeeting 会议 SDK 全量事件列表与触发时机说明
 - [类型定义](https://docs.stmlink.com/zh/meeting/web/types.md): Web SMeeting 会议 SDK 完整类型与结构体定义
 - [错误码](https://docs.stmlink.com/zh/meeting/web/error-codes.md): Web SMeeting SDK（0.3.0 起）的错误码：怎么按 code 区分会议层 206xxx、透传的 SRTC 层 106xxx 与服务端业务码，language 参数如何影响服务端报错语言，以及各码的含义、常见原因与建议给用户的提示。
@@ -314,7 +315,7 @@
 
 ## SMeeting 会议 SDK · Web SDK · 进阶实践
 
-- [聊天与文件消息](https://docs.stmlink.com/zh/meeting/web/advanced/chat.md): 会中群聊 / 私聊、发送聊天文件（presignedPutObject 换签名地址 → 自己 PUT 上传 → sendRoomChatMessage 发 key）、文件消息的 JSON 格式、收消息与下载（presignedGetObject）、拉历史消息 roomChatMsgList
+- [聊天与文件消息](https://docs.stmlink.com/zh/meeting/web/advanced/chat.md): 会中群聊 / 私聊、发送聊天文件（presignedPutObject 换签名地址 → 自己 PUT 上传 → sendRoomChatMessage 发 key）、文件消息的 JSON 格式、收消息与下载（presignedGetObject）、拉历史消息 roomChatMsgList 与私聊的可见范围（target_id）
 - [AI 降噪（DeepFilterNet）](https://docs.stmlink.com/zh/meeting/web/advanced/deepfilternet.md): 在 Web 会议里给麦克风开启 AI 降噪：安装 @seastart/srtc-plugin-deepfilternet，用 setAudioProcessor 交给会议层，开麦自动挂载、关麦自动卸载
 - [虚拟背景与人像打码](https://docs.stmlink.com/zh/meeting/web/advanced/virtual-background.md): 在 Web 会议里给摄像头开启虚拟背景（背景虚化 / 背景替换）或人像打码：安装 @seastart/srtc-plugin-visionkit，用 setVideoProcessor 交给会议层，开摄像头自动挂载、关摄像头自动卸载；以及打码挂载失败、切换摄像头时 SDK 如何保证不露出原始画面
 - [变声](https://docs.stmlink.com/zh/meeting/web/advanced/voice-changer.md): 在 Web 会议里给麦克风实时变声、隐藏说话人原声：安装 @seastart/srtc-plugin-voicechanger，用 setAudioProcessor 交给会议层；以及变声挂载失败、切换麦克风时 SDK 如何保证不发出原声

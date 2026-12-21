@@ -2048,6 +2048,10 @@ description: "会前会后的会议编排：创建、修改、取消、查询，
   消息内容
 </ResponseField>
 
+<ResponseField name="target_id" type="string">
+  私聊接收者第三方用户ID，空串 = 公开消息
+</ResponseField>
+
 <ResponseField name="created_at" type="integer">
   发送时间(时间戳)
 </ResponseField>
@@ -2074,7 +2078,8 @@ description: "会前会后的会议编排：创建、修改、取消、查询，
       "real_name": "",
       "role": 0,
       "sender_id": "",
-      "sender_name": ""
+      "sender_name": "",
+      "target_id": ""
     }
   ]
 }

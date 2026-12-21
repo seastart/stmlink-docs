@@ -2048,6 +2048,10 @@ Request example:
   Message content
 </ResponseField>
 
+<ResponseField name="target_id" type="string">
+  Private message recipient's third-party user ID; empty string means a public message
+</ResponseField>
+
 <ResponseField name="created_at" type="integer">
   Sent time (timestamp)
 </ResponseField>
@@ -2074,7 +2078,8 @@ Response example:
       "real_name": "",
       "role": 0,
       "sender_id": "",
-      "sender_name": ""
+      "sender_name": "",
+      "target_id": ""
     }
   ]
 }

@@ -8,9 +8,52 @@ SMeeting是绝大多数操作的入口。
 ```typescript
 
     /**
-     * 房间事件通知回调
+     * 房间事件通知回调（单个）。离会不会自动置空；需要多处监听请用 on
      */
     onNotifyRoomEvent?: ((event: RoomEvent) => void);
+    /**
+     * 会议外消息事件通知回调（单个）。登出 / 离会都不会自动置空；需要多处监听请用 onIm
+     */
+    onNotifyImEvent?: ((event: ImEvent) => void);
+    /**
+     * 监听房间事件（可多处监听，与 onNotifyRoomEvent 互不影响）（0.7.0 起）。
+     * 先调 onNotifyRoomEvent，再按注册顺序调用监听器（同类型的在前，'*' 通配的在后）；
+     * 单个监听器抛错只记日志；离会不会自动移除，不再需要时用返回的取消函数或 off 解绑
+     * @param type 事件类型（RoomEventType.XXX），'*' 表示全部房间事件
+     * @param listener 监听函数，参数为 { type, data }，data 类型按事件类型推导
+     * @returns 取消监听的函数
+     */
+    on<K extends keyof WebRoomEventDataMap>(type: K, listener: (event: RoomEventOf<K, WebRoomEventDataMap>) => void): () => void;
+    on(type: '*', listener: (event: AnyRoomEvent<WebRoomEventDataMap>) => void): () => void;
+    /**
+     * 监听一次房间事件，触发后自动移除，语义同 on（0.7.0 起）
+     * @returns 取消监听的函数（触发前可提前取消）
+     */
+    once<K extends keyof WebRoomEventDataMap>(type: K, listener: (event: RoomEventOf<K, WebRoomEventDataMap>) => void): () => void;
+    once(type: '*', listener: (event: AnyRoomEvent<WebRoomEventDataMap>) => void): () => void;
+    /**
+     * 移除房间事件监听（该类型下该函数的全部登记），'*' 只移除通配登记（0.7.0 起）
+     */
+    off<K extends keyof WebRoomEventDataMap>(type: K, listener: (event: RoomEventOf<K, WebRoomEventDataMap>) => void): void;
+    off(type: '*', listener: (event: AnyRoomEvent<WebRoomEventDataMap>) => void): void;
+    /**
+     * 监听会议外消息（IM）事件（可多处监听，与 onNotifyImEvent 互不影响）（0.7.0 起）。
+     * IM 事件与房间事件有同名类型，所以单独一组方法；其余规则同 on
+     * @param type 事件类型（CommonImEventType.XXX），'*' 表示全部 IM 事件
+     * @returns 取消监听的函数
+     */
+    onIm<K extends keyof ImEventDataMap>(type: K, listener: (event: ImEventOf<K>) => void): () => void;
+    onIm(type: '*', listener: (event: AnyImEvent) => void): () => void;
+    /**
+     * 监听一次 IM 事件，触发后自动移除（0.7.0 起）
+     */
+    onceIm<K extends keyof ImEventDataMap>(type: K, listener: (event: ImEventOf<K>) => void): () => void;
+    onceIm(type: '*', listener: (event: AnyImEvent) => void): () => void;
+    /**
+     * 移除 IM 事件监听（0.7.0 起）
+     */
+    offIm<K extends keyof ImEventDataMap>(type: K, listener: (event: ImEventOf<K>) => void): void;
+    offIm(type: '*', listener: (event: AnyImEvent) => void): void;
     /**
      * sdk编译信息
      * @returns
@@ -60,6 +103,12 @@ SMeeting是绝大多数操作的入口。
      */
     getRoleConfig(): RoleConfig | undefined;
     /**
+     * 本次会议的流媒体供应商（与 enterRoom 返回的 stream_vendor 相同），入会后可读（0.7.0 起）。
+     * seastart 下 SDK 按显示尺寸自动切换大小流，其它供应商要小流须显式订阅 camera_small
+     * @returns 未入会或服务端没下发时返回 undefined
+     */
+    getStreamVendor(): StreamVendor | undefined;
+    /**
      * 需要参加的会议
      * @param req 分页参数
      */
@@ -95,7 +144,7 @@ SMeeting是绝大多数操作的入口。
         _meta: MetaRes;
     }>;
     /**
-     * 退出会议
+     * 退出会议。完成后发 ROOM_EXITED；onNotifyRoomEvent 回调与 on() 注册的监听器都不会因离会被移除，下次入会继续生效
      */
     exitRoom(): Promise<void>;
     /**
@@ -198,7 +247,18 @@ SMeeting是绝大多数操作的入口。
      */
     cancelHandup(code: HandupType): Promise<void>;
     /**
-     * 结束会议（解散）
+     * 待处理的举手申请快照（0.7.0 起）。只有主持人 / 联席主持人会收到举手消息，普通成员的列表通常为空；
+     * 本人从主持人 / 联席主持人降为普通成员时清空。
+     * SDK 按 USER_HANDUP 等事件累积：成员举手加入（同一成员同一类型只留一条）；成员取消举手、
+     * 主持人处理（任一主持人处理即移除）、成员回应开麦 / 开摄像头请求、房间放开自行开麦 / 开摄像头 / 共享时移除对应类型；
+     * 成员离会移除其全部举手；离会、重新入会清空。列表变化时发 HANDUP_LIST_CHANGED。
+     * 已知限制：服务端没有举手列表接口，中途成为主持人之前的举手、断线重连期间错过的举手事件都无法补回
+     * @returns 不可变数组（按举手先后排序），内容不变时返回同一引用
+     */
+    getHandupList(): ReadonlyArray<Readonly<HandupInfo>>;
+    /**
+     * 结束会议（解散）。请求成功后立即清会议状态并发 ROOM_EXITED；SDK 不主动离开频道，
+     * 频道与本地轨道由服务端随后断开（通常 1~2 秒内）才停止，这次断开不再发 DISCONNECTED
      */
     adminDestroyRoom(): Promise<void>;
     /**
@@ -359,14 +419,15 @@ SMeeting是绝大多数操作的入口。
      * 请求会控并发布同一条轨，不重新采集；摄像头已作为会议摄像头打开时以 publish: false 调用，
      * 直接返回正在用的轨（只追加预览容器）。关闭统一用 closeCamera；只想移除自己加的预览容器用
      * track.removePlayView(container)。会前打开的摄像头入会后再次调用会补发布。
-     * @param container 预览容器
+     * @param container 预览容器；不传（undefined / null）则只采集 + 发布、不渲染，由业务拿返回的轨道自行渲染
+     *   （publish 为 false 且不传容器时只采集）（0.7.0 起可不传）
      * @param deviceId 摄像头设备id
      * @param preset 摄像头预设值
      * @param byAdmin 是否主持人操作
      * @param adminUid 主持人id（哪个主持人请求打开）
      * @param publish 是否作为会议摄像头打开并发布，默认 true；false 只采集预览（0.3.5 起）
      */
-    requestOpenCamera(container: HTMLElement, deviceId?: string, preset?: CameraPreset, byAdmin?: boolean, adminUid?: string, publish?: boolean): Promise<LocalCameraTrack>;
+    requestOpenCamera(container?: HTMLElement | null, deviceId?: string, preset?: CameraPreset, byAdmin?: boolean, adminUid?: string, publish?: boolean): Promise<LocalCameraTrack>;
     /**
      * 切换摄像头
      * @param deviceId 摄像头设备id，手机端不传自动切换前后置摄像头，桌面端可指定摄像头
@@ -429,9 +490,13 @@ SMeeting是绝大多数操作的入口。
     /**
      * 打开共享
      * @param shareType 共享类型
-     * @param container 预览容器
+     * @param preset 共享预设
+     * @param audioPreset 共享音频预设
+     * @param container 预览容器；不传（undefined / null）则只采集 + 发布、不渲染
+     * @param byAdmin 是否响应主持人的共享请求（收到 ADMIN_REQUEST_OPEN_SHARE 后同意时传 true）
+     * @param adminUid 主持人id（哪个主持人请求打开，即事件 data.op_uid）
      */
-    requestShare(shareType?: ShareType, preset?: ScreenPreset, container?: HTMLElement): Promise<void>;
+    requestShare(shareType?: ShareType, preset?: ScreenPreset, audioPreset?: ScreenAudioPreset, container?: HTMLElement | null, byAdmin?: boolean, adminUid?: string): Promise<void>;
     /**
      * 停止共享
      */

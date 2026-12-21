@@ -13,6 +13,19 @@ npm info @seastart/smeeting-wx-sdk version
 
 ---
 
+### v0.3.0 - 2026-12-22
+
+#### 修复
++ **0.1.0 ~ 0.2.2 的小程序包误引用了 Web SDK**：产物会 `require('@seastart/srtc-web-sdk')`，导致小程序加载失败；类型声明也引用的是 Web SDK 的类型。本版改为只依赖 `@seastart/srtc-wx-sdk`，请升级。
++ 本人的 `getUserInfo(自己)` 快照（`mic_state` / `camera_state` / `track_descs`）现在随本端开关麦克风、摄像头同步更新，此前可能与实际状态不符。
+
+#### 新增
++ **事件多监听**：房间事件新增 `on` / `once` / `off`，会外消息（IM）事件新增 `onIm` / `onceIm` / `offIm`，可在多处同时监听；`on` / `once` 返回取消函数，`'*'` 监听全部事件，data 类型按事件名自动推导（类型表 `RoomEventDataMap` / `ImEventDataMap`）。原有的 `onNotifyRoomEvent` / `onNotifyImEvent` 照旧可用。见 [事件参考](/zh/meeting/wechat-miniprogram/events)
++ **入会 / 离会事件**：`ROOM_ENTERED`（入会完成）、`ROOM_EXITED`（本端已离会，主动退出、被动断开、主持人结束会议都会触发，每次会话只发一次）。
++ **快照刷新事件**：`USER_INFO_UPDATED`、`ROOM_INFO_UPDATED`；举手列表 `getHandupList()` 与事件 `HANDUP_LIST_CHANGED`；`HandupType` 补齐 `Share = 4`、`Draw = 5`。
++ **聊天**：`ROOM_CHAT_MSG` 的 data 新增服务端消息 `id` 与私聊接收人 `target_id`，历史消息 `ChatMsgInfo` 新增 `target_id`。需 SMeeting 服务端 v1.17.0 及以上，服务端从该版本起历史消息只返回公开消息和与本人相关的私聊；升级前产生的旧私聊无法与公开消息区分。
++ `getStreamVendor()` 返回本次会议的流媒体供应商。
+
 ### v0.2.2 - 2026-12-21
 
 #### 新增

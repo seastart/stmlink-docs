@@ -13,6 +13,26 @@ npm info @seastart/smeeting-web-sdk version
 
 ---
 
+### v0.7.0 - 2026-12-22
+
+#### 新增
++ **事件多监听**：房间事件新增 `on` / `once` / `off`，会外消息（IM）事件新增 `onIm` / `onceIm` / `offIm`，可在多处同时监听；`on` / `once` 返回取消函数，`'*'` 监听全部事件。回调参数为 `{ type, data }`，data 类型按事件名自动推导（类型表 `WebRoomEventDataMap` / `RoomEventDataMap` / `ImEventDataMap`）。原有的 `onNotifyRoomEvent` / `onNotifyImEvent` 照旧可用且先于新监听器调用；单个监听器抛错不影响其它监听器；离会不会自动移除监听器。见 [事件参考](/zh/meeting/web/events)
++ **入会 / 离会事件**：`ROOM_ENTERED`（入会完成、会议快照已可读）与 `ROOM_EXITED`（本端已离会、会议状态已清空）。`ROOM_EXITED` 覆盖主动 `exitRoom`、被动断开、主持人 `adminDestroyRoom` 结束会议三种情况，每次会话只发一次。
++ **快照刷新事件**：`USER_INFO_UPDATED`（成员快照刷新，data 为 `{ uid }`）、`ROOM_INFO_UPDATED`（房间快照刷新）。改名、角色变化等专项事件可能早于快照刷新到达，要读最新的 `getUserInfo` / `getRoomInfo` 以这两个事件为准。
++ **举手列表**：`getHandupList()` 返回待处理的举手（主持人 / 联席主持人），变化时发 `HANDUP_LIST_CHANGED`；`HandupType` 补齐 `Draw = 5`（申请涂鸦）。
++ **聊天**：`ROOM_CHAT_MSG` 的 data 新增服务端消息 `id`（与历史消息的 `id` 相同，可用于去重）和私聊接收人 `target_id`；历史消息 `ChatMsgInfo` 新增 `target_id`。需 SMeeting 服务端 v1.17.0 及以上，服务端从该版本起历史消息只返回公开消息和与本人相关的私聊。见 [聊天与文件消息](/zh/meeting/web/advanced/chat)
++ `requestOpenCamera` / `requestShare` 的 `container` 改为可选：不传只采集并发布、不渲染，由业务拿返回的轨道自己渲染。
++ 初始化参数 `autoPlayDialog`：设为 `false` 时远端声音被浏览器自动播放策略拦截不再弹 SDK 自带的弹窗，改发房间事件 `TRACK_AUTOPLAY_FAIL`（data 为被拦的轨道），由业务引导用户点击后重新播放。
++ `getStreamVendor()` 返回本次会议的流媒体供应商。
++ 配套 Vue 组件库 [`@seastart/smeeting-vue`](/zh/meeting/web/vue-components) 0.1.0 同日发布。
+
+#### 修复
++ 本人的 `getUserInfo(自己)` 快照（`mic_state` / `camera_state` / `share_state` / `track_descs`）现在随本端开关麦克风、摄像头、共享（含被主持人关闭）同步更新并发 `USER_INFO_UPDATED`，此前可能与实际状态不符。
+
+<Note>
+`adminDestroyRoom` 结束会议时 SDK 不主动离开频道：请求成功后立即清会议状态并发 `ROOM_EXITED`，频道与本地轨道由服务端随后断开（通常 1~2 秒内）才停止，这次断开不再发 `DISCONNECTED`。
+</Note>
+
 ### v0.6.3 - 2026-12-21
 
 #### 新增

@@ -3,7 +3,28 @@ title: "事件参考"
 description: "微信小程序 SMeeting 会议 SDK 全量事件列表与触发时机说明"
 ---
 
-所有事件都可通过`smeeting.onNotifyRoomEvent`来监听
+推荐用 `on` / `once` / `off`（0.3.0 起）监听房间事件，可在多处同时监听，data 类型按事件名自动推导：
+
+```typescript
+import { CommonRoomEventType } from '@seastart/smeeting-wx-sdk';
+
+// on 返回取消函数，页面 onUnload 时调用即可解绑
+const offChat = smeeting.on(CommonRoomEventType.ROOM_CHAT_MSG, ({ data }) => {
+  console.log(data.uid, data.msg); // data 自动推导为 RoomChatMsgEventData
+});
+// 只监听一次
+smeeting.once(CommonRoomEventType.ROOM_EXITED, () => {
+  wx.navigateBack();
+});
+// '*' 监听全部房间事件
+smeeting.on('*', (evt) => console.log(evt.type, evt.data));
+```
+
++ 回调参数为 `{ type, data }`；先调 `onNotifyRoomEvent`，再按注册顺序调用监听器；单个监听器抛错不影响其它监听器
++ **离会不会自动移除监听器**，不再需要时用取消函数或 `off` 解绑
++ 会外消息（IM）事件用单独一组 `onIm` / `onceIm` / `offIm`，用法相同
+
+只需要一个监听时，也可以继续用单个回调`smeeting.onNotifyRoomEvent`：
 
 ```typescript
 // 回调事件响应
@@ -39,6 +60,15 @@ CommonRoomEventType及对应`data`定义如下：
     /** 自己被强制退出会议（被踢、被顶号、心跳超时、会议结束等），对应data为 DisconnectEventData。回调返回后 SDK 即清理会议状态，可直接 enterRoom 重新入会（v0.1.2 起） */
     static readonly DISCONNECTED = "disconnected";
 
+    /** 本端入会完成（会议快照已可读），无data（0.3.0 起） */
+    static readonly ROOM_ENTERED = "room_entered";
+
+    /**
+     * 本端已离会、会议状态已清空，无data（0.3.0 起）。每次会话只发一次：主动 exitRoom、被动断开（紧随 DISCONNECTED）、
+     * 主持人 adminDestroyRoom 结束会议（请求成功后立即发；SDK 不主动离开频道，由服务端随后断开，这次断开不再发 DISCONNECTED）都会触发
+     */
+    static readonly ROOM_EXITED = "room_exited";
+
     /** 其他用户进入会议，对应data为 UserInfo */
     static readonly USER_ENTER = "user_enter";
 
@@ -62,6 +92,15 @@ CommonRoomEventType及对应`data`定义如下：
 
     /** 用户举手相关事件(管理员才会收到)，对应data为 UserHandupEventData */
     static readonly USER_HANDUP = "user_handup";
+
+    /** 成员快照（getUserInfo / getUsersInfo）被刷新，对应data为 { uid }（0.3.0 起）。改名、角色等专项事件可能早于快照刷新到达，要读最新快照以本事件为准 */
+    static readonly USER_INFO_UPDATED = "user_info_updated";
+
+    /** 房间快照（getRoomInfo）被刷新，无data（0.3.0 起） */
+    static readonly ROOM_INFO_UPDATED = "room_info_updated";
+
+    /** 待处理的举手列表（getHandupList）变化，对应data为变化后的列表 { uid, type }[]（0.3.0 起） */
+    static readonly HANDUP_LIST_CHANGED = "handup_list_changed";
 
     /** 房间摄像头禁用状态改变，对应data为 RoomCameraStateChangeEventData */
     static readonly ROOM_CAMREA_STATE_CHANGED = "room_camera_state_changed";
@@ -87,7 +126,7 @@ CommonRoomEventType及对应`data`定义如下：
     /** 房间共享结束，对应data为 RoomShareStopEventData */
     static readonly ROOM_SHARE_STOP = "room_share_stop";
 
-    /** 房间聊天消息，对应data为 RoomChatMsgEventData */
+    /** 房间聊天消息，对应data为 RoomChatMsgEventData（0.3.0 起带服务端消息 id 与私聊接收人 target_id，需服务端 v1.17.0+） */
     static readonly ROOM_CHAT_MSG = "room_chat_msg";
 
     /** 房间自定义消息，对应data为 RoomCustomMsgEventData */

@@ -586,6 +586,7 @@
   "禁止截屏 false:不禁止 true：禁止": "Disable screenshots. false: no, true: yes",
   "禁止该用户聊天 false:不禁止 true：禁止": "Disable chat for this member. false: no, true: yes",
   "离开时间": "Exit time",
+  "私聊接收者第三方用户ID，空串 = 公开消息": "Private message recipient's third-party user ID; empty string means a public message",
   "移除参会人员": "Remove invitees",
   "窗口标签位置 字母或组合:L左,R右,T上,B下,空表示不启用标签": "Window label position, a letter or combination: L left, R right, T top, B bottom; empty disables labels",
   "第三方用户ID": "Third-party user ID",
