@@ -91,12 +91,15 @@ On a host transfer, the SDK first promotes the new host to `.host` and demotes t
 | `meeting(_:shareBroadcastDidFinish:)` | iOS full-screen sharing only: frame production ends | `ShareBroadcastStopEventData` |
 | `meeting(_:roomMcuTask:)` | The state of a recording / stream mixing task changes | `RoomMcuTaskEventData` |
 | `meeting(_:roomJoinDidFail:)` | A member failed to enter the meeting | `RoomJoinFailedEventData` |
+| `meeting(_:meetingAlarm:)` | In-meeting alarm: cloud recording / mixing errors, live push failures, issues detected by an AI agent, and so on (since 1.21.0) | `MeetingAlarmEventData` |
 
 For screen sharing, `roomShareDidStart` is based on the RTC media track: it's reported as soon as the remote screen track arrives, so you can render the shared video directly when you receive it.
 
 `shareBroadcastDidStart` / `shareBroadcastDidFinish` fire only for iOS full-screen sharing, and only on the sharer's own side. They distinguish "the listener is attached" from "there is actually video"; for how to wire them up, see [Screen sharing](/en/meeting/swift/advanced/screen-sharing).
 
 When the host turns on "mute all" or "camera off for everyone," the SDK automatically turns off the local devices of non-host members and additionally reports the corresponding member media state event.
+
+`meetingAlarm` is sent only to in-meeting members whose role is allowed to see alarms: the host and co-hosts when custom roles are not enabled, or roles whose permissions include `alarm` when they are. Regular members never receive it; this is expected.
 
 The payload of `roomTitleDidChange` carries `title` and `previousTitle`, and both main meeting renames and sub-meeting renames (`adminUpdateSubMeetingTitle`) trigger it. It **has no `opUid`**: renaming a meeting has no dedicated broadcast command, and the event is derived by comparing titles after the channel properties are updated. The properties contain only the result, not the operator, and making up an operator would only mislead callers.
 

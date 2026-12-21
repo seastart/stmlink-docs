@@ -330,6 +330,7 @@ result.meta      // MetaRes
 | `ShareBroadcastStopEventData` | `uid`, `reason` (the reason it ended, from the extension or the system) |
 | `RoomMcuTaskEventData` | `taskType: McuTaskType`, `taskStatus: McuTaskStatus`, `errDesc`, `taskTypeRaw`, `taskStatusRaw` (the server's raw values, for when the enum is `.unknown`) |
 | `RoomJoinFailedEventData` | `uid`, `name`, `errDesc`, `failedType` |
+| `MeetingAlarmEventData` | `alarmId`, `source` (`mcu` cloud recording / mixing task, `stream_push` live push, `agent` AI agent), `kind` (subtype within the source), `level` (2 warning, 3 critical), `brief` (one-line summary), `detail` (details, only for alarms reported by an AI agent), `targetUid` / `targetName` (the member the alarm is about, empty if none), `alarmAt` (trigger time, in seconds). Missing fields from the server become empty values or 0 (since 1.21.0) |
 
 #### Messages
 
