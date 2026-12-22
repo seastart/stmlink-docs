@@ -362,8 +362,8 @@
   "en/meeting/swift/advanced/deepfilternet": {
     "reviewed": false,
     "source": "zh/meeting/swift/advanced/deepfilternet.md",
-    "zh_blob": "a9f352c629e464861e3ef6b68e51f521c9e5f376",
-    "zh_commit": "8e54061cf65a472371f52b2b4c82f1434410e787"
+    "zh_blob": "137e772f98d0931132330658bda9f3ff3ab45f2d",
+    "zh_commit": "7f56b1c04e54e2d2fabb1d9d3ed7f4bdf54d64cf"
   },
   "en/meeting/swift/advanced/device-check": {
     "reviewed": false,
@@ -422,8 +422,8 @@
   "en/meeting/swift/advanced/screen-sharing": {
     "reviewed": false,
     "source": "zh/meeting/swift/advanced/screen-sharing.md",
-    "zh_blob": "db1c2e557b8b44d72450fbee035b39da412cfc6e",
-    "zh_commit": "8e54061cf65a472371f52b2b4c82f1434410e787"
+    "zh_blob": "7f46fb8ae78b3f7af81a8dc8036325da0d391ac7",
+    "zh_commit": "7f56b1c04e54e2d2fabb1d9d3ed7f4bdf54d64cf"
   },
   "en/meeting/swift/advanced/sign-in": {
     "reviewed": false,
@@ -446,14 +446,14 @@
   "en/meeting/swift/advanced/virtual-background": {
     "reviewed": false,
     "source": "zh/meeting/swift/advanced/virtual-background.md",
-    "zh_blob": "61e48b77957d474123aee9b9fe9384e46de6e554",
-    "zh_commit": "8e54061cf65a472371f52b2b4c82f1434410e787"
+    "zh_blob": "f4aefcba2986c3118455ab0030dcf487820d8341",
+    "zh_commit": "7f56b1c04e54e2d2fabb1d9d3ed7f4bdf54d64cf"
   },
   "en/meeting/swift/advanced/voice-changer": {
     "reviewed": false,
     "source": "zh/meeting/swift/advanced/voice-changer.md",
-    "zh_blob": "f1d90cf37c9924385b7ebd04d0cfe2a70d3b54ac",
-    "zh_commit": "8e54061cf65a472371f52b2b4c82f1434410e787"
+    "zh_blob": "fa682e4392280e8788acf020399f2d41767c8618",
+    "zh_commit": "7f56b1c04e54e2d2fabb1d9d3ed7f4bdf54d64cf"
   },
   "en/meeting/swift/advanced/waiting-room": {
     "reviewed": false,
@@ -494,8 +494,8 @@
   "en/meeting/swift/changelog": {
     "reviewed": false,
     "source": "zh/meeting/swift/changelog.mdx",
-    "zh_blob": "f2ba119c4ecc4c2adb12baebfc655873d4acef4b",
-    "zh_commit": "8e54061cf65a472371f52b2b4c82f1434410e787"
+    "zh_blob": "ecfd26e70c5ec08726a670905cb7c2f99d00aa31",
+    "zh_commit": "7f56b1c04e54e2d2fabb1d9d3ed7f4bdf54d64cf"
   },
   "en/meeting/swift/error-codes": {
     "reviewed": false,
@@ -512,8 +512,8 @@
   "en/meeting/swift/integration": {
     "reviewed": false,
     "source": "zh/meeting/swift/integration.md",
-    "zh_blob": "8dc4b23886d608dbd4e946b9188719d1a82a20c5",
-    "zh_commit": "8e54061cf65a472371f52b2b4c82f1434410e787"
+    "zh_blob": "daa345a0075fa03d3432225a7271a1ab9ddda547",
+    "zh_commit": "7f56b1c04e54e2d2fabb1d9d3ed7f4bdf54d64cf"
   },
   "en/meeting/swift/key-concepts": {
     "reviewed": false,
@@ -1490,8 +1490,8 @@
   "en/rtc/swift/changelog": {
     "reviewed": false,
     "source": "zh/rtc/swift/changelog.mdx",
-    "zh_blob": "a39d21447f9921a0a3916dce2b39c0a2a3b9636b",
-    "zh_commit": "8e54061cf65a472371f52b2b4c82f1434410e787"
+    "zh_blob": "305cc4cedc03f700fc758bfcd458a1836cea1a37",
+    "zh_commit": "7f56b1c04e54e2d2fabb1d9d3ed7f4bdf54d64cf"
   },
   "en/rtc/swift/error-codes": {
     "reviewed": false,
@@ -1508,8 +1508,8 @@
   "en/rtc/swift/integration": {
     "reviewed": false,
     "source": "zh/rtc/swift/integration.md",
-    "zh_blob": "d2195fe4c2c22e74ff2421477866aa2c9bfc0291",
-    "zh_commit": "8e54061cf65a472371f52b2b4c82f1434410e787"
+    "zh_blob": "c2d5c1146a391bbfab87b7e5f2125f692ac747f7",
+    "zh_commit": "7f56b1c04e54e2d2fabb1d9d3ed7f4bdf54d64cf"
   },
   "en/rtc/swift/key-concepts": {
     "reviewed": false,
