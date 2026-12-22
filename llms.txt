@@ -298,9 +298,9 @@
 ## SMeeting 会议 SDK · 极简对接 · 带 UI 极简对接
 
 - [Web UI SDK 极简对接](https://docs.stmlink.com/zh/meeting/ui-sdk/web.md): 开源的会议 Web 应用源码 meeting-web-demo（Vue 3 + TypeScript + Vite + Element Plus），含登录、首页、等候室、会中全套界面，会中画面基于 SMeeting Vue 组件库。要拿现成会议界面 fork 二开、自己部署时读这页：怎么跑起来、有哪些功能、代码怎么组织、常见改法。
-- [Android UI SDK 极简对接](https://docs.stmlink.com/zh/meeting/ui-sdk/android.md): SMeeting Android UI 套件快速集成指南
-- [Windows UI SDK 极简对接](https://docs.stmlink.com/zh/meeting/ui-sdk/windows.md): SMeeting Windows UI 套件快速集成指南
-- [iOS UI SDK 极简对接](https://docs.stmlink.com/zh/meeting/ui-sdk/ios.md): SMeeting iOS UI 套件快速集成指南
+- [Android UI SDK 极简对接](https://docs.stmlink.com/zh/meeting/ui-sdk/android.md): STM Link 安卓会议应用的源码 meeting-android-demo（Kotlin + XML，Gradle 双模块），含登录、首页、预约 / 即时会议、等候室、会中全套界面，基于 SMeeting Android SDK。要拿现成安卓会议界面改品牌、裁功能或整体嵌进自己的 App 时读这页：怎么编译运行、服务器地址怎么配、代码怎么组织、常见改法。
+- [Windows UI SDK 极简对接](https://docs.stmlink.com/zh/meeting/ui-sdk/windows.md): Windows 会议客户端源码 meeting-windows-demo（C++ / Qt 5 / MSVC，Visual Studio 工程），含登录、首页、预约 / 即时会议、会中全套界面，基于 SMeeting Windows SDK。要拿现成 Windows 会议界面改品牌、裁功能后自己发布时读这页：编译环境、运行时依赖、服务器地址怎么配、代码怎么组织、常见改法。
+- [iOS UI SDK 极简对接](https://docs.stmlink.com/zh/meeting/ui-sdk/ios.md): 已停止维护：基于 Objective-C 版 MeetingKit 的 iOS 会议示例源码 meeting-iOS-demo，自 2026-12-19 起不再更新。本页只给存量工程的最少运行说明；新接入请改用 SMeeting Swift SDK 或服务端极简对接。
 
 ## SMeeting 会议 SDK · Web SDK
 

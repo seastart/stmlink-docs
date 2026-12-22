@@ -1,440 +1,206 @@
 ---
 title: "Android UI SDK 极简对接"
-description: "SMeeting Android UI 套件快速集成指南"
+description: "STM Link 安卓会议应用的源码 meeting-android-demo（Kotlin + XML，Gradle 双模块），含登录、首页、预约 / 即时会议、等候室、会中全套界面，基于 SMeeting Android SDK。要拿现成安卓会议界面改品牌、裁功能或整体嵌进自己的 App 时读这页：怎么编译运行、服务器地址怎么配、代码怎么组织、常见改法。"
 ---
 
-## 集成方式
-带 UI 的库主要是通过导入代码的方式集成，可以整体集成，也可以模块/组件集成
+[meeting-android-demo](https://github.com/seastart/meeting-android-demo) 是安卓会议应用 STM Link 的完整源码：登录注册、首页（加入 / 即时 / 预约会议、无线投屏、历史会议）、通讯录、设置、等候室、会中界面都已做好，
+会议能力来自 [SMeeting Android SDK](/zh/meeting/android/integration)。你可以改品牌、删减功能后作为自己的安卓会议端，或者把其中的界面模块整体嵌进已有 App。
 
-github源码地址：[https://github.com/seastart/meeting-andriod-demo](https://github.com/seastart/meeting-andriod-demo)
+先确认这是你要的方式：
 
-### 整体集成
-+ 在根目录下的 build.gradle 中，添加 maven
+| 你的诉求 | 该看哪里 |
+| --- | --- |
+| 要一套完整的安卓会议端，在现成界面上改 | 本页 |
+| 界面也不想要，业务系统只想拉起我们部署好的会议页 | [服务端极简对接](/zh/meeting/ui-sdk/server-integration) |
+| 完全自己画界面 | [SMeeting Android SDK](/zh/meeting/android/integration) |
 
-```text
-allprojects {
-    repositories {
-        maven { url 'https://maven.open.seastart.cn/repository/maven-vcs/' }
-    }
-}
+技术栈：Kotlin、XML 布局 + ViewBinding、MVVM（`*Contract` / `*Model` / `*ViewModel`）、EventBus、Retrofit + OkHttp、MMKV；界面支持中 / 英双语（跟随系统语言）。
+
+---
+
+### 快速运行
+
+#### 环境要求
+
++ Android Studio（自带 JDK 17 即可）；命令行构建需 JDK 17（Android Gradle Plugin 8.0.2 + Gradle 8.0）
++ 编译 SDK 33，最低支持 Android 7.0（minSdk 24）
++ 能访问 Google / Maven Central 与我们的 Maven 仓 `https://maven.open.seastart.cn/repository/maven-vcs/`（已写在 `settings.gradle`）
++ 一套已部署的 SMeeting 服务（私有化部署或我们提供的环境）
+
+#### 获取源码
+
+```bash
+git clone https://github.com/seastart/meeting-android-demo.git
 ```
 
-+ 引入 StmLink 库
-+ 在app目录下的build.gradle中添加依赖
+用 Android Studio 打开根目录，等 Gradle 同步完成。工程有两个模块：
+
+| 模块 | 作用 |
+| --- | --- |
+| `:app` | 壳工程，只有 `MyApplication`、启动页 `MainActivity` 和应用图标 |
+| `:StmLink` | 全部页面与业务（Android Library），包名 `cn.seastart.stmlink` |
+
+#### 配置签名
+
+`app/build.gradle` 的 debug、release 都引用了根目录的 `STM_Link-demo.jks`，这是我们自己的签名文件，**不随源码提供**，
+不处理直接编译会报找不到 keystore。二选一：
+
++ 换成你自己的签名：改 `signingConfigs.config` 的 `storeFile`、`keyAlias`，密码写进根目录 `local.properties`（不入库）：
+
+```properties
+SIGNING_STORE_PASSWORD=你的 keystore 密码
+SIGNING_KEY_PASSWORD=你的 key 密码
+```
+
++ 只想先跑起来：删掉 `buildTypes.debug` 里的 `signingConfig signingConfigs.config` 一行，debug 包改用 Android Studio 的默认调试签名
+
+#### 配置服务器地址
+
+默认连我们的演示环境，那里没有你的账号。改成你自己的服务有两种方式：
+
++ **在 App 里改**：登录页**长按底部版本号**，或登录后「我的 → 设置 → 服务器地址」，填 `https://域名` 或 `https://IP:端口`，不要带路径
++ **改默认值**：`StmLink/src/main/java/cn/seastart/stmlink/http/ConstantHttp.kt` 的 `DEFAULT_URL`
+
+地址只填到域名 / 端口，各类接口路径由 `http/ServerAddress.kt` 统一拼：会议服务的接口在 `{地址}/meeting/stm/api/v1/`，网络检测用 `{地址}/client/`，
+邀请链接是 `{地址}/meeting/stm/link/?room_no=会议号`。
+
+<Note>
+私有化环境常用 IP 直连、证书由部署时生成的私有 CA 签发。为此演示应用在 `res/xml/network_security_config.xml` 里内置信任了这个 CA（`app`、`StmLink` 两个模块各一份，需保持一致）。
+你的正式产品若用公网可信证书，建议删掉这条，只信任系统证书。
+</Note>
+
+#### 登录账号
+
+登录页支持「账号 + 密码」和「手机号 + 验证码」，账号来自会议服务的用户体系，常见来源：
+
++ 运营管理后台的通讯录里新建或导入的用户
++ 你的后端调[批量同步用户](/zh/meeting/ui-sdk/server-integration#批量同步用户)推过来的用户（要能密码登录需同时传 `password_hash` / `salt`）
++ 登录页的「注册」入口（需服务端开启自助注册）
+
+验证码登录与注册都要服务端配置了短信通道才能用。
+
+#### 编译与安装
+
+```bash
+./gradlew :app:assembleDebug        # 产物在 app/build/outputs/apk/debug/
+./gradlew :app:installDebug         # 直接装到已连接的设备
+./gradlew :app:assembleRelease      # 正式包（开启 R8 混淆，须配好签名）
+```
+
+APK 文件名形如 `STM_Link-v<版本>-<时间>.apk`。改包名、应用名、图标、版本号在 `app/build.gradle` 的 `applicationId` / `versionName` 与 `app/src/main/res` 下。
+
+---
+
+### 功能一览
+
+#### 会议外
+
+| 页面 | 功能 |
+| --- | --- |
+| 登录 / 注册 | 账号密码登录、验证码登录、注册、服务协议与隐私政策；未登录也能做网络检测 |
+| 首页「会议」 | 加入会议、即时会议、预约会议（会议名称、时间、时长、模式、密码、邀请成员等）、无线投屏（输入大屏投屏码后入会并共享屏幕）、待参加的会议列表、历史会议 |
+| 会议详情 | 查看、编辑、取消预约的会议，复制 / 分享邀请 |
+| 通讯录 | 按部门浏览、搜索成员，查看资料、修改备注 |
+| 我的 | 个人资料、设置（视频分辨率、编码码率、服务器地址、网络检测）、关于我们、隐私、退出登录 |
+| 来电 | 被呼叫时弹出接听 / 挂断；服务端发起的强制入会直接入会 |
+
+#### 会中
+
+| 区域 | 功能 |
+| --- | --- |
+| 顶栏 | 切换前后摄像头、音频路由（听筒 / 扬声器 / 耳机）、会议锁定状态、会议号与时长、离开 / 结束会议 |
+| 画面区 | 单人大画面、多人宫格（可翻页）、屏幕共享画面、电子白板、合成会议的合成画面；质量监测浮窗 |
+| 底栏 | 静音、关闭视频、共享屏幕、参会成员、「更多」 |
+| 更多 | 聊天、云录制、邀请设备、呼叫成员、签到、分组讨论（讨论组内可申请帮助）、会议设置、镜像 |
+| 成员 | 会中成员与等候室列表；主持人可全体静音、请求开麦 / 开摄像头、设联席主持人、移出成员、放行等候室；举手申请与审批 |
+| 聊天 | 文字与文件消息 |
+
+开了等候室或「主持人入会前禁止加入」的会议，入会时先进等待页，被放行或主持人到场后自动入会。
+
+---
+
+### 代码结构
+
+`StmLink/src/main/java/cn/seastart/stmlink/` 下按业务分包：
 
 ```text
+stmlink/
+├── SeaStarClient.kt / SeaStarClientImpl.kt  # 对外入口：SSC_Init 初始化、SSC_StartHomeActivity 进首页
+├── MeetingEngineHelper.kt     # SMeeting SDK 的创建、登录、释放，全局单例
+├── MeetingCallbackFactory.kt  # SDK 回调分发
+├── activity/                  # 所有 Activity（页面容器，内容由各业务包的 Fragment 提供）
+├── authorize/                 # 登录、注册；SdkLoginHelper 串起「应用登录 → SDK 登录 → IM 登录」
+├── home/                      # 首页三个 tab：meet 会议、contact 通讯录、mine 我的
+├── preMeetingRoom/            # 加入 / 即时 / 预约会议、无线投屏
+├── meetDetail/  history/      # 会议详情、历史会议
+├── contactDetail/  inviteMember/  callMember/  callAgent/   # 联系人详情、邀请成员、呼叫成员、邀请设备
+├── waitingRoom/               # 入会前的等待页（等候室 / 等待主持人）
+├── meeting/                   # 会中
+│   ├── room/                  # 会中主页：MeetingRoomFragment 及单人 / 多人 / 共享 / 白板 / 合成画面
+│   ├── member/  chat/         # 成员列表、聊天
+│   ├── requestApproval/       # 举手申请与审批
+│   ├── waitingRoomMember/     # 主持人看到的等候室成员
+│   ├── breakoutRoom/  checkIn/ # 分组讨论、签到
+│   ├── forceJoin/             # 强制入会
+│   └── impl/                  # SDK 事件的空实现基类，按需覆写
+├── meetingSet/                # 会中「会议设置」
+├── set/                       # 设置：分辨率、码率、服务器地址、网络检测
+├── http/                      # 会议服务接口（Retrofit）；ServerAddress 是服务器地址的唯一入口
+├── base/  ui/  utils/         # 基类、自定义控件、工具
+└── webPage/  privacy/  aboutUs/
+```
+
+每个业务包一般按 `*Contract`、`*Model`（调 SDK 或 HTTP）、`*ViewModel`（`LiveData` 状态）、`*Fragment`、`*EventBean`（EventBus 事件）组织。
+会议能力统一经 `MeetingEngineHelper.instance.engine` 调用，SDK 接口见 [SMeeting Android SDK 接口文档](/zh/meeting/android/api-reference/MeetingEngine)。
+
+---
+
+### 常见二开
+
+#### 整体嵌进自己的 App
+
+把 `StmLink` 目录拷进你的工程，`settings.gradle` 加 `include ':StmLink'`，并把仓库配置里的我们的 Maven 仓与 `jitpack.io` 一并加上（`StmLink` 的部分三方依赖来自 JitPack），然后：
+
+```groovy
 dependencies {
     implementation project(path: ':StmLink')
 }
 ```
 
-### 模块/组件集成
-+ 在根目录下的 build.gradle 中，添加 maven
+在 `Application` 里初始化，在需要的地方进入会议首页（未登录会先到登录页）：
 
-```text
-allprojects {
-    repositories {
-        maven { url 'https://maven.open.seastart.cn/repository/maven-vcs/' }
+```kotlin
+class MyApplication : Application() {
+    override fun onCreate() {
+        super.onCreate()
+        SeaStarClient.instance.SSC_Init(this)
+        // 会中页面依赖 Activity 生命周期监听，照抄 app 模块的 MyLifecycleCallback
+        registerActivityLifecycleCallbacks(MyLifecycleCallback())
     }
 }
+
+// 进入会议首页
+SeaStarClient.instance.SSC_StartHomeActivity(context)
 ```
 
-+ 在app目录下的build.gradle中添加依赖
+也可以跳过首页，直接打开某个页面：`PreMeetingActivity.startJoinMeetingPage(context)`（加入会议）、`startCreateImmediateMeetingPage`、`startCreateScheduleMeetingPage`、
+`HistoryActivity.startHistoryListPage(context)` 等，入口都是各 Activity 伴生对象里的 `start*` 方法。
 
-```text
-	dependencies {
-    implementation 'cn.seastart.meeting:meeting:xxx'
-	}
-```
+#### 接自己的登录
 
-+ 将需要的模块或者组件从 StmLink 库拷贝到项目工程中使用
+demo 的登录走会议服务的账号体系：`authorize/login` 调会议服务登录拿到应用 token，再由 `SdkLoginHelper` 换取会议 token 并登录 SDK 和 IM。
+要改成你自己的登录，保证最终能拿到 SMeeting token 调 SDK 登录即可，token 的签发方式见 [Token 鉴权](/zh/meeting/token)。
 
+#### 改品牌与文案
 
+文案在 `StmLink/src/main/res/values/strings.xml`（中文）与 `values-en/strings.xml`（英文），两份 key 一一对应；颜色、图片在同目录的 `values/colors.xml`、`drawable*`、`mipmap*` 下。
+应用名与图标在 `app/src/main/res`。
 
-## 整体集成
-1. 新建项目，按照[整体集成](#整体集成)方式导入 StmLink 库
-2. 新建 MyApplication，在 MyApplication 中实现如下代码
+#### 裁剪功能
 
-```kotlin
-override fun onCreate() {
-    super.onCreate()
-    // 执行库的初始化操作
-    SeaStarClient.instance.SSC_Init(this)
-    // 注册监听 activity 的生命周期比变化
-    registerActivityLifecycleCallbacks(MyLifecycleCallback())
-}
-```
+不需要的功能，在入口处删掉按钮即可：首页入口在 `home/meet/MeetFragment.kt`，会中底栏在 `include_meeting_room_bottom_toolbar.xml`，「更多」菜单在 `layout_popup_more.xml`，
+点击逻辑在 `meeting/room/MeetingRoomFragment.kt`。对应业务包不再被引用后可整体删除。
 
-3. 在 MainActivity 中执行跳转操作，跳转到 StmLink 库中的界面
+#### 升级 SDK
 
-```kotlin
-override fun onCreate(savedInstanceState: Bundle?) {
-    super.onCreate(savedInstanceState)
-        ...
-    Handler().postDelayed(
-        {
-            SeaStarClient.instance.SSC_StartHomeActivity(this@MainActivity)
-            finish()
-        }, 1000)
-}
-```
-
-4. activity 生命周期变化监听具体实现，其中 LifecycleListener 类是 StmLink 中的内容
-
-```kotlin
-class MyLifecycleCallback: Application.ActivityLifecycleCallbacks {
-
-    private val lifecycleListener = LifecycleListener()
-
-    override fun onActivityCreated(activity: Activity, savedInstanceState: Bundle?) {
-        lifecycleListener.onActivityCreated(activity, savedInstanceState)
-    }
-
-    override fun onActivityStarted(activity: Activity) {
-        lifecycleListener.onActivityStarted(activity)
-    }
-
-    override fun onActivityResumed(activity: Activity) {
-        lifecycleListener.onActivityResumed(activity)
-    }
-
-    override fun onActivityPaused(activity: Activity) {
-        lifecycleListener.onActivityPaused(activity)
-    }
-
-    override fun onActivityStopped(activity: Activity) {
-        lifecycleListener.onActivityStopped(activity)
-    }
-
-    override fun onActivitySaveInstanceState(activity: Activity, outState: Bundle) {
-        lifecycleListener.onActivitySaveInstanceState(activity, outState)
-    }
-
-    override fun onActivityDestroyed(activity: Activity) {
-        lifecycleListener.onActivityDestroyed(activity)
-    }
-}
-```
-
-## 模块/组件集成
-### 项目结构
-模块分类：基础模块、登录模块、会议外信息模块、入会模块、会中模块
-
-```kotlin
-stmlink/
-├── aboutUs/                # 关于我们
-├── activity/               # activity 包
-├── authorize/              # 登录和注册模块
-│   └── login/                # 登录功能相关
-│   └── register/             # 注册功能相关
-├── base/                   # BaseActivity 和 BaseFragment
-├── contactDetail/          # 联系人详情
-├── history/                # 历史会议
-├── home/                   # home 页
-│   └── contact/              # 联系人列表页
-│   └── meet/                 # 待加入会议列表页
-│   └── mine/                 # 我的页面
-├── http/                   # http 模块
-├── inviteMember/           # 邀请成员模块
-├── meetDetail/             # 会议详情
-├── meeting/                # 会中模块
-│   └── chat/                 # 聊天页面
-│   └── member/               # 会中成员页面
-│   └── room/                 # 会中主页
-├── preMeetingRoom/         # 加入会议模块
-├── service/                # 服务相关
-├── ui/                     # 自定义 UI
-├── utils/                  # 工具类
-└── webPage/                # 网页相关
-```
-
-### 基础模块
-基础模块包括 SDK 调用入口类、网络请求包、自定义 UI 包、工具类包。
-
-#### 引入
-分别将 cn.seastart.stmlink 路径下的 MeetingEngineHelper 文件、http 文件夹、ui 文件夹、utils 文件夹 拷贝到项目目录下，即可使用。
-
-```kotlin
-stmlink/
-├── http/                   # http 模块
-├── ui/                     # 自定义 UI
-├── utils/                  # 工具类
-└── MeetingEngineHelper     # sdk 统一调用帮助类
-```
-
-#### 使用说明
-##### sdk 入口文件使用
-```kotlin
-/**
- * 创建 sdk
- */
-MeetingEngineHelper.instance.createSDK(application)
-
-/**
- * 初始化 sdk
- */
-MeetingEngineHelper.instance.initSDK(token, null,
-            object : MeetingResultCallback {
-                override fun onFail(code: Int, errorMsg: String?, showMsg: String?) {
-                    // 具体操作
-                }
-
-                override fun onSuccess() {
-                    // 具体操作
-                }
-            }
-        )
-
-/**
- * 释放资源
- */
-MeetingEngineHelper.instance.release()
-
-
-/**
- * 其他接口调用
- */
-```
-
-##### 网络请求模块使用
-```kotlin
-/**
- * 在应用启动时调用该方法初始化网络请求模块
- * url：主机地址
- */
-ApiHelper.instance.init(url)
-
-/**
- * 重置主机地址，重置后的地址存在 KvUtil 中的 DOMAIN_URL 字段中
- */
-ApiHelper.instance.resetHost()
-
-/**
- * 释放资源
- */
-ApiHelper.instance.release()
-
-
-/**
- * 各种网络请求接口
- */
-```
-
-##### 自定义 ui 包使用
-其中包含各种在项目中使用到的自定义组件，可以通过在 xml 布局文件中引入的方式使用
-
-##### 工具包使用
-其中包含各种在项目中使用到的工具类，基本是静态方法或者单例模式。
-
-### 登录注册模块
-登录注册模块主要包括：登录页、注册页、成员信息修改页
-
-这是一个很重要的模块，没有实现登录，后续所有操作都无法被正确执行。
-
-在这个模块中实现了 应用登录授权、Meet授权、初始化 SDK 组件、初始化 IM 组件。
-
-应用登录授权执行完成后，会获得一个 应用层的用户 token，所有应用层的网络请求，都必须将这个 token 放入请求头
-
-#### 引入
-+ 将 cn.seastart.stmlink 路径下的 authorize 文件夹 拷贝到项目目录下，即可使用
-
-```kotlin
-stmlink/
-├── authorize/              # 登录和注册模块
-│   └── login/                # 登录功能相关
-│   └── register/             # 注册功能相关
-```
-
-#### 使用说明
-##### 界面跳转
-```kotlin
-/**
- * 跳转到登录界面
- */
-LoginActivity.startActivity(this)
-```
-
-##### SdkLoginHelper 工具说明
-+ 在这个类中统一实现登录功能，主要步骤包括：授权->sdk登录->im登录，该类功能依赖于 MeetingEngineHelper（这是应用层封装的 sdk 入口类），一定要先初始化完成 MeetingEngineHelper
-+ 由于存在 应用授权 token 已存在，需要自动登录 sdk 的场景，可以通过该类在任意界面实现登录功能
-
-```kotlin
-SdkLoginHelper.instance.login(object : SdkLoginHelper.LoginListener {
-            override fun onSuccess() {
-                // 具体操作
-            }
-
-            override fun onFail(code: Int, errorMsg: String?, showMsg: String?) {
-                // 具体操作
-            }
-        })
-```
-
-#### 界面展示
-| 登录页面 | 注册页面 | 信息修改页面 |
-| :---: | :---: | :---: |
-| ![](images/744263_1736944793072-53ac0392-65f6-4de1-a00d-ff077aad3817.png) | ![](images/351786_1736944827362-f8db82db-6e7f-4542-a02c-04105a70b17b.png) | ![](images/668188_1736944864362-a7e9fdc6-7307-4910-8df1-719d16cb5663.png) |
-
-
-### 会议外信息模块
-会议外信息模块主要包括：待参加会议展示页、历史会议展示页、会议详情页、联系人列表页、联系人详情页、我的信息页
-
-#### 引入
-+ 将 cn.seastart.stmlink 路径下的 Home 包、history 包、meetDetail 包、contactDetail 包 拷贝到项目中，即可使用
-
-```kotlin
-stmlink/
-├── contactDetail/          # 联系人详情
-├── history/                # 历史会议
-├── home/                   # home 页
-│   └── contact/              # 联系人列表页
-│   └── meet/                 # 待加入会议列表页
-│   └── mine/                 # 我的页面
-├── meetDetail/             # 会议详情
-```
-
-#### 使用说明
-```kotlin
-/**
- * 跳转到 Home 页面，Home 页面包括 待参加会议展示页、联系人列表页、我的信息页
- */
-HomeActivity.startActivity(this)
-
-/**
- * 跳转到 历史会议展示页
- */
- HistoryActivity.startHistoryListPage(this)
-
- /**
-  * 跳转到 会议详情页
-  * meetId：会议 id
-  */
- MeetDetailActivity.startMeetDetailPage(this, meetId)
-
- /**
-  * 跳转到 联系人详情页
-  * uid：联系人 uid
-  */
- ContactDetailActivity.startContactInfoPage(requireContext(), uid)
-```
-
-#### 界面展示
-| 待参加会议页面 | 历史会议页面 |
-| :---: | :---: |
-| ![](images/931388_1736945720654-1d76831c-ab48-4851-99a0-4173bbef861c.png) | ![](images/594150_1736945795062-e39c5dfd-8ff2-4c02-8e4d-044eb2620c19.png) |
-
-
-| 会议详情页面 | 会议详情页面 |
-| :---: | :---: |
-| ![](images/531412_1736945837121-71798d95-d38e-4a04-913d-270f57130e39.png) | ![](images/624938_1736945869039-76b0e4e8-e732-484d-a6a5-b06438f09f7a.png) |
-
-
-| 通讯录页面 | 联系人详情页面 | 联系人信息修改页面 |
-| :---: | :---: | :---: |
-| ![](images/459351_1736945902308-925c8a8a-3d35-432e-82ef-3db652719fca.png) | ![](images/451994_1736945920675-323a546f-499f-4806-a8a6-639dee9c02f3.png) | ![](images/305696_1736946154201-8de1fb5a-e78d-44e7-a5c7-17901b05273c.png) |
-
-
-| 我的页面 |
-| :---: |
-| ![](images/739182_1736946192641-eb7cdab9-8124-4384-beb1-523e95ad6163.png) |
-
-
-### 入会模块
-入会模块主要包括：加入会议页、创建即时会议页、创建预约会议页、成员邀请页
-
-加入会议和创建即时会议页，默认往会中页面跳转；创建预约会议页，默认往待参加会议展示页跳转
-
-#### 引入
-+ 将 cn.seastart.stmlink 路径下的 preMeetingRoom 包、inviteMember 包 拷贝到项目中，即可使用。
-
-```kotlin
-stmlink/
-├── inviteMember/           # 邀请成员模块
-├── preMeetingRoom/         # 加入会议模块
-```
-
-#### 使用说明
-```kotlin
-/**
- * 跳转到 加入会议页
- */
-PreMeetingActivity.startJoinMeetingPage(this)
-
-/**
- * 跳转到 创建即时会议页
- */
-PreMeetingActivity.startCreateImmediateMeetingPage(this)
-
-/**
- * 跳转到 创建预约会议页，预约会议页内可以跳转到成员邀请页
- */
-PreMeetingActivity.startCreateScheduleMeetingPage(requireContext())
-```
-
-#### 界面展示
-| 加入会议页面 | 创建即时会议页面 | 创建预约会议页面 |
-| :---: | :---: | :---: |
-| ![](images/905399_1736946306264-2044c730-4b2e-47e8-a8c6-17ae59b2f42c.png) | ![](images/446908_1736946327653-2d577ec6-c7d4-412a-a2ed-17219e5164c5.png) | ![](images/916464_1736946352239-e9497d24-a919-479c-bd91-2d33717b4432.png) |
-
-
-| 已邀请与会人页面 | 邀请与会人页面 |
-| :---: | :---: |
-| ![](images/669378_1736946395548-62c217b1-0ae8-4091-b77b-fe10322e3c13.png) | ![](images/143749_1736946420344-72ef19f8-c8bd-4f2b-8e44-768fc471a39a.png) |
-
-
-### 会中模块
-会中模块主要包括：会议主页、参会成员列表页、邀请成员入会页、聊天信息页
-
-会议主页中包括：单成员页面、多成员页面、共享页面、合成会议页面，质量监测数据窗口
-
-退出会议主页时，默认退到 Home 页面
-
-#### 引入
-+ 将 cn.seastart.stmlink 路径下的 inviteMember 包、Meeting 包 拷贝到项目中，即可使用
-
-```kotlin
-stmlink/
-├── inviteMember/           # 邀请成员模块
-├── meeting/                # 会中模块
-│   └── chat/                 # 聊天页面
-│   └── member/               # 会中成员页面
-│   └── room/                 # 会中主页
-```
-
-#### 使用说明
-```kotlin
-/**
- * 跳转到 会议主页
- * roomNo：会议号
- * name：自己的昵称
- * avatar：自己的头像
- * isOpenCamera：是否打开摄像头
- * isOpenMic：是否打开麦克风
- */
-MeetingRoomActivity.startMeetingRoomPage(
-    this, roomNo, name, avatar, 
-    isOpenCamera, isOpenMic
-)
-```
-
-#### 界面展示
-| 单成员页面 | 单成员页面 | 多成员页面 |
-| :---: | :---: | :---: |
-| ![](images/434319_1736946547704-bf943bf3-a043-43ee-98e6-bc898426378b.png) | ![](images/411149_1736946570490-bb32711c-51d4-421c-9a9d-5b2cc2b4d53d.png) | ![](images/414643_1736946608353-a42a5c9b-6a34-459d-9f42-3daa57ac1b6b.png) |
-
-
-| 屏幕共享页面 | 音频路由切换弹窗 | 质量监测弹窗 |
-| :---: | :---: | :---: |
-| ![](images/231961_1736946694685-f81eada2-2624-4e5c-8c94-40d67e5008b5.png) | ![](images/106920_1736946770437-af821add-48e0-4b79-8b3e-7aeaf1803b78.png) | ![](images/783592_1736946794109-32ae3463-737a-4d75-8776-ed508983f458.png) |
-
-
-| 主持人的参会成员页面 | 主持人操作弹窗 | 普通成员的参会成员页面 |
-| :---: | :---: | :---: |
-| ![](images/624984_1736946871871-3ee962a4-543d-4594-b1bd-9ca7a59490c4.png) | ![](images/535563_1736946892788-18f7f40b-dd2d-4990-8d70-b791e8d57026.png) | ![](images/567341_1736946932791-72620c07-d57b-4bc1-8632-4de90e084680.png) |
-
-
-| 聊天页面 | 文件选择页面 |
-| :---: | :---: |
-| ![](images/653822_1736947186593-92048d8e-03c9-4ebe-ad9e-c164221e478f.png) | ![](images/473907_1736995103180-dfa5baa6-f94a-4ba5-aa36-42d641bc84bf.jpeg) |
-
-
+SDK 版本写在根目录 `gradle.properties` 的 `SDK_VERSION_NAME`（当前为 `2.0.48`）。升级前先看 [更新日志](/zh/meeting/android/changelog) 里标了「不兼容」的条目，按迁移说明改代码。
