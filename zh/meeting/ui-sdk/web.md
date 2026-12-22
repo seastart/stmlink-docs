@@ -1,205 +1,212 @@
 ---
 title: "Web UI SDK 极简对接"
-description: "SMeeting Web UI 套件快速集成指南"
+description: "开源的会议 Web 应用源码 meeting-web-demo（Vue 3 + TypeScript + Vite + Element Plus），含登录、首页、等候室、会中全套界面，会中画面基于 SMeeting Vue 组件库。要拿现成会议界面 fork 二开、自己部署时读这页：怎么跑起来、有哪些功能、代码怎么组织、常见改法。"
 ---
 
-这是一个集成web SDK基于 Vue 3 + TypeScript + Vite 构建的视频会议系统web端项目。
+[meeting-web-demo](https://github.com/seastart/meeting-web-demo) 是一个完整的会议 Web 应用的源码：登录、首页（即时 / 预约 / 加入会议、历史会议、通讯录）、等候室、会中界面都已做好，
+会议能力来自 [SMeeting Web SDK](/zh/meeting/web/integration)，会中画面、成员列表、聊天、字幕等基于 [SMeeting Vue 组件库](/zh/meeting/web/vue-components)。
+你可以 fork 它，改品牌、改界面、删减功能后部署成自己的会议 Web 端。
 
-github源码地址：[https://github.com/seastart/meeting-web-demo](https://github.com/seastart/meeting-web-demo)
+先确认这是你要的方式：
 
-## 项目技术栈
-+ Vue 3
-+ TypeScript
-+ Vite
-+ Element Plus
-+ Pinia
-+ Vue Router
-+ SCSS
+| 你的诉求 | 该看哪里 |
+| --- | --- |
+| 要一套完整的会议 Web 端，在现成界面上改 | 本页 |
+| 界面也不想要，业务系统只想拉起我们部署好的会议页 | [服务端极简对接](/zh/meeting/ui-sdk/server-integration) |
+| 已有自己的 Vue 3 页面，只想把会议画面、成员、聊天等嵌进去 | [Vue 组件库](/zh/meeting/web/vue-components) |
+| 完全自己画界面 | [SMeeting Web SDK](/zh/meeting/web/integration) |
 
-## 项目结构
-```text
-├── src/                    # 源代码目录
-│   ├── api/               # API 接口定义
-│   ├── assets/            # 静态资源文件
-│   ├── components/        # 公共组件
-│   ├── directives/        # Vue 自定义指令
-│   ├── hooks/             # Vue 组合式函数
-│   ├── router/            # 路由配置
-│   ├── sdk/               # SDK 相关代码
-│   ├── stores/            # Pinia 状态管理
-│   ├── styles/            # 全局样式文件
-│   ├── types/             # TypeScript 类型定义
-│   ├── utils/             # 工具函数
-│   ├── views/             # 页面视图组件
-│   ├── App.vue            # 根组件
-│   └── main.ts            # 应用入口文件
-├── public/                # 公共静态资源
-├── doc/                   # 项目文档
-├── .env.development       # 开发环境配置
-├── .env.production        # 生产环境配置
-├── vite.config.ts         # Vite 配置文件
-└── package.json           # 项目依赖配置
-```
+技术栈：Vue 3、TypeScript、Vite、Element Plus、Pinia、Vue Router、vue-i18n（中 / 英双语）、SCSS。
 
-## 主要文件说明
-### 配置文件
-+ `package.json`: 项目依赖和脚本配置
-+ `vite.config.ts`: Vite 构建工具配置
-+ `tsconfig.json`: TypeScript 配置
-+ `.env.development`: 开发环境变量
-+ `.env.production`: 生产环境变量
+![会中界面](images/web-meeting-layout.png)
 
-### 源码目录
-+ `src/api/`: 存放后端 API 接口调用相关代码
-+ `src/components/`: 可复用的 Vue 组件
-+ `src/directives/`: Vue 自定义指令
-+ `src/hooks/`: Vue 组合式函数（Composables）
-+ `src/router/`: 路由配置和路由守卫
-+ `src/sdk/`: 会议 SDK 相关的封装代码
-+ `src/stores/`: Pinia 状态管理存储
-+ `src/utils/`: 工具函数和通用方法
-+ `src/views/`: 页面级组件
+---
 
-## 开发命令
+### 快速运行
+
+#### 环境要求
+
++ Node.js 20 及以上（跑项目自带的单测需 22.18 及以上）
++ 一套已部署的 SMeeting 服务（私有化部署或我们提供的环境），本项目的请求都发往它的 `/meeting/stm` 前缀下
++ Chrome / Edge 等现代浏览器；摄像头、麦克风、屏幕共享要求页面是 HTTPS 或 `localhost`
+
+#### 安装与启动
+
 ```bash
-# 安装依赖
+git clone https://github.com/seastart/meeting-web-demo.git
+cd meeting-web-demo
 npm install
+```
 
-# 开发环境运行
+开发时页面跑在本机，接口经 Vite 代理转发到会议服务。新建 `.env.development.local`（不入库）指定你的服务地址：
+
+```bash
+# 会议服务的 /meeting/stm 地址，<你的域名> 换成实际部署的域名
+VITE_PROXY_TARGET=https://<你的域名>/meeting/stm
+```
+
+```bash
 npm run dev
-
-# 构建生产版本
-npm run build
-
-# 代码格式化
-npm run format
-
-# 类型检查
-npm run type-check
 ```
 
-## 页面功能介绍
-### 登录页
+打开终端里提示的地址（默认 `http://localhost:5174`）即可。
+
+<Note>
+不配 `VITE_PROXY_TARGET` 时代理指向我们的开发环境，那里没有你的账号，登录不了。
+</Note>
+
+#### 登录账号
+
+登录页是「账号 + 密码」，账号来自会议服务的用户体系，常见来源：
+
++ 运营管理后台的通讯录里新建或导入的用户
++ 你的后端调[批量同步用户](/zh/meeting/ui-sdk/server-integration#批量同步用户)推过来的用户（要能密码登录需同时传 `password_hash` / `salt`）
++ 服务端开启自助注册时，登录页地址加 `?type=register` 可进入注册页（默认关闭）
+
+如果你的用户不在会议服务里登录，而是从自己的业务系统跳过来，用免登录入口 `/meeting/stm/ui/outer?token=...`，
+token 由你的后端调 `member/grant` 签发，见[服务端极简对接](/zh/meeting/ui-sdk/server-integration#第-3-步：拉起会议页)。
+
+#### 构建与部署
+
+```bash
+npm run build      # 先做类型检查，产物在 dist/
+```
+
+部署时注意：
+
++ **路径**：生产构建的 `base` 是 `/meeting/stm/ui/`（见 `vite.config.ts`），接口固定请求同域的 `/meeting/stm/api/v1`，邀请链接是同域的 `/meeting/stm/link/`。
+  所以产物要部署在与会议服务**同一个域名**的 `/meeting/stm/ui/` 下（标准部署里会议服务自带一份，用 nginx 把这个路径指向你的 `dist/` 即可覆盖）。
+  要换路径，改 `vite.config.ts` 的 `base`，并确认上面几个同域地址仍能访问
++ **路由回退**：使用 history 路由，`/meeting/stm/ui/` 下找不到的路径要回退到 `index.html`
++ **静态资源**：AI 降噪、虚拟背景等插件的 wasm 与模型在构建时拷进 `dist/`（`rnnoise/`、`deepfilternet/`、`visionkit/`），
+  `.wasm` 要以 `application/wasm` 返回，`.tar.gz` 模型不要再加 `Content-Encoding: gzip`
+
+---
+
+### 功能一览
+
+#### 登录页
+
+![登录页](images/web-login.png)
+
+账号密码登录、界面语言切换、未登录也能用的「网络检测」，底部显示 SDK 版本与编译时间。
+
+#### 首页
+
+![首页](images/web-home.png)
+
++ **会议**：加入会议、即时会议、预约会议（可选会议模式、自动录制、会议背景与资料，高级选项里有会议密码、仅限受邀人、屏幕水印等；预约后可编辑、取消），左侧列出待开的会议
++ **历史会议**：查看会议详情、AI 纪要与转写原文
++ **通讯录**：按部门浏览、搜索成员，查看资料
++ **设置**：音频（AI 降噪、变声）、视频（虚拟背景 / 背景虚化 / 人像打码，带本机预览）、网络检测
++ **来电**：被别人呼叫时弹出来电浮层；服务端发起的强制入会直接入会
+
+#### 等候室
+
+开了等候室的会议，入会前在这里等主持人放行。
+
+#### 会中
+
+![成员列表](images/web-meeting-members.png)
+
+![聊天](images/web-meeting-chat.png)
+
+| 区域 | 功能 |
+| --- | --- |
+| 顶栏 | 信号强度与质量监测、锁定会议、设置布局、全屏 |
+| 画面区 | 宫格视图（默认 / 全屏 / 二等分 / 四、五、六、八、十、十二、十六宫格）与大小画面视图（右侧 / 顶部小窗口、上 / 下 L 型）；他人共享时自动切到共享画面；屏幕水印 |
+| 底栏 | 扬声器、麦克风（选设备、AI 降噪、变声）、摄像头（选设备、镜像、画面效果）、共享屏幕或白板、云录制、本地录制、成员、聊天、字幕、分组讨论、邀请、签到、设置、离开 / 结束会议 |
+| 成员 | 会议中 / 等候室 / 未入会三个列表；主持人可全体静音、设联席主持人、移出、请求开麦开摄像头、放行等候室、设置成员权限；举手申请与审批 |
+| 聊天 | 实时消息与文件收发 |
+| 字幕 | 本机字幕开关；主持人开启转写、实时翻译、同声传译 |
+| 分组讨论 | 主持人创建讨论组、分配成员、开始 / 结束；组内可向主持人求助 |
+| 其它 | 签到（发起、记录、导出）、邀请成员或设备入会、会议设置 |
+
+会议有四种模式：普通会议、语音会议（不开摄像头）、培训会议、合成会议。合成会议里所有人看同一路云端合成画面，
+主持人在「设置布局」里指定布局与每格的人，这个布局也用于云录制；普通会议的「设置布局」只改自己看到的画面，录制布局另在「录制」里设。
+
+此外，管理员在后台按成员关闭摄像头 / 共享权限、部署配置了外部角色（按角色收发流、打码变声）时，界面会按配置隐藏对应按钮，
+这些能力的细节见源码仓 README。
+
+---
+
+### 代码结构
+
 ```text
-├── login/                	
-│   ├── cpn/ 
-│      ├── Login.vue     #登录页组件
-│      ├── Register.vue 	#注册页组件
-│   ├── index.vue       #登录入口
-
+src/
+├── api/                    # 会议服务 /meeting/stm/api/v1 的接口（登录、通讯录、会议 token 等）
+├── stores/                 # Pinia：meeting.ts 持有 SMeeting SDK 单例与登录态，theme.ts 主题
+├── router/                 # 路由与登录守卫
+├── views/
+│   ├── login/              # 登录、注册
+│   ├── home/               # 首页及即时 / 预约 / 加入会议、历史会议、通讯录、来电等弹窗
+│   ├── wait-room/          # 等候室
+│   ├── outer/              # 免登录入口（token 拉起）与嵌入模式的结束页
+│   ├── summary/            # 会后纪要与转写原文
+│   └── meeting/            # 会中
+│       ├── index.vue       # 会中根组件：provideMeeting 建立会议状态，组织各区域
+│       ├── room-top/       # 顶栏
+│       ├── room-content/   # 画面区：各布局、每格画面 MeetingTile、合成会议 MixMode
+│       ├── cpn/            # 底栏 Footer、成员 / 聊天抽屉、字幕、录制布局、签到、水印等
+│       ├── group/          # 分组讨论
+│       └── hooks/          # 会中生命周期、房间事件、字幕、同传等
+├── components/             # 跨页面组件：设备开关、降噪 / 变声 / 画面效果设置、网络检测面板
+├── hooks/                  # 媒体开关 useMediaControl、降噪、画面效果、强制入会等
+├── role/                   # 外部角色配置的执行逻辑
+├── i18n/  locales/         # 多语言入口与 zh-CN / en-US 语言包
+└── styles/                 # 全局样式与 Element Plus 主题
 ```
 
-![](images/339904_1736926098475-78d5f4b6-14de-4e1c-84ab-ea41db0c02ee.png)
+会中页分两层：
 
-### 首页
-```text
-├── home/                	
-│   ├── cpn/ 
-│      ├── AppointmentMeeting.vue     #预约会议弹窗组件
-│      ├── AppointmentResult.vue 			#预约结果弹窗组件
-│      ├── Contacts.vue 							#通讯录弹窗组件
-│      ├── HistoryMeeting.vue 				#历史会议弹窗组件
-│      ├── ImmediateMeeting.vue 			#即时会议弹窗组件
-│      ├── JoinMeeting.vue 						#加入会议弹窗组件
-│   ├── index.vue       							#首页入口
++ **来自组件库**：会议页根组件调 `provideMeeting(smeeting)` 建立会议状态，成员、举手、聊天记录、录制状态、设备列表都由它维护。
+  画面布局（`SrtcGridLayout` / `SrtcFocusLayout`）与每格画面（`SrtcParticipantTile`）、设备选择、音柱、信号图标、混音播放来自 `@seastart/srtc-vue`，
+  成员列表、举手列表、聊天面板、字幕条、录制标识来自 `@seastart/smeeting-vue`。demo 只是给它们包一层，接上主持人菜单、文件消息等插槽
++ **demo 自己的业务**：底栏 `cpn/Footer.vue`、主持人菜单、L 型布局、等候室、分组讨论、签到、录制布局、水印、字幕与同传设置、外部角色
 
+所以改画面或成员列表的展示，优先用组件库的插槽和 CSS 变量；改按钮、流程和业务，直接改 demo 的代码。
+
+---
+
+### 常见二开
+
+#### 换主题与配色
+
++ 会外页面与弹窗用 Element Plus 主题：`.env` 的 `VITE_APP_THEME` 选默认主题（`theme1` / `theme2` / `theme3`），色值在 `src/styles/element/index.scss`
++ 会中画面区用组件库的 `--srtc-*` CSS 变量，在 `src/views/meeting/index.vue` 的 `.meeting` 样式里统一设置，白底抽屉内由 `.smeeting-light` 换成浅色。
+  可用变量见 [Vue 组件库](/zh/meeting/web/vue-components)
+
+#### 改品牌与文案
+
+界面文案都在 `src/locales/zh-CN/`、`src/locales/en-US/` 下按模块分文件，key 形如 `<模块>.<页面或组件>.<语义>`，Logo 与插图在 `src/assets/images/`。
+首次打开跟随浏览器语言，用户切换后记在本地。改完文案跑一遍检查：
+
+```bash
+npm run i18n:check     # 残留中文、中英 key 是否对齐、引用的 key 是否存在
 ```
 
-![](images/585166_1732101587454-d92b8903-9808-4eef-9d5f-80512f1b85a6.png)
+#### 改布局
 
-![](images/174500_1732101675605-22b52baa-b2bb-4d2e-9092-84025871fffa.png)
+会中布局列表在 `src/utils/global.ts`（`GridsLayoutList`、`SizeLayoutList`），渲染在 `src/views/meeting/room-content/`。
+宫格与「一大多小」直接用组件库布局组件，增删布局主要是改这两处。
 
-![](images/250744_1732101695538-3c9d0687-553c-4c8a-a35c-78fadc0e81b6.png)
+#### 接自己的登录
 
-![](images/156166_1732101668462-2852d607-41ad-40f3-8dbf-4ce212169fe1.png)
+demo 的登录走会议服务的账号体系：`api/` 里的 `pswLoginApi` 登录，`meetTokenApi` 换取会议 token，再由 `stores/meeting.ts` 调 SDK 的 `login`。
+要改成你自己的登录，保证最终能拿到 SMeeting token 调 `login` 即可，token 的签发方式见 [Token 鉴权](/zh/meeting/token)；
+或者保留会议服务账号体系，只走免登录入口从你的系统跳转进来。
 
-![](images/361833_1732101909301-820305a4-18ba-4706-8392-fd94710a7dd4.png)
+#### 裁剪功能
 
-![](images/226736_1732102028492-c5aa427f-0e2e-4cc0-8893-81c2bc38e940.png)
+不需要的功能，在底栏 `cpn/Footer.vue` 去掉入口按钮，再删对应的弹窗组件即可。降噪、变声、画面效果依赖的插件包体积较大，
+不用时连同 `package.json` 依赖和 `vite.config.ts` 里的 `PLUGIN_ASSETS` 条目一起删，构建产物能小 30MB 左右。
 
-### 会议
-```text
-├── meeting/                	
-│   ├── cpn/                 
-│      ├── ChatDrawer.vue     			#聊天侧弹窗组件
-│      ├── Footer.vue 							#底部操作栏组件
-│      ├── LayoutImg.vue 						#显示布局图片组件
-│      ├── InviteEnter.vue 					#邀请入会弹窗组件
-│      ├── MemberDrawer.vue 				#成员侧弹窗组件
-│      ├── Preview.vue 							#大窗口视频预览组件
-│      ├── Recording.vue 						#录制组件（左上角显示录制中 00:00:00）
-│      ├── RecordLayout.vue 				#设置录制布局、弹窗组件
-│   ├── room-content/       
-│      ├── gird-view/     		
-│      		├── index.vue 						#宫格视图组件
-│      ├── size-view/				
-│         ├── index.vue 						#大小画面视图组件
-│         ├── SizeBr7.vue 					#下L型布局视图组件
-│         ├── SizeRight4.vue 				#右侧小窗口视图组件
-│         ├── SizeTl7.vue 					#上L型布局视图组件
-│         ├── SizeTop4.vue 					#顶部小窗口视图组件
-│      ├── index.vue 								#内容组件
-│      ├── MeItem.vue 							#自己窗口组件
-│      ├── UserItem.vue 						#成员窗口组件
-│      ├── OtherShareScreen.vue 		#接收其他人共享组件
-│      ├── MixMode.vue 							#合成模式组件
-│   ├── room-top/       
-│      ├── index.vue								#顶部组件	 	 		
-│   ├── index.vue       						#会议入口
+#### 开发命令
 
+```bash
+npm run dev            # 本地开发
+npm run build          # 类型检查 + 生产构建
+npm run lint           # 代码检查
+npm run type-check     # 只做类型检查
+npm run i18n:check     # 多语言检查
 ```
-
-![](images/205598_1736933056295-99b52537-008f-4354-a4f8-4e4b1de44c6d.png)
-
-![](images/853936_1732102177269-4924f98b-e350-4abc-9550-603146082f73.png)
-
-![](images/142306_1732104234585-158f0676-dd4c-4a40-9337-ce9ff25efb85.png)
-
-![](images/542183_1737027322416-21c1c872-af73-4fa4-95ff-5abbd91e0540.png)
-
-![](images/492173_1737027341947-3147d60e-ad61-4ff7-a3b9-f8ba68832292.png)
-
-![](images/165214_1732102272627-6702293b-ffac-4c6f-8476-124cc544762a.png)
-
-## 布局展示
-### 自动布局
-![](images/753355_1736942788198-38d240e8-5a2d-4cbd-b72a-7da48ebfd34f.png)
-
-### 全屏
-![](images/160811_1736942765548-087bf47d-06cb-43f2-9081-ca426e8bed8f.png)
-
-### 二等分
-![](images/120003_1736943008000-25173f0b-0dcd-4524-9c1a-968b68df859f.png)
-
-### 四宫格
-![](images/849963_1736943016223-b553c65f-1779-4147-9c9f-3274c07f8907.png)
-
-### 五宫格
-![](images/224959_1736943021573-05895627-8f82-414d-9f2b-1795dd302036.png)
-
-### 六宫格
-![](images/648114_1736943026553-50f82a28-c52c-4af5-9792-2f1a260b8eff.png)
-
-### 八宫格
-![](images/209278_1736943036517-7a3f26bd-16df-4d09-a0e6-cc7d3a26ec92.png)
-
-### 十宫格
-![](images/233712_1736943058279-cbdc4959-913f-4ad3-9624-e0617b77e782.png)
-
-### 十二宫格
-![](images/287945_1736943077728-435bf505-8366-423e-b58f-0bdc6606bb1f.png)
-
-### 十六宫格
-![](images/473032_1736943096169-877d9f77-9dc9-4499-a73f-d48f693d87b9.png)
-
-### 右侧小窗口
-![](images/648091_1737017818264-45982e58-89e9-4542-a008-45b9573ed978.png)
-
-### 顶部小窗口
-![](images/840562_1737017829365-15053ff0-20bc-402c-9206-67d827eaefdc.png)
-### 下L型布局
-![](images/676110_1737017848599-22056345-7314-430e-b1a3-addf203b8203.png)
-
-### 上L型布局
-![](images/132399_1737017863777-0f0fbd63-52dd-4fa5-a46f-413448a50005.png)
-
