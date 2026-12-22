@@ -266,6 +266,9 @@
                       "zh/rtc/harmony/advanced/device-management",
                       "zh/rtc/harmony/advanced/audio-routing",
                       "zh/rtc/harmony/advanced/screen-sharing",
+                      "zh/rtc/harmony/advanced/custom-track",
+                      "zh/rtc/harmony/advanced/virtual-background",
+                      "zh/rtc/harmony/advanced/deepfilternet",
                       "zh/rtc/harmony/advanced/multi-channel",
                       "zh/rtc/harmony/advanced/call-quality"
                     ]
@@ -612,6 +615,8 @@
                       "zh/meeting/harmony/advanced/im",
                       "zh/meeting/harmony/advanced/screen-sharing",
                       "zh/meeting/harmony/advanced/recording",
+                      "zh/meeting/harmony/advanced/virtual-background",
+                      "zh/meeting/harmony/advanced/deepfilternet",
                       "zh/meeting/harmony/advanced/resources",
                       "zh/meeting/harmony/advanced/sign-in",
                       "zh/meeting/harmony/advanced/audio-routing",

@@ -643,6 +643,89 @@ Token 由**业务后端**签发，SDK 只负责解析与过期判断。
 
 ## 错误类型
 
+### 视频处理
+
+1.8.0 起。见[自定义视频轨道与视频处理](/zh/rtc/harmony/advanced/custom-track)。
+
+#### `VideoProcessor`
+
+```typescript
+interface VideoProcessor {
+  /** 处理一帧，在 JS 线程同步调用。返回 null 丢弃该帧；原样返回入参 = 零拷贝直通 */
+  processVideoFrame(frame: VideoFrame): VideoFrame | null;
+  /** 采集源整体换了（切前后摄）时调用，清理帧间状态。可选 */
+  videoSourceDidChange?(): void;
+}
+```
+
+#### `VideoFrame`
+
+| 成员 | 签名 | 说明 |
+| --- | --- | --- |
+| `width` / `height` | `number`（只读） | 缓冲区宽高（未旋转） |
+| `rotatedWidth` / `rotatedHeight` | `number`（只读） | 按 `rotation` 摆正后的宽高 |
+| `rotation` | `VideoRotation` | 渲染 / 编码前要顺时针转的角度 |
+| `timestampNs` | `number` | 采集时间戳（纳秒） |
+| `buffer` | `webrtc.VideoFrameBuffer` | 底层缓冲区，一般不需要碰 |
+| `toI420()` | `I420Data \| undefined` | 取 CPU I420 数据；真机相机帧是 GPU 纹理，会做一次回读（720p 约 10ms） |
+| `cropAndScale(x, y, w, h, scaleW, scaleH)` | `VideoFrame \| undefined` | 裁剪缩放出新帧（纹理帧在 GPU 上做）；新帧用完要 `release()` |
+| `release()` | `void` | 释放 SDK 新建的帧；采集回调给的帧调用无效果 |
+| `VideoFrame.fromI420(data, rotation?, timestampNs?)` | 静态 | 由 I420 构造（数据拷进 native，ArrayBuffer 可复用） |
+| `VideoFrame.fromRgba(data, width, height, stride?, rotation?, timestampNs?)` | 静态 | 由 RGBA8888 构造（内部转 I420） |
+| `VideoFrame.fromNv(data, width, height, nv21, stride?, rotation?, timestampNs?)` | 静态 | 由 NV12 / NV21 构造 |
+
+#### `I420Data`
+
+```typescript
+interface I420Data {
+  width: number;
+  height: number;
+  dataY: ArrayBuffer;
+  dataU: ArrayBuffer;
+  dataV: ArrayBuffer;
+  strideY: number;
+  strideU: number;
+  strideV: number;
+}
+```
+
+### 音频处理
+
+1.8.0 起。见 [AI 降噪](/zh/rtc/harmony/advanced/deepfilternet)。
+
+#### `AudioProcessor`
+
+```typescript
+interface AudioProcessor {
+  /** 处理器名称（日志用） */
+  readonly audioProcessingName: string;
+  /** 声明要关掉的 WebRTC 自带处理 */
+  readonly audioProcessing?: AudioProcessingConstraints;
+  /** 成为当前处理器时调用：在 native 侧调 OhosWebrtc_SetAudioCaptureProcessor 注册处理回调 */
+  attachToCapture(): void;
+  /** 被替换 / 清除时调用：传 NULL 注销 */
+  detachFromCapture(): void;
+}
+```
+
+与 Swift 的 `AudioProcessor` 不同，鸿蒙的处理回调必须是 native 代码（跑在实时音频线程上，不在 JS 线程），ArkTS 对象只负责挂摘。
+
+#### `AudioProcessingConstraints`
+
+```typescript
+interface AudioProcessingConstraints {
+  noiseSuppression?: boolean;
+  echoCancellation?: boolean;
+  autoGainControl?: boolean;
+}
+```
+
+`undefined` 表示不干预；只在此后开麦时生效。
+
+#### `audioCaptureProcessorStatus()`
+
+返回底层发送前处理状态 `{ registered, enabled, sampleRate, channels, processedFrames }`，用来确认处理器是否真的在出帧、实际采样率是多少；底层不支持时返回 `undefined`。
+
 ### `SRTCError`
 
 SDK 抛出的所有错误。完整字段、`SRTCErrorKind` 成员与码表见[错误码](/zh/rtc/harmony/error-codes)。

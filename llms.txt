@@ -179,6 +179,9 @@
 - [设备管理](https://docs.stmlink.com/zh/rtc/harmony/advanced/device-management.md): 用 DeviceManager 枚举摄像头与麦克风、切换设备、处理热插拔
 - [音频路由](https://docs.stmlink.com/zh/rtc/harmony/advanced/audio-routing.md): 用 AudioRouteSession 管理扬声器与听筒切换、处理蓝牙与有线耳机、监听系统通话状态
 - [屏幕共享](https://docs.stmlink.com/zh/rtc/harmony/advanced/screen-sharing.md): 在 HarmonyOS 上采集屏幕与系统音频、三种采集模式、以及授权窗与常见报错的排查
+- [自定义视频轨道与视频处理](https://docs.stmlink.com/zh/rtc/harmony/advanced/custom-track.md): HarmonyOS 上不经摄像头、由业务自己推帧的自定义视频轨道（截图推流、云录制推界面画面），以及给摄像头挂视频处理器（美颜、滤镜等自研效果）的方式、帧格式与 JS 线程性能约束
+- [虚拟背景与人像打码](https://docs.stmlink.com/zh/rtc/harmony/advanced/virtual-background.md): 用可选插件 srtc_visionkit 给 HarmonyOS 摄像头加背景虚化、背景替换、人像打码：HAR 引入、装载、挂到 defaultVideoProcessors、开关与效果切换，以及处理器跑在 JS 线程上的性能注意事项
+- [AI 降噪（DeepFilterNet）](https://docs.stmlink.com/zh/rtc/harmony/advanced/deepfilternet.md): 用可选插件 srtc_deepfilternet 给 HarmonyOS 麦克风开启 AI 降噪：HAR 引入、创建与挂载、强度调节与开关、设备不支持与算力不足的处理，以及鸿蒙 16kHz 采集的重采样说明
 - [多频道](https://docs.stmlink.com/zh/rtc/harmony/advanced/multi-channel.md): 一个引擎同时加入多个频道、轨道跨频道共享、以及默认频道的顺延规则
 - [通话质量](https://docs.stmlink.com/zh/rtc/harmony/advanced/call-quality.md): 读取网络质量、监听质量等级变化、活跃说话人、Simulcast 层切换，以及编解码能力核对
 
@@ -458,6 +461,8 @@
 - [IM 通道](https://docs.stmlink.com/zh/meeting/harmony/advanced/im.md): 会议 IM 的四类事件、base + content 结构、呼叫与会议提醒、连接状态
 - [屏幕共享](https://docs.stmlink.com/zh/meeting/harmony/advanced/screen-sharing.md): 发起共享、订阅别人的共享画面、白板共享、以及授权窗相关的坑
 - [录制与 MCU](https://docs.stmlink.com/zh/meeting/harmony/advanced/recording.md): 启动录制与混流、布局配置、任务状态监听与异常处理
+- [虚拟背景与人像打码](https://docs.stmlink.com/zh/meeting/harmony/advanced/virtual-background.md): SMeeting HarmonyOS 会议里使用虚拟背景（背景虚化、背景替换、人像打码）：引入 SRTC 可选插件 srtc_visionkit、挂到 meeting.defaultVideoProcessors、与开摄像头的先后顺序，以及 JS 线程性能注意事项
+- [AI 降噪（DeepFilterNet）](https://docs.stmlink.com/zh/meeting/harmony/advanced/deepfilternet.md): SMeeting HarmonyOS 会议里开启 AI 降噪：引入 SRTC 可选插件 srtc_deepfilternet、挂到 meeting.audioCaptureProcessor、开关与强度、设备不支持与算力不足时的处理
 - [资源与附件](https://docs.stmlink.com/zh/meeting/harmony/advanced/resources.md): 预签名直传上传与下载文件（换地址 + 自己 PUT）、会议背景与附件
 - [签到](https://docs.stmlink.com/zh/meeting/harmony/advanced/sign-in.md): 发起签到、成员签到、查询统计与明细
 - [音频路由](https://docs.stmlink.com/zh/meeting/harmony/advanced/audio-routing.md): 扬声器与听筒切换、持久设置与临时设置的优先级、蓝牙与有线耳机、系统来电

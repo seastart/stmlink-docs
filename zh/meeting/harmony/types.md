@@ -149,6 +149,21 @@ MCU 合流布局，共 20 种：
 | `McuTaskStatus` | `waitStart = 0`（待开始）/ `running = 1`（进行中）/ `waitEnd = 2`（待结束）/ `exception = 3`（异常结束，原因见 `errDesc`）/ `normal = 4`（正常结束）/ `unknown = -1` |
 
 取值与服务端下发的 `task_type` / `task_status` 一致。`task_type` 由服务端按位组合，组合出的其它值（如 5、9）解码为 `unknown`。
+### `MeetingAlarmEventData`
+
+1.15.0 起，`onMeetingAlarm` 的数据：
+
+| 字段 | 类型 | 说明 |
+| --- | --- | --- |
+| `alarmId` | `string` | 告警 ID |
+| `source` | `string` | 来源：`mcu` 云录制 / 合流任务、`stream_push` 直播推流、`agent` AI 智能体 |
+| `kind` | `string` | 同一来源下的细分类型 |
+| `level` | `number` | 2 警告、3 严重 |
+| `brief` | `string` | 一句话说明 |
+| `detail` | `string` | 详细说明（仅 AI 智能体上报的有，可能为空串） |
+| `targetUid` / `targetName` | `string` | 告警针对的成员，无则为空串 |
+| `alarmAt` | `number` | 触发时间（秒） |
+
 `unknown` 是兜底：服务端下发了本版本 SDK 不认识的取值时用它，**只用于解码，不要拿来发请求**；需要原始值时看 `RoomMcuTaskEventData.taskTypeRaw` / `taskStatusRaw`。
 `waitStart` / `waitEnd` 是指令已下发、底层任务尚未确认的临时过渡状态。
 

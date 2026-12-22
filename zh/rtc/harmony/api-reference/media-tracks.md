@@ -113,6 +113,12 @@ await channel.publishLocalAudioTrack(mic);
 | `hasRenderers` / `rendererCount` | 只读 | 渲染器状态 |
 | `simulcastTracks` | `Map<string, LocalVideoTrack>` | Simulcast 各层 |
 | `getOrCreateSimulcastTrack(trackId, option)` | `LocalVideoTrack` | 取或建某一层 |
+| `videoProcessors` | `VideoProcessor[]` | 1.8.0 起。视频处理器管线，按顺序处理每帧；摄像头轨道在 `startCapture()` 时数组非空才接处理管线 |
+| `isCustom` | `boolean`（只读） | 1.8.0 起。是否自定义（外部推帧）轨道 |
+| `pushFrame(frame)` | `void` | 1.8.0 起。自定义轨道推一帧 `VideoFrame`，推完由 SDK 释放 |
+| `pushRgba(data, width, height, stride?, rotation?, timestampNs?)` | `void` | 1.8.0 起。自定义轨道推 RGBA8888 像素 |
+| `pushPixelMap(pixelMap, rotation?, timestampNs?)` | `void` | 1.8.0 起。自定义轨道推 PixelMap（`RGBA_8888` / `BGRA_8888`），PixelMap 归调用方 |
+| `setOutputFormat(width, height, fps)` | `void` | 1.8.0 起。自定义轨道的输出上限（超出时缩放 / 裁剪 / 丢帧） |
 
 <Note>
 `captureWidth` / `captureHeight` 与你设定的值**可能不同**：采集分辨率受设备档位限制，
@@ -120,6 +126,8 @@ await channel.publishLocalAudioTrack(mic);
 </Note>
 
 用 `SRTCVideoView` 渲染时不需要自己碰 `addRenderer` —— 组件内部已经处理。
+
+自定义视频轨道由 [`srtc.createLocalCustomVideoTrack()`](/zh/rtc/harmony/api-reference/SRTCEngine) 创建，推帧与视频处理器的用法见[自定义视频轨道与视频处理](/zh/rtc/harmony/advanced/custom-track)。
 
 ### `LocalCameraTrack`
 

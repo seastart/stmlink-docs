@@ -197,6 +197,36 @@ createLocalScreenTrack(preset?: ScreenPreset, audioPreset?: ScreenAudioPreset): 
 
 `startCapture()` 会弹出系统授权窗，用户同意后才出帧。
 
+### `createLocalCustomVideoTrack(desc?, trackId?)`
+
+```typescript
+createLocalCustomVideoTrack(desc?: string, trackId?: string): LocalVideoTrack
+```
+
+1.8.0 起。创建自定义视频轨道：不打开采集设备，由业务调 `pushFrame` / `pushRgba` / `pushPixelMap` 推帧，返回时已经处于采集中，不需要 `startCapture()`。`desc` 缺省 `'custom'`；`trackId` 用于让几条轨道先后以同一个轨道 ID 发布（网宿 CDN 的流名由轨道 ID 决定）。底层 `@ohos/webrtc` 不支持注入源时抛 `featureNotSupported`（`108032`）。用法见[自定义视频轨道与视频处理](/zh/rtc/harmony/advanced/custom-track)。
+
+没有对应的自定义音频轨道（鸿蒙的音频源没有推 PCM 的接口）。
+
+### `defaultVideoProcessors`
+
+```typescript
+defaultVideoProcessors: VideoProcessor[]
+```
+
+1.8.0 起。默认视频处理器管线（虚拟背景、美颜等），**配一次，之后每条新建的摄像头轨道自动带上**（`createLocalCameraTrack` 时复制到轨道的 `videoProcessors`）。只影响此后新建的轨道，不影响自定义视频轨道。整体赋值，不要原地 `push`。
+
+处理管线在摄像头 `startCapture()` 时决定接不接，所以要在开摄像头之前设置；处理器跑在 JS 线程上。见[虚拟背景](/zh/rtc/harmony/advanced/virtual-background)、[自定义视频轨道与视频处理](/zh/rtc/harmony/advanced/custom-track)。
+
+### `audioCaptureProcessor`
+
+```typescript
+audioCaptureProcessor: AudioProcessor | undefined
+```
+
+1.8.0 起。麦克风发送前处理器（AI 降噪等），`undefined` 清除。全局生效（底层音频处理是进程级的），同一时刻只能挂一个，入会前后都可以设。处理器声明了 `audioProcessing`（如降噪插件声明 `noiseSuppression: false`）时，SDK 在**此后开麦**时按声明关掉对应的 WebRTC 自带处理。
+
+与 Swift 不同，鸿蒙版 SDK 强持有处理器，清除要显式赋 `undefined`。见 [AI 降噪](/zh/rtc/harmony/advanced/deepfilternet)。
+
 ### `networkCheck(options)` / `cancelNetworkCheck()`
 
 ```typescript

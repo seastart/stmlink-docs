@@ -154,10 +154,14 @@ SRTC.setLanguage('en');   // 进程级全局，下次请求生效；传空恢复
 | `internalError` | `108025` | 0.0.1 | SDK 内部错误 | 结合日志排查 |
 | `cancelled` | `108026` | 0.0.1 | 操作被取消 | 业务层通常可忽略或重试 |
 | `invalidArgument` | `108031` | 1.1.0 | 参数非法（如订阅时轨道类型不符、发布描述或发布配置为空） | 检查入参 |
-| `featureNotSupported` | `108032` | 1.1.0 | 当前环境不支持该能力（如 `setOutputDevice()`、同一视频轨发布到多个频道时开 Simulcast） | 改用替代方案，不要重试 |
+| `featureNotSupported` | `108032` | 1.1.0 | 当前环境不支持该能力（如 `setOutputDevice()`、同一视频轨发布到多个频道时开 Simulcast；1.8.0 起还有：设备不支持 AI 降噪、底层不支持注入视频源） | 改用替代方案，不要重试 |
+| `virtualBackgroundAlreadyInstalled` | `108027` | 1.8.0 | 虚拟背景插件重复 `install` | 已装载就直接用 |
+| `virtualBackgroundNotInstalled` | `108028` | 1.8.0 | 虚拟背景未装载就 `setEnabled(true)` | 先 `install` |
+| `virtualBackgroundModelNotFound` | `108029` | 1.8.0 | 读不到分割模型（插件内置模型缺失或自定义模型为空） | 检查插件 HAR 是否完整 |
+| `virtualBackgroundSessionFailed` | `108030` | 1.8.0 | 推理会话建立失败（模型损坏、系统推理框架不可用） | 结合 hilog 排查，提示用户设备不支持 |
 
 <Note>
-`108027`–`108030` 在统一码表里是虚拟背景相关码，鸿蒙 SDK 不使用。
+`108027`–`108030` 只由可选插件 `srtc_visionkit` 抛出（与 iOS / Swift 同码同义），1.7.0 及以前鸿蒙 SDK 不使用。
 </Note>
 
 ---

@@ -143,6 +143,45 @@ stopShare(): Promise<void>
 
 ---
 
+## 视图录制
+
+1.15.0 起（需 SRTC 1.8.0）。把 App 自己的界面（白板、课堂画面等）作为一路共享画面推出去，常用于云录制录下「学生实际看到的画面」。SDK 只负责创建和发布视频轨道，截图与推帧由调用方完成。
+
+```typescript
+startViewCaptureShare(): Promise<LocalVideoTrack>
+stopViewCaptureShare(): Promise<void>
+publishCustomTrack(track: LocalVideoTrack): Promise<void>
+get viewCaptureTrack(): LocalVideoTrack | undefined
+```
+
+`startViewCaptureShare()` 创建并发布一条自定义视频轨道（描述为 `screen`，保清晰度），会议与云录制把它识别为共享画面；重复调用返回已有轨道。拿到轨道后持续推帧：
+
+```typescript
+const track = await meeting.startViewCaptureShare();
+track.setOutputFormat(1280, 720, 5);          // 可选：输出上限
+const timer = setInterval(async () => {
+  const pm = await this.getUIContext().getComponentSnapshot().get('classroom');
+  track.pushPixelMap(pm);
+  pm.release();
+}, 200);
+// ……
+clearInterval(timer);
+await meeting.stopViewCaptureShare();         // 撤发布并释放轨道，不影响麦克风
+```
+
+**可能抛出：** 未入会 `SMeetingError.notInMeeting`；屏幕共享正在进行 `SMeetingError.invalidState`；底层不支持注入视频源 `SRTCError` `108032`。
+
+<Note>
++ 视图录制直接发布媒体轨道，不走 `requestShare()` 的后端申请与共享状态通知；与屏幕共享由调用方保证互斥，切到屏幕共享前先 `stopViewCaptureShare()`。
++ 云录制要求调录制接口**之前**通道已经建好：先 `startViewCaptureShare()`，再开录。
++ 网宿 CDN 频道里同一房间内多次开视图录制沿用同一个轨道 ID（流名由轨道 ID 决定，云录制只拉开录时那一路流）。鸿蒙屏幕共享轨的 ID 不能指定，「屏幕共享接管视图录制」时 ID 会变，网宿上云录制会判推流中断；两者互斥使用不受影响。
++ 视图录制只能用 `stopViewCaptureShare()` 结束，不能用 `stopShare()` 代替。离会时 SDK 自动释放。
+</Note>
+
+`publishCustomTrack(track)` 发布业务自建的视频轨道（`desc` 在建轨时指定，保清晰度），不在会议中时什么都不做。推帧接口与帧格式见 SRTC 的[自定义视频轨道](/zh/rtc/harmony/advanced/custom-track)。
+
+---
+
 ## 订阅远端视频
 
 ```typescript

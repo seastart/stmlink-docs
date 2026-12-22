@@ -26,29 +26,39 @@ HarmonyOS 的 HAR 没有依赖传递性，SMeeting 把 `srtc` 声明为 `peerDep
 
 ### 获取 HAR
 
-两个包都从制品仓下载：
+三个包都从制品仓下载（自 SMeeting 1.15.0 / SRTC 1.8.0 起多了 SRTC 依赖的 WebRTC 底座 `@ohos/webrtc` 1.1.1-rc.4，它不在 OpenHarmony 中心仓）：
 
 ```bash
-curl -O https://repo.open.seastart.cn/repository/vcs-releases/srtc-harmony-1.7.0.har
-curl -O https://repo.open.seastart.cn/repository/vcs-releases/smeeting-harmony-1.14.0.har
+curl -O https://repo.open.seastart.cn/repository/vcs-releases/smeeting-harmony-1.15.0.har
+curl -O https://repo.open.seastart.cn/repository/vcs-releases/srtc-harmony-1.8.0.har
+curl -O https://repo.open.seastart.cn/repository/vcs-releases/ohos-webrtc-harmony-1.1.1-rc.4.har
 ```
 
-放进模块的 `libs/` 目录，去掉文件名里的 `-harmony`：
+放进模块的 `libs/` 目录，去掉文件名里的 `-harmony`，WebRTC 底座用下划线：
 
 ```
 your-project/
 └── entry/
     ├── libs/
-    │   ├── srtc-1.7.0.har
-    │   └── smeeting-1.14.0.har
+    │   ├── smeeting-1.15.0.har
+    │   ├── srtc-1.8.0.har
+    │   └── ohos_webrtc-1.1.1-rc.4.har
     ├── oh-package.json5
     └── src/main/module.json5
 ```
 
 <Note>
-两个 SDK **独立编号**，版本号不需要对齐。当前 SMeeting 1.14.0 依赖 SRTC 1.7.0（HAR 里以 `peerDependencies` 钉住 `srtc@1.7.0`），请搭配使用；升级 SMeeting 时请按本页说明确认它对应的 SRTC 版本。
+两个 SDK **独立编号**，版本号不需要对齐。当前 SMeeting 1.15.0 依赖 SRTC 1.8.0（HAR 里以 `peerDependencies` 钉住 `srtc@1.8.0`），SRTC 1.8.0 又以 `peerDependencies` 钉住 `@ohos/webrtc@1.1.1-rc.4`，请搭配使用；升级 SMeeting 时请按本页说明确认它对应的 SRTC 版本。
 
-SMeeting 1.14.0 的 HAR 校验值（sha256）：`9fbffff304ee4517f2243f889b5c9a2d995d63132723ffffe1e3163d705b562a`，可用 `shasum -a 256 smeeting-harmony-1.14.0.har` 核对；SRTC 1.7.0 为 `a246eb538d3735d40bd60788c1199b2b1ce7eea5c398a57d99cba732df6e38aa`。
+HAR 校验值（sha256），可用 `shasum -a 256 <文件>` 核对：
+
+| 文件 | SHA-256 |
+|---|---|
+| `smeeting-harmony-1.15.0.har` | `2cd033e8a50449b6e208f7c93659d6ee1d28e9dfe24f72956305e4aa427e7c1a` |
+| `srtc-harmony-1.8.0.har` | `99a1f7f929cdbd4640f2bb4ed8804e43beddcd8cd2231dfb1c3bae7a1ad7258e` |
+| `ohos-webrtc-harmony-1.1.1-rc.4.har` | `0b7c1bc9f2f25500480eced11380f82349e9ab915143ae4c2633b97148d88949` |
+
+虚拟背景、AI 降噪是 SRTC 的可选插件，会议层不依赖它们，用到时按[虚拟背景](/zh/meeting/harmony/advanced/virtual-background)、[AI 降噪](/zh/meeting/harmony/advanced/deepfilternet)另加。
 </Note>
 
 ---
@@ -60,18 +70,20 @@ SMeeting 1.14.0 的 HAR 校验值（sha256）：`9fbffff304ee4517f2243f889b5c9a2
 ```json5
 {
   "dependencies": {
-    "smeeting": "file:./libs/smeeting-1.14.0.har",
-    "srtc": "file:./libs/srtc-1.7.0.har"
+    "smeeting": "file:./libs/smeeting-1.15.0.har",
+    "srtc": "file:./libs/srtc-1.8.0.har",
+    "@ohos/webrtc": "file:./libs/ohos_webrtc-1.1.1-rc.4.har"
   }
 }
 ```
 
-再在**工程级**（工程根目录）的 `oh-package.json5` 里声明一次 `srtc`，路径相对工程根：
+再在**工程级**（工程根目录）的 `oh-package.json5` 里声明一次 `srtc` 与 `@ohos/webrtc`，路径相对工程根：
 
 ```json5
 {
   "dependencies": {
-    "srtc": "file:./entry/libs/srtc-1.7.0.har"
+    "srtc": "file:./entry/libs/srtc-1.8.0.har",
+    "@ohos/webrtc": "file:./entry/libs/ohos_webrtc-1.1.1-rc.4.har"
   }
 }
 ```
@@ -86,7 +98,7 @@ SMeeting 1.14.0 的 HAR 校验值（sha256）：`9fbffff304ee4517f2243f889b5c9a2
 ohpm install
 ```
 
-底层依赖的 `@ohos/webrtc` 与 `@ohos/mqtt` 会由 ohpm 从 [OpenHarmony 三方库中心仓](https://ohpm.openharmony.cn/) 自动安装。
+`@ohos/webrtc` 必须像上面这样由你声明（SMeeting 1.14.x / SRTC 1.7.0 及以前依赖中心仓的 1.0.5，不需要）；`@ohos/mqtt` 仍由 ohpm 从 [OpenHarmony 三方库中心仓](https://ohpm.openharmony.cn/) 自动安装。
 
 <Note>
 HarmonyOS 的 ohpm 没有按 Git tag 解析版本的机制，SDK 通过 `file:` 路径直接引用具体的 HAR 文件。因此**升级需要手动替换 `libs/` 下的文件并同步修改上面的版本号**。

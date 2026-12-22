@@ -3,6 +3,27 @@ title: "更新日志"
 description: "HarmonyOS SMeeting 会议 SDK 版本更新记录"
 ---
 
+### [1.15.0] - 2026.12.21
+
+制品：`https://repo.open.seastart.cn/repository/vcs-releases/smeeting-harmony-1.15.0.har`（SHA-256 `2cd033e8a50449b6e208f7c93659d6ee1d28e9dfe24f72956305e4aa427e7c1a`），依赖 SRTC 1.8.0。接口无破坏性变化，1.14.x 的接入代码可直接编译。
+
+<Warning>
+升级需要替换 `smeeting`、`srtc` 两个 HAR，**并新增** SRTC 1.8.0 依赖的 `ohos_webrtc-1.1.1-rc.4.har`（不在 OpenHarmony 中心仓），模块级与工程级 `oh-package.json5` 都要声明 `@ohos/webrtc`，见[集成方式](/zh/meeting/harmony/integration)。
+</Warning>
+
+#### 新增
++ 依赖的 SRTC 升级到 **1.8.0**：视频处理器、自定义视频轨道、麦克风发送前处理，以及可选的虚拟背景插件 `srtc_visionkit`、AI 降噪插件 `srtc_deepfilternet`。
++ [`audioCaptureProcessor`](/zh/meeting/harmony/api-reference/SMeetingEngine) / `defaultVideoProcessors`：与 SRTCEngine 同名透传，用来挂 [AI 降噪](/zh/meeting/harmony/advanced/deepfilternet)与[虚拟背景](/zh/meeting/harmony/advanced/virtual-background)。会议层不依赖插件本身（与 Swift 一致）。
++ **视图录制** [`startViewCaptureShare()` / `stopViewCaptureShare()`](/zh/meeting/harmony/api-reference/media-control)、`publishCustomTrack(track)`：把 App 界面作为共享画面推出去，云录制可录下实际界面。网宿频道里同一房间内沿用同一个轨道 ID，避免云录制判推流中断。
++ **会中告警 `onMeetingAlarm`**：云录制 / 合流异常、直播推流失败、AI 智能体发现的异常，只发给角色有告警权限的成员，数据见 [`MeetingAlarmEventData`](/zh/meeting/harmony/types)。
+
+### [1.14.1] - 2026.12.14
+
+制品：`https://repo.open.seastart.cn/repository/vcs-releases/smeeting-harmony-1.14.1.har`（SHA-256 `d17e53915fac2bc25fac3a4b0ea26ec77197b18a64cc826886ea2b7e541c8f2f`），依赖 SRTC 1.7.0。接口无变化。
+
+#### 修复
++ 修复已在会中的成员可能收不到「其他成员开始共享屏幕」的 `onRoomShareStart`。现在房间共享状态与对方的共享轨道都到齐才上抛，无论哪一路先到；入会时已有人在共享、共享者直接离会也都能正确收敛。
+
 ### [1.14.0] - 2026.12.11
 
 制品：`https://repo.open.seastart.cn/repository/vcs-releases/smeeting-harmony-1.14.0.har`（SHA-256 `9fbffff304ee4517f2243f889b5c9a2d995d63132723ffffe1e3163d705b562a`），依赖 SRTC 1.7.0。接口无破坏性变化，1.13.x 的接入代码可直接编译；替换 `smeeting` 与 `srtc` 两个 HAR，并同步模块级与工程级 `oh-package.json5` 里的文件名。

@@ -22,28 +22,37 @@ SDK 的视频预设统一使用 H264，底层的 H264 / H265 编解码只走设�
 
 ### 获取 HAR
 
-SDK 以预编译 HAR 分发，从制品仓下载：
+SDK 以预编译 HAR 分发。自 1.8.0 起需要**两个** HAR：SDK 本体，以及它依赖的 WebRTC 底座 `@ohos/webrtc` 1.1.1-rc.4（我们编译的版本，OpenHarmony 中心仓上没有，随 SDK 一起放在制品仓）：
 
 ```bash
-curl -O https://repo.open.seastart.cn/repository/vcs-releases/srtc-harmony-1.7.0.har
+curl -O https://repo.open.seastart.cn/repository/vcs-releases/srtc-harmony-1.8.0.har
+curl -O https://repo.open.seastart.cn/repository/vcs-releases/ohos-webrtc-harmony-1.1.1-rc.4.har
 ```
 
-下载后可以核对 SHA-256，应为 `a246eb538d3735d40bd60788c1199b2b1ce7eea5c398a57d99cba732df6e38aa`：
+下载后可以核对 SHA-256：
+
+| 文件 | SHA-256 |
+|---|---|
+| `srtc-harmony-1.8.0.har` | `99a1f7f929cdbd4640f2bb4ed8804e43beddcd8cd2231dfb1c3bae7a1ad7258e` |
+| `ohos-webrtc-harmony-1.1.1-rc.4.har` | `0b7c1bc9f2f25500480eced11380f82349e9ab915143ae4c2633b97148d88949` |
 
 ```bash
-shasum -a 256 srtc-harmony-1.7.0.har
+shasum -a 256 srtc-harmony-1.8.0.har ohos-webrtc-harmony-1.1.1-rc.4.har
 ```
 
-把下载到的文件放进模块的 `libs/` 目录，并重命名为 `srtc-1.7.0.har`：
+把下载到的文件放进模块的 `libs/` 目录，去掉文件名里的 `-harmony`，WebRTC 底座用下划线：
 
 ```
 your-project/
 └── entry/
     ├── libs/
-    │   └── srtc-1.7.0.har
+    │   ├── srtc-1.8.0.har
+    │   └── ohos_webrtc-1.1.1-rc.4.har
     ├── oh-package.json5
     └── src/main/module.json5
 ```
+
+虚拟背景、AI 降噪是两个**可选插件**，各自是独立的 HAR，用到时再加，见[虚拟背景](/zh/rtc/harmony/advanced/virtual-background)与 [AI 降噪](/zh/rtc/harmony/advanced/deepfilternet)。
 
 <Note>
 HarmonyOS 的 ohpm 没有按 Git tag 解析版本的机制，SDK 通过 `file:` 路径直接引用具体的 HAR 文件。因此**升级 SDK 需要手动替换 `libs/` 下的文件并同步修改下面的版本号**，不会自动更新。
@@ -58,7 +67,19 @@ HarmonyOS 的 ohpm 没有按 Git tag 解析版本的机制，SDK 通过 `file:` 
 ```json5
 {
   "dependencies": {
-    "srtc": "file:./libs/srtc-1.7.0.har"
+    "srtc": "file:./libs/srtc-1.8.0.har",
+    "@ohos/webrtc": "file:./libs/ohos_webrtc-1.1.1-rc.4.har"
+  }
+}
+```
+
+再在**工程级**（工程根目录）的 `oh-package.json5` 里声明一次，路径相对工程根：
+
+```json5
+{
+  "dependencies": {
+    "srtc": "file:./entry/libs/srtc-1.8.0.har",
+    "@ohos/webrtc": "file:./entry/libs/ohos_webrtc-1.1.1-rc.4.har"
   }
 }
 ```
@@ -69,7 +90,11 @@ HarmonyOS 的 ohpm 没有按 Git tag 解析版本的机制，SDK 通过 `file:` 
 ohpm install
 ```
 
-底层依赖的 `@ohos/webrtc` 与 `@ohos/mqtt` 会由 ohpm 从 [OpenHarmony 三方库中心仓](https://ohpm.openharmony.cn/) 自动安装，你不需要手动声明。
+<Warning>
+**`@ohos/webrtc` 必须由你声明。** SRTC 1.8.0 的 HAR 把它写成 `peerDependencies`（版本 `1.1.1-rc.4`），中心仓上没有这个版本，ohpm 不会自动安装；漏了它 `ohpm install` 会报缺依赖。工程级也要声明，否则 SRTC 声明文件里引用的 WebRTC 类型解析不到。1.7.0 及以前依赖中心仓的 `@ohos/webrtc` 1.0.5，不需要这两行。
+</Warning>
+
+`@ohos/mqtt` 仍由 ohpm 从 [OpenHarmony 三方库中心仓](https://ohpm.openharmony.cn/) 自动安装，你不需要手动声明。
 
 ---
 
@@ -170,7 +195,7 @@ import { SRTCEngine, SRTCVideoView, Channel, Track } from 'srtc';
 
 ### 最小接入检查清单
 
-+ `libs/` 下已放入 HAR，`oh-package.json5` 已声明依赖，`ohpm install` 已执行
++ `libs/` 下已放入 `srtc` 与 `ohos_webrtc` 两个 HAR，模块级与工程级 `oh-package.json5` 都已声明，`ohpm install` 已执行
 + `module.json5` 已声明 INTERNET / CAMERA / MICROPHONE
 + 运行时已申请摄像头与麦克风权限（SDK 不会代为弹窗，未授权时 `startCapture()` 抛 `108231` / `108251`）
 + `UIAbility.onCreate` 中已调用 `SRTC.init(this.context)`

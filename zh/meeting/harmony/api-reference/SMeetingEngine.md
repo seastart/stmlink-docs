@@ -362,6 +362,22 @@ if (result.status === NetworkCheckStatus.fail) {
 
 ---
 
+### 音视频处理（透传 SRTC）
+
+1.15.0 起（需 SRTC 1.8.0），与 `SRTCEngine` 同名同参的窄透传，会议层不依赖具体处理器：
+
+```typescript
+audioCaptureProcessor: AudioProcessor | undefined
+defaultVideoProcessors: VideoProcessor[]
+```
+
++ `audioCaptureProcessor`：麦克风发送前处理器（如 AI 降噪插件 `srtc_deepfilternet` 的 `DeepFilterNetProcessor`），全局生效、同一时刻只能挂一个，入会前后都可设，`undefined` 清除。见 [AI 降噪](/zh/meeting/harmony/advanced/deepfilternet)。
++ `defaultVideoProcessors`：默认视频处理器，对此后打开的摄像头生效（如虚拟背景插件 `srtc_visionkit` 的 `SRTCVirtualBackground.shared`）。**要在开摄像头之前设置**，摄像头已开着时要关了再开才接上。见 [虚拟背景](/zh/meeting/harmony/advanced/virtual-background)。
+
+`AudioProcessor` / `VideoProcessor` 类型从 `srtc` 导入。
+
+---
+
 ### 其它
 
 ```typescript
