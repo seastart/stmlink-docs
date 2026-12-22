@@ -297,7 +297,7 @@
 
 ## SMeeting 会议 SDK · 极简对接 · 带 UI 极简对接
 
-- [Web UI SDK 极简对接](https://docs.stmlink.com/zh/meeting/ui-sdk/web.md): SMeeting Web UI 套件快速集成指南
+- [Web UI SDK 极简对接](https://docs.stmlink.com/zh/meeting/ui-sdk/web.md): 开源的会议 Web 应用源码 meeting-web-demo（Vue 3 + TypeScript + Vite + Element Plus），含登录、首页、等候室、会中全套界面，会中画面基于 SMeeting Vue 组件库。要拿现成会议界面 fork 二开、自己部署时读这页：怎么跑起来、有哪些功能、代码怎么组织、常见改法。
 - [Android UI SDK 极简对接](https://docs.stmlink.com/zh/meeting/ui-sdk/android.md): SMeeting Android UI 套件快速集成指南
 - [Windows UI SDK 极简对接](https://docs.stmlink.com/zh/meeting/ui-sdk/windows.md): SMeeting Windows UI 套件快速集成指南
 - [iOS UI SDK 极简对接](https://docs.stmlink.com/zh/meeting/ui-sdk/ios.md): SMeeting iOS UI 套件快速集成指南
@@ -822,7 +822,7 @@
 
 ## [EN] SMeeting Conferencing SDK · Low-code integration · Low-code integration with UI
 
-- [Web UI SDK integration](https://docs.stmlink.com/en/meeting/ui-sdk/web.md): Low-code integration with UI for Web: the open-source SMeeting Web meeting app (Vue 3 + TypeScript + Vite), its tech stack, project structure, dev commands, and the login, home, and meeting pages and layouts. Read this to take the source code, modify the UI, and deploy it yourself.
+- [Web UI SDK integration](https://docs.stmlink.com/en/meeting/ui-sdk/web.md): meeting-web-demo, the open-source source code of a complete meeting web app (Vue 3 + TypeScript + Vite + Element Plus), with login, home, waiting room, and in-meeting UI; the in-meeting UI is built on the SMeeting Vue component library. Read this to fork the ready-made meeting UI, customize it, and deploy it yourself: how to run it, what it does, how the code is organized, and common changes.
 - [Android UI SDK integration](https://docs.stmlink.com/en/meeting/ui-sdk/android.md): Low-code integration with UI for Android: import the open-source `StmLink` meeting UI library as a whole or copy individual modules (base, login, out-of-meeting info, meeting entry, in-meeting), with setup code, entry points, and screenshots. Read this to add a meeting UI to your app.
 - [Windows UI SDK integration](https://docs.stmlink.com/en/meeting/ui-sdk/windows.md): Low-code integration with UI for Windows: the open-source SMeeting Windows meeting app (MSVC + Qt), its directory structure, how to integrate it as source code or as a DLL, screenshots, and the exported DemoControl functions and enums. Read this to embed a ready-made meeting UI in a Windows app.
 - [iOS UI SDK integration](https://docs.stmlink.com/en/meeting/ui-sdk/ios.md): Low-code integration with UI for iOS (Objective-C): run the open-source MeetingKit demo, open the meeting UI to host or enter meetings, schedule meetings, use meeting controls, add screen sharing via a Broadcast Upload Extension, and customize chat. Read this to add a ready-made meeting UI to an Objective-C app.

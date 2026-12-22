@@ -558,10 +558,10 @@
     "zh_commit": "e658097dd6cb253dad529c73f53d473aff9942de"
   },
   "en/meeting/ui-sdk/web": {
-    "reviewed": true,
+    "reviewed": false,
     "source": "zh/meeting/ui-sdk/web.md",
-    "zh_blob": "78a8c5557373a8f6f083b5283e335e616d423ea2",
-    "zh_commit": "f52ddaaf59f9f1c4c30b3ed4960e671faebd0a58"
+    "zh_blob": "17f2969283f7072291d34f9c2562b8bb03920ae8",
+    "zh_commit": "7d8ab1c3efb60114d6b6ff1be1d6a2da3ee70bfb"
   },
   "en/meeting/ui-sdk/windows": {
     "reviewed": true,
