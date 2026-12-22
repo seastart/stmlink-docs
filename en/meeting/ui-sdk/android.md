@@ -1,438 +1,206 @@
 ---
 title: "Android UI SDK integration"
-description: "Low-code integration with UI for Android: import the open-source `StmLink` meeting UI library as a whole or copy individual modules (base, login, out-of-meeting info, meeting entry, in-meeting), with setup code, entry points, and screenshots. Read this to add a meeting UI to your app."
+description: "meeting-android-demo, the source code of the STM Link Android meeting app (Kotlin + XML, two-module Gradle project), with login, home, scheduled / instant meetings, the waiting room, and the full in-meeting UI, built on the SMeeting Android SDK. Read this to rebrand or trim the ready-made Android meeting UI, or embed it into your own app: how to build and run it, how to set the server address, how the code is organized, and common changes."
 ---
 
-## Integration options
-The UI library is integrated mainly by importing its source code. You can integrate it as a whole, or by module/component.
+[meeting-android-demo](https://github.com/seastart/meeting-android-demo) is the complete source code of STM Link, our Android meeting app. Login and sign-up, the home page (join / instant / scheduled meeting, wireless casting, meeting history), contacts, settings, the waiting room, and the in-meeting UI are all done.
+Meeting features come from the [SMeeting Android SDK](/en/meeting/android/integration). Rebrand it and remove what you don't need to ship it as your own Android meeting client, or embed its UI modules into an existing app as a whole.
 
-GitHub source code: [https://github.com/seastart/meeting-andriod-demo](https://github.com/seastart/meeting-andriod-demo)
+First make sure this is the approach you want:
 
-### Whole integration
-+ Add the Maven repository to the `build.gradle` in the root directory
+| What you want | Where to look |
+| --- | --- |
+| A complete Android meeting client, customized from a ready-made UI | This page |
+| No UI work at all; your business system only opens the meeting page we've deployed | [Server-side low-code integration](/en/meeting/ui-sdk/server-integration) |
+| You build the UI entirely yourself | [SMeeting Android SDK](/en/meeting/android/integration) |
 
-```text
-allprojects {
-    repositories {
-        maven { url 'https://maven.open.seastart.cn/repository/maven-vcs/' }
-    }
-}
+Tech stack: Kotlin, XML layouts + ViewBinding, MVVM (`*Contract` / `*Model` / `*ViewModel`), EventBus, Retrofit + OkHttp, MMKV. The UI is in Chinese and English (follows the system language).
+
+---
+
+### Run it
+
+#### Requirements
+
++ Android Studio (its bundled JDK 17 is fine); command-line builds need JDK 17 (Android Gradle Plugin 8.0.2 + Gradle 8.0)
++ Compile SDK 33; minimum Android 7.0 (minSdk 24)
++ Access to Google / Maven Central and our Maven repository `https://maven.open.seastart.cn/repository/maven-vcs/` (already in `settings.gradle`)
++ A deployed SMeeting service (self-hosted deployment or an environment we provide)
+
+#### Get the source
+
+```bash
+git clone https://github.com/seastart/meeting-android-demo.git
 ```
 
-+ Import the `StmLink` library
-+ Add the dependency to the `build.gradle` in the `app` directory
+Open the root directory in Android Studio and wait for the Gradle sync to finish. The project has two modules:
+
+| Module | Purpose |
+| --- | --- |
+| `:app` | Shell project: only `MyApplication`, the splash `MainActivity`, and the app icon |
+| `:StmLink` | All pages and business logic (Android Library), package `cn.seastart.stmlink` |
+
+#### Configure signing
+
+Both debug and release in `app/build.gradle` reference `STM_Link-demo.jks` in the root directory. That is our own keystore and is **not included in the source**,
+so building as-is fails with a missing keystore. Pick one:
+
++ Use your own signing: change `storeFile` and `keyAlias` in `signingConfigs.config`, and put the passwords in `local.properties` in the root directory (not committed):
+
+```properties
+SIGNING_STORE_PASSWORD=your keystore password
+SIGNING_KEY_PASSWORD=your key password
+```
+
++ Just get it running first: delete the `signingConfig signingConfigs.config` line under `buildTypes.debug`, so debug builds use Android Studio's default debug signing
+
+#### Set the server address
+
+By default the app connects to our demo environment, which has no account for you. Point it to your own service in one of two ways:
+
++ **In the app**: on the login page, **long-press the version number at the bottom**, or after login go to "Me → Settings → Server address". Enter `https://domain` or `https://IP:port`, without a path
++ **Change the default**: `DEFAULT_URL` in `StmLink/src/main/java/cn/seastart/stmlink/http/ConstantHttp.kt`
+
+Enter only the domain / port. All API paths are built in one place, `http/ServerAddress.kt`: the meeting service APIs are under `{address}/meeting/stm/api/v1/`, the network check uses `{address}/client/`,
+and invitation links are `{address}/meeting/stm/link/?room_no=<meeting number>`.
+
+<Note>
+Self-hosted environments are often accessed by IP, with certificates issued by a private CA generated at deployment. For this reason the demo app trusts that CA in `res/xml/network_security_config.xml` (one copy each in the `app` and `StmLink` modules; keep them identical).
+If your production app uses a publicly trusted certificate, we recommend removing this entry and trusting system certificates only.
+</Note>
+
+#### Login accounts
+
+The login page supports "account + password" and "phone number + verification code". Accounts come from the meeting service's user system. Common sources:
+
++ Users created or imported in the contacts of the operations admin console
++ Users pushed by your backend through [batch user sync](/en/meeting/ui-sdk/server-integration#batch-sync-users) (to allow password login, also pass `password_hash` / `salt`)
++ The "Sign up" entry on the login page (requires self sign-up to be enabled on the server)
+
+Verification-code login and sign-up both require an SMS channel configured on the server.
+
+#### Build and install
+
+```bash
+./gradlew :app:assembleDebug        # output in app/build/outputs/apk/debug/
+./gradlew :app:installDebug         # install directly on a connected device
+./gradlew :app:assembleRelease      # release build (R8 enabled; signing must be configured)
+```
+
+APK files are named like `STM_Link-v<version>-<time>.apk`. Change the package name, app name, icon, and version via `applicationId` / `versionName` in `app/build.gradle` and under `app/src/main/res`.
+
+---
+
+### Features
+
+#### Outside meetings
+
+| Page | Features |
+| --- | --- |
+| Login / sign-up | Password login, verification-code login, sign-up, terms of service and privacy policy; network check available without logging in |
+| Home "Meetings" | Join meeting, instant meeting, scheduled meeting (name, time, duration, mode, password, invited members, and so on), wireless casting (enter a large screen's cast code to join and share the screen), upcoming meetings, meeting history |
+| Meeting details | View, edit, and cancel scheduled meetings; copy / share the invitation |
+| Contacts | Browse by department, search members, view profiles, edit remarks |
+| Me | Profile, settings (video resolution, encoding bitrate, server address, network check), about us, privacy, log out |
+| Incoming calls | Answer / decline when called; a forced join initiated by the server joins directly |
+
+#### In-meeting
+
+| Area | Features |
+| --- | --- |
+| Top bar | Switch front / rear camera, audio routing (earpiece / speaker / headset), meeting lock status, meeting number and duration, leave / end meeting |
+| Video area | Single large view, multi-member grid (with paging), screen sharing view, whiteboard, the composite view of composite meetings; quality monitoring overlay |
+| Bottom bar | Mute, turn off video, share screen, members, "More" |
+| More | Chat, cloud recording, invite devices, call members, sign-in, sub-meetings (members in a sub-meeting can ask for help), meeting settings, mirroring |
+| Members | In-meeting and waiting room lists; the host can mute all, ask members to unmute or turn on their cameras, set co-hosts, remove members, and admit people from the waiting room; raise hand requests and approvals |
+| Chat | Text and file messages |
+
+For meetings with a waiting room or "members can't join before the host" enabled, joining first goes to a waiting page, and the app joins automatically once admitted or once the host arrives.
+
+---
+
+### Code structure
+
+`StmLink/src/main/java/cn/seastart/stmlink/` is split into packages by feature:
 
 ```text
+stmlink/
+├── SeaStarClient.kt / SeaStarClientImpl.kt  # Public entry: SSC_Init to initialize, SSC_StartHomeActivity to open home
+├── MeetingEngineHelper.kt     # Creates, logs in, and releases the SMeeting SDK; global singleton
+├── MeetingCallbackFactory.kt  # SDK callback dispatch
+├── activity/                  # All Activities (page containers; content comes from Fragments in each feature package)
+├── authorize/                 # Login, sign-up; SdkLoginHelper chains "app login → SDK login → IM login"
+├── home/                      # The three home tabs: meet, contact, mine
+├── preMeetingRoom/            # Join / instant / scheduled meeting, wireless casting
+├── meetDetail/  history/      # Meeting details, meeting history
+├── contactDetail/  inviteMember/  callMember/  callAgent/   # Contact details, invite members, call members, invite devices
+├── waitingRoom/               # Waiting page before joining (waiting room / waiting for the host)
+├── meeting/                   # In-meeting
+│   ├── room/                  # In-meeting main page: MeetingRoomFragment and single / multi / sharing / whiteboard / composite views
+│   ├── member/  chat/         # Member list, chat
+│   ├── requestApproval/       # Raise hand requests and approvals
+│   ├── waitingRoomMember/     # Waiting room members as seen by the host
+│   ├── breakoutRoom/  checkIn/ # Sub-meetings, sign-in
+│   ├── forceJoin/             # Forced join
+│   └── impl/                  # Empty base implementations of SDK events; override as needed
+├── meetingSet/                # In-meeting "Meeting settings"
+├── set/                       # Settings: resolution, bitrate, server address, network check
+├── http/                      # Meeting service APIs (Retrofit); ServerAddress is the single entry for the server address
+├── base/  ui/  utils/         # Base classes, custom views, utilities
+└── webPage/  privacy/  aboutUs/
+```
+
+Each feature package is usually organized as `*Contract`, `*Model` (calls the SDK or HTTP), `*ViewModel` (`LiveData` state), `*Fragment`, and `*EventBean` (EventBus events).
+Meeting features are always called through `MeetingEngineHelper.instance.engine`; see the [SMeeting Android SDK API reference](/en/meeting/android/api-reference/MeetingEngine).
+
+---
+
+### Common customizations
+
+#### Embed it into your own app
+
+Copy the `StmLink` directory into your project, add `include ':StmLink'` to `settings.gradle`, and add both our Maven repository and `jitpack.io` to the repository configuration (some of `StmLink`'s third-party dependencies come from JitPack). Then:
+
+```groovy
 dependencies {
     implementation project(path: ':StmLink')
 }
 ```
 
-### Module/component integration
-+ Add the Maven repository to the `build.gradle` in the root directory
+Initialize in your `Application`, and open the meeting home wherever needed (users who aren't logged in go to the login page first):
 
-```text
-allprojects {
-    repositories {
-        maven { url 'https://maven.open.seastart.cn/repository/maven-vcs/' }
+```kotlin
+class MyApplication : Application() {
+    override fun onCreate() {
+        super.onCreate()
+        SeaStarClient.instance.SSC_Init(this)
+        // In-meeting pages rely on Activity lifecycle callbacks; copy MyLifecycleCallback from the app module
+        registerActivityLifecycleCallbacks(MyLifecycleCallback())
     }
 }
+
+// Open the meeting home
+SeaStarClient.instance.SSC_StartHomeActivity(context)
 ```
 
-+ Add the dependency to the `build.gradle` in the `app` directory
+You can also skip the home page and open a specific page directly: `PreMeetingActivity.startJoinMeetingPage(context)` (join meeting), `startCreateImmediateMeetingPage`, `startCreateScheduleMeetingPage`,
+`HistoryActivity.startHistoryListPage(context)`, and so on. The entry points are the `start*` methods in each Activity's companion object.
 
-```text
-	dependencies {
-    implementation 'cn.seastart.meeting:meeting:xxx'
-	}
-```
+#### Use your own login
 
-+ Copy the modules or components you need from the `StmLink` library into your project
+The demo logs in with the meeting service's account system: `authorize/login` logs in to the meeting service to get an app token, then `SdkLoginHelper` exchanges it for a meeting token and logs in to the SDK and IM.
+To switch to your own login, you only need to end up with an SMeeting token to log in to the SDK. For how tokens are issued, see [Token authentication](/en/meeting/token).
 
+#### Change branding and copy
 
+Copy is in `StmLink/src/main/res/values/strings.xml` (Chinese) and `values-en/strings.xml` (English), with matching keys; colors and images are in `values/colors.xml`, `drawable*`, and `mipmap*` in the same directory.
+The app name and icon are in `app/src/main/res`.
 
-## Whole integration
-1. Create a new project and import the `StmLink` library as described in [Whole integration](#whole-integration)
-2. Create `MyApplication` and implement the following code in it
+#### Remove features
 
-```kotlin
-override fun onCreate() {
-    super.onCreate()
-    // Initialize the library
-    SeaStarClient.instance.SSC_Init(this)
-    // Register a listener for activity lifecycle changes
-    registerActivityLifecycleCallbacks(MyLifecycleCallback())
-}
-```
+To drop a feature, remove its button at the entry point: home entries are in `home/meet/MeetFragment.kt`, the in-meeting bottom bar is `include_meeting_room_bottom_toolbar.xml`, the "More" menu is `layout_popup_more.xml`,
+and the click handling is in `meeting/room/MeetingRoomFragment.kt`. Once a feature package is no longer referenced, you can delete it entirely.
 
-3. In `MainActivity`, navigate to a screen in the `StmLink` library
+#### Upgrade the SDK
 
-```kotlin
-override fun onCreate(savedInstanceState: Bundle?) {
-    super.onCreate(savedInstanceState)
-        ...
-    Handler().postDelayed(
-        {
-            SeaStarClient.instance.SSC_StartHomeActivity(this@MainActivity)
-            finish()
-        }, 1000)
-}
-```
-
-4. Implement the activity lifecycle listener. The `LifecycleListener` class comes from `StmLink`
-
-```kotlin
-class MyLifecycleCallback: Application.ActivityLifecycleCallbacks {
-
-    private val lifecycleListener = LifecycleListener()
-
-    override fun onActivityCreated(activity: Activity, savedInstanceState: Bundle?) {
-        lifecycleListener.onActivityCreated(activity, savedInstanceState)
-    }
-
-    override fun onActivityStarted(activity: Activity) {
-        lifecycleListener.onActivityStarted(activity)
-    }
-
-    override fun onActivityResumed(activity: Activity) {
-        lifecycleListener.onActivityResumed(activity)
-    }
-
-    override fun onActivityPaused(activity: Activity) {
-        lifecycleListener.onActivityPaused(activity)
-    }
-
-    override fun onActivityStopped(activity: Activity) {
-        lifecycleListener.onActivityStopped(activity)
-    }
-
-    override fun onActivitySaveInstanceState(activity: Activity, outState: Bundle) {
-        lifecycleListener.onActivitySaveInstanceState(activity, outState)
-    }
-
-    override fun onActivityDestroyed(activity: Activity) {
-        lifecycleListener.onActivityDestroyed(activity)
-    }
-}
-```
-
-## Module/component integration
-### Project structure
-Modules: base module, login module, out-of-meeting info module, meeting entry module, and in-meeting module
-
-```kotlin
-stmlink/
-├── aboutUs/                # About us
-├── activity/               # Activity package
-├── authorize/              # Login and registration module
-│   └── login/                # Login
-│   └── register/             # Registration
-├── base/                   # BaseActivity and BaseFragment
-├── contactDetail/          # Contact details
-├── history/                # Meeting history
-├── home/                   # Home page
-│   └── contact/              # Contact list page
-│   └── meet/                 # Upcoming meetings list page
-│   └── mine/                 # "Me" page
-├── http/                   # HTTP module
-├── inviteMember/           # Member invitation module
-├── meetDetail/             # Meeting details
-├── meeting/                # In-meeting module
-│   └── chat/                 # Chat page
-│   └── member/               # In-meeting members page
-│   └── room/                 # In-meeting main page
-├── preMeetingRoom/         # Meeting entry module
-├── service/                # Services
-├── ui/                     # Custom UI
-├── utils/                  # Utilities
-└── webPage/                # Web pages
-```
-
-### Base module
-The base module includes the SDK entry class, the network request package, the custom UI package, and the utilities package.
-
-#### Import
-Copy the `MeetingEngineHelper` file and the `http`, `ui`, and `utils` folders under the `cn.seastart.stmlink` path into your project directory, and they are ready to use.
-
-```kotlin
-stmlink/
-├── http/                   # HTTP module
-├── ui/                     # Custom UI
-├── utils/                  # Utilities
-└── MeetingEngineHelper     # Unified SDK helper class
-```
-
-#### Usage
-##### Using the SDK entry file
-```kotlin
-/**
- * Create the SDK
- */
-MeetingEngineHelper.instance.createSDK(application)
-
-/**
- * Initialize the SDK
- */
-MeetingEngineHelper.instance.initSDK(token, null,
-            object : MeetingResultCallback {
-                override fun onFail(code: Int, errorMsg: String?, showMsg: String?) {
-                    // Your handling
-                }
-
-                override fun onSuccess() {
-                    // Your handling
-                }
-            }
-        )
-
-/**
- * Release resources
- */
-MeetingEngineHelper.instance.release()
-
-
-/**
- * Other API calls
- */
-```
-
-##### Using the network request module
-```kotlin
-/**
- * Call this at app startup to initialize the network request module
- * url: host address
- */
-ApiHelper.instance.init(url)
-
-/**
- * Reset the host address; the reset address is stored in the DOMAIN_URL field of KvUtil
- */
-ApiHelper.instance.resetHost()
-
-/**
- * Release resources
- */
-ApiHelper.instance.release()
-
-
-/**
- * Various network request APIs
- */
-```
-
-##### Using the custom UI package
-It contains the custom components used in the project, which you can use by referencing them in XML layout files
-
-##### Using the utilities package
-It contains the utility classes used in the project, mostly static methods or singletons.
-
-### Login and registration module
-The login and registration module mainly includes the login page, the registration page, and the member profile editing page
-
-This is an important module: without login, none of the subsequent operations can run correctly.
-
-This module implements app login authorization, Meet authorization, SDK initialization, and IM initialization.
-
-After app login authorization completes, you get an app-layer user token. Every app-layer network request must include this token in its request headers
-
-#### Import
-+ Copy the `authorize` folder under the `cn.seastart.stmlink` path into your project directory, and it is ready to use
-
-```kotlin
-stmlink/
-├── authorize/              # Login and registration module
-│   └── login/                # Login
-│   └── register/             # Registration
-```
-
-#### Usage
-##### Navigation
-```kotlin
-/**
- * Navigate to the login screen
- */
-LoginActivity.startActivity(this)
-```
-
-##### SdkLoginHelper
-+ This class implements login in one place. The main steps are: authorization -> SDK login -> IM login. It depends on `MeetingEngineHelper` (the SDK entry class wrapped at the app layer), so `MeetingEngineHelper` must be initialized first
-+ When an app authorization token already exists and the SDK needs to log in automatically, you can use this class to log in from any screen
-
-```kotlin
-SdkLoginHelper.instance.login(object : SdkLoginHelper.LoginListener {
-            override fun onSuccess() {
-                // Your handling
-            }
-
-            override fun onFail(code: Int, errorMsg: String?, showMsg: String?) {
-                // Your handling
-            }
-        })
-```
-
-#### Screenshots
-| Login page | Registration page | Profile editing page |
-| :---: | :---: | :---: |
-| ![](/zh/meeting/ui-sdk/images/744263_1736944793072-53ac0392-65f6-4de1-a00d-ff077aad3817.png) | ![](/zh/meeting/ui-sdk/images/351786_1736944827362-f8db82db-6e7f-4542-a02c-04105a70b17b.png) | ![](/zh/meeting/ui-sdk/images/668188_1736944864362-a7e9fdc6-7307-4910-8df1-719d16cb5663.png) |
-
-
-### Out-of-meeting info module
-The out-of-meeting info module mainly includes the upcoming meetings page, the meeting history page, the meeting details page, the contact list page, the contact details page, and the "Me" page
-
-#### Import
-+ Copy the `Home`, `history`, `meetDetail`, and `contactDetail` packages under the `cn.seastart.stmlink` path into your project, and they are ready to use
-
-```kotlin
-stmlink/
-├── contactDetail/          # Contact details
-├── history/                # Meeting history
-├── home/                   # Home page
-│   └── contact/              # Contact list page
-│   └── meet/                 # Upcoming meetings list page
-│   └── mine/                 # "Me" page
-├── meetDetail/             # Meeting details
-```
-
-#### Usage
-```kotlin
-/**
- * Navigate to the Home page, which includes the upcoming meetings page, the contact list page, and the "Me" page
- */
-HomeActivity.startActivity(this)
-
-/**
- * Navigate to the meeting history page
- */
- HistoryActivity.startHistoryListPage(this)
-
- /**
-  * Navigate to the meeting details page
-  * meetId: meeting ID
-  */
- MeetDetailActivity.startMeetDetailPage(this, meetId)
-
- /**
-  * Navigate to the contact details page
-  * uid: contact uid
-  */
- ContactDetailActivity.startContactInfoPage(requireContext(), uid)
-```
-
-#### Screenshots
-| Upcoming meetings page | Meeting history page |
-| :---: | :---: |
-| ![](/zh/meeting/ui-sdk/images/931388_1736945720654-1d76831c-ab48-4851-99a0-4173bbef861c.png) | ![](/zh/meeting/ui-sdk/images/594150_1736945795062-e39c5dfd-8ff2-4c02-8e4d-044eb2620c19.png) |
-
-
-| Meeting details page | Meeting details page |
-| :---: | :---: |
-| ![](/zh/meeting/ui-sdk/images/531412_1736945837121-71798d95-d38e-4a04-913d-270f57130e39.png) | ![](/zh/meeting/ui-sdk/images/624938_1736945869039-76b0e4e8-e732-484d-a6a5-b06438f09f7a.png) |
-
-
-| Contacts page | Contact details page | Contact editing page |
-| :---: | :---: | :---: |
-| ![](/zh/meeting/ui-sdk/images/459351_1736945902308-925c8a8a-3d35-432e-82ef-3db652719fca.png) | ![](/zh/meeting/ui-sdk/images/451994_1736945920675-323a546f-499f-4806-a8a6-639dee9c02f3.png) | ![](/zh/meeting/ui-sdk/images/305696_1736946154201-8de1fb5a-e78d-44e7-a5c7-17901b05273c.png) |
-
-
-| "Me" page |
-| :---: |
-| ![](/zh/meeting/ui-sdk/images/739182_1736946192641-eb7cdab9-8124-4384-beb1-523e95ad6163.png) |
-
-
-### Meeting entry module
-The meeting entry module mainly includes the enter meeting page, the create instant meeting page, the create scheduled meeting page, and the member invitation page
-
-The enter meeting and create instant meeting pages go to the in-meeting page by default; the create scheduled meeting page goes to the upcoming meetings page by default
-
-#### Import
-+ Copy the `preMeetingRoom` and `inviteMember` packages under the `cn.seastart.stmlink` path into your project, and they are ready to use.
-
-```kotlin
-stmlink/
-├── inviteMember/           # Member invitation module
-├── preMeetingRoom/         # Meeting entry module
-```
-
-#### Usage
-```kotlin
-/**
- * Navigate to the enter meeting page
- */
-PreMeetingActivity.startJoinMeetingPage(this)
-
-/**
- * Navigate to the create instant meeting page
- */
-PreMeetingActivity.startCreateImmediateMeetingPage(this)
-
-/**
- * Navigate to the create scheduled meeting page, from which you can go to the member invitation page
- */
-PreMeetingActivity.startCreateScheduleMeetingPage(requireContext())
-```
-
-#### Screenshots
-| Enter meeting page | Create instant meeting page | Create scheduled meeting page |
-| :---: | :---: | :---: |
-| ![](/zh/meeting/ui-sdk/images/905399_1736946306264-2044c730-4b2e-47e8-a8c6-17ae59b2f42c.png) | ![](/zh/meeting/ui-sdk/images/446908_1736946327653-2d577ec6-c7d4-412a-a2ed-17219e5164c5.png) | ![](/zh/meeting/ui-sdk/images/916464_1736946352239-e9497d24-a919-479c-bd91-2d33717b4432.png) |
-
-
-| Invitees page | Add invitees page |
-| :---: | :---: |
-| ![](/zh/meeting/ui-sdk/images/669378_1736946395548-62c217b1-0ae8-4091-b77b-fe10322e3c13.png) | ![](/zh/meeting/ui-sdk/images/143749_1736946420344-72ef19f8-c8bd-4f2b-8e44-768fc471a39a.png) |
-
-
-### In-meeting module
-The in-meeting module mainly includes the meeting main page, the member list page, the invite members page, and the chat page
-
-The meeting main page includes the single-member view, the multi-member view, the screen sharing view, the composite meeting view, and the quality monitoring data window
-
-When you exit the meeting main page, you return to the Home page by default
-
-#### Import
-+ Copy the `inviteMember` and `Meeting` packages under the `cn.seastart.stmlink` path into your project, and they are ready to use
-
-```kotlin
-stmlink/
-├── inviteMember/           # Member invitation module
-├── meeting/                # In-meeting module
-│   └── chat/                 # Chat page
-│   └── member/               # In-meeting members page
-│   └── room/                 # In-meeting main page
-```
-
-#### Usage
-```kotlin
-/**
- * Navigate to the meeting main page
- * roomNo: room number
- * name: your own nickname
- * avatar: your own avatar
- * isOpenCamera: whether to turn on the camera
- * isOpenMic: whether to turn on the mic
- */
-MeetingRoomActivity.startMeetingRoomPage(
-    this, roomNo, name, avatar, 
-    isOpenCamera, isOpenMic
-)
-```
-
-#### Screenshots
-| Single-member view | Single-member view | Multi-member view |
-| :---: | :---: | :---: |
-| ![](/zh/meeting/ui-sdk/images/434319_1736946547704-bf943bf3-a043-43ee-98e6-bc898426378b.png) | ![](/zh/meeting/ui-sdk/images/411149_1736946570490-bb32711c-51d4-421c-9a9d-5b2cc2b4d53d.png) | ![](/zh/meeting/ui-sdk/images/414643_1736946608353-a42a5c9b-6a34-459d-9f42-3daa57ac1b6b.png) |
-
-
-| Screen sharing view | Audio routing dialog | Quality monitoring dialog |
-| :---: | :---: | :---: |
-| ![](/zh/meeting/ui-sdk/images/231961_1736946694685-f81eada2-2624-4e5c-8c94-40d67e5008b5.png) | ![](/zh/meeting/ui-sdk/images/106920_1736946770437-af821add-48e0-4b79-8b3e-7aeaf1803b78.png) | ![](/zh/meeting/ui-sdk/images/783592_1736946794109-32ae3463-737a-4d75-8776-ed508983f458.png) |
-
-
-| Member list page (host) | Host actions dialog | Member list page (regular member) |
-| :---: | :---: | :---: |
-| ![](/zh/meeting/ui-sdk/images/624984_1736946871871-3ee962a4-543d-4594-b1bd-9ca7a59490c4.png) | ![](/zh/meeting/ui-sdk/images/535563_1736946892788-18f7f40b-dd2d-4990-8d70-b791e8d57026.png) | ![](/zh/meeting/ui-sdk/images/567341_1736946932791-72620c07-d57b-4bc1-8632-4de90e084680.png) |
-
-
-| Chat page | File picker page |
-| :---: | :---: |
-| ![](/zh/meeting/ui-sdk/images/653822_1736947186593-92048d8e-03c9-4ebe-ad9e-c164221e478f.png) | ![](/zh/meeting/ui-sdk/images/473907_1736995103180-dfa5baa6-f94a-4ba5-aa36-42d641bc84bf.jpeg) |
+The SDK version is `SDK_VERSION_NAME` in `gradle.properties` in the root directory (currently `2.0.48`). Before upgrading, check the entries marked as breaking in the [changelog](/en/meeting/android/changelog) and update your code following the migration notes.

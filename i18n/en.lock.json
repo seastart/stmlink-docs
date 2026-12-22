@@ -540,16 +540,16 @@
     "zh_commit": "cb4eafad25598c2fd96eebe8872ce65ca2e319d1"
   },
   "en/meeting/ui-sdk/android": {
-    "reviewed": true,
+    "reviewed": false,
     "source": "zh/meeting/ui-sdk/android.md",
-    "zh_blob": "d6406d1aaa63685546ca4c8d0c6f89156085aa4b",
-    "zh_commit": "f52ddaaf59f9f1c4c30b3ed4960e671faebd0a58"
+    "zh_blob": "8865e2f84e48829efd22a23bcf1bc15b395a76a1",
+    "zh_commit": "ceeae32e7ab05ceb0132e10117aab9fd7a031738"
   },
   "en/meeting/ui-sdk/ios": {
     "reviewed": false,
     "source": "zh/meeting/ui-sdk/ios.md",
-    "zh_blob": "1fc04bd3f386a30a4f2883553f514c899855c483",
-    "zh_commit": "1ce357f8005acd97cc0d9cddf66d85e3f04d693b"
+    "zh_blob": "823589e7a2389d4a7eb6a2aa99f0f008fd26f053",
+    "zh_commit": "ceeae32e7ab05ceb0132e10117aab9fd7a031738"
   },
   "en/meeting/ui-sdk/server-integration": {
     "reviewed": false,
@@ -564,10 +564,10 @@
     "zh_commit": "7d8ab1c3efb60114d6b6ff1be1d6a2da3ee70bfb"
   },
   "en/meeting/ui-sdk/windows": {
-    "reviewed": true,
+    "reviewed": false,
     "source": "zh/meeting/ui-sdk/windows.md",
-    "zh_blob": "430ad225ac89638845544330368ff0d955b264f4",
-    "zh_commit": "f52ddaaf59f9f1c4c30b3ed4960e671faebd0a58"
+    "zh_blob": "5c192ea1c58f223b9226b91469d1817727b9a373",
+    "zh_commit": "ceeae32e7ab05ceb0132e10117aab9fd7a031738"
   },
   "en/meeting/web/advanced/chat": {
     "reviewed": false,
