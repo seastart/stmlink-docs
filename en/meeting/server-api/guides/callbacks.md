@@ -41,6 +41,20 @@ Without signature verification, anyone who knows your callback URL can forge eve
 
 A non-200 status, a non-JSON body, or a non-zero `code` counts as a failure.
 
+## Separate callback URLs for multiple backends
+
+When several business backends share one app, each backend can have its own callback URL. Pass a distinct `name` when calling
+[Set event notifications](/en/meeting/server-api/meet#configure-event-notifications), and they will not overwrite each other.
+
+```json
+{ "name": "platform_a", "cb_url": "https://a.example.com/callback", "events": ["user_enter", "user_exit"] }
+```
+
++ Omitting `name` sets the default URL, which coexists with named URLs; up to 5 named URLs can be added
++ Reusing a `name` updates that URL; if both `cb_url` and `events` are empty, the URL is deleted
++ Each URL receives only the events it subscribes to and is retried independently. If the same URL is registered more than once, each event is pushed to it only once
++ **Events are not separated by which backend started the meeting**: every URL receives events for all meetings in the app, so use `meeting_id` to ignore meetings that are not yours
+
 ## Events at a glance
 
 | Event | When it fires |
@@ -425,6 +439,8 @@ and once they accept, [get a login-free token](/en/meeting/ui-sdk/server-integra
 </Note>
 
 ## Idempotency and retry
+
+A failed push is retried up to 5 times, at intervals of about 2 seconds, 10 seconds, 1 minute, 5 minutes, and 10 minutes. After that, the event is no longer pushed.
 
 Network jitter can cause the same event to be delivered more than once. Make your handling idempotent by `event` + business key (`meeting_id`, `task_id`,
 `user_id`). Don't deduplicate by `time`—there can be several events of the same type within the same second.

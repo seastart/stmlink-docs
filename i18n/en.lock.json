@@ -326,8 +326,8 @@
   "en/meeting/server-api/guides/callbacks": {
     "reviewed": false,
     "source": "zh/meeting/server-api/guides/callbacks.md",
-    "zh_blob": "ec3881d76284e5b1637b15641605e3793c5126e4",
-    "zh_commit": "13e60b781ae8892f693c272ec1705ca13c7467f5"
+    "zh_blob": "98757871bfd0f9daf7f49103dd9ed4e2cf8e995b",
+    "zh_commit": "325f580a705f7be8f1322acade48b4f687382161"
   },
   "en/meeting/server-api/guides/invite-and-kickout": {
     "reviewed": false,
