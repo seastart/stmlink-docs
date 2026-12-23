@@ -14,16 +14,28 @@ Authentication: required (see [Overview](/en/meeting/server-api/overview))
 
 Sets the callback URL for event notifications and the events to subscribe to.
 
-Subscribing automatically enables the underlying events required, with no configuration by the deployer. Each call fully overwrites the previous settings.
+The required underlying events are enabled automatically after you subscribe; no configuration by the deployer is needed.
+
++ Without `name`: sets the default callback URL. Each call completely overwrites the previous settings
++ With `name`: adds or updates one callback URL by name in addition to the default one, without affecting the others. If both `cb_url` and `events` are empty, that URL is deleted. Up to 5 additional URLs can be set
+
+When multiple URLs subscribe to the same event, each URL receives its own copy and is retried independently.
 
 **Request parameters**
 
+<ParamField body="name" type="string">
+  Callback name, used to tell callback URLs apart when multiple business backends each need to receive events. Only letters, digits, underscores, and hyphens are allowed, up to 32 characters. If omitted, the default callback URL is set
+  Example: `platform_a`
+</ParamField>
+
 <ParamField body="events" type="array<string>">
-  Events to subscribe to
+  Events to subscribe to. For the available values, see the callback integration guide
+  Example: `["user_enter","user_exit"]`
 </ParamField>
 
 <ParamField body="cb_url" type="string">
   Callback URL
+  Example: `https://your-domain.com/callback/meeting`
 </ParamField>
 
 
@@ -31,10 +43,12 @@ Request example:
 
 ```json
 {
-  "cb_url": "",
+  "cb_url": "https://your-domain.com/callback/meeting",
   "events": [
-    ""
-  ]
+    "user_enter",
+    "user_exit"
+  ],
+  "name": "platform_a"
 }
 ```
 

@@ -14,16 +14,28 @@ description: "会前会后的会议编排：创建、修改、取消、查询，
 
 设置接收事件通知的回调地址和要订阅的事件。
 
-订阅后会自动开启所需的底层事件，无需部署方配置；每次调用都整体覆盖上一次的设置。
+订阅后会自动开启所需的底层事件，无需部署方配置。
+
++ 不传 `name`：设置默认回调地址，每次调用都整体覆盖上一次的设置
++ 传 `name`：在默认地址之外，按名称新增或更新一个回调地址，不影响其他地址；`cb_url` 与 `events` 都为空时删除该地址。最多额外设置 5 个
+
+多个地址订阅了同一事件时，每个地址都会收到一份，各自重试、互不影响。
 
 **请求参数**
 
+<ParamField body="name" type="string">
+  回调名称，多个业务后台需要各自接收事件时用来区分，只能包含字母、数字、下划线和短横线，最长 32 个字符；不传为默认回调地址
+  示例：`platform_a`
+</ParamField>
+
 <ParamField body="events" type="array<string>">
-  监听事件列表
+  监听事件列表，取值见「回调事件接入指南」
+  示例：`["user_enter","user_exit"]`
 </ParamField>
 
 <ParamField body="cb_url" type="string">
   回调地址
+  示例：`https://your-domain.com/callback/meeting`
 </ParamField>
 
 
@@ -31,10 +43,12 @@ description: "会前会后的会议编排：创建、修改、取消、查询，
 
 ```json
 {
-  "cb_url": "",
+  "cb_url": "https://your-domain.com/callback/meeting",
   "events": [
-    ""
-  ]
+    "user_enter",
+    "user_exit"
+  ],
+  "name": "platform_a"
 }
 ```
 

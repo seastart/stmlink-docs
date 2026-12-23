@@ -41,6 +41,20 @@ Content-Type: application/json; charset=utf-8
 
 返回非 200、返回体不是 JSON、或 `code` 非 0，都会被记为一次失败。
 
+## 多个后台各自接收事件
+
+同一个应用由多个业务后台共用时，可以给每个后台设置单独的回调地址：调用
+[设置事件通知](/zh/meeting/server-api/meet#设置事件通知)时带上各自的 `name` 即可，互不覆盖。
+
+```json
+{ "name": "platform_a", "cb_url": "https://a.example.com/callback", "events": ["user_enter", "user_exit"] }
+```
+
++ 不传 `name` 设置的是默认地址，与具名地址并存；默认地址之外最多再设 5 个
++ 同一个 `name` 重复设置为更新；`cb_url` 与 `events` 都为空时删除该地址
++ 每个地址只收到自己订阅的事件，失败后各自重试，互不影响；同一个 URL 登记多次时，同一事件只推一次
++ **推送不区分会议由哪个后台发起**：每个地址都会收到该应用下全部会议的事件，请按 `meeting_id` 忽略不属于自己的会议
+
 ## 事件一览
 
 | 事件 | 何时触发 |
@@ -426,6 +440,8 @@ Content-Type: application/json; charset=utf-8
 </Note>
 
 ## 幂等与重试
+
+推送失败后最多重试 5 次，间隔依次约为 2 秒、10 秒、1 分钟、5 分钟、10 分钟；全部失败后不再推送。
 
 网络抖动可能导致同一事件送达多次，业务侧请按 `event` + 业务主键（`meeting_id`、`task_id`、
 `user_id`）做幂等。不要用 `time` 去重 —— 同一秒内可以有多个同类事件。
