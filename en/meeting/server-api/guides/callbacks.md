@@ -55,6 +55,10 @@ When several business backends share one app, each backend can have its own call
 + Each URL receives only the events it subscribes to and is retried independently. If the same URL is registered more than once, each event is pushed to it only once
 + **Events are not separated by which backend started the meeting**: every URL receives events for all meetings in the app, so use `meeting_id` to ignore meetings that are not yours
 
+<Note>
+  The `name` parameter is supported since SMeeting server v1.18.0. Private deployments must also upgrade the SRTC server to v1.21.0 or later; if the SRTC server is too old, setting a URL with `name` returns an error.
+</Note>
+
 ## Events at a glance
 
 | Event | When it fires |
