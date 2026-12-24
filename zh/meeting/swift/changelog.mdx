@@ -3,6 +3,17 @@ title: "更新日志"
 description: "Swift SMeeting 会议 SDK 版本更新记录"
 ---
 
+### [1.22.0] - 2026.12.24
+#### 新增
++ 音频诊断录音：`startAudioDiagnostics(directory:)`、`stopAudioDiagnostics()`、`isAudioDiagnosticsRunning`，用于排查回声、断续、破音、声音小等问题。默认不录，见 [SMeetingEngine](/zh/meeting/swift/api-reference/SMeetingEngine#音频诊断)。
+
+#### 变更
++ 依赖的 SRTC 升级到 **1.18.0**：开启 AI 降噪时，会中更换麦克风后的前几秒会减轻降噪强度，降低人声被一起压低的可能，详见 [SRTC 更新日志](/zh/rtc/swift/changelog)。
+
+<Note>
+API 只新增不删改，1.21.3 的接入代码可直接编译，平台下限不变（iOS 16 / macOS 12.3）。做 iOS 全屏屏幕共享、用 AI 降噪、虚拟背景或变声插件的，那条 `srtc-swift-sdk` 依赖请一起改为 `exact: "1.18.0"`，否则依赖解析失败。
+</Note>
+
 ### [1.21.3] - 2026.12.24
 #### 变更
 + 依赖的 SRTC 升级到 **1.17.0**：macOS 会中切换或插拔音频设备时，界面不再短暂卡住，网宿线路的摄像头画面不再停顿数秒；创建 `SMeetingEngine` 之前设置 `SRTCEngine.voiceProcessing = .software`，声音和共享画面也不再中断，见 [SRTC 设备管理](/zh/rtc/swift/advanced/device-management#macos：切换设备时不中断通话)，详见 [SRTC 更新日志](/zh/rtc/swift/changelog)。

@@ -128,6 +128,28 @@ srtc.softwareAutoGainControl = true
 
 远端音频播放前处理器，可用于播放侧音频增强。
 
+#### 音频诊断
+
+排查回声、断续、破音、声音小等问题时使用，自 1.18.0 起提供。开始后 SDK 把三路声音按同一条时间线写成 WAV 文件，并每 10 秒往日志（`info` 级别）记录一次电平、破音、断音与网络收发情况。
+
+```swift
+try srtc.startAudioDiagnostics(directory: directory)   // 入会前后都可以调用
+srtc.stopAudioDiagnostics()                            // 返回时文件已写完，可以直接打包
+srtc.isAudioDiagnosticsRunning                         // 是否正在录
+```
+
+| 声道 | 内容 |
+| --- | --- |
+| 1 | 即将播放的远端声音，已混合所有远端 |
+| 2 | 麦克风声音，在 `audioCaptureProcessor`（AI 降噪、变声）之前 |
+| 3 | 发出去的声音 |
+
+文件为 16kHz 三声道，每分钟一个，只保留最近 10 分钟（约 58 MB）。全局生效，已在录时重复调用不做任何事。目录创建失败时抛出系统文件错误。
+
+<Warning>
+录音包含通话双方的说话声，默认不录。请在征得用户同意后再开启，并在用完后及时停止、删除文件，SDK 不会删除整个目录。
+</Warning>
+
 #### `channels`
 
 已加入且仍存活的频道列表（`[Channel]`），按加入先后排序。空数组表示不在任何频道中。

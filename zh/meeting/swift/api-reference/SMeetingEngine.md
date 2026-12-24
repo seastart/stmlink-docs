@@ -581,6 +581,19 @@ meeting.audioCaptureProcessor = processor
 + 全局生效，同一时刻只能挂一个；入会前后任意时刻都可以设置。
 + 处理器遵循 `AudioProcessingDeclaring` 时（如降噪插件声明关闭自带降噪），SDK 按声明关掉 WebRTC 对应的软件处理，清空时恢复。
 
+#### 音频诊断
+
+`startAudioDiagnostics(directory:)`、`stopAudioDiagnostics()`、`isAudioDiagnosticsRunning`，自 1.22.0 起提供，用于排查回声、断续、破音、声音小等问题。文件格式、声道含义与日志内容见 [SRTC 音频诊断](/zh/rtc/swift/api-reference/SRTCEngine#音频诊断)。
+
+```swift
+try meeting.startAudioDiagnostics(directory: directory)   // 入会前后都可以调用
+meeting.stopAudioDiagnostics()                            // 返回时文件已写完
+```
+
+<Warning>
+录音包含会议双方的说话声，默认不录。请在征得用户同意后再开启，并在用完后及时停止、删除文件。
+</Warning>
+
 #### `defaultVideoProcessors`
 
 引擎级默认视频处理器（虚拟背景、美颜等），类型 `[VideoProcessor]`，对**此后新建**的摄像头轨道自动生效。

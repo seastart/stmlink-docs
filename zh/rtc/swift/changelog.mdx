@@ -3,6 +3,17 @@ title: "更新日志"
 description: "Swift SRTC 音视频 SDK 版本更新记录"
 ---
 
+### [1.18.0] - 2026.12.24
+#### 新增
++ 音频诊断录音：`startAudioDiagnostics(directory:)`、`stopAudioDiagnostics()`、`isAudioDiagnosticsRunning`。把听到的远端声音、麦克风声音、发出去的声音对齐录成文件，并在日志里定期记录电平与网络收发情况，用于排查回声、断续、破音、声音小等问题。默认不录，见 [SRTCEngine](/zh/rtc/swift/api-reference/SRTCEngine#音频诊断)。
+
+#### 变更
++ 开启 AI 降噪（`SRTCDeepFilterNet`）时，通话中更换麦克风（如插拔耳机）后的前几秒会减轻降噪强度，降低这段时间人声被一起压低的可能，随后自动恢复到设定强度。
+
+<Note>
+API 只新增不删改，1.17.0 的接入代码可直接编译，平台下限不变（iOS 16 / macOS 12.3）。`SRTCBroadcastKit` 本次为 **1.0.38**（无功能改动），做 iOS 全屏屏幕共享的请把扩展 target 的依赖一起升级。
+</Note>
+
 ### [1.17.0] - 2026.12.24
 #### 新增
 + macOS 新增 `SRTCEngine.voiceProcessing`（默认 `.system`，行为不变）：设为 `.software` 后，回声消除、降噪、自动增益改由 SDK 软件处理，通话中切换或插拔麦克风、扬声器时，收发的声音和画面不再中断 3～6 秒，见 [设备管理](/zh/rtc/swift/advanced/device-management#macos：切换设备时不中断通话)。
