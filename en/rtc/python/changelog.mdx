@@ -3,6 +3,13 @@ title: "Changelog"
 description: "Release history of the SRTC Python SDK (PyPI package srtc): what each version added or changed, and whether you can upgrade directly. Read before upgrading."
 ---
 
+### [0.2.8] - 2026.12.24
+Bundled C library upgraded to 0.5.4. **No API changes; you can upgrade directly.**
+
+#### Fixed
++ **No new video frames for a long time after packet loss**: previously, losing one packet while the picture was still (such as a shared document) could stop `on_video_frame` from firing for more than a minute. The SDK now waits at most 1 second, skips the missing packet and continues with later frames
++ **Audio and video stalling after duplicate old packets**: duplicate packets are now dropped and no longer cause waiting
+
 ### [0.2.7] - 2026.12.19
 Bundled C library is still 0.5.3. **New APIs only; you can upgrade directly.**
 

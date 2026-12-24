@@ -1,7 +1,17 @@
 ---
 title: "Changelog"
-description: "Release history of the C SDK (librtc), including the 0.5.3 smoothed video sending, the 0.5.2 audio level setting (lets other members see this track speaking), the 0.5.1 package fixes, the 0.4.0 automatic log upload, the 0.3.0 per-instance device type setting, the 0.2.0 content-time sample writing and connection leak fixes, the 0.1.1 fix for event callback ordering, the 0.1.0 error code renumbering, the 0.0.9 removal of rtc_user_info_t.link_id that requires recompiling, and the 0.0.11 rtc_destroy callback fixes. Read this page before upgrading the C SDK."
+description: "Release history of the C SDK (librtc), including the 0.5.4 fix for received video stalling after packet loss, the 0.5.3 smoothed video sending, the 0.5.2 audio level setting (lets other members see this track speaking), the 0.5.1 package fixes, the 0.4.0 automatic log upload, the 0.3.0 per-instance device type setting, the 0.2.0 content-time sample writing and connection leak fixes, the 0.1.1 fix for event callback ordering, the 0.1.0 error code renumbering, the 0.0.9 removal of rtc_user_info_t.link_id that requires recompiling, and the 0.0.11 rtc_destroy callback fixes. Read this page before upgrading the C SDK."
 ---
+
+### [0.5.4] - 2026.12.24
+
+#### Fixes
++ **Received video not updating for a long time after packet loss**: previously, when a video packet was missing, the SDK waited for it based on a packet count. With a still picture (such as a shared document) few packets arrive, so the next frame callback could take more than a minute. The SDK now waits at most 1 second for a missing packet, then skips it and continues with later frames
++ **Video stalling after duplicate old packets**: old packets delivered again by the network made the SDK think packets were missing in between, so it stopped to wait. Duplicate packets are now dropped, for both audio and video
+
+<Note>
+Only the receiving direction is affected. APIs and structs are identical to 0.5.3; just replace the library files, no code changes needed.
+</Note>
 
 ### [0.5.3] - 2026.12.07
 
