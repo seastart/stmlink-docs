@@ -1160,8 +1160,8 @@
   "en/rtc/capi/changelog": {
     "reviewed": false,
     "source": "zh/rtc/capi/changelog.mdx",
-    "zh_blob": "ed8bd9d1891f24595950944edc5b8f3bb7321398",
-    "zh_commit": "0d97e4c151869e87c34e258ddc4d466a0b13e113"
+    "zh_blob": "0c68adfbf07f059c5babd577788e187afa582c79",
+    "zh_commit": "1249850e0b12d582c6bd5ff93c9eec45c4d13943"
   },
   "en/rtc/capi/error-codes": {
     "reviewed": false,
@@ -1340,8 +1340,8 @@
   "en/rtc/python/changelog": {
     "reviewed": false,
     "source": "zh/rtc/python/changelog.mdx",
-    "zh_blob": "b752bf21fe4b5099f433f2c3af7b89332dad3b1f",
-    "zh_commit": "13e60b781ae8892f693c272ec1705ca13c7467f5"
+    "zh_blob": "589644e0dd774d19d932507c54a5c2a2d6a5f8d3",
+    "zh_commit": "1249850e0b12d582c6bd5ff93c9eec45c4d13943"
   },
   "en/rtc/python/error-codes": {
     "reviewed": false,
