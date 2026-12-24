@@ -109,6 +109,25 @@ This is separate from microphone switching because the output device isn't bound
 
 ---
 
+### Switch devices without interrupting the call on macOS
+
+By default on macOS, the system voice processing handles echo cancellation, noise suppression, and automatic gain control. Each time you switch, plug in, or unplug a microphone or speaker during a call, the system rebuilds the entire audio engine. Sent and received audio is interrupted for 3 to 6 seconds, and video that shares a connection with audio also freezes.
+
+To avoid this interruption, use software voice processing (since 1.17.0). Switching devices then interrupts audio for only about 0.1 seconds:
+
+```swift
+// Set at app launch, before creating the first SRTCEngine (or SMeetingEngine)
+SRTCEngine.voiceProcessing = .software
+```
+
+When the selected device is unplugged, the SDK falls back to the system default device. If no device is specified, it follows changes to the system default device.
+
+<Warning>
+Software echo cancellation performs differently from the system's. Before going live, test it with audio playing through speakers and both sides talking at the same time. This setting takes effect only once per process and can't be changed during a call.
+</Warning>
+
+---
+
 ### Monitor device changes
 
 Register a listener through `DeviceManagerDelegate`:

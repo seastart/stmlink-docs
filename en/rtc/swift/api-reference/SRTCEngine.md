@@ -111,6 +111,15 @@ srtc.softwareAutoGainControl = true
 With two layers of automatic gain stacked, ambient background noise during pauses in speech may be amplified as well. Compare how it sounds with the switch on and off on real devices before deciding whether to enable it by default.
 </Warning>
 
+#### `voiceProcessing`
+
+How echo cancellation, noise suppression, and automatic gain control are handled. **Static property**, macOS only, available since 1.17.0. Set it before creating the first `SRTCEngine`; later changes have no effect.
+
++ `.system` (default): handled by the system voice processing. Switching, plugging in, or unplugging an audio device interrupts sent and received audio for 3 to 6 seconds
++ `.software`: handled by the SDK in software. Switching devices interrupts audio for only about 0.1 seconds. It includes automatic gain control, so `softwareAutoGainControl` has no effect in this mode
+
+For usage and caveats, see [Device management](/en/rtc/swift/advanced/device-management#switch-devices-without-interrupting-the-call-on-macos).
+
 #### `activeSpeakerOptions`
 
 `ActiveSpeakerOptions`, parameters for your own entry in the `didChangeActiveSpeakers` snapshot, available since 1.6.0: `includeLocal` (default `true`), `interval` (local sampling interval, default 0.5 s, read when joining a channel), and `silenceThreshold` (default 0.01). See [Call quality and active speakers](/en/rtc/swift/advanced/call-quality).

@@ -3,6 +3,14 @@ title: "Changelog"
 description: "Release history of the SMeeting Swift conferencing SDK: new APIs, fixes, and changes per version, the SRTC version each release pins, the matching srtc-swift-sdk version for the iOS full-screen sharing extension, and breaking changes such as the iOS 16 / macOS 14 minimum. Read before upgrading."
 ---
 
+### [1.21.3] - 2026.12.24
+#### Changed
++ SRTC is upgraded to **1.17.0**: on macOS, switching, plugging in, or unplugging an audio device during a meeting no longer briefly freezes the UI, and camera video in Wangsu channels no longer stalls for several seconds. Set `SRTCEngine.voiceProcessing = .software` before creating `SMeetingEngine` to keep audio and shared-screen video uninterrupted as well; see [SRTC device management](/en/rtc/swift/advanced/device-management#switch-devices-without-interrupting-the-call-on-macos). See the [SRTC changelog](/en/rtc/swift/changelog).
+
+<Note>
+No changes to the meeting-layer API. Code written for 1.21.2 compiles as is, and the minimum platform versions are unchanged (iOS 16 / macOS 12.3). If you use iOS full-screen sharing, AI noise suppression, virtual background, or the voice changer plugin, also change that `srtc-swift-sdk` dependency to `exact: "1.17.0"`; otherwise dependency resolution fails.
+</Note>
+
 ### [1.21.2] - 2026.12.22
 #### Fixed
 + SRTC is upgraded to **1.16.4**: on macOS, sharing computer audio with the microphone off no longer sends the local microphone, and other members no longer occasionally fail to hear the shared audio. With AI noise suppression on, audio no longer stays silent after the microphone has been silent for a long time. If your app shares computer audio, upgrade as soon as possible. See the [SRTC changelog](/en/rtc/swift/changelog).

@@ -17,9 +17,9 @@ The plugin is in the `srtc-swift-sdk` distribution repository, so you need to de
 
 ```swift
 dependencies: [
-    .package(url: "https://github.com/seastart/smeeting-swift-sdk.git", from: "1.21.2"),
+    .package(url: "https://github.com/seastart/smeeting-swift-sdk.git", from: "1.21.3"),
     // Must match the SRTC version locked inside SMeeting
-    .package(url: "https://github.com/seastart/srtc-swift-sdk.git", exact: "1.16.4"),
+    .package(url: "https://github.com/seastart/srtc-swift-sdk.git", exact: "1.17.0"),
 ],
 targets: [
     .target(
