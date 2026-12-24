@@ -5,6 +5,19 @@ description: "Android SRTC 音视频 SDK 版本更新记录"
 
 > 本页根据 `rtc-android` 仓库的版本配置和提交记录整理。可通过 `RTCEngine.version()` 获取运行中的实际 SDK 版本。
 
+### [visionkit 0.3.0] - 2026.12.24
+
+仅视觉插件 `cn.seastart.rtc:visionkit` 更新，RTC 与会议 SDK 不需要升级。
+
+#### 变更
+
++ 人像分割模型内置到插件里，不再需要应用自带模型文件。
++ 创建插件时需要传入 `context`：`VirtualBackgroundProcessor(context, license)`；删除 `install`、`uninstall`，直接 `setEnabled(true)` 即可开启，见 [虚拟背景与人像打码](/zh/rtc/android/advanced/virtual-background)。
+
+#### 修复
+
++ 修复在 `initSDK()` 之前设置虚拟背景或人像打码时 App 崩溃的问题。
+
 ### [2.1.2] - 2026.12.16
 
 #### 新增

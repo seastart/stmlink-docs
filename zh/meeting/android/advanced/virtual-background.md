@@ -20,29 +20,27 @@ description: "在会议里给摄像头开启虚拟背景（背景虚化 / 背景
 ```groovy
 dependencies {
     implementation 'cn.seastart.meeting:meeting:2.1.3'
-    implementation 'cn.seastart.rtc:visionkit:0.2.0'
+    implementation 'cn.seastart.rtc:visionkit:0.3.0'
 }
 ```
 
-- 需 Meeting `2.1.0` 及以上。visionkit `0.2.0` 要求 RTC `2.1.2` 及以上，Gradle 会自动把会议 SDK 带入的 RTC 升到该版本，不需要升级会议 SDK。工程里用 `force` 或 `strictly` 固定过 RTC 版本的，请改为 `2.1.2`。
-- 人像分割模型（`selfie_segmenter_fixed.onnx`）需要应用自带（例如放进 `assets`），装载时读出字节传入。模型文件请向 SeaStart 技术支持获取。
+- 需 Meeting `2.1.0` 及以上。visionkit `0.3.0` 要求 RTC `2.1.2` 及以上，Gradle 会自动把会议 SDK 带入的 RTC 升到该版本，不需要升级会议 SDK。工程里用 `force` 或 `strictly` 固定过 RTC 版本的，请改为 `2.1.2`。
+- 人像分割模型已内置在插件里，不需要准备模型文件。
 
 ## 2. 开启与关闭
 
 ```kotlin
 import cn.seastart.rtc.visionkit.VirtualBackgroundProcessor
 
-private val vb = VirtualBackgroundProcessor(license = "SKL1.xxxx")
+// context 传任意 Context 即可，内部只持有 Application
+private val vb = VirtualBackgroundProcessor(context, license = "SKL1.xxxx")
 
-fun enableVirtualBackground(context: Context, meetingEngine: MeetingEngine) {
-    // 1. 装载模型：返回 0 表示成功，模型为空时返回 102029
-    val model = context.assets.open("selfie_segmenter_fixed.onnx").readBytes()
-    if (vb.install(model) != 0) return
-    // 2. 设置效果：虚化、换背景、打码三者互斥，后调用的生效
+fun enableVirtualBackground(meetingEngine: MeetingEngine) {
+    // 1. 设置效果：虚化、换背景、打码三者互斥，后调用的生效
     vb.setBlur(5)                     // 或 vb.setImage(bitmap)、vb.setAnonymize()
-    // 3. 打开总开关：未装载时返回 102028
-    vb.setEnabled(true)
-    // 4. 挂到会议层：init 前后、入会前后都可以，配置一次即可
+    // 2. 打开总开关：返回 0 表示成功，首次开启时加载内置模型
+    if (vb.setEnabled(true) != 0) return
+    // 3. 挂到会议层：init 前后、入会前后都可以，配置一次即可
     meetingEngine.setVideoCaptureProcessor(vb)
 }
 
@@ -72,19 +70,19 @@ vb.setEnabled(false)   // 临时关闭：零开销直通，处理器仍挂着
 打码的样式、强度、保密规则见 SRTC 文档 [人像打码](/zh/rtc/android/advanced/virtual-background#人像打码)，授权码的设置见该页的 [授权](/zh/rtc/android/advanced/virtual-background#授权)。
 
 <Warning>
-打码没有开启成功时，画面是原始画面。不能露出本人的场景，请在**打开摄像头之前**完成 `install`、`setAnonymize`、`setEnabled(true)` 和 `setVideoCaptureProcessor`，并检查 `install` 与 `setEnabled` 都返回 `0`；否则不要打开摄像头。
+打码没有开启成功时，画面是原始画面。不能露出本人的场景，请在**打开摄像头之前**完成 `setAnonymize`、`setEnabled(true)` 和 `setVideoCaptureProcessor`，并检查 `setEnabled` 返回 `0`；否则不要打开摄像头。
 </Warning>
 
 ## 从 2.0.x 迁移
 
-1. 加依赖 `cn.seastart.rtc:visionkit:0.2.0`
-2. 按下表把 `MeetingEngine` 上的调用改到插件对象上，方法一一对应
+1. 加依赖 `cn.seastart.rtc:visionkit:0.3.0`
+2. 按下表把 `MeetingEngine` 上的调用改到插件对象上
 3. 调用 `meetingEngine.setVideoCaptureProcessor(vb)` 挂上
 
 | 2.0.x（`MeetingEngine` 上） | 2.1.0 起（`VirtualBackgroundProcessor` 上） |
 | --- | --- |
-| `installVirtualBackground(model)` | `install(model)`，然后 `setVideoCaptureProcessor(vb)` 挂上 |
-| `uninstallVirtualBackground()` | `uninstall()`，或直接 `setVideoCaptureProcessor(null)` |
+| `installVirtualBackground(model)` | 不需要，模型已内置；创建插件后用 `setVideoCaptureProcessor(vb)` 挂上 |
+| `uninstallVirtualBackground()` | `setVideoCaptureProcessor(null)` |
 | `enabledVirtualBackground(enabled)` | `setEnabled(enabled)` |
 | `setVirtualBackgroundBlur(level)` | `setBlur(level)` |
 | `setVirtualBackgroundImage(bitmap)` | `setImage(bitmap)` |
@@ -92,7 +90,7 @@ vb.setEnabled(false)   // 临时关闭：零开销直通，处理器仍挂着
 | `setVirtualBackgroundMaskSync(on)` | `setMaskSync(on)` |
 | `isVirtualBackgroundEnabled()` | `isEnabled()` |
 
-插件方法返回的错误码与旧接口一致（`102028`、`102029`）；旧接口在 SDK 未就绪时返回的 `MeetingErrorCode.INVALID_STATE` 不再出现，插件不依赖 SDK 是否初始化。以前会议层在切换摄像头、重连后自动补发配置的逻辑已不需要，配置在插件对象里不会丢。
+`setEnabled(true)` 在模型加载失败时返回 `102029`，与旧接口一致；`102028`（未装载）以及旧接口在 SDK 未就绪时返回的 `MeetingErrorCode.INVALID_STATE` 不再出现，插件不依赖 SDK 是否初始化。以前会议层在切换摄像头、重连后自动补发配置的逻辑已不需要，配置在插件对象里不会丢。
 
 ## 4. 自定义处理器
 

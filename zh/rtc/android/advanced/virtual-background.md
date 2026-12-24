@@ -22,29 +22,27 @@ description: "用可选插件 cn.seastart.rtc:visionkit 给摄像头开启虚拟
 ```groovy
 dependencies {
     implementation 'cn.seastart.rtc:rtc:2.1.2'
-    implementation 'cn.seastart.rtc:visionkit:0.2.0'
+    implementation 'cn.seastart.rtc:visionkit:0.3.0'
 }
 ```
 
-- 插件会传递依赖 `cn.seastart.rtc:rtc`，visionkit `0.2.0` 要求 RTC `2.1.2` 及以上。
-- 人像分割模型（`selfie_segmenter_fixed.onnx`）**不在插件里**，需要应用自带（例如放进 `assets`），装载时读出字节传入。模型文件请向 SeaStart 技术支持获取。
+- 插件会传递依赖 `cn.seastart.rtc:rtc`，要求 RTC `2.1.2` 及以上。
+- 人像分割模型已内置在插件里，不需要准备模型文件。
 
 ## 2. 开启与关闭
 
 ```kotlin
 import cn.seastart.rtc.visionkit.VirtualBackgroundProcessor
 
-private val vb = VirtualBackgroundProcessor(license = "SKL1.xxxx")
+// context 传任意 Context 即可，内部只持有 Application
+private val vb = VirtualBackgroundProcessor(context, license = "SKL1.xxxx")
 
-fun enableVirtualBackground(context: Context, rtcEngine: RTCEngine) {
-    // 1. 装载模型：返回 0 表示成功，模型为空时返回 102029
-    val model = context.assets.open("selfie_segmenter_fixed.onnx").readBytes()
-    if (vb.install(model) != 0) return
-    // 2. 设置效果：虚化、换背景、打码三者互斥，后调用的生效
+fun enableVirtualBackground(rtcEngine: RTCEngine) {
+    // 1. 设置效果：虚化、换背景、打码三者互斥，后调用的生效
     vb.setBlur(5)                     // 或 vb.setImage(bitmap)、vb.setAnonymize()
-    // 3. 打开总开关：未装载时返回 102028
-    vb.setEnabled(true)
-    // 4. 挂到引擎上，入会前后都可以；Engine 级生效，配置一次即可
+    // 2. 打开总开关：返回 0 表示成功，首次开启时加载内置模型
+    if (vb.setEnabled(true) != 0) return
+    // 3. 挂到引擎上，入会前后都可以；Engine 级生效，配置一次即可
     rtcEngine.setVideoCaptureProcessor(vb)
 }
 
@@ -67,12 +65,10 @@ vb.setEnabled(false)   // 临时关闭：零开销直通，处理器仍挂着
 
 | 接口 | 说明 |
 | --- | --- |
-| `VirtualBackgroundProcessor(license: String? = null)` | 创建插件，包路径 `cn.seastart.rtc.visionkit`；`license` 为授权码 |
+| `VirtualBackgroundProcessor(context: Context, license: String? = null)` | 创建插件，包路径 `cn.seastart.rtc.visionkit`；`context` 传任意 Context，`license` 为授权码 |
 | `setLicense(license: String?)` | 设置或更换授权码，下一帧生效 |
 | `licenseStatus(feature: String): Int` | 授权状态，`feature` 为 `"vb"` 或 `"anon"`，`0` 为有效，其它取值请联系 SeaStart；开启后处理第一帧之前返回 `1` |
-| `install(modelData: ByteArray?): Int` | 装载人像分割模型。`0` 表示成功；模型为空返回 `102029`（`RtcErrorCode.VIRTUAL_BACKGROUND_MODEL_NOT_FOUND`）。同一个模型数组重复调用不会重建推理会话 |
-| `uninstall()` | 卸载，同时关闭总开关并清空模型与背景配置；GPU 资源在采集帧线程上自动回收 |
-| `setEnabled(enabled: Boolean): Int` | 总开关。关闭时零开销直通，不做推理与合成。未装载就开启返回 `102028`（`RtcErrorCode.VIRTUAL_BACKGROUND_NOT_INSTALLED`） |
+| `setEnabled(enabled: Boolean): Int` | 总开关，`0` 表示成功。首次开启时加载内置模型，加载失败返回 `102029`（`RtcErrorCode.VIRTUAL_BACKGROUND_MODEL_NOT_FOUND`）并保持关闭。关闭时零开销直通，不做推理与合成 |
 | `isEnabled(): Boolean` | 当前开关状态 |
 | `setBlur(level: Int)` | 背景虚化，强度 `1~10`，默认 `5`，越界按边界收敛。与 `setImage`、`setAnonymize` 互斥，后调用的生效 |
 | `setImage(image: Bitmap?)` | 背景替换，按 cover 裁剪不拉伸；传 `null` 取消换图，回到原始画面（不会回到虚化）。与 `setBlur`、`setAnonymize` 互斥，后调用的生效 |
@@ -80,7 +76,7 @@ vb.setEnabled(false)   // 临时关闭：零开销直通，处理器仍挂着
 | `setInferenceInterval(interval: Int)` | 每 N 帧跑一次人像分割，默认 `1`，小于 1 按 1 处理 |
 | `setMaskSync(on: Boolean)` | 蒙版对齐，默认 `false` |
 
-所有 `set` / `install` 接口都可以在任意线程调用，只改配置，在下一帧生效。
+所有 `set` 接口都可以在任意线程调用，配置在下一帧生效。
 
 ## 4. 低端机保帧率
 
@@ -101,7 +97,7 @@ vb.setMaskSync(true)
 
 ## 人像打码
 
-给画面中的人打上马赛克或高斯模糊，背景保持清晰，用于匿名评审、保护出镜人身份等场景。自 visionkit `0.2.0` 起提供，同样需要 `install` 和 `setEnabled(true)`：
+给画面中的人打上马赛克或高斯模糊，背景保持清晰，用于匿名评审、保护出镜人身份等场景。自 visionkit `0.2.0` 起提供，同样需要 `setEnabled(true)`：
 
 ```kotlin
 import cn.seastart.rtc.visionkit.AnonymizeStyle
@@ -123,12 +119,11 @@ vb.setAnonymize(style = AnonymizeStyle.BLUR, level = 8, target = AnonymizeTarget
 - **处理出错时输出黑色画面**，不会退回原始画面。
 
 <Warning>
-**打码没有开启成功时，画面是原始画面，不要发布。** `install` 返回 `102029`、`setEnabled(true)` 返回 `102028` 都表示没有开启。请先完成下面的步骤，再打开摄像头：
+**打码没有开启成功时，画面是原始画面，不要发布。** `setEnabled(true)` 返回值不是 `0` 就表示没有开启。请先完成下面的步骤，再打开摄像头：
 
 ```kotlin
 /** 返回 false 时打码没有生效，不要打开摄像头 */
-fun enableAnonymize(model: ByteArray, rtcEngine: RTCEngine): Boolean {
-    if (vb.install(model) != 0) return false
+fun enableAnonymize(rtcEngine: RTCEngine): Boolean {
     vb.setAnonymize()
     if (vb.setEnabled(true) != 0) return false
     rtcEngine.setVideoCaptureProcessor(vb)
@@ -136,7 +131,7 @@ fun enableAnonymize(model: ByteArray, rtcEngine: RTCEngine): Boolean {
 }
 ```
 
-`setEnabled(false)`、`uninstall()`、`setImage(null)` 以及清除处理器都会回到原始画面。
+`setEnabled(false)`、`setImage(null)` 以及清除处理器都会回到原始画面。
 </Warning>
 
 ## 授权
@@ -144,7 +139,7 @@ fun enableAnonymize(model: ByteArray, rtcEngine: RTCEngine): Boolean {
 虚拟背景和人像打码可能需要购买授权，请联系 SeaStart 获取授权码，再按下面的方式传入：
 
 ```kotlin
-val vb = VirtualBackgroundProcessor(license = "SKL1.xxxx")
+val vb = VirtualBackgroundProcessor(context, license = "SKL1.xxxx")
 vb.setLicense("SKL1.yyyy")        // 也可以运行时设置或更换
 vb.licenseStatus("vb")            // 0 有效；开启后处理第一帧之前为 1
 vb.licenseStatus("anon")
@@ -154,14 +149,14 @@ vb.licenseStatus("anon")
 
 ## 从 2.0.x 迁移
 
-1. 加依赖 `cn.seastart.rtc:visionkit:0.2.0`
-2. 按下表把 `RTCEngine` 上的调用改到插件对象上，方法一一对应
+1. 加依赖 `cn.seastart.rtc:visionkit:0.3.0`
+2. 按下表把 `RTCEngine` 上的调用改到插件对象上
 3. 调用 `rtcEngine.setVideoCaptureProcessor(vb)` 挂上（以前不需要这一步）
 
 | 2.0.x（`RTCEngine` 上） | 2.1.0 起（`VirtualBackgroundProcessor` 上） |
 | --- | --- |
-| `installVirtualBackground(model)` | `install(model)`，然后 `setVideoCaptureProcessor(vb)` 挂上 |
-| `uninstallVirtualBackground()` | `uninstall()`，或直接 `setVideoCaptureProcessor(null)` |
+| `installVirtualBackground(model)` | 不需要，模型已内置；创建插件后用 `setVideoCaptureProcessor(vb)` 挂上 |
+| `uninstallVirtualBackground()` | `setVideoCaptureProcessor(null)` |
 | `enabledVirtualBackground(enabled)` | `setEnabled(enabled)` |
 | `setVirtualBackgroundBlur(level)` | `setBlur(level)` |
 | `setVirtualBackgroundImage(bitmap)` | `setImage(bitmap)` |
@@ -169,7 +164,7 @@ vb.licenseStatus("anon")
 | `setVirtualBackgroundMaskSync(on)` | `setMaskSync(on)` |
 | `isVirtualBackgroundEnabled()` | `isEnabled()` |
 
-错误码不变：`102028`（未装载）、`102029`（模型为空或无效），见 [错误码](/zh/rtc/android/error-codes)。
+错误码 `102029`（模型加载失败）不变；`102028`（未装载）不再出现。见 [错误码](/zh/rtc/android/error-codes)。
 
 ## 6. 自己实现处理器
 
