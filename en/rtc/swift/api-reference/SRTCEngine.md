@@ -128,6 +128,28 @@ For usage and caveats, see [Device management](/en/rtc/swift/advanced/device-man
 
 Processor applied to remote audio before playback, usable for playback-side audio enhancement.
 
+#### Audio diagnostics
+
+Use this to troubleshoot echo, choppy audio, distortion, and low volume. Available since 1.18.0. Once started, the SDK writes three audio signals to WAV files on the same timeline, and every 10 seconds logs audio levels, clipping, dropouts, and network statistics at the `info` level.
+
+```swift
+try srtc.startAudioDiagnostics(directory: directory)   // Can be called before or after joining
+srtc.stopAudioDiagnostics()                            // Files are complete when this returns
+srtc.isAudioDiagnosticsRunning                         // Whether recording is in progress
+```
+
+| Channel | Content |
+| --- | --- |
+| 1 | Remote audio about to be played, with all remote users mixed |
+| 2 | Microphone audio, before `audioCaptureProcessor` (AI noise suppression, voice changer) |
+| 3 | Audio that is sent |
+
+Files are 16 kHz with three channels, one per minute, and only the last 10 minutes are kept (about 58 MB). The setting is global, and calling start again while recording does nothing. If the directory can't be created, the system file error is thrown.
+
+<Warning>
+Recordings contain the speech of everyone in the call, so nothing is recorded by default. Get the user's consent before you start, and stop recording and delete the files promptly when you're done. The SDK doesn't delete the directory.
+</Warning>
+
 #### `channels`
 
 The list of channels that have been joined and are still live (`[Channel]`), ordered by join time. An empty array means you're not in any channel.

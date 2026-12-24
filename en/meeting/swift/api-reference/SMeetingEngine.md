@@ -581,6 +581,19 @@ meeting.audioCaptureProcessor = processor
 + Global; only one can be attached at a time, and you can set it at any time before or after entering a meeting.
 + When the processor conforms to `AudioProcessingDeclaring` (for example, the noise suppression plugin declares that built-in noise suppression should be off), the SDK turns off the corresponding WebRTC software processing as declared and restores it when cleared.
 
+#### Audio diagnostics
+
+`startAudioDiagnostics(directory:)`, `stopAudioDiagnostics()`, and `isAudioDiagnosticsRunning`, available since 1.22.0, help troubleshoot echo, choppy audio, distortion, and low volume. For the file format, channels, and log content, see [SRTC audio diagnostics](/en/rtc/swift/api-reference/SRTCEngine#audio-diagnostics).
+
+```swift
+try meeting.startAudioDiagnostics(directory: directory)   // Can be called before or after entering a meeting
+meeting.stopAudioDiagnostics()                            // Files are complete when this returns
+```
+
+<Warning>
+Recordings contain the speech of everyone in the meeting, so nothing is recorded by default. Get the user's consent before you start, and stop recording and delete the files promptly when you're done.
+</Warning>
+
 #### `defaultVideoProcessors`
 
 Engine-level default video processors (virtual background, beauty filters, and so on), of type `[VideoProcessor]`. They apply automatically to camera tracks created **from then on**.
