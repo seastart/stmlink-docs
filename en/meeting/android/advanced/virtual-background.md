@@ -20,29 +20,27 @@ The plugin is a separate optional dependency; apps that don't use these features
 ```groovy
 dependencies {
     implementation 'cn.seastart.meeting:meeting:2.1.3'
-    implementation 'cn.seastart.rtc:visionkit:0.2.0'
+    implementation 'cn.seastart.rtc:visionkit:0.3.0'
 }
 ```
 
-- Requires Meeting `2.1.0` or later. visionkit `0.2.0` requires RTC `2.1.2` or later, and Gradle automatically raises the RTC version that the meeting SDK brings in, so you don't need to upgrade the meeting SDK. If your project pins the RTC version with `force` or `strictly`, change it to `2.1.2`.
-- Ship the person segmentation model (`selfie_segmenter_fixed.onnx`) with your app (for example, in `assets`) and pass its bytes when installing. Contact SeaStart technical support to get the model file.
+- Requires Meeting `2.1.0` or later. visionkit `0.3.0` requires RTC `2.1.2` or later, and Gradle automatically raises the RTC version that the meeting SDK brings in, so you don't need to upgrade the meeting SDK. If your project pins the RTC version with `force` or `strictly`, change it to `2.1.2`.
+- The person segmentation model is built into the plugin; you don't need to prepare a model file.
 
 ## 2. Enable and disable
 
 ```kotlin
 import cn.seastart.rtc.visionkit.VirtualBackgroundProcessor
 
-private val vb = VirtualBackgroundProcessor(license = "SKL1.xxxx")
+// Any Context works; only the Application is kept
+private val vb = VirtualBackgroundProcessor(context, license = "SKL1.xxxx")
 
-fun enableVirtualBackground(context: Context, meetingEngine: MeetingEngine) {
-    // 1. Install the model: returns 0 on success, 102029 if the model is empty
-    val model = context.assets.open("selfie_segmenter_fixed.onnx").readBytes()
-    if (vb.install(model) != 0) return
-    // 2. Set the effect: blur, replacement, and masking are mutually exclusive; the last call wins
+fun enableVirtualBackground(meetingEngine: MeetingEngine) {
+    // 1. Set the effect: blur, replacement, and masking are mutually exclusive; the last call wins
     vb.setBlur(5)                     // or vb.setImage(bitmap), vb.setAnonymize()
-    // 3. Turn on the master switch: returns 102028 if not installed
-    vb.setEnabled(true)
-    // 4. Attach it to the meeting layer: before or after init, before or after entering a meeting; set it once
+    // 2. Turn on the master switch: returns 0 on success; the built-in model loads the first time
+    if (vb.setEnabled(true) != 0) return
+    // 3. Attach it to the meeting layer: before or after init, before or after entering a meeting; set it once
     meetingEngine.setVideoCaptureProcessor(vb)
 }
 
@@ -72,19 +70,19 @@ vb.setEnabled(false)   // temporarily off: zero-overhead passthrough, the proces
 For masking styles, strength, and how the person stays hidden, see [Person masking](/en/rtc/android/advanced/virtual-background#person-masking) in the SRTC docs. For how to set the license code, see [License](/en/rtc/android/advanced/virtual-background#license) on that page.
 
 <Warning>
-If masking wasn't turned on successfully, the video is the original video. If the person must not be exposed, complete `install`, `setAnonymize`, `setEnabled(true)`, and `setVideoCaptureProcessor` **before you open the camera**, and check that both `install` and `setEnabled` return `0`; otherwise, don't open the camera.
+If masking wasn't turned on successfully, the video is the original video. If the person must not be exposed, complete `setAnonymize`, `setEnabled(true)`, and `setVideoCaptureProcessor` **before you open the camera**, and check that `setEnabled` returns `0`; otherwise, don't open the camera.
 </Warning>
 
 ## Migrating from 2.0.x
 
-1. Add the dependency `cn.seastart.rtc:visionkit:0.2.0`
-2. Move your calls from `MeetingEngine` to the plugin object according to the table below; the methods map one-to-one
+1. Add the dependency `cn.seastart.rtc:visionkit:0.3.0`
+2. Move your calls from `MeetingEngine` to the plugin object according to the table below
 3. Call `meetingEngine.setVideoCaptureProcessor(vb)` to attach it
 
 | 2.0.x (on `MeetingEngine`) | 2.1.0 and later (on `VirtualBackgroundProcessor`) |
 | --- | --- |
-| `installVirtualBackground(model)` | `install(model)`, then attach it with `setVideoCaptureProcessor(vb)` |
-| `uninstallVirtualBackground()` | `uninstall()`, or just `setVideoCaptureProcessor(null)` |
+| `installVirtualBackground(model)` | Not needed, the model is built in; create the plugin and attach it with `setVideoCaptureProcessor(vb)` |
+| `uninstallVirtualBackground()` | `setVideoCaptureProcessor(null)` |
 | `enabledVirtualBackground(enabled)` | `setEnabled(enabled)` |
 | `setVirtualBackgroundBlur(level)` | `setBlur(level)` |
 | `setVirtualBackgroundImage(bitmap)` | `setImage(bitmap)` |
@@ -92,7 +90,7 @@ If masking wasn't turned on successfully, the video is the original video. If th
 | `setVirtualBackgroundMaskSync(on)` | `setMaskSync(on)` |
 | `isVirtualBackgroundEnabled()` | `isEnabled()` |
 
-The plugin methods return the same error codes as the old APIs (`102028`, `102029`); `MeetingErrorCode.INVALID_STATE`, which the old APIs returned when the SDK wasn't ready, no longer occurs, because the plugin doesn't depend on whether the SDK is initialized. The meeting layer's old logic of reapplying the configuration after camera switches and reconnects is no longer needed: the configuration lives in the plugin object and isn't lost.
+`setEnabled(true)` returns `102029` if the model fails to load, same as the old APIs; `102028` (not installed) and `MeetingErrorCode.INVALID_STATE`, which the old APIs returned when the SDK wasn't ready, no longer occur, because the plugin doesn't depend on whether the SDK is initialized. The meeting layer's old logic of reapplying the configuration after camera switches and reconnects is no longer needed: the configuration lives in the plugin object and isn't lost.
 
 ## 4. Custom processors
 

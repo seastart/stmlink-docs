@@ -22,29 +22,27 @@ Virtual background and person masking may require a purchased license; contact S
 ```groovy
 dependencies {
     implementation 'cn.seastart.rtc:rtc:2.1.2'
-    implementation 'cn.seastart.rtc:visionkit:0.2.0'
+    implementation 'cn.seastart.rtc:visionkit:0.3.0'
 }
 ```
 
-- The plugin transitively depends on `cn.seastart.rtc:rtc`; visionkit `0.2.0` requires RTC `2.1.2` or later.
-- The person segmentation model (`selfie_segmenter_fixed.onnx`) is **not included in the plugin**. Ship it with your app (for example, in `assets`) and pass its bytes when installing. Contact SeaStart technical support to get the model file.
+- The plugin transitively depends on `cn.seastart.rtc:rtc` and requires RTC `2.1.2` or later.
+- The person segmentation model is built into the plugin; you don't need to prepare a model file.
 
 ## 2. Enable and disable
 
 ```kotlin
 import cn.seastart.rtc.visionkit.VirtualBackgroundProcessor
 
-private val vb = VirtualBackgroundProcessor(license = "SKL1.xxxx")
+// Any Context works; only the Application is kept
+private val vb = VirtualBackgroundProcessor(context, license = "SKL1.xxxx")
 
-fun enableVirtualBackground(context: Context, rtcEngine: RTCEngine) {
-    // 1. Install the model: returns 0 on success, 102029 if the model is empty
-    val model = context.assets.open("selfie_segmenter_fixed.onnx").readBytes()
-    if (vb.install(model) != 0) return
-    // 2. Set the effect: blur, replacement, and masking are mutually exclusive; the last call wins
+fun enableVirtualBackground(rtcEngine: RTCEngine) {
+    // 1. Set the effect: blur, replacement, and masking are mutually exclusive; the last call wins
     vb.setBlur(5)                     // or vb.setImage(bitmap), vb.setAnonymize()
-    // 3. Turn on the master switch: returns 102028 if not installed
-    vb.setEnabled(true)
-    // 4. Attach it to the engine, before or after joining; Engine-level, set it once
+    // 2. Turn on the master switch: returns 0 on success; the built-in model loads the first time
+    if (vb.setEnabled(true) != 0) return
+    // 3. Attach it to the engine, before or after joining; Engine-level, set it once
     rtcEngine.setVideoCaptureProcessor(vb)
 }
 
@@ -67,12 +65,10 @@ Once the processor is attached, **it stays in effect automatically when the came
 
 | API | Description |
 | --- | --- |
-| `VirtualBackgroundProcessor(license: String? = null)` | Creates the plugin; package `cn.seastart.rtc.visionkit`. `license` is the license code |
+| `VirtualBackgroundProcessor(context: Context, license: String? = null)` | Creates the plugin; package `cn.seastart.rtc.visionkit`. `context` can be any Context; `license` is the license code |
 | `setLicense(license: String?)` | Sets or replaces the license code, effective on the next frame |
 | `licenseStatus(feature: String): Int` | License status; `feature` is `"vb"` or `"anon"`. `0` means valid; for any other value, contact SeaStart. Returns `1` until the first frame is processed after enabling |
-| `install(modelData: ByteArray?): Int` | Installs the person segmentation model. `0` means success; an empty model returns `102029` (`RtcErrorCode.VIRTUAL_BACKGROUND_MODEL_NOT_FOUND`). Calling it again with the same model array doesn't rebuild the inference session |
-| `uninstall()` | Uninstalls, which also turns off the master switch and clears the model and background settings; GPU resources are reclaimed automatically on the capture frame thread |
-| `setEnabled(enabled: Boolean): Int` | Master switch. When off, it's a zero-overhead passthrough with no inference or compositing. Enabling before installing returns `102028` (`RtcErrorCode.VIRTUAL_BACKGROUND_NOT_INSTALLED`) |
+| `setEnabled(enabled: Boolean): Int` | Master switch; `0` means success. The built-in model loads the first time you turn it on; if loading fails, it returns `102029` (`RtcErrorCode.VIRTUAL_BACKGROUND_MODEL_NOT_FOUND`) and stays off. When off, it's a zero-overhead passthrough with no inference or compositing |
 | `isEnabled(): Boolean` | Current switch state |
 | `setBlur(level: Int)` | Background blur, strength `1–10`, default `5`; out-of-range values are clamped. Mutually exclusive with `setImage` and `setAnonymize`; the last call wins |
 | `setImage(image: Bitmap?)` | Background replacement, cropped to cover without stretching; pass `null` to cancel replacement and go back to the original picture (not to blur). Mutually exclusive with `setBlur` and `setAnonymize`; the last call wins |
@@ -80,7 +76,7 @@ Once the processor is attached, **it stays in effect automatically when the came
 | `setInferenceInterval(interval: Int)` | Run person segmentation every N frames, default `1`; values below 1 are treated as 1 |
 | `setMaskSync(on: Boolean)` | Mask sync, default `false` |
 
-All `set` / `install` methods can be called on any thread; they only change configuration, which takes effect on the next frame.
+All `set` methods can be called on any thread; the configuration takes effect on the next frame.
 
 ## 4. Keep the frame rate up on low-end devices
 
@@ -101,7 +97,7 @@ When the inference interval is `1`, mask sync makes no difference either way. We
 
 ## Person masking
 
-Covers the person in the video with a mosaic or Gaussian blur and keeps the background clear, for example in anonymous reviews or to protect the identity of the person on camera. Available since visionkit `0.2.0`. It also needs `install` and `setEnabled(true)`:
+Covers the person in the video with a mosaic or Gaussian blur and keeps the background clear, for example in anonymous reviews or to protect the identity of the person on camera. Available since visionkit `0.2.0`. It also needs `setEnabled(true)`:
 
 ```kotlin
 import cn.seastart.rtc.visionkit.AnonymizeStyle
@@ -123,12 +119,11 @@ To avoid exposing the person, masking mode follows these rules:
 - **If processing fails, the output is a black picture**, never the original video.
 
 <Warning>
-**If masking wasn't turned on successfully, the video is the original video. Don't publish it.** `install` returning `102029` or `setEnabled(true)` returning `102028` means it isn't on. Complete these steps before you open the camera:
+**If masking wasn't turned on successfully, the video is the original video. Don't publish it.** If `setEnabled(true)` returns anything other than `0`, it isn't on. Complete these steps before you open the camera:
 
 ```kotlin
 /** If this returns false, masking isn't in effect: don't open the camera */
-fun enableAnonymize(model: ByteArray, rtcEngine: RTCEngine): Boolean {
-    if (vb.install(model) != 0) return false
+fun enableAnonymize(rtcEngine: RTCEngine): Boolean {
     vb.setAnonymize()
     if (vb.setEnabled(true) != 0) return false
     rtcEngine.setVideoCaptureProcessor(vb)
@@ -136,7 +131,7 @@ fun enableAnonymize(model: ByteArray, rtcEngine: RTCEngine): Boolean {
 }
 ```
 
-`setEnabled(false)`, `uninstall()`, `setImage(null)`, and clearing the processor all go back to the original video.
+`setEnabled(false)`, `setImage(null)`, and clearing the processor all go back to the original video.
 </Warning>
 
 ## License
@@ -144,7 +139,7 @@ fun enableAnonymize(model: ByteArray, rtcEngine: RTCEngine): Boolean {
 Virtual background and person masking may require a purchased license. Contact SeaStart to get a license code, then pass it in as follows:
 
 ```kotlin
-val vb = VirtualBackgroundProcessor(license = "SKL1.xxxx")
+val vb = VirtualBackgroundProcessor(context, license = "SKL1.xxxx")
 vb.setLicense("SKL1.yyyy")        // you can also set or replace it at runtime
 vb.licenseStatus("vb")            // 0 means valid; 1 until the first frame is processed after enabling
 vb.licenseStatus("anon")
@@ -154,14 +149,14 @@ The plugin checks the code against the SRTC server address the SDK is connected 
 
 ## Migrating from 2.0.x
 
-1. Add the dependency `cn.seastart.rtc:visionkit:0.2.0`
-2. Move your calls from `RTCEngine` to the plugin object according to the table below; the methods map one-to-one
+1. Add the dependency `cn.seastart.rtc:visionkit:0.3.0`
+2. Move your calls from `RTCEngine` to the plugin object according to the table below
 3. Call `rtcEngine.setVideoCaptureProcessor(vb)` to attach it (previously not needed)
 
 | 2.0.x (on `RTCEngine`) | 2.1.0 and later (on `VirtualBackgroundProcessor`) |
 | --- | --- |
-| `installVirtualBackground(model)` | `install(model)`, then attach it with `setVideoCaptureProcessor(vb)` |
-| `uninstallVirtualBackground()` | `uninstall()`, or just `setVideoCaptureProcessor(null)` |
+| `installVirtualBackground(model)` | Not needed, the model is built in; create the plugin and attach it with `setVideoCaptureProcessor(vb)` |
+| `uninstallVirtualBackground()` | `setVideoCaptureProcessor(null)` |
 | `enabledVirtualBackground(enabled)` | `setEnabled(enabled)` |
 | `setVirtualBackgroundBlur(level)` | `setBlur(level)` |
 | `setVirtualBackgroundImage(bitmap)` | `setImage(bitmap)` |
@@ -169,7 +164,7 @@ The plugin checks the code against the SRTC server address the SDK is connected 
 | `setVirtualBackgroundMaskSync(on)` | `setMaskSync(on)` |
 | `isVirtualBackgroundEnabled()` | `isEnabled()` |
 
-Error codes are unchanged: `102028` (not installed) and `102029` (model empty or invalid); see [Error codes](/en/rtc/android/error-codes).
+The error code `102029` (model failed to load) is unchanged; `102028` (not installed) no longer occurs. See [Error codes](/en/rtc/android/error-codes).
 
 ## 6. Implement your own processor
 

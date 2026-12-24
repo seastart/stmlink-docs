@@ -5,6 +5,19 @@ description: "Android SRTC SDK release history by version: new features, fixes, 
 
 > This page is compiled from the version configuration and commit history of the `rtc-android` repository. Call `RTCEngine.version()` to get the actual SDK version at runtime.
 
+### [visionkit 0.3.0] - 2026.12.24
+
+Only the vision plugin `cn.seastart.rtc:visionkit` is updated; you don't need to upgrade the RTC or meeting SDK.
+
+#### Changed
+
++ The person segmentation model is now built into the plugin; your app no longer needs to ship the model file.
++ Creating the plugin now takes a `context`: `VirtualBackgroundProcessor(context, license)`. `install` and `uninstall` are removed; call `setEnabled(true)` directly to turn it on. See [Virtual background and person masking](/en/rtc/android/advanced/virtual-background).
+
+#### Fixed
+
++ Fixed an app crash when setting virtual background or person masking before `initSDK()`.
+
 ### [2.1.2] - 2026.12.16
 
 #### Added
