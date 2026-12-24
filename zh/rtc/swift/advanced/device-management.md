@@ -109,6 +109,25 @@ try DeviceManager.shared.setOutputDevice(deviceId)
 
 ---
 
+### macOS：切换设备时不中断通话
+
+macOS 默认由系统语音处理完成回声消除、降噪和自动增益。通话中每次切换或插拔麦克风、扬声器，系统都要重建整套音频引擎，收发的声音会中断 3～6 秒，与音频共用连接的画面也会停住。
+
+需要避免这种中断时，改用软件语音处理（1.17.0 起），切换设备只中断约 0.1 秒：
+
+```swift
+// App 启动时、创建第一个 SRTCEngine（或 SMeetingEngine）之前设置
+SRTCEngine.voiceProcessing = .software
+```
+
+选中的设备被拔出时自动切回系统默认设备；没有指定设备时，跟随系统默认设备的变化。
+
+<Warning>
+软件语音处理的回声消除效果与系统不同，上线前请在扬声器外放、双方同时说话的场景实测。该设置在整个进程内只生效一次，不能在通话中切换。
+</Warning>
+
+---
+
 ### 监听设备变化
 
 通过 `DeviceManagerDelegate` 注册监听：

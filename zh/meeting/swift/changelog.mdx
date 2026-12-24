@@ -3,6 +3,14 @@ title: "更新日志"
 description: "Swift SMeeting 会议 SDK 版本更新记录"
 ---
 
+### [1.21.3] - 2026.12.24
+#### 变更
++ 依赖的 SRTC 升级到 **1.17.0**：macOS 会中切换或插拔音频设备时，界面不再短暂卡住，网宿线路的摄像头画面不再停顿数秒；创建 `SMeetingEngine` 之前设置 `SRTCEngine.voiceProcessing = .software`，声音和共享画面也不再中断，见 [SRTC 设备管理](/zh/rtc/swift/advanced/device-management#macos：切换设备时不中断通话)，详见 [SRTC 更新日志](/zh/rtc/swift/changelog)。
+
+<Note>
+会议层接口无变化，1.21.2 的接入代码可直接编译，平台下限不变（iOS 16 / macOS 12.3）。做 iOS 全屏屏幕共享、用 AI 降噪、虚拟背景或变声插件的，那条 `srtc-swift-sdk` 依赖请一起改为 `exact: "1.17.0"`，否则依赖解析失败。
+</Note>
+
 ### [1.21.2] - 2026.12.22
 #### 修复
 + 依赖的 SRTC 升级到 **1.16.4**：macOS 关着麦克风共享电脑声音时，本地麦克风的声音不再被一起发出去，也不再偶现其他成员听不到共享的声音；开启 AI 降噪时，麦克风长时间静音后不再持续无声。建议用到共享电脑声音的应用尽快升级，详见 [SRTC 更新日志](/zh/rtc/swift/changelog)。

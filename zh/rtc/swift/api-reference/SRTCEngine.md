@@ -111,6 +111,15 @@ srtc.softwareAutoGainControl = true
 两层自动增益叠加时，说话停顿期间的环境底噪可能被一起放大。建议先在实际设备上对比开、关两种情况的听感，再决定是否默认开启。
 </Warning>
 
+#### `voiceProcessing`
+
+回声消除、降噪、自动增益的处理方式，**静态属性**，仅 macOS，自 1.17.0 起提供。必须在创建第一个 `SRTCEngine` 之前设置，之后再改不生效。
+
++ `.system`（默认）：由系统语音处理完成，切换或插拔音频设备时收发声音会中断 3～6 秒
++ `.software`：由 SDK 软件处理，切换设备只中断约 0.1 秒。自带自动增益，`softwareAutoGainControl` 在此方式下不起作用
+
+用法与注意事项见 [设备管理](/zh/rtc/swift/advanced/device-management#macos：切换设备时不中断通话)。
+
 #### `activeSpeakerOptions`
 
 `ActiveSpeakerOptions`，`didChangeActiveSpeakers` 快照里「自己」那一条的参数，自 1.6.0 起提供：`includeLocal`（默认 `true`）、`interval`（本端采样间隔，默认 0.5 秒，加入频道时读取）、`silenceThreshold`（默认 0.01）。详见 [通话质量与活跃说话人](/zh/rtc/swift/advanced/call-quality)。
