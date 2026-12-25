@@ -117,6 +117,18 @@ srtc.language = "en"   // 进程级全局设置，建议在 joinChannel / enable
 
 ---
 
+### 本地录制相关
+
+仅 macOS，自 1.19.0 起，见 [本地录制](/zh/rtc/swift/advanced/local-recording)。
+
+| 错误 | 低位码 | 说明 | 建议处理 |
+| --- | :---: | --- | --- |
+| `recordFileCreateFailed(String)` | `400` | 创建录制文件失败：没有写权限、同名文件无法替换、编码参数不被支持 | 换一个保存位置或调整录制参数 |
+| `recordWriteFailed(String)` | `401` | 录制中途或收尾时写入、编码失败 | 提示用户录制已停止，已录部分见 `didFail` 回调的 `result` |
+| `recordDiskFull(String)` | `402` | 磁盘空间不足 | 提示用户清理磁盘或换一个保存位置 |
+
+---
+
 ### 虚拟背景相关
 
 | 错误 | 低位码 | 说明 | 建议处理 |

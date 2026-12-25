@@ -150,6 +150,14 @@ srtc.isAudioDiagnosticsRunning                         // 是否正在录
 录音包含通话双方的说话声，默认不录。请在征得用户同意后再开启，并在用完后及时停止、删除文件，SDK 不会删除整个目录。
 </Warning>
 
+#### `createLocalCompositeRecorder()`
+
+创建本地录制器，把本端与远端画面按自定义布局合成、混入通话声音，录成本机 MP4 文件。仅 macOS，自 1.19.0 起提供，用法见 [本地录制](/zh/rtc/swift/advanced/local-recording)。
+
+```swift
+let recorder = srtc.createLocalCompositeRecorder()
+```
+
 #### `channels`
 
 已加入且仍存活的频道列表（`[Channel]`），按加入先后排序。空数组表示不在任何频道中。

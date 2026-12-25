@@ -594,6 +594,29 @@ meeting.stopAudioDiagnostics()                            // 返回时文件已�
 录音包含会议双方的说话声，默认不录。请在征得用户同意后再开启，并在用完后及时停止、删除文件。
 </Warning>
 
+#### 本地录制
+
+`createLocalCompositeRecorder()`，仅 macOS，自 1.23.0 起提供。把会中画面按自定义布局合成、混入会议声音，录成本机 MP4 文件，与服务端录制无关。录制参数、事件与错误码见 [SRTC 本地录制](/zh/rtc/swift/advanced/local-recording)。
+
+```swift
+import SRTC
+
+let recorder = meeting.createLocalCompositeRecorder()   // 业务自己持有
+try await recorder.start(LocalRecordOptions(fileURL: url, videoItems: [
+    LocalRecordVideoItem(id: "me", track: meeting.cameraTrack,
+                         rect: CGRect(x: 0, y: 0, width: 640, height: 720)),
+    LocalRecordVideoItem(id: uid, track: meeting.getRemoteVideoTrack(uid: uid),
+                         rect: CGRect(x: 640, y: 0, width: 640, height: 720))
+]))
+
+let result = try await recorder.stop()                  // 返回时文件已写完
+```
+
++ 每格的轨道取 `cameraTrack`、`screenTrack`、`mcuTrack` 或 `getRemoteVideoTrack(uid:desc:)`，远端画面要先订阅。
++ 成员进出、开关摄像头、共享变化后，用最新的轨道调用 `updateVideoItems(_:)`。
++ 退出会议不会自动停止录制，请自行调用 `stop()`。
++ 录制错误为 `SRTCError`，原样抛出，会议层不重新包装。
+
 #### `defaultVideoProcessors`
 
 引擎级默认视频处理器（虚拟背景、美颜等），类型 `[VideoProcessor]`，对**此后新建**的摄像头轨道自动生效。

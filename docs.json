@@ -237,7 +237,8 @@
                       "zh/rtc/swift/advanced/voice-changer",
                       "zh/rtc/swift/advanced/multi-channel",
                       "zh/rtc/swift/advanced/call-quality",
-                      "zh/rtc/swift/advanced/custom-track"
+                      "zh/rtc/swift/advanced/custom-track",
+                      "zh/rtc/swift/advanced/local-recording"
                     ]
                   },
                   {

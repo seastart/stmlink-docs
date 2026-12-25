@@ -5,7 +5,7 @@ description: "SMeeting Swift SDK 的服务端录制、合流任务控制、布�
 
 ### 概述
 
-录制与合屏都由服务端完成，客户端只负责下发指令和展示状态。任务类型由 `McuTaskType` 区分：
+本页介绍的录制与合屏都由服务端完成，客户端只负责下发指令和展示状态。macOS 需要把录像直接存到本机的，见 [本地录制](/zh/meeting/swift/api-reference/SMeetingEngine#本地录制)。任务类型由 `McuTaskType` 区分：
 
 | 类型 | 说明 |
 | --- | --- |
