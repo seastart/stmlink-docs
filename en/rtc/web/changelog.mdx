@@ -19,6 +19,10 @@ npm info @seastart/srtc-web-sdk version
 
 ### Recent updates
 
+### v0.7.14 - 2026-12-25
+
++ **Fixed: subscribing to the audio mix again muted playback**. When the mix is already subscribed and the filter hasn't changed, `subscribeRemoteAudioMixTrack` now returns the same track and no longer stops audio that is playing. Previously every call stopped the old track and returned a new one that wasn't playing, so the speaker looked on but nobody could be heard. If the filter changes, a new track is still returned and you need to call `startPlay` again; function filters are compared by reference, so reuse the same function. No API changes, so you can upgrade directly.
+
 ### v0.7.13 - 2026-12-21
 
 + **Events support multiple listeners**: `SRTC` adds `on` / `once` / `off` (channel events, the same events `onNotifyChannelEvent` receives) and `onIm` / `onceIm` / `offIm` (out-of-channel IM events). Pass `ChannelEventType.XXX` / `ImEventType.XXX` as the type, or `'*'` to listen for all; `on` / `once` return a function that removes the listener, handy for unbinding when a component unmounts. The existing `onNotifyChannelEvent` / `onNotifyImEvent` usage is unchanged; on dispatch the callback is called first, then listeners in registration order. See [Events · Multiple listeners](/en/rtc/web/events#multiple-listeners)

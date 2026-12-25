@@ -23,7 +23,7 @@ Design constraints (same as srtc-vue):
 
 ### Installation
 
-Requires `@seastart/smeeting-web-sdk` `0.7.0` or later (`<0.8.0`), `@seastart/srtc-vue` `0.2.x`, `@seastart/srtc-web-sdk` `0.7.13` or later, and Vue `3.4` or later.
+Requires `@seastart/smeeting-web-sdk` `0.7.1` or later (`<0.8.0`), `@seastart/srtc-vue` `0.2.x`, `@seastart/srtc-web-sdk` `0.7.14` or later (earlier versions have no sound after the speaker is turned on), and Vue `3.4` or later.
 
 ```bash
 npm i @seastart/smeeting-vue @seastart/srtc-vue @seastart/smeeting-web-sdk @seastart/srtc-web-sdk vue

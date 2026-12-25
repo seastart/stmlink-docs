@@ -13,6 +13,11 @@ npm info @seastart/smeeting-web-sdk version
 
 ---
 
+### v0.7.1 - 2026-12-25
+
+#### Fixed
++ **No sound after turning on the speaker**: calling `subscribeRemoteAudioMixTrack()` after `toggleRemoteAudioMute(false)` started playback (for example, to get the meeting audio for local recording, or when using the Vue component library `@seastart/smeeting-vue`) stopped the audio that was playing. This is now fixed. If your project uses `@seastart/smeeting-vue`, upgrade as soon as possible. Requires `@seastart/srtc-web-sdk` 0.7.14 or later; no API changes, so you can upgrade directly.
+
 ### v0.7.0 - 2026-12-22
 
 #### Added
