@@ -150,6 +150,14 @@ Files are 16 kHz with three channels, one per minute, and only the last 10 minut
 Recordings contain the speech of everyone in the call, so nothing is recorded by default. Get the user's consent before you start, and stop recording and delete the files promptly when you're done. The SDK doesn't delete the directory.
 </Warning>
 
+#### `createLocalCompositeRecorder()`
+
+Creates a local recorder that composites local and remote video in a custom layout, mixes in the call audio, and records to a local MP4 file. macOS only, available since 1.19.0. For usage, see [Local recording](/en/rtc/swift/advanced/local-recording).
+
+```swift
+let recorder = srtc.createLocalCompositeRecorder()
+```
+
 #### `channels`
 
 The list of channels that have been joined and are still live (`[Channel]`), ordered by join time. An empty array means you're not in any channel.

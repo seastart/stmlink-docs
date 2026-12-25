@@ -3,6 +3,18 @@ title: "Changelog"
 description: "Release history of the SRTC Swift SDK and its SRTCBroadcastKit companion: new features, behavior changes, fixes, breaking changes, and system requirement bumps for each version. Read before upgrading to see what changed and whether your code needs updates."
 ---
 
+### [1.19.0] - 2026.12.25
+#### Added
++ macOS adds local recording: `createLocalCompositeRecorder()` composites local and remote video in a custom layout, mixes in the call audio, and records to a local MP4 file in real time. You can change the layout, pause, and resume while recording. See [Local recording](/en/rtc/swift/advanced/local-recording).
++ `SRTCError` adds `recordFileCreateFailed` (400), `recordWriteFailed` (401), and `recordDiskFull` (402). See [Error codes](/en/rtc/swift/error-codes).
+
+#### Fixed
++ On iOS, audio capture keeps running after the microphone is turned off, which improves cases (such as with a Bluetooth headset) where remote audio couldn't be heard after turning off the microphone.
+
+<Note>
+The API only has additions, no changes or removals. Code written for 1.18.1 compiles as is, and the minimum platform versions are unchanged (iOS 16 / macOS 12.3). `SRTCBroadcastKit` is **1.0.40** in this release (no functional changes). If you use iOS full-screen sharing, upgrade the dependency of the extension target as well.
+</Note>
+
 ### [1.18.1] - 2026.12.25
 #### Fixed
 + On macOS with software voice processing (`SRTCEngine.voiceProcessing = .software`), turning on the microphone with a specified device (or specifying a speaker) before the channel has any audio being sent or received no longer fails with a false "device not found" error (`deviceNotFound`).

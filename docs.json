@@ -930,7 +930,8 @@
                       "en/rtc/swift/advanced/voice-changer",
                       "en/rtc/swift/advanced/multi-channel",
                       "en/rtc/swift/advanced/call-quality",
-                      "en/rtc/swift/advanced/custom-track"
+                      "en/rtc/swift/advanced/custom-track",
+                      "en/rtc/swift/advanced/local-recording"
                     ]
                   },
                   {

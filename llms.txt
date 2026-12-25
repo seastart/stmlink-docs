@@ -712,6 +712,7 @@
 - [Multi-channel](https://docs.stmlink.com/en/rtc/swift/advanced/multi-channel.md): Join multiple channels at once with the SRTC Swift SDK: joining and leaving each Channel, how engine-level tracks are reused across channels, when capture is released, the hard constraint on publishing audio to multiple channels, and per-channel events.
 - [Call quality and active speakers](https://docs.stmlink.com/en/rtc/swift/advanced/call-quality.md): Read network quality values and levels in the SRTC Swift SDK, show a \"poor network\" prompt and downgrade proactively, highlight active speakers, and switch simulcast layers manually. These events exist only on the SeaStart (SFU) engine.
 - [Custom tracks](https://docs.stmlink.com/en/rtc/swift/advanced/custom-track.md): Extend capture in the SRTC Swift SDK: publish custom audio and video tracks fed with your own frames, process captured video with videoProcessors, process audio with global audio processors, and observe remote PCM with AudioRenderer. Read when built-in capture isn't enough.
+- [Local recording](https://docs.stmlink.com/en/rtc/swift/advanced/local-recording.md): Composite local and remote video in a custom layout on macOS, mix in the call audio, and record to a local MP4 file in real time. Covers recording options, audio sources, events, error codes, and limits of LocalCompositeRecorder.
 
 ## [EN] SRTC Audio & Video SDK · Swift SDK (iOS/macOS) · API reference
 

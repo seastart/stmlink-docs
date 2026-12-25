@@ -5,7 +5,7 @@ description: "Control server-side recording and stream mixing tasks from the SMe
 
 ### Overview
 
-Recording and compositing are both done on the server; the client only sends commands and shows the status. Task types are distinguished by `McuTaskType`:
+The recording and compositing described on this page are both done on the server; the client only sends commands and shows the status. To save a recording directly to the local machine on macOS, see [Local recording](/en/meeting/swift/api-reference/SMeetingEngine#local-recording). Task types are distinguished by `McuTaskType`:
 
 | Type | Description |
 | --- | --- |

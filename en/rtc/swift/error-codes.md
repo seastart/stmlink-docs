@@ -117,6 +117,18 @@ srtc.language = "en"   // Process-wide global setting; set it before joinChannel
 
 ---
 
+### Local recording
+
+macOS only, since 1.19.0. See [Local recording](/en/rtc/swift/advanced/local-recording).
+
+| Error | Low-order code | Description | Suggested handling |
+| --- | :---: | --- | --- |
+| `recordFileCreateFailed(String)` | `400` | Failed to create the recording file: no write permission, the existing file can't be replaced, or the encoding parameters aren't supported | Choose another location or adjust the recording options |
+| `recordWriteFailed(String)` | `401` | Writing or encoding failed while recording or finishing | Tell the user that recording has stopped; for the recorded part, see `result` in the `didFail` callback |
+| `recordDiskFull(String)` | `402` | Not enough disk space | Ask the user to free up disk space or choose another location |
+
+---
+
 ### Virtual background
 
 | Error | Low code | Description | Suggested handling |

@@ -594,6 +594,29 @@ meeting.stopAudioDiagnostics()                            // Files are complete 
 Recordings contain the speech of everyone in the meeting, so nothing is recorded by default. Get the user's consent before you start, and stop recording and delete the files promptly when you're done.
 </Warning>
 
+#### Local recording
+
+`createLocalCompositeRecorder()`, macOS only, available since 1.23.0. Composites the meeting video in a custom layout, mixes in the meeting audio, and records to a local MP4 file, independently of server-side recording. For recording options, events, and error codes, see [SRTC local recording](/en/rtc/swift/advanced/local-recording).
+
+```swift
+import SRTC
+
+let recorder = meeting.createLocalCompositeRecorder()   // Keep a reference to it
+try await recorder.start(LocalRecordOptions(fileURL: url, videoItems: [
+    LocalRecordVideoItem(id: "me", track: meeting.cameraTrack,
+                         rect: CGRect(x: 0, y: 0, width: 640, height: 720)),
+    LocalRecordVideoItem(id: uid, track: meeting.getRemoteVideoTrack(uid: uid),
+                         rect: CGRect(x: 640, y: 0, width: 640, height: 720))
+]))
+
+let result = try await recorder.stop()                  // The file is complete when this returns
+```
+
++ For each item's track, use `cameraTrack`, `screenTrack`, `mcuTrack`, or `getRemoteVideoTrack(uid:desc:)`. Remote video must be subscribed to first.
++ After members enter or exit, the camera is turned on or off, or sharing changes, call `updateVideoItems(_:)` with the latest tracks.
++ Exiting the meeting doesn't stop recording; call `stop()` yourself.
++ Recording errors are `SRTCError`, thrown as is without being wrapped by the meeting layer.
+
 #### `defaultVideoProcessors`
 
 Engine-level default video processors (virtual background, beauty filters, and so on), of type `[VideoProcessor]`. They apply automatically to camera tracks created **from then on**.
