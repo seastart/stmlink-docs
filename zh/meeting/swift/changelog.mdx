@@ -3,6 +3,14 @@ title: "更新日志"
 description: "Swift SMeeting 会议 SDK 版本更新记录"
 ---
 
+### [1.22.1] - 2026.12.25
+#### 修复
++ 依赖的 SRTC 升级到 **1.18.1**：macOS 使用软件语音处理时，入会后指定麦克风开麦不再误报设备不存在导致开麦失败，详见 [SRTC 更新日志](/zh/rtc/swift/changelog)。
+
+<Note>
+会议层接口无变化，1.22.0 的接入代码可直接编译，平台下限不变（iOS 16 / macOS 12.3）。做 iOS 全屏屏幕共享、用 AI 降噪、虚拟背景或变声插件的，那条 `srtc-swift-sdk` 依赖请一起改为 `exact: "1.18.1"`，否则依赖解析失败。
+</Note>
+
 ### [1.22.0] - 2026.12.24
 #### 新增
 + 音频诊断录音：`startAudioDiagnostics(directory:)`、`stopAudioDiagnostics()`、`isAudioDiagnosticsRunning`，用于排查回声、断续、破音、声音小等问题。默认不录，见 [SMeetingEngine](/zh/meeting/swift/api-reference/SMeetingEngine#音频诊断)。

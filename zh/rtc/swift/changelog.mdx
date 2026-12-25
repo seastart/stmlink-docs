@@ -3,6 +3,14 @@ title: "更新日志"
 description: "Swift SRTC 音视频 SDK 版本更新记录"
 ---
 
+### [1.18.1] - 2026.12.25
+#### 修复
++ macOS 使用软件语音处理（`SRTCEngine.voiceProcessing = .software`）时，频道里还没有音频收发就指定麦克风开麦（或指定扬声器），不再误报设备不存在（`deviceNotFound`）导致开麦失败。
+
+<Note>
+API 无变化，1.18.0 的接入代码可直接编译，平台下限不变（iOS 16 / macOS 12.3）。`SRTCBroadcastKit` 本次为 **1.0.39**（无功能改动），做 iOS 全屏屏幕共享的请把扩展 target 的依赖一起升级。
+</Note>
+
 ### [1.18.0] - 2026.12.24
 #### 新增
 + 音频诊断录音：`startAudioDiagnostics(directory:)`、`stopAudioDiagnostics()`、`isAudioDiagnosticsRunning`。把听到的远端声音、麦克风声音、发出去的声音对齐录成文件，并在日志里定期记录电平与网络收发情况，用于排查回声、断续、破音、声音小等问题。默认不录，见 [SRTCEngine](/zh/rtc/swift/api-reference/SRTCEngine#音频诊断)。
