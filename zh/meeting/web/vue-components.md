@@ -23,7 +23,7 @@ description: "@seastart/smeeting-vue：基于会议 Web SDK 的 Vue 3 组件库�
 
 ### 安装
 
-要求 `@seastart/smeeting-web-sdk` `0.7.0` 及以上（`<0.8.0`）、`@seastart/srtc-vue` `0.2.x`、`@seastart/srtc-web-sdk` `0.7.13` 及以上、Vue `3.4` 及以上。
+要求 `@seastart/smeeting-web-sdk` `0.7.1` 及以上（`<0.8.0`）、`@seastart/srtc-vue` `0.2.x`、`@seastart/srtc-web-sdk` `0.7.14` 及以上（更早的版本打开扬声器后听不到声音）、Vue `3.4` 及以上。
 
 ```bash
 npm i @seastart/smeeting-vue @seastart/srtc-vue @seastart/smeeting-web-sdk @seastart/srtc-web-sdk vue

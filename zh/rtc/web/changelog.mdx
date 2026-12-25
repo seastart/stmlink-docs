@@ -19,6 +19,10 @@ npm info @seastart/srtc-web-sdk version
 
 ### 近期更新
 
+### v0.7.14 - 2026-12-25
+
++ **修复：重复订阅混音导致没有声音**。`subscribeRemoteAudioMixTrack` 在混音已订阅、过滤器没变时返回同一条轨道，不再停掉正在播放的声音；此前每次调用都会停掉旧的、返回一条未播放的新轨道，表现为扬声器已打开却听不到任何人。过滤器变化时仍返回新的轨道，需重新调用 `startPlay`；过滤器传函数时按引用判断是否变化，请复用同一个函数。接口无变化，可直接升级。
+
 ### v0.7.13 - 2026-12-21
 
 + **事件可以多处监听**：`SRTC` 新增 `on` / `once` / `off`（频道事件，收到的事件与 `onNotifyChannelEvent` 相同）与 `onIm` / `onceIm` / `offIm`（频道外 IM 事件）；类型传 `ChannelEventType.XXX` / `ImEventType.XXX`，传 `'*'` 监听全部；`on` / `once` 返回取消监听的函数，适合组件卸载时解绑。原 `onNotifyChannelEvent` / `onNotifyImEvent` 写法不变，派发时先调回调、再按注册顺序调监听器。见 [事件参考 · 多处监听](/zh/rtc/web/events#多处监听)
