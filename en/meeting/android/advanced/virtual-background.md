@@ -20,11 +20,12 @@ The plugin is a separate optional dependency; apps that don't use these features
 ```groovy
 dependencies {
     implementation 'cn.seastart.meeting:meeting:2.1.3'
-    implementation 'cn.seastart.rtc:visionkit:0.3.0'
+    implementation 'cn.seastart.rtc:visionkit:0.3.1'
 }
 ```
 
-- Requires Meeting `2.1.0` or later. visionkit `0.3.0` requires RTC `2.1.2` or later, and Gradle automatically raises the RTC version that the meeting SDK brings in, so you don't need to upgrade the meeting SDK. If your project pins the RTC version with `force` or `strictly`, change it to `2.1.2`.
+- Requires Meeting `2.1.0` or later. visionkit `0.3.1` requires RTC `2.1.3` or later, and Gradle automatically raises the RTC version that the meeting SDK brings in, so you don't need to upgrade the meeting SDK. If your project pins the RTC version with `force` or `strictly`, change it to `2.1.3`.
+- If your app supports devices running Android 11 or earlier, use visionkit `0.3.1` or later. Earlier versions crash on these systems when virtual background or person masking is turned on.
 - The person segmentation model is built into the plugin; you don't need to prepare a model file.
 
 ## 2. Enable and disable
@@ -75,7 +76,7 @@ If masking wasn't turned on successfully, the video is the original video. If th
 
 ## Migrating from 2.0.x
 
-1. Add the dependency `cn.seastart.rtc:visionkit:0.3.0`
+1. Add the dependency `cn.seastart.rtc:visionkit:0.3.1`
 2. Move your calls from `MeetingEngine` to the plugin object according to the table below
 3. Call `meetingEngine.setVideoCaptureProcessor(vb)` to attach it
 

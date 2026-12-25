@@ -70,7 +70,7 @@ Example using the current stable version:
 
 ```groovy
 dependencies {
-    implementation 'cn.seastart.rtc:rtc:2.1.2'
+    implementation 'cn.seastart.rtc:rtc:2.1.3'
 }
 ```
 

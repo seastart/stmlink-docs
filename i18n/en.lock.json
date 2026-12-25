@@ -26,8 +26,8 @@
   "en/meeting/android/advanced/virtual-background": {
     "reviewed": false,
     "source": "zh/meeting/android/advanced/virtual-background.md",
-    "zh_blob": "a2bc8439f67eef024b81578788ef1c565f8b8d45",
-    "zh_commit": "4055ef871ed082de805032f3938d1305e40704f3"
+    "zh_blob": "71324a885ea05e9ff6f0b4fb3897ce1913748f3f",
+    "zh_commit": "59bf35cc06348f534e88cc17ea21e207a9d5f993"
   },
   "en/meeting/android/advanced/voice-changer": {
     "reviewed": false,
@@ -152,8 +152,8 @@
   "en/meeting/android/changelog": {
     "reviewed": false,
     "source": "zh/meeting/android/changelog.mdx",
-    "zh_blob": "693bb085c4c92d84720dbcda9b27d7aa1f447853",
-    "zh_commit": "13e60b781ae8892f693c272ec1705ca13c7467f5"
+    "zh_blob": "df003ece2952a801fc263f6a5691a68d0d52a217",
+    "zh_commit": "59bf35cc06348f534e88cc17ea21e207a9d5f993"
   },
   "en/meeting/android/enums": {
     "reviewed": false,
@@ -926,8 +926,8 @@
   "en/rtc/android/advanced/virtual-background": {
     "reviewed": false,
     "source": "zh/rtc/android/advanced/virtual-background.md",
-    "zh_blob": "45050e474ee09b5c18a2fa2d757844adc1ffaef2",
-    "zh_commit": "4055ef871ed082de805032f3938d1305e40704f3"
+    "zh_blob": "22f9d7d4dd39c96f9fddc6c91eae93daff1e3a33",
+    "zh_commit": "59bf35cc06348f534e88cc17ea21e207a9d5f993"
   },
   "en/rtc/android/advanced/voice-changer": {
     "reviewed": false,
@@ -1046,8 +1046,8 @@
   "en/rtc/android/changelog": {
     "reviewed": false,
     "source": "zh/rtc/android/changelog.mdx",
-    "zh_blob": "366972f70816893d58f50f018c39d7c31479cfa9",
-    "zh_commit": "4055ef871ed082de805032f3938d1305e40704f3"
+    "zh_blob": "e749b2daf36228fa28951948f301a1fb3d56d0e2",
+    "zh_commit": "59bf35cc06348f534e88cc17ea21e207a9d5f993"
   },
   "en/rtc/android/enums": {
     "reviewed": false,
@@ -1064,8 +1064,8 @@
   "en/rtc/android/integration": {
     "reviewed": false,
     "source": "zh/rtc/android/integration.md",
-    "zh_blob": "a184bab6dec19d95ac54ba4c7b73a6d400547009",
-    "zh_commit": "64869ea8f21965558697f5293214dc222f0b3a2a"
+    "zh_blob": "69502d9fd59b2b6df0e81da912541c003e8653df",
+    "zh_commit": "59bf35cc06348f534e88cc17ea21e207a9d5f993"
   },
   "en/rtc/android/media-quality": {
     "reviewed": false,

@@ -21,12 +21,13 @@ Virtual background and person masking may require a purchased license; contact S
 
 ```groovy
 dependencies {
-    implementation 'cn.seastart.rtc:rtc:2.1.2'
-    implementation 'cn.seastart.rtc:visionkit:0.3.0'
+    implementation 'cn.seastart.rtc:rtc:2.1.3'
+    implementation 'cn.seastart.rtc:visionkit:0.3.1'
 }
 ```
 
-- The plugin transitively depends on `cn.seastart.rtc:rtc` and requires RTC `2.1.2` or later.
+- The plugin transitively depends on `cn.seastart.rtc:rtc` and requires RTC `2.1.3` or later.
+- If your app supports devices running Android 11 or earlier, use visionkit `0.3.1` or later. Earlier versions crash on these systems when virtual background or person masking is turned on.
 - The person segmentation model is built into the plugin; you don't need to prepare a model file.
 
 ## 2. Enable and disable
@@ -149,7 +150,7 @@ The plugin checks the code against the SRTC server address the SDK is connected 
 
 ## Migrating from 2.0.x
 
-1. Add the dependency `cn.seastart.rtc:visionkit:0.3.0`
+1. Add the dependency `cn.seastart.rtc:visionkit:0.3.1`
 2. Move your calls from `RTCEngine` to the plugin object according to the table below
 3. Call `rtcEngine.setVideoCaptureProcessor(vb)` to attach it (previously not needed)
 

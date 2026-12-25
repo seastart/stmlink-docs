@@ -5,6 +5,13 @@ description: "Android SRTC SDK release history by version: new features, fixes, 
 
 > This page is compiled from the version configuration and commit history of the `rtc-android` repository. Call `RTCEngine.version()` to get the actual SDK version at runtime.
 
+### [2.1.3] - 2026.12.25
+
+#### Fixed
+
++ Fixed an app crash after publishing the camera on some devices when using Wangsu streaming.
++ Vision plugin `cn.seastart.rtc:visionkit:0.3.1`: fixed an app crash when turning on virtual background or person masking on Android 11 or earlier. The API is unchanged. See [Virtual background and person masking](/en/rtc/android/advanced/virtual-background).
+
 ### [visionkit 0.3.0] - 2026.12.24
 
 Only the vision plugin `cn.seastart.rtc:visionkit` is updated; you don't need to upgrade the RTC or meeting SDK.
