@@ -21,12 +21,13 @@ description: "用可选插件 cn.seastart.rtc:visionkit 给摄像头开启虚拟
 
 ```groovy
 dependencies {
-    implementation 'cn.seastart.rtc:rtc:2.1.2'
-    implementation 'cn.seastart.rtc:visionkit:0.3.0'
+    implementation 'cn.seastart.rtc:rtc:2.1.3'
+    implementation 'cn.seastart.rtc:visionkit:0.3.1'
 }
 ```
 
-- 插件会传递依赖 `cn.seastart.rtc:rtc`，要求 RTC `2.1.2` 及以上。
+- 插件会传递依赖 `cn.seastart.rtc:rtc`，要求 RTC `2.1.3` 及以上。
+- 需要支持 Android 11 及以下设备的 App 请使用 visionkit `0.3.1` 及以上，更早的版本在这些系统上开启虚拟背景或人像打码会崩溃。
 - 人像分割模型已内置在插件里，不需要准备模型文件。
 
 ## 2. 开启与关闭
@@ -149,7 +150,7 @@ vb.licenseStatus("anon")
 
 ## 从 2.0.x 迁移
 
-1. 加依赖 `cn.seastart.rtc:visionkit:0.3.0`
+1. 加依赖 `cn.seastart.rtc:visionkit:0.3.1`
 2. 按下表把 `RTCEngine` 上的调用改到插件对象上
 3. 调用 `rtcEngine.setVideoCaptureProcessor(vb)` 挂上（以前不需要这一步）
 

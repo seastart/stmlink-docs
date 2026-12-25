@@ -20,11 +20,12 @@ description: "在会议里给摄像头开启虚拟背景（背景虚化 / 背景
 ```groovy
 dependencies {
     implementation 'cn.seastart.meeting:meeting:2.1.3'
-    implementation 'cn.seastart.rtc:visionkit:0.3.0'
+    implementation 'cn.seastart.rtc:visionkit:0.3.1'
 }
 ```
 
-- 需 Meeting `2.1.0` 及以上。visionkit `0.3.0` 要求 RTC `2.1.2` 及以上，Gradle 会自动把会议 SDK 带入的 RTC 升到该版本，不需要升级会议 SDK。工程里用 `force` 或 `strictly` 固定过 RTC 版本的，请改为 `2.1.2`。
+- 需 Meeting `2.1.0` 及以上。visionkit `0.3.1` 要求 RTC `2.1.3` 及以上，Gradle 会自动把会议 SDK 带入的 RTC 升到该版本，不需要升级会议 SDK。工程里用 `force` 或 `strictly` 固定过 RTC 版本的，请改为 `2.1.3`。
+- 需要支持 Android 11 及以下设备的 App 请使用 visionkit `0.3.1` 及以上，更早的版本在这些系统上开启虚拟背景或人像打码会崩溃。
 - 人像分割模型已内置在插件里，不需要准备模型文件。
 
 ## 2. 开启与关闭
@@ -75,7 +76,7 @@ vb.setEnabled(false)   // 临时关闭：零开销直通，处理器仍挂着
 
 ## 从 2.0.x 迁移
 
-1. 加依赖 `cn.seastart.rtc:visionkit:0.3.0`
+1. 加依赖 `cn.seastart.rtc:visionkit:0.3.1`
 2. 按下表把 `MeetingEngine` 上的调用改到插件对象上
 3. 调用 `meetingEngine.setVideoCaptureProcessor(vb)` 挂上
 

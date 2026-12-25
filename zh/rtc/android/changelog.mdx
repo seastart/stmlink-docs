@@ -5,6 +5,13 @@ description: "Android SRTC 音视频 SDK 版本更新记录"
 
 > 本页根据 `rtc-android` 仓库的版本配置和提交记录整理。可通过 `RTCEngine.version()` 获取运行中的实际 SDK 版本。
 
+### [2.1.3] - 2026.12.25
+
+#### 修复
+
++ 修复部分设备使用网宿流媒体时，发布摄像头后 App 崩溃的问题。
++ 视觉插件 `cn.seastart.rtc:visionkit:0.3.1`：修复在 Android 11 及以下系统开启虚拟背景或人像打码时 App 崩溃的问题，接口不变，见 [虚拟背景与人像打码](/zh/rtc/android/advanced/virtual-background)。
+
 ### [visionkit 0.3.0] - 2026.12.24
 
 仅视觉插件 `cn.seastart.rtc:visionkit` 更新，RTC 与会议 SDK 不需要升级。
