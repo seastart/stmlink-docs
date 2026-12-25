@@ -17,8 +17,8 @@ The plugin lives in the `srtc-swift-sdk` distribution repository, so declare an 
 
 ```swift
 dependencies: [
-    .package(url: "https://github.com/seastart/smeeting-swift-sdk.git", from: "1.22.0"),
-    .package(url: "https://github.com/seastart/srtc-swift-sdk.git", exact: "1.18.0"),
+    .package(url: "https://github.com/seastart/smeeting-swift-sdk.git", from: "1.22.1"),
+    .package(url: "https://github.com/seastart/srtc-swift-sdk.git", exact: "1.18.1"),
 ],
 targets: [
     .target(

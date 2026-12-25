@@ -3,6 +3,14 @@ title: "Changelog"
 description: "Release history of the SRTC Swift SDK and its SRTCBroadcastKit companion: new features, behavior changes, fixes, breaking changes, and system requirement bumps for each version. Read before upgrading to see what changed and whether your code needs updates."
 ---
 
+### [1.18.1] - 2026.12.25
+#### Fixed
++ On macOS with software voice processing (`SRTCEngine.voiceProcessing = .software`), turning on the microphone with a specified device (or specifying a speaker) before the channel has any audio being sent or received no longer fails with a false "device not found" error (`deviceNotFound`).
+
+<Note>
+The API is unchanged. Code written for 1.18.0 compiles as is, and the minimum platform versions are unchanged (iOS 16 / macOS 12.3). `SRTCBroadcastKit` is **1.0.39** in this release (no functional changes). If you use iOS full-screen sharing, upgrade the dependency of the extension target as well.
+</Note>
+
 ### [1.18.0] - 2026.12.24
 #### Added
 + Audio diagnostics recording: `startAudioDiagnostics(directory:)`, `stopAudioDiagnostics()`, and `isAudioDiagnosticsRunning`. It records the remote audio you hear, the microphone, and the audio you send as time-aligned files, and periodically logs audio levels and network statistics, to help troubleshoot echo, choppy audio, distortion, and low volume. Off by default. See [SRTCEngine](/en/rtc/swift/api-reference/SRTCEngine#audio-diagnostics).

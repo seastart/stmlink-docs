@@ -3,6 +3,14 @@ title: "Changelog"
 description: "Release history of the SMeeting Swift conferencing SDK: new APIs, fixes, and changes per version, the SRTC version each release pins, the matching srtc-swift-sdk version for the iOS full-screen sharing extension, and breaking changes such as the iOS 16 / macOS 14 minimum. Read before upgrading."
 ---
 
+### [1.22.1] - 2026.12.25
+#### Fixed
++ The SRTC dependency is upgraded to **1.18.1**: on macOS with software voice processing, turning on the microphone with a specified device after joining no longer fails with a false "device not found" error. See the [SRTC changelog](/en/rtc/swift/changelog).
+
+<Note>
+The meeting-layer API is unchanged. Code written for 1.22.0 compiles as is, and the minimum platform versions are unchanged (iOS 16 / macOS 12.3). If you use iOS full-screen sharing, AI noise suppression, virtual background, or the voice changer plugin, change the `srtc-swift-sdk` dependency to `exact: "1.18.1"` as well; otherwise dependency resolution fails.
+</Note>
+
 ### [1.22.0] - 2026.12.24
 #### Added
 + Audio diagnostics recording: `startAudioDiagnostics(directory:)`, `stopAudioDiagnostics()`, and `isAudioDiagnosticsRunning`, to help troubleshoot echo, choppy audio, distortion, and low volume. Off by default. See [SMeetingEngine](/en/meeting/swift/api-reference/SMeetingEngine#audio-diagnostics).
