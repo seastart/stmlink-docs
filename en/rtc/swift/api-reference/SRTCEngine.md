@@ -128,6 +128,41 @@ For usage and caveats, see [Device management](/en/rtc/swift/advanced/device-man
 
 Processor applied to remote audio before playback, usable for playback-side audio enhancement.
 
+#### Local playback audio
+
+Use this when audio your app plays itself (courseware videos, recordings, and so on) should **go through the same playback path as the call audio**. Available since 1.21.0. If you play it directly through `AVPlayer` on the speaker, the microphone of an unmuted participant picks up the playback and sends it to the remote side (who then hears it twice), local recording doesn't capture it, and on iOS the call session also ducks its volume. When the SDK plays it instead:
+
+- It serves as the reference signal for echo cancellation, so it isn't sent back to the remote side by the microphone when you're unmuted on the speaker;
+- It doesn't go through capture processing such as AI noise suppression or voice changing;
+- It's automatically recorded into the remote audio of macOS local recording (`createLocalCompositeRecorder()`);
+- On iOS it plays at the same volume as remote speech and isn't ducked.
+
+The remote side **can't hear** this audio (it doesn't enter the send path). For content everyone needs to hear, have each client play it locally. Use it inside a channel; if the channel has no remote audio yet, the SDK starts playback automatically.
+
+```swift
+let source = srtc.createLocalPlaybackSource()   // owned by your app; call release() when done
+source.push(pcmBuffer)      // AVAudioPCMBuffer of any sample rate / channel count / format; can be called on the real-time audio thread
+source.volume = 0.8         // affects only this source
+source.isMuted = false
+source.flush()              // clears the backlog on seek, resume after pause, or source change
+source.release()
+```
+
+For `AVPlayer`, connect it directly with `PlayerItemPlaybackTap`. It takes the audio decoded by the player, pushes it to `source`, and zeroes the player's own output (so the audio comes only from the SDK):
+
+```swift
+let tap = PlayerItemPlaybackTap(source: source)
+let item = AVPlayerItem(url: url)
+try await tap.attach(to: item)   // before play()
+player.replaceCurrentItem(with: item)
+player.play()
+// When finished: tap.detach(from: item); source.release()
+```
+
+<Note>
+`PlayerItemPlaybackTap` supports only file-based assets (mp4 / mov / m4a and so on, local or HTTP progressive download). HLS (m3u8) doesn't expose the audio track, so `attach` throws `noAudioTrack`; in that case fall back to letting the player output audio directly. Audio lags the picture by about 40 to 120 milliseconds (buffering plus device output); if lip sync matters, compensate on your side. The player's `volume` doesn't affect the audio pushed to the SDK; use `source.volume` to adjust the volume.
+</Note>
+
 #### Audio diagnostics
 
 Use this to troubleshoot echo, choppy audio, distortion, and low volume. Available since 1.18.0. Once started, the SDK writes three audio signals to WAV files on the same timeline, and every 10 seconds logs audio levels, clipping, dropouts, and network statistics at the `info` level.

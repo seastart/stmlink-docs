@@ -3,6 +3,17 @@ title: "Changelog"
 description: "Release history of the SMeeting Swift conferencing SDK: new APIs, fixes, and changes per version, the SRTC version each release pins, the matching srtc-swift-sdk version for the iOS full-screen sharing extension, and breaking changes such as the iOS 16 / macOS 14 minimum. Read before upgrading."
 ---
 
+### [1.25.0] - 2026.12.26
+#### Added
++ Local playback audio: `createLocalPlaybackSource(id:)`, which passes through the SRTC 1.21.0 API of the same name. Use it to play local audio such as courseware videos in a meeting (`AVPlayer` together with SRTC's `PlayerItemPlaybackTap`): when you're unmuted on the speaker it isn't sent back to others by the microphone, it doesn't go through AI noise suppression, it's recorded into macOS local recording, and on iOS its volume isn't ducked. For usage, see [SRTC › Local playback audio](/en/rtc/swift/api-reference/SRTCEngine#local-playback-audio).
+
+#### Changed
++ The SRTC dependency is upgraded to 1.21.0.
+
+<Note>
+The API only has additions, no changes or removals. Code written for 1.24.0 compiles as is, and the minimum platform versions are unchanged. If you use iOS full-screen sharing, also change the `srtc-swift-sdk` dependency of the extension target to `exact: "1.21.0"`.
+</Note>
+
 ### [1.24.0] - 2026.12.26
 #### Added
 + Simulcast layer switching and hit layer: `switchRemoteVideoLayer(uid:trackDesc:to:)` actively switches whether a remote video is received as the high or low stream (no resubscribing, no rebinding of rendering), and `getRemoteVideoSubscribeHit(uid:trackDesc:)` queries the layer currently actually received. Available only in meetings whose media streaming vendor is SeaStart. See [Media control › Simulcast](/en/meeting/swift/api-reference/media-control#simulcast-and-encoding-parameters).
