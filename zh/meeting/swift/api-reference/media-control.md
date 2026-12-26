@@ -343,14 +343,15 @@ let track = try await meeting.subscribeRemoteVideoTrack(uid: uid, trackDesc: .ca
 
 ---
 
-#### `unsubscribeRemoteVideoTrack(uid:trackDesc:)`
+#### `unsubscribeRemoteVideoTrack(uid:trackDesc:delayMs:)`
 
-无条件取消订阅，不考虑是否还有渲染视图在用。
+无条件取消订阅，不考虑是否还有渲染视图在用。退订会延迟 `delayMs` 后才真正执行，期间再次订阅同一路会取消这次退订、画面不断。
 
 | 参数名 | 类型 | 必填 | 说明 |
 | --- | --- | :---: | --- |
 | `uid` | `String` | 是 | 远端成员 ID |
 | `trackDesc` | `TrackDesc` | 是 | 轨道描述 |
+| `delayMs` | `Int` | 否 | 延迟释放毫秒数，默认 2000（1.24.0 起可指定）；传 0 立即退订。视频墙翻页时旧页可传 3000 |
 
 **返回值：** 无
 
@@ -387,6 +388,70 @@ let track = try await meeting.subscribeRemoteVideoTrack(uid: uid, trackDesc: .ca
 **返回值：** 无
 
 **可能抛出：** `SMeetingError.notInMeeting`
+
+---
+
+### 大小流与编码参数
+
+1.24.0 起。
+
+#### `switchRemoteVideoLayer(uid:trackDesc:to:)`
+
+主动切换某路远端视频的接收层，不重新订阅，返回的 `RemoteVideoTrack` 不变、渲染不用重绑。订阅 `.cameraBig` 时 SDK 已把小流声明为候选层，SFU 会按带宽自动降层；业务想按界面主动决定时用它（如放大某格切大流、缩回宫格切小流）。切换完成后触发 `meeting(_:didSwitchLayer:)`，`reason` 为 `client`。
+
+```swift
+try await meeting.subscribeRemoteVideoTrack(uid: uid, trackDesc: .cameraBig)
+try meeting.switchRemoteVideoLayer(uid: uid, trackDesc: .cameraBig, to: .cameraSmall)
+```
+
+| 参数名 | 类型 | 必填 | 说明 |
+| --- | --- | :---: | --- |
+| `uid` | `String` | 是 | 远端成员 ID |
+| `trackDesc` | `TrackDesc` | 是 | 订阅时用的轨道描述，通常是 `.cameraBig` |
+| `target` | `TrackDesc` | 是 | 要切到的层：`.cameraBig` / `.cameraSmall` |
+
+**可能抛出：** `SMeetingError.notInMeeting`、`SMeetingError.remoteTrackUnavailable`；网宿 CDN 会议抛 `SRTCError.engineNotSupported`，信令通道未就绪抛 `SRTCError.transportNotReady`。
+
+#### `getRemoteVideoSubscribeHit(uid:trackDesc:)`
+
+返回某路已订阅远端视频当前实际收到的层（如订阅 `.cameraBig` 被降到小流时返回 `.cameraSmall`）。未订阅、尚未收到结果或网宿 CDN 会议返回 `nil`。
+
+#### `updateCameraEncoding(layers:degradationPreference:)`
+
+发布后按层修改本地摄像头的编码参数，不重新协商。层号 0 = 大流、1 = 小流。参数 `VideoLayerEncoding` 与行为见 [SRTC · 发布后调整编码参数](/zh/rtc/swift/advanced/call-quality#发布后调整编码参数)。
+
+```swift
+// 弱网：大流 720P → 540P
+try await meeting.updateCameraEncoding(layers: [VideoLayerEncoding(layer: 0, maxBitrate: 800_000, width: 960)])
+// 再差：停发大流只保小流
+try await meeting.updateCameraEncoding(layers: [VideoLayerEncoding(layer: 0, active: false)])
+```
+
+**可能抛出：** 摄像头未发布时 `SMeetingError.invalidState`，其余同 SRTC。
+
+#### `updateScreenEncoding(layers:degradationPreference:)`
+
+同上，作用于正在发布的共享画面（屏幕共享或视图录制共享），只有一层，层号传 0。没有在共享时抛 `SMeetingError.invalidState`。
+
+#### `updateVideoEncoding(track:layers:degradationPreference:)`
+
+同上，作用于任意已发布的本地视频轨，如 `publishCustomTrack(track:degradationPreference:)` 发布的轨。
+
+#### 降级策略
+
+打开摄像头、屏幕共享时，降级策略以预设为准：`CameraPreset` / `ScreenPreset` 的 `publishOptions.degradationPreference` 显式指定了就按它发布，没指定为 `.maintainResolution`（1.23.0 及以前一律为 `.maintainResolution`）。例如摄像头弱网时希望保帧率、降分辨率：
+
+```swift
+let preset = CameraPreset(
+    captureOptions: CameraCaptureOptions(width: 1280, height: 720, frameRate: 15),
+    publishOptions: VideoPublishOptions(
+        desc: "camera_big", maxBitrate: 1_500_000, maxFramerate: 15,
+        degradationPreference: .maintainFramerate,
+        simulcasts: [CameraSimulcastPreset.smallStream]
+    )
+)
+try await meeting.requestOpenCamera(preset: preset)
+```
 
 ---
 

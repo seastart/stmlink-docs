@@ -3,6 +3,22 @@ title: "更新日志"
 description: "Swift SMeeting 会议 SDK 版本更新记录"
 ---
 
+### [1.24.0] - 2026.12.26
+#### 新增
++ 大小流切层与命中层：`switchRemoteVideoLayer(uid:trackDesc:to:)` 主动切换某路远端视频收大流还是小流（不重新订阅、渲染不用重绑），`getRemoteVideoSubscribeHit(uid:trackDesc:)` 查询当前实际收到的层；仅流媒体为 SeaStart 的会议可用，见 [媒体控制 › 大小流](/zh/meeting/swift/api-reference/media-control#大小流与编码参数)。
++ `unsubscribeRemoteVideoTrack(uid:trackDesc:delayMs:)` 可指定延迟释放时间（默认 2000 毫秒），延迟期间再次订阅不会断画面，适合视频墙翻页。
++ 发布后调整编码参数：`updateCameraEncoding(layers:degradationPreference:)`、`updateScreenEncoding(layers:degradationPreference:)`、`updateVideoEncoding(track:layers:degradationPreference:)`，可按层改码率上下限、帧率、分辨率、是否发送与降级策略。
++ 逐路收发统计：`getMediaStats()` 与 `meeting(_:didUpdateMediaStats:)`，约每 2 秒一份，含本端摄像头 / 共享各层与每路已订阅远端视频的分辨率、帧率、码率、丢包、命中层；`getConnectionQuality()` 读取当前连接质量等级。
++ `publishCustomTrack(track:degradationPreference:)` 可指定降级策略。
+
+#### 变更
++ 打开摄像头、屏幕共享时使用的降级策略改为以预设为准：`CameraPreset` / `ScreenPreset` 的 `publishOptions` 显式指定了 `degradationPreference` 就按它发布（例如摄像头传 `.maintainFramerate` 实现流畅优先），没指定时仍为 `.maintainResolution`。此前会议层一律按 `.maintainResolution` 发布，预设里的值不起作用。内置预设行为不变。
++ 依赖的 SRTC 升级到 **1.20.0**，详见 [SRTC 更新日志](/zh/rtc/swift/changelog)。
+
+<Note>
+API 只新增不删改，1.23.0 的接入代码可直接编译，平台下限不变（iOS 16 / macOS 12.3）。做 iOS 全屏屏幕共享、用 AI 降噪、虚拟背景或变声插件的，那条 `srtc-swift-sdk` 依赖请一起改为 `exact: "1.20.0"`，否则依赖解析失败。
+</Note>
+
 ### [1.23.0] - 2026.12.25
 #### 新增
 + macOS 新增本地录制：`createLocalCompositeRecorder()` 把会中画面按自定义布局合成、混入会议声音，实时录成本机 MP4 文件，与服务端录制无关，见 [SMeetingEngine](/zh/meeting/swift/api-reference/SMeetingEngine#本地录制)。

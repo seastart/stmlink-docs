@@ -197,6 +197,7 @@ extension MeetingController: SMeetingDelegate {
 | `meeting(_:activeSpeakersDidChange:)` | 活跃说话人变化 | `ActiveSpeakersSnapshot` |
 | `meeting(_:didSwitchLayer:)` | 大小流切层完成 | `LayerSwitchedInfo` |
 | `meeting(_:didUpdateLocalQuality:)` | 本地网络质量采样完成，约每 2 秒一次（1.10.0 起，**网宿 CDN 会议也有**） | `LocalQualitySnapshot` |
+| `meeting(_:didUpdateMediaStats:)` | 逐路收发统计，紧跟本地网络质量，约每 2 秒一次（1.24.0 起，**网宿 CDN 会议也有**）；进页面可先用 `getMediaStats()` 读一次 | `MediaStatsSnapshot` |
 
 质量走**双轨**，按用途选一条即可，不要两条都拿去驱动同一个 UI：
 

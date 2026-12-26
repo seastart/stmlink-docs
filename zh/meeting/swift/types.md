@@ -690,7 +690,9 @@ result.meta      // MetaRes
 | `ActiveSpeakersSnapshot` | `ts`、`speakers: [ActiveSpeakerInfo]`（已按音量降序，无人说话时为空） |
 | `LayerSwitchedInfo` | `subKey`、`fromTrackId`、`toTrackId`、`reason`（如 `bwe_down` / `bwe_up`）、`latencyMs` |
 | `LocalQualitySnapshot` | `timestamp`、`uplink` / `downlink: LocalDirectionQuality`、`overall`（较差档，一侧 `unknown` 时取另一侧）、`rttMs`、`lossRate`（上下行可得的较大值），1.10.0 起 |
-| `LocalDirectionQuality` | `level`、`rttMs`（毫秒）、`lossRate`（0~1）、`jitterMs`（毫秒），不可得时为 `nil` |
+| `LocalDirectionQuality` | `level`、`rttMs`（毫秒）、`lossRate`（0~1）、`jitterMs`（毫秒）、`availableBitrateKbps`（可用带宽 kbps，1.24.0 起），不可得时为 `nil` |
+| `MediaStatsSnapshot` | `timestamp`、`localVideo: [LocalVideoStats]`（各层分辨率、帧率、码率、目标码率、丢包、受限原因）、`remoteVideo: [RemoteVideoStats]`（分辨率、帧率、码率、丢包、抖动、命中层），1.24.0 起，字段见 [SRTC 类型定义](/zh/rtc/swift/types#mediastatssnapshot) |
+| `VideoLayerEncoding` | `layer`、`maxBitrate`、`minBitrate`、`maxFramerate`、`width`、`scaleResolutionDownBy`、`active`，1.24.0 起，见 [SRTC 类型定义](/zh/rtc/swift/types#videolayerencoding) |
 | `LocalQualityLevel` | `unknown` / `excellent` / `good` / `poor` / `bad` / `lost`，阈值见 [SRTC 类型定义](/zh/rtc/swift/types#localqualitylevel) |
 
 字段的取值范围与用法见 [SRTC · 通话质量与活跃说话人](/zh/rtc/swift/advanced/call-quality)。

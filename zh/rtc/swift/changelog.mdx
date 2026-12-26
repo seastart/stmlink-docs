@@ -3,6 +3,20 @@ title: "更新日志"
 description: "Swift SRTC 音视频 SDK 版本更新记录"
 ---
 
+### [1.20.0] - 2026.12.26
+#### 新增
++ 发布后按层调整视频编码参数：`Channel.updateVideoEncoding(_:layers:degradationPreference:)`，可改每一层（大流 / 小流）的码率上下限、帧率、分辨率、是否发送，以及整条轨道的降级策略，不重新协商、对端无感知。用于业务自己按网络情况分档降级，见 [通话质量 › 发布后调整编码参数](/zh/rtc/swift/advanced/call-quality#发布后调整编码参数)。
++ `VideoPublishOptions` 新增 `minBitrate`（最小码率）。
++ 逐路收发统计：`ChannelDelegate.channel(_:didUpdateMediaStats:)` 与 `Channel.getMediaStats()`，约每 2 秒一份，包含本端每路视频各层的分辨率、帧率、码率、丢包与编码受限原因，以及每路已订阅远端视频的分辨率、帧率、码率、丢包、当前命中层，SeaStart / 网宿两种引擎都有，见 [通话质量 › 逐路收发统计](/zh/rtc/swift/advanced/call-quality#逐路收发统计)。
++ `LocalDirectionQuality` 新增 `availableBitrateKbps`（可用带宽估计）。
+
+#### 变更
++ 合并发布选项时，`VideoPublishOptions.degradationPreference` 只有显式指定过才会覆盖预设：此前 `publishLocalTrack(_:options:)` 传入的选项没写降级策略时，会把预设里的值改成 `.balanced`。新增 `isDegradationPreferenceSpecified` 用于判断是否指定过。
+
+<Note>
+API 只新增不删改，1.19.0 的接入代码可直接编译，平台下限不变（iOS 16 / macOS 12.3）。`SRTCBroadcastKit` 本次为 **1.0.41**（无功能改动），做 iOS 全屏屏幕共享的请把扩展 target 的依赖一起升级。
+</Note>
+
 ### [1.19.0] - 2026.12.25
 #### 新增
 + macOS 新增本地录制：`createLocalCompositeRecorder()` 把本端与远端画面按自定义布局合成、混入通话声音，实时录成本机 MP4 文件，支持录制中更换布局、暂停与恢复，见 [本地录制](/zh/rtc/swift/advanced/local-recording)。

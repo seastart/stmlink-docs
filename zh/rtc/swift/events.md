@@ -76,6 +76,7 @@ final class RoomController: ChannelDelegate {
 | `channel(_:didChangeActiveSpeakers:)` | 活跃说话人变化 | `ActiveSpeakersSnapshot` |
 | `channel(_:didSwitchLayer:)` | 大小流切层完成 | `LayerSwitchedInfo` |
 | `channel(_:didUpdateLocalQuality:)` | 本地网络质量采样完成，约每 2 秒一次（1.9.0 起，**两种引擎都有**） | `LocalQualitySnapshot` |
+| `channel(_:didUpdateMediaStats:)` | 逐路收发统计，紧跟本地网络质量，约每 2 秒一次（1.20.0 起，**两种引擎都有**） | `MediaStatsSnapshot` |
 
 质量走**双轨**，按用途选一条：`didReceiveQualityReport` 是每个上报周期都触发的原始数值，适合信号塔与诊断面板；`didChangeConnectionQuality` 只在跳档时触发，适合「网络不佳」提示与主动降级。**别用前者驱动提示或降级**，等级抖动时会反复闪烁。
 

@@ -166,6 +166,55 @@ func channel(_ channel: Channel, didChangeActiveSpeakers snapshot: ActiveSpeaker
 
 ---
 
+### 逐路收发统计
+
+`didUpdateMediaStats`（1.20.0 起）与本地网络质量同一轮采样、紧随其后，约每 2 秒一次，两种引擎都有。用于视频统计浮层、弱网判定：
+
+```swift
+func channel(_ channel: Channel, didUpdateMediaStats snapshot: MediaStatsSnapshot) {
+    for video in snapshot.localVideo {
+        for layer in video.layers {
+            // layer.layer: 0 大流 / 1 小流；qualityLimitationReason == .bandwidth 表示带宽不够
+            print(video.desc, layer.layer, layer.width ?? 0, layer.framesPerSecond ?? 0,
+                  layer.bitrateKbps ?? 0, layer.qualityLimitationReason?.rawValue ?? "-")
+        }
+    }
+    for remote in snapshot.remoteVideo {
+        // hitTrackId 是当前实际收到的层（SeaStart）
+        print(remote.uid, remote.width ?? 0, remote.bitrateKbps ?? 0, remote.lossRate ?? 0)
+    }
+}
+```
+
+进页面时可先用 `channel.getMediaStats()` 读一次。上行可用带宽在 `LocalQualitySnapshot.uplink.availableBitrateKbps`，可以和各层 `bitrateKbps` 之和比较，判断「带宽是否够发当前的码率」。
+
+---
+
+### 发布后调整编码参数
+
+`Channel.updateVideoEncoding(_:layers:degradationPreference:)`（1.20.0 起）在发布后按层修改编码参数，不重新协商，对端无感知。适合业务按上面的统计自己分档降级：
+
+```swift
+// 大流 720P → 540P，码率降到 800kbps
+try await channel.updateVideoEncoding(cameraTrack, layers: [
+    VideoLayerEncoding(layer: 0, maxBitrate: 800_000, width: 960)
+])
+// 网络更差：停发大流，只保留小流
+try await channel.updateVideoEncoding(cameraTrack, layers: [VideoLayerEncoding(layer: 0, active: false)])
+// 屏幕共享改为流畅优先（降分辨率保帧率），并设码率下限
+try await channel.updateVideoEncoding(screenTrack, layers: [
+    VideoLayerEncoding(layer: 0, minBitrate: 800_000, maxFramerate: 15)
+], degradationPreference: .maintainFramerate)
+```
+
++ 只改传入层里不为 `nil` 的字段；`width` 按轨道的实际采集宽度换算，采集尚未开始时抛 `invalidState`。
++ 码率、帧率、分辨率、降级策略会被记住，重连后重新发布时沿用；`active` 与直接给的 `scaleResolutionDownBy` 不会被记住，重连后该层恢复发送，需要的话在重连成功后再调一次。
++ 层号越界或参数不合法抛 `invalidArgument`，轨道没发布抛 `trackNotPublished`，连接未就绪抛 `transportNotReady`。
+
+发布时就确定的降级策略、码率下限写在 `VideoPublishOptions` 的 `degradationPreference`、`minBitrate` 里。
+
+---
+
 ### 大小流：主动切层
 
 发布端开了联播（simulcast）时，同一路视频会有多个层。默认由 SFU 按带宽自动选层，切完通过 `didSwitchLayer` 通知（`reason` 是 `bwe_down` / `bwe_up` 这类服务端原因）：

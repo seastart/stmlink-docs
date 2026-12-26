@@ -381,6 +381,7 @@ SDK 只能控制「内置扬声器还是听筒」。`asRoute` 可映射回 `Audi
 | `rttMs` | `Double?` | 往返时延，毫秒，方向内取最大 |
 | `lossRate` | `Double?` | 本轮采样窗口的丢包率，0~1，方向内取单轨最大 |
 | `jitterMs` | `Double?` | 抖动，毫秒，方向内取最大 |
+| `availableBitrateKbps` | `Double?` | 可用带宽估计，kbps（1.20.0 起）。上行可直接和当前要发的码率比较；下行一般拿不到，多为 `nil` |
 
 #### LocalQualityLevel
 
@@ -392,6 +393,60 @@ SDK 只能控制「内置扬声器还是听筒」。`asRoute` 可映射回 `Audi
 | `poor` | 往返时延 < 400ms 且丢包 < 15% |
 | `bad` | 往返时延 ≥ 400ms 或丢包 ≥ 15% |
 | `lost` | 该方向有连接断开（ICE 失败）；主动关闭不算，记为 `unknown` |
+
+---
+
+### MediaStatsSnapshot
+
+逐路收发统计（1.20.0 起），由 `didUpdateMediaStats` 抛出、`Channel.getMediaStats()` 读取，与本地网络质量同一轮采样，约每 2 秒一份。数值不可得时为 `nil`；码率按两轮之差计算，轨道刚发布 / 订阅后的第一份没有码率。
+
+| 字段 | 类型 | 说明 |
+| --- | --- | --- |
+| `timestamp` | `Int64` | 采样完成时的 Unix 毫秒时间戳 |
+| `localVideo` | `[LocalVideoStats]` | 本端发布的视频轨 |
+| `remoteVideo` | `[RemoteVideoStats]` | 已订阅的远端视频轨 |
+
+#### LocalVideoStats / LocalVideoLayerStats
+
+| 字段 | 类型 | 说明 |
+| --- | --- | --- |
+| `trackId` / `desc` | `String` | 轨道 ID 与描述 |
+| `layers` | `[LocalVideoLayerStats]` | 各层统计，按层号升序 |
+| `layers[].layer` | `Int` | 0 = 主层（大流），1、2… = 联播副层，与 `VideoLayerEncoding.layer` 一致 |
+| `layers[].width` / `height` | `Int?` | 实际编码分辨率 |
+| `layers[].framesPerSecond` | `Double?` | 实际发送帧率 |
+| `layers[].bitrateKbps` | `Double?` | 实际发送码率，kbps |
+| `layers[].targetBitrateKbps` | `Double?` | 带宽估计分给这一层的目标码率，kbps |
+| `layers[].lossRate` | `Double?` | 接入点回报的丢包率，0~1 |
+| `layers[].qualityLimitationReason` | `QualityLimitationReason?` | 编码受限原因：`none` / `cpu` / `bandwidth` / `other` |
+| `layers[].isActive` | `Bool?` | 这一层是否在发送 |
+
+#### RemoteVideoStats
+
+| 字段 | 类型 | 说明 |
+| --- | --- | --- |
+| `uid` / `trackId` / `desc` | `String` | 发布者、订阅时的轨道 ID 与描述 |
+| `hitTrackId` | `String?` | 当前实际命中的层（仅 SeaStart）；等于 `trackId` 表示命中主层 |
+| `width` / `height` | `Int?` | 解码分辨率 |
+| `framesPerSecond` | `Double?` | 解码帧率 |
+| `bitrateKbps` | `Double?` | 接收码率，kbps |
+| `lossRate` | `Double?` | 本轮窗口丢包率，0~1 |
+| `jitterMs` | `Double?` | 抖动，毫秒 |
+
+---
+
+### VideoLayerEncoding
+
+`Channel.updateVideoEncoding(_:layers:degradationPreference:)` 的一层参数（1.20.0 起）。只改不为 `nil` 的字段。
+
+| 字段 | 类型 | 说明 |
+| --- | --- | --- |
+| `layer` | `Int` | 0 = 主层（大流），1、2… = 发布选项 `simulcasts` 的副层 |
+| `maxBitrate` / `minBitrate` | `Int?` | 码率上限 / 下限，bps |
+| `maxFramerate` | `Int?` | 最大帧率 |
+| `width` | `Int?` | 目标宽度，按实际采集宽度等比换算，高度随之缩放；不会放大 |
+| `scaleResolutionDownBy` | `Double?` | 相对采集分辨率的缩小倍数，≥ 1.0；与 `width` 同时给时以它为准 |
+| `active` | `Bool?` | 是否发送这一层；`false` 停发 |
 
 ---
 
