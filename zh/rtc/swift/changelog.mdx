@@ -3,6 +3,15 @@ title: "更新日志"
 description: "Swift SRTC 音视频 SDK 版本更新记录"
 ---
 
+### [1.21.0] - 2026.12.26
+#### 新增
++ 本地播放声音：`SRTCEngine.createLocalPlaybackSource(id:)` 返回 `LocalPlaybackSource`，App 自己播放的声音（课件视频等）推给它后与远端声音一起从通话的播放链路放出——作为回声消除的参考，开麦外放时不会被麦克风回传给对端；不经过 AI 降噪；自动录进 macOS 本地录制；iOS 上不被通话会话压低音量。见 [SRTCEngine › 本地播放声音](/zh/rtc/swift/api-reference/SRTCEngine#本地播放声音)。
++ `PlayerItemPlaybackTap`：把 `AVPlayer` 的声音接到 `LocalPlaybackSource`（`MTAudioProcessingTap` 取 PCM，播放器本体静音），支持文件类资源。
+
+<Note>
+API 只新增不删改，1.20.0 的接入代码可直接编译，平台下限不变（iOS 16 / macOS 12.3）。`SRTCBroadcastKit` 本次为 **1.0.42**（无功能改动），做 iOS 全屏屏幕共享的请把扩展 target 的依赖一起升级。
+</Note>
+
 ### [1.20.0] - 2026.12.26
 #### 新增
 + 发布后按层调整视频编码参数：`Channel.updateVideoEncoding(_:layers:degradationPreference:)`，可改每一层（大流 / 小流）的码率上下限、帧率、分辨率、是否发送，以及整条轨道的降级策略，不重新协商、对端无感知。用于业务自己按网络情况分档降级，见 [通话质量 › 发布后调整编码参数](/zh/rtc/swift/advanced/call-quality#发布后调整编码参数)。

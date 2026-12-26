@@ -3,6 +3,17 @@ title: "更新日志"
 description: "Swift SMeeting 会议 SDK 版本更新记录"
 ---
 
+### [1.25.0] - 2026.12.26
+#### 新增
++ 本地播放声音：`createLocalPlaybackSource(id:)`，透传 SRTC 1.21.0 的同名接口。会议中播放课件视频等本地声音时用它（`AVPlayer` 配合 SRTC 的 `PlayerItemPlaybackTap`），开麦外放不会被麦克风回传给其他人、不经过 AI 降噪、会录进 macOS 本地录制、iOS 上不被压低音量。用法见 [SRTC › 本地播放声音](/zh/rtc/swift/api-reference/SRTCEngine#本地播放声音)。
+
+#### 变更
++ 依赖 SRTC 升级到 1.21.0。
+
+<Note>
+API 只新增不删改，1.24.0 的接入代码可直接编译，平台下限不变。做 iOS 全屏屏幕共享的，扩展 target 的 `srtc-swift-sdk` 依赖请一起改为 `exact: "1.21.0"`。
+</Note>
+
 ### [1.24.0] - 2026.12.26
 #### 新增
 + 大小流切层与命中层：`switchRemoteVideoLayer(uid:trackDesc:to:)` 主动切换某路远端视频收大流还是小流（不重新订阅、渲染不用重绑），`getRemoteVideoSubscribeHit(uid:trackDesc:)` 查询当前实际收到的层；仅流媒体为 SeaStart 的会议可用，见 [媒体控制 › 大小流](/zh/meeting/swift/api-reference/media-control#大小流与编码参数)。

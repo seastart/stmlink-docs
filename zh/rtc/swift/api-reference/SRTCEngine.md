@@ -128,6 +128,41 @@ srtc.softwareAutoGainControl = true
 
 远端音频播放前处理器，可用于播放侧音频增强。
 
+#### 本地播放声音
+
+App 自己播放的声音（课件视频、录像等）想**和通话声音走同一条播放链路**时使用，自 1.21.0 起提供。直接用 `AVPlayer` 外放时，开麦的一方麦克风会把播放声收进去再发给对端（对端听到两遍）、本地录制录不到它、iOS 上还会被通话会话压低音量；交给 SDK 播放后：
+
+- 它是回声消除的参考信号，开麦外放时不会被麦克风回传给对端；
+- 不经过 AI 降噪、变声等采集处理；
+- 自动录进 macOS 本地录制（`createLocalCompositeRecorder()`）的远端声音一路；
+- iOS 上与远端说话声同一音量，不被压低。
+
+对端**听不到**这路声音（它不进发送链路），需要大家都听到的内容请各端各自本地播放。需在频道内使用；频道里还没有远端音频时，SDK 会自动拉起播放。
+
+```swift
+let source = srtc.createLocalPlaybackSource()   // 业务方持有，用完 release()
+source.push(pcmBuffer)      // AVAudioPCMBuffer，任意采样率 / 声道 / 格式，可在实时音频线程调用
+source.volume = 0.8         // 只影响这一路
+source.isMuted = false
+source.flush()              // seek、暂停后继续、换片源时清掉积压
+source.release()
+```
+
+`AVPlayer` 用 `PlayerItemPlaybackTap` 直接接上，它取出播放器解码后的声音推给 `source`，并把播放器本体的输出清零（声音只从 SDK 出来）：
+
+```swift
+let tap = PlayerItemPlaybackTap(source: source)
+let item = AVPlayerItem(url: url)
+try await tap.attach(to: item)   // 在 play() 之前
+player.replaceCurrentItem(with: item)
+player.play()
+// 结束：tap.detach(from: item); source.release()
+```
+
+<Note>
+`PlayerItemPlaybackTap` 只支持文件类资源（mp4 / mov / m4a 等，本地或 HTTP 渐进下载）；HLS（m3u8）拿不到音轨，`attach` 抛 `noAudioTrack`，这时请回退到播放器直接出声。声音比画面晚约 40~120 毫秒（缓冲 + 设备输出），对口型要求高的场景请在业务侧补偿。播放器的 `volume` 不影响推给 SDK 的声音，调音量用 `source.volume`。
+</Note>
+
 #### 音频诊断
 
 排查回声、断续、破音、声音小等问题时使用，自 1.18.0 起提供。开始后 SDK 把三路声音按同一条时间线写成 WAV 文件，并每 10 秒往日志（`info` 级别）记录一次电平、破音、断音与网络收发情况。
