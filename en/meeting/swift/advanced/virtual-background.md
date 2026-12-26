@@ -29,9 +29,9 @@ Once it's in `meeting.defaultVideoProcessors`, every camera track that `requestO
 
 ```swift
 dependencies: [
-    .package(url: "https://github.com/seastart/smeeting-swift-sdk.git", from: "1.23.0"),
+    .package(url: "https://github.com/seastart/smeeting-swift-sdk.git", from: "1.24.0"),
     // Must match the SRTC version locked inside SMeeting
-    .package(url: "https://github.com/seastart/srtc-swift-sdk.git", exact: "1.19.0"),
+    .package(url: "https://github.com/seastart/srtc-swift-sdk.git", exact: "1.20.0"),
 ],
 targets: [
     .target(

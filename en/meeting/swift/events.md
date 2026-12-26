@@ -197,6 +197,7 @@ Both callbacks exist only on iOS (their declarations are wrapped in `#if os(iOS)
 | `meeting(_:activeSpeakersDidChange:)` | The active speakers change | `ActiveSpeakersSnapshot` |
 | `meeting(_:didSwitchLayer:)` | A simulcast layer switch completes | `LayerSwitchedInfo` |
 | `meeting(_:didUpdateLocalQuality:)` | A local network quality sample completes, about every 2 seconds (since 1.10.0, **also in Wangsu CDN meetings**) | `LocalQualitySnapshot` |
+| `meeting(_:didUpdateMediaStats:)` | Per-track send/receive statistics, right after the local network quality sample, about every 2 seconds (since 1.24.0, **also in Wangsu CDN meetings**); when entering a screen, you can read them once with `getMediaStats()` | `MediaStatsSnapshot` |
 
 Quality is reported through **two separate feeds**; pick one based on what you need, and don't use both to drive the same UI:
 

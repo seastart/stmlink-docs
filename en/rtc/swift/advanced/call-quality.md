@@ -166,6 +166,55 @@ In 1.5.5 and earlier, your own volume required implementing an `AudioProcessor` 
 
 ---
 
+### Per-track send and receive statistics
+
+`didUpdateMediaStats` (since 1.20.0) is sampled in the same round as local network quality and fires right after it, about every 2 seconds, on both engines. Use it for a video statistics overlay or to detect a weak network:
+
+```swift
+func channel(_ channel: Channel, didUpdateMediaStats snapshot: MediaStatsSnapshot) {
+    for video in snapshot.localVideo {
+        for layer in video.layers {
+            // layer.layer: 0 high stream / 1 low stream; qualityLimitationReason == .bandwidth means not enough bandwidth
+            print(video.desc, layer.layer, layer.width ?? 0, layer.framesPerSecond ?? 0,
+                  layer.bitrateKbps ?? 0, layer.qualityLimitationReason?.rawValue ?? "-")
+        }
+    }
+    for remote in snapshot.remoteVideo {
+        // hitTrackId is the layer actually being received (SeaStart)
+        print(remote.uid, remote.width ?? 0, remote.bitrateKbps ?? 0, remote.lossRate ?? 0)
+    }
+}
+```
+
+When entering a screen, you can read them once with `channel.getMediaStats()`. The available uplink bandwidth is in `LocalQualitySnapshot.uplink.availableBitrateKbps`; compare it with the sum of each layer's `bitrateKbps` to tell whether the bandwidth is enough for the current bitrate.
+
+---
+
+### Adjust encoding parameters after publishing
+
+`Channel.updateVideoEncoding(_:layers:degradationPreference:)` (since 1.20.0) changes encoding parameters per layer after publishing, without renegotiation and transparently to the remote side. It suits apps that step down quality on their own based on the statistics above:
+
+```swift
+// High stream 720P → 540P, bitrate down to 800 kbps
+try await channel.updateVideoEncoding(cameraTrack, layers: [
+    VideoLayerEncoding(layer: 0, maxBitrate: 800_000, width: 960)
+])
+// Network gets worse: stop sending the high stream, keep only the low stream
+try await channel.updateVideoEncoding(cameraTrack, layers: [VideoLayerEncoding(layer: 0, active: false)])
+// Make screen sharing smoothness-first (lower resolution, keep frame rate) and set a minimum bitrate
+try await channel.updateVideoEncoding(screenTrack, layers: [
+    VideoLayerEncoding(layer: 0, minBitrate: 800_000, maxFramerate: 15)
+], degradationPreference: .maintainFramerate)
+```
+
++ Only fields that are not `nil` in the passed layers are changed. `width` is converted from the track's actual capture width; if capture hasn't started yet, `invalidState` is thrown.
++ Bitrate, frame rate, resolution, and degradation preference are remembered and reused when republishing after a reconnect. `active` and an explicitly given `scaleResolutionDownBy` are not remembered: after a reconnect the layer resumes sending, so call it again after the reconnect succeeds if needed.
++ An out-of-range layer index or invalid parameter throws `invalidArgument`, an unpublished track throws `trackNotPublished`, and a transport that isn't ready throws `transportNotReady`.
+
+A degradation preference and minimum bitrate decided at publish time go in `degradationPreference` and `minBitrate` of `VideoPublishOptions`.
+
+---
+
 ### Simulcast: switch layers manually
 
 When the publisher has simulcast enabled, the same video has multiple layers. By default the SFU selects a layer automatically based on bandwidth, and notifies you through `didSwitchLayer` after switching (`reason` is a server reason such as `bwe_down` / `bwe_up`):

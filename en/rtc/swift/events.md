@@ -76,6 +76,7 @@ The most common entry point for your app is `didAddTrack`, because that's usuall
 | `channel(_:didChangeActiveSpeakers:)` | Active speakers changed | `ActiveSpeakersSnapshot` |
 | `channel(_:didSwitchLayer:)` | A simulcast layer switch completed | `LayerSwitchedInfo` |
 | `channel(_:didUpdateLocalQuality:)` | A local network quality sample completed, about every 2 seconds (since 1.9.0, **on both engines**) | `LocalQualitySnapshot` |
+| `channel(_:didUpdateMediaStats:)` | Per-track send/receive statistics, right after the local network quality sample, about every 2 seconds (since 1.20.0, **on both engines**) | `MediaStatsSnapshot` |
 
 Quality uses **two event streams**; pick one by purpose: `didReceiveQualityReport` delivers raw values every report cycle, suited for signal-strength icons and diagnostics panels; `didChangeConnectionQuality` fires only when the level changes, suited for "poor network" prompts and proactive downgrading. **Don't use the former to drive prompts or downgrading**—it flashes repeatedly when the level jitters.
 

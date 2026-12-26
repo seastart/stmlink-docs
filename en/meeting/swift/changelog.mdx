@@ -3,6 +3,22 @@ title: "Changelog"
 description: "Release history of the SMeeting Swift conferencing SDK: new APIs, fixes, and changes per version, the SRTC version each release pins, the matching srtc-swift-sdk version for the iOS full-screen sharing extension, and breaking changes such as the iOS 16 / macOS 14 minimum. Read before upgrading."
 ---
 
+### [1.24.0] - 2026.12.26
+#### Added
++ Simulcast layer switching and hit layer: `switchRemoteVideoLayer(uid:trackDesc:to:)` actively switches whether a remote video is received as the high or low stream (no resubscribing, no rebinding of rendering), and `getRemoteVideoSubscribeHit(uid:trackDesc:)` queries the layer currently actually received. Available only in meetings whose media streaming vendor is SeaStart. See [Media control › Simulcast](/en/meeting/swift/api-reference/media-control#simulcast-and-encoding-parameters).
++ `unsubscribeRemoteVideoTrack(uid:trackDesc:delayMs:)` lets you specify the release delay (default 2000 milliseconds). Subscribing again during the delay doesn't interrupt the video, which suits paging a video wall.
++ Adjust encoding parameters after publishing: `updateCameraEncoding(layers:degradationPreference:)`, `updateScreenEncoding(layers:degradationPreference:)`, and `updateVideoEncoding(track:layers:degradationPreference:)` change, per layer, the bitrate limits, frame rate, resolution, whether to send, and the degradation preference.
++ Per-track send and receive statistics: `getMediaStats()` and `meeting(_:didUpdateMediaStats:)`, one snapshot about every 2 seconds, with resolution, frame rate, bitrate, packet loss, and hit layer for each layer of the local camera / sharing and for each subscribed remote video. `getConnectionQuality()` reads the current connection quality level.
++ `publishCustomTrack(track:degradationPreference:)` can specify a degradation preference.
+
+#### Changed
++ The degradation preference used when turning on the camera or screen sharing now follows the preset: if `publishOptions` of `CameraPreset` / `ScreenPreset` explicitly specifies `degradationPreference`, it's published with that value (for example, pass `.maintainFramerate` for the camera to favor smoothness); if not specified, it's still `.maintainResolution`. Previously the meeting layer always published with `.maintainResolution` and the value in the preset had no effect. Built-in presets behave the same.
++ The SRTC dependency is upgraded to **1.20.0**. See the [SRTC changelog](/en/rtc/swift/changelog).
+
+<Note>
+The API only has additions, no changes or removals. Code written for 1.23.0 compiles as is, and the minimum platform versions are unchanged (iOS 16 / macOS 12.3). If you use iOS full-screen sharing, AI noise suppression, virtual background, or the voice changer plugin, also change that `srtc-swift-sdk` dependency to `exact: "1.20.0"`; otherwise dependency resolution fails.
+</Note>
+
 ### [1.23.0] - 2026.12.25
 #### Added
 + macOS adds local recording: `createLocalCompositeRecorder()` composites the meeting video in a custom layout, mixes in the meeting audio, and records to a local MP4 file in real time, independently of server-side recording. See [SMeetingEngine](/en/meeting/swift/api-reference/SMeetingEngine#local-recording).

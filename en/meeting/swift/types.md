@@ -690,7 +690,9 @@ For why there are only two switchable states, see [Audio routing](/en/meeting/sw
 | `ActiveSpeakersSnapshot` | `ts`, `speakers: [ActiveSpeakerInfo]` (already sorted by volume in descending order; empty when no one is speaking) |
 | `LayerSwitchedInfo` | `subKey`, `fromTrackId`, `toTrackId`, `reason` (such as `bwe_down` / `bwe_up`), `latencyMs` |
 | `LocalQualitySnapshot` | `timestamp`, `uplink` / `downlink: LocalDirectionQuality`, `overall` (the worse level; if one side is `unknown`, the other side is used), `rttMs`, `lossRate` (the larger of the available uplink and downlink values), since 1.10.0 |
-| `LocalDirectionQuality` | `level`, `rttMs` (milliseconds), `lossRate` (0 to 1), `jitterMs` (milliseconds); `nil` when not available |
+| `LocalDirectionQuality` | `level`, `rttMs` (milliseconds), `lossRate` (0 to 1), `jitterMs` (milliseconds), `availableBitrateKbps` (available bandwidth in kbps, since 1.24.0); `nil` when not available |
+| `MediaStatsSnapshot` | `timestamp`, `localVideo: [LocalVideoStats]` (per-layer resolution, frame rate, bitrate, target bitrate, packet loss, limitation reason), `remoteVideo: [RemoteVideoStats]` (resolution, frame rate, bitrate, packet loss, jitter, hit layer), since 1.24.0; for fields see [SRTC types](/en/rtc/swift/types#mediastatssnapshot) |
+| `VideoLayerEncoding` | `layer`, `maxBitrate`, `minBitrate`, `maxFramerate`, `width`, `scaleResolutionDownBy`, `active`, since 1.24.0; see [SRTC types](/en/rtc/swift/types#videolayerencoding) |
 | `LocalQualityLevel` | `unknown` / `excellent` / `good` / `poor` / `bad` / `lost`; for thresholds see [SRTC types](/en/rtc/swift/types#localqualitylevel) |
 
 For value ranges and usage of the fields, see [SRTC · Call quality and active speakers](/en/rtc/swift/advanced/call-quality).

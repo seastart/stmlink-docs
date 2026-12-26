@@ -343,14 +343,15 @@ let track = try await meeting.subscribeRemoteVideoTrack(uid: uid, trackDesc: .ca
 
 ---
 
-#### `unsubscribeRemoteVideoTrack(uid:trackDesc:)`
+#### `unsubscribeRemoteVideoTrack(uid:trackDesc:delayMs:)`
 
-Unsubscribes unconditionally, regardless of whether any renderer view is still using it.
+Unsubscribes unconditionally, regardless of whether any renderer view is still using it. The unsubscribe actually takes effect only after `delayMs`; subscribing to the same track again in the meantime cancels this unsubscribe and the video isn't interrupted.
 
 | Parameter | Type | Required | Description |
 | --- | --- | :---: | --- |
 | `uid` | `String` | Yes | Remote member ID |
 | `trackDesc` | `TrackDesc` | Yes | Track description |
+| `delayMs` | `Int` | No | Delay before release in milliseconds, default 2000 (configurable since 1.24.0); pass 0 to unsubscribe immediately. When paging a video wall, you can pass 3000 for the old page |
 
 **Returns:** None
 
@@ -387,6 +388,70 @@ Unbinds the renderer view. It actually unsubscribes **only when the track no lon
 **Returns:** None
 
 **Throws:** `SMeetingError.notInMeeting`
+
+---
+
+### Simulcast and encoding parameters
+
+Since 1.24.0.
+
+#### `switchRemoteVideoLayer(uid:trackDesc:to:)`
+
+Actively switches the receiving layer of a remote video without resubscribing; the returned `RemoteVideoTrack` stays the same and rendering doesn't need to be rebound. When you subscribe to `.cameraBig`, the SDK has already declared the low stream as a candidate layer, and the SFU steps down automatically based on bandwidth. Use this when your app wants to decide based on the UI (for example, switch to the high stream when enlarging a tile and back to the low stream when returning to the grid). After switching, `meeting(_:didSwitchLayer:)` fires with `reason` set to `client`.
+
+```swift
+try await meeting.subscribeRemoteVideoTrack(uid: uid, trackDesc: .cameraBig)
+try meeting.switchRemoteVideoLayer(uid: uid, trackDesc: .cameraBig, to: .cameraSmall)
+```
+
+| Parameter | Type | Required | Description |
+| --- | --- | :---: | --- |
+| `uid` | `String` | Yes | Remote member ID |
+| `trackDesc` | `TrackDesc` | Yes | The track description used when subscribing, usually `.cameraBig` |
+| `target` | `TrackDesc` | Yes | The layer to switch to: `.cameraBig` / `.cameraSmall` |
+
+**Throws:** `SMeetingError.notInMeeting`, `SMeetingError.remoteTrackUnavailable`; Wangsu CDN meetings throw `SRTCError.engineNotSupported`, and `SRTCError.transportNotReady` is thrown when the signaling channel isn't ready.
+
+#### `getRemoteVideoSubscribeHit(uid:trackDesc:)`
+
+Returns the layer currently actually received for a subscribed remote video (for example, `.cameraSmall` when a `.cameraBig` subscription has been stepped down to the low stream). Returns `nil` when not subscribed, when no result has arrived yet, or in Wangsu CDN meetings.
+
+#### `updateCameraEncoding(layers:degradationPreference:)`
+
+Changes the local camera's encoding parameters per layer after publishing, without renegotiation. Layer 0 = high stream, 1 = low stream. For the `VideoLayerEncoding` parameters and behavior, see [SRTC · Adjust encoding parameters after publishing](/en/rtc/swift/advanced/call-quality#adjust-encoding-parameters-after-publishing).
+
+```swift
+// Weak network: high stream 720P → 540P
+try await meeting.updateCameraEncoding(layers: [VideoLayerEncoding(layer: 0, maxBitrate: 800_000, width: 960)])
+// Worse: stop sending the high stream, keep only the low stream
+try await meeting.updateCameraEncoding(layers: [VideoLayerEncoding(layer: 0, active: false)])
+```
+
+**Throws:** `SMeetingError.invalidState` when the camera isn't published; otherwise the same as SRTC.
+
+#### `updateScreenEncoding(layers:degradationPreference:)`
+
+Same as above, applied to the shared video being published (screen sharing or view capture sharing). It has only one layer; pass layer 0. Throws `SMeetingError.invalidState` when not sharing.
+
+#### `updateVideoEncoding(track:layers:degradationPreference:)`
+
+Same as above, applied to any published local video track, such as a track published with `publishCustomTrack(track:degradationPreference:)`.
+
+#### Degradation preference
+
+When turning on the camera or screen sharing, the degradation preference follows the preset: if `publishOptions.degradationPreference` of `CameraPreset` / `ScreenPreset` is explicitly specified, it's published with that value; otherwise it's `.maintainResolution` (1.23.0 and earlier always used `.maintainResolution`). For example, to keep the frame rate and lower the resolution on a weak network for the camera:
+
+```swift
+let preset = CameraPreset(
+    captureOptions: CameraCaptureOptions(width: 1280, height: 720, frameRate: 15),
+    publishOptions: VideoPublishOptions(
+        desc: "camera_big", maxBitrate: 1_500_000, maxFramerate: 15,
+        degradationPreference: .maintainFramerate,
+        simulcasts: [CameraSimulcastPreset.smallStream]
+    )
+)
+try await meeting.requestOpenCamera(preset: preset)
+```
 
 ---
 

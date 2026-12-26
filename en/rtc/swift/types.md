@@ -381,6 +381,7 @@ Local quality in one direction. A value that isn't available is `nil`; 0 is neve
 | `rttMs` | `Double?` | Round-trip time in milliseconds, the maximum in this direction |
 | `lossRate` | `Double?` | Packet loss rate in this sampling window, 0 to 1, the maximum of any single track in this direction |
 | `jitterMs` | `Double?` | Jitter in milliseconds, the maximum in this direction |
+| `availableBitrateKbps` | `Double?` | Estimated available bandwidth in kbps (since 1.20.0). For uplink, compare it directly with the bitrate you want to send; downlink is usually unavailable and mostly `nil` |
 
 #### LocalQualityLevel
 
@@ -392,6 +393,60 @@ Local quality in one direction. A value that isn't available is `nil`; 0 is neve
 | `poor` | Round-trip time < 400ms and packet loss < 15% |
 | `bad` | Round-trip time ≥ 400ms or packet loss ≥ 15% |
 | `lost` | A connection in this direction is disconnected (ICE failed); an intentional close doesn't count and is reported as `unknown` |
+
+---
+
+### MediaStatsSnapshot
+
+Per-track send and receive statistics (since 1.20.0), delivered by `didUpdateMediaStats` and read with `Channel.getMediaStats()`. Sampled in the same round as local network quality, about every 2 seconds. Values that aren't available are `nil`; bitrate is computed from the difference between two rounds, so the first snapshot right after a track is published / subscribed has no bitrate.
+
+| Field | Type | Description |
+| --- | --- | --- |
+| `timestamp` | `Int64` | Unix timestamp in milliseconds when sampling completed |
+| `localVideo` | `[LocalVideoStats]` | Video tracks published locally |
+| `remoteVideo` | `[RemoteVideoStats]` | Subscribed remote video tracks |
+
+#### LocalVideoStats / LocalVideoLayerStats
+
+| Field | Type | Description |
+| --- | --- | --- |
+| `trackId` / `desc` | `String` | Track ID and description |
+| `layers` | `[LocalVideoLayerStats]` | Per-layer statistics, in ascending layer order |
+| `layers[].layer` | `Int` | 0 = primary layer (high stream), 1, 2… = simulcast secondary layers, same as `VideoLayerEncoding.layer` |
+| `layers[].width` / `height` | `Int?` | Actual encoded resolution |
+| `layers[].framesPerSecond` | `Double?` | Actual sent frame rate |
+| `layers[].bitrateKbps` | `Double?` | Actual sent bitrate, kbps |
+| `layers[].targetBitrateKbps` | `Double?` | Target bitrate the bandwidth estimator allocates to this layer, kbps |
+| `layers[].lossRate` | `Double?` | Packet loss rate reported by the access point, 0 to 1 |
+| `layers[].qualityLimitationReason` | `QualityLimitationReason?` | Why encoding is limited: `none` / `cpu` / `bandwidth` / `other` |
+| `layers[].isActive` | `Bool?` | Whether this layer is being sent |
+
+#### RemoteVideoStats
+
+| Field | Type | Description |
+| --- | --- | --- |
+| `uid` / `trackId` / `desc` | `String` | Publisher, and the track ID and description used when subscribing |
+| `hitTrackId` | `String?` | The layer actually hit right now (SeaStart only); equal to `trackId` means the primary layer is hit |
+| `width` / `height` | `Int?` | Decoded resolution |
+| `framesPerSecond` | `Double?` | Decoded frame rate |
+| `bitrateKbps` | `Double?` | Received bitrate, kbps |
+| `lossRate` | `Double?` | Packet loss rate in this round's window, 0 to 1 |
+| `jitterMs` | `Double?` | Jitter, milliseconds |
+
+---
+
+### VideoLayerEncoding
+
+Parameters for one layer of `Channel.updateVideoEncoding(_:layers:degradationPreference:)` (since 1.20.0). Only fields that are not `nil` are changed.
+
+| Field | Type | Description |
+| --- | --- | --- |
+| `layer` | `Int` | 0 = primary layer (high stream), 1, 2… = secondary layers from `simulcasts` in the publish options |
+| `maxBitrate` / `minBitrate` | `Int?` | Maximum / minimum bitrate, bps |
+| `maxFramerate` | `Int?` | Maximum frame rate |
+| `width` | `Int?` | Target width, scaled proportionally from the actual capture width with the height following; never upscales |
+| `scaleResolutionDownBy` | `Double?` | Downscale factor relative to the capture resolution, ≥ 1.0; takes precedence when given together with `width` |
+| `active` | `Bool?` | Whether to send this layer; `false` stops sending it |
 
 ---
 
