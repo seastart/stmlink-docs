@@ -3,6 +3,17 @@ title: "Changelog"
 description: "Release history of the SMeeting Swift conferencing SDK: new APIs, fixes, and changes per version, the SRTC version each release pins, the matching srtc-swift-sdk version for the iOS full-screen sharing extension, and breaking changes such as the iOS 16 / macOS 14 minimum. Read before upgrading."
 ---
 
+### [1.26.0] - 2026.12.27
+#### Added
++ Media audio in web pages: `createWebMediaPlaybackCapture(configuration:)`, which passes through SRTC 1.22.0's `WebMediaPlaybackCapture`. Use it when audio or video plays inside a `WKWebView` in a meeting (such as courseware in a web whiteboard); the effect is the same as `createLocalPlaybackSource`. For usage, see [SRTC › Media audio in web pages](/en/rtc/swift/api-reference/SRTCEngine#media-audio-in-web-pages).
+
+#### Changed
++ SRTC dependency upgraded to 1.22.0.
+
+<Note>
+The API only has additions, no changes or removals. Code written for 1.25.0 compiles as is, and the minimum platform versions are unchanged. If you use iOS full-screen sharing, change the `srtc-swift-sdk` dependency of the extension target to `exact: "1.22.0"` as well.
+</Note>
+
 ### [1.25.0] - 2026.12.26
 #### Added
 + Local playback audio: `createLocalPlaybackSource(id:)`, which passes through the SRTC 1.21.0 API of the same name. Use it to play local audio such as courseware videos in a meeting (`AVPlayer` together with SRTC's `PlayerItemPlaybackTap`): when you're unmuted on the speaker it isn't sent back to others by the microphone, it doesn't go through AI noise suppression, it's recorded into macOS local recording, and on iOS its volume isn't ducked. For usage, see [SRTC › Local playback audio](/en/rtc/swift/api-reference/SRTCEngine#local-playback-audio).

@@ -163,6 +163,43 @@ player.play()
 `PlayerItemPlaybackTap` supports only file-based assets (mp4 / mov / m4a and so on, local or HTTP progressive download). HLS (m3u8) doesn't expose the audio track, so `attach` throws `noAudioTrack`; in that case fall back to letting the player output audio directly. Audio lags the picture by about 40 to 120 milliseconds (buffering plus device output); if lip sync matters, compensate on your side. The player's `volume` doesn't affect the audio pushed to the SDK; use `source.volume` to adjust the volume.
 </Note>
 
+#### Media audio in web pages
+
+Use `WebMediaPlaybackCapture` to route the audio of `<video>` / `<audio>` elements inside a `WKWebView` (for example, courseware played in a web whiteboard) into local playback audio, with the same effects as above. Available since 1.22.0. Web media plays in WebKit's own processes, so `PlayerItemPlaybackTap` can't attach to it. `WebMediaPlaybackCapture` injects a script into the page that takes over the audio of each media element with Web Audio (the element itself no longer outputs audio directly) and hands it to the SDK in 10-millisecond blocks, one `LocalPlaybackSource` per media element. The backlog is cleared automatically on play, pause, and seek, and muting in the page is synced over.
+
+```swift
+let capture = WebMediaPlaybackCapture(engine: srtc)               // SMeeting: meeting.createWebMediaPlaybackCapture()
+capture.onEvent = { event in print(event) }                         // captured / not captured / removed events, optional
+capture.install(into: webView.configuration.userContentController)  // before load
+webView.load(request)
+
+capture.isEnabled = false                       // when not in a channel: captured media goes back to playing through the page
+await capture.pauseAllMedia(in: webView)        // pause all media in the page (for example, on an incoming call)
+capture.uninstall()                             // when no longer needed
+```
+
+`Configuration` options:
+
+| Property | Default | Description |
+| --- | --- | --- |
+| `forcesAnonymousCrossOrigin` | `true` | Sets `crossOrigin = "anonymous"` before loading on cross-origin media that has no `crossorigin` attribute |
+| `mainFrameOnly` | `true` | Injects into the main frame only; set to `false` to also capture media inside iframes |
+| `sampleRate` | `48000` | Sample rate of capture on the page side |
+| `batchMilliseconds` | `20` | How many milliseconds of audio are batched per message to the app; smaller means higher CPU, larger means more audio delay |
+
+`statistics` returns, for each media element, the number of blocks received, gaps, transit time, buffered duration, and the estimated number of milliseconds audio lags the picture, for troubleshooting.
+
+<Warning>
+**Cross-origin media requires CORS headers from the server.** Web Audio can only read audio from same-origin media or media allowed by CORS. For cross-origin media without a `crossorigin` attribute (such as signed object storage URLs), the SDK adds `crossOrigin = "anonymous"`, and the media server must then return `Access-Control-Allow-Origin` (and allow the `range` request header). If the server has no CORS configured, the media fails to load; the SDK removes `crossorigin`, reloads it so the page plays it directly, and calls back `mediaSkipped(reason: .crossOrigin)`. Playback is unaffected; it just goes back to the behavior without capture.
+</Warning>
+
+<Note>
+- On iOS, WebKit plays web media with an exclusive playback session, which **interrupts a non-mixable call session and stops microphone capture** (regardless of whether this feature is used). Apps whose web pages play media should set `AudioRouteSession.shared.mixWithOthers = true` before joining.
+- The page's `AudioContext` must be able to start automatically: set `WKWebViewConfiguration.mediaTypesRequiringUserActionForPlayback` to empty; otherwise capture starts only after the user taps the page, and until then the page plays audio directly.
+- Audio lags the picture by about 50 milliseconds (measured on iPhone 13 / iPhone XS Max). Within the first second or two after playback first starts, echo cancellation is still converging and brief echo is possible.
+- Only media elements are captured. Audio the page synthesizes itself with Web Audio and elements whose `srcObject` is a MediaStream aren't captured. On iOS, setting a media element's `volume` in a web page has no effect anyway.
+</Note>
+
 #### Audio diagnostics
 
 Use this to troubleshoot echo, choppy audio, distortion, and low volume. Available since 1.18.0. Once started, the SDK writes three audio signals to WAV files on the same timeline, and every 10 seconds logs audio levels, clipping, dropouts, and network statistics at the `info` level.

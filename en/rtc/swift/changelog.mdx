@@ -3,6 +3,14 @@ title: "Changelog"
 description: "Release history of the SRTC Swift SDK and its SRTCBroadcastKit companion: new features, behavior changes, fixes, breaking changes, and system requirement bumps for each version. Read before upgrading to see what changed and whether your code needs updates."
 ---
 
+### [1.22.0] - 2026.12.27
+#### Added
++ Media audio in web pages: `WebMediaPlaybackCapture` routes the audio of `<video>` / `<audio>` elements in a `WKWebView` into local playback audio (one `LocalPlaybackSource` per media element). When you're unmuted on the speaker it isn't sent back to the remote side by the microphone, on iOS it isn't ducked, and it's recorded into macOS local recording. Cross-origin media requires CORS headers from the server. See [SRTCEngine › Media audio in web pages](/en/rtc/swift/api-reference/SRTCEngine#media-audio-in-web-pages).
+
+<Note>
+The API only has additions, no changes or removals. Code written for 1.21.0 compiles as is, and the minimum platform versions are unchanged (iOS 16 / macOS 12.3). `SRTCBroadcastKit` is **1.0.43** in this release (no functional changes). If you use iOS full-screen sharing, upgrade the dependency of the extension target as well.
+</Note>
+
 ### [1.21.0] - 2026.12.26
 #### Added
 + Local playback audio: `SRTCEngine.createLocalPlaybackSource(id:)` returns a `LocalPlaybackSource`. Audio your app plays itself (courseware videos and so on) is pushed to it and played together with remote audio through the call's playback path. It serves as the reference for echo cancellation, so it isn't sent back to the remote side by the microphone when you're unmuted on the speaker; it doesn't go through AI noise suppression; it's automatically recorded into macOS local recording; and on iOS it isn't ducked by the call session. See [SRTCEngine › Local playback audio](/en/rtc/swift/api-reference/SRTCEngine#local-playback-audio).
