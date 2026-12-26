@@ -163,6 +163,43 @@ player.play()
 `PlayerItemPlaybackTap` 只支持文件类资源（mp4 / mov / m4a 等，本地或 HTTP 渐进下载）；HLS（m3u8）拿不到音轨，`attach` 抛 `noAudioTrack`，这时请回退到播放器直接出声。声音比画面晚约 40~120 毫秒（缓冲 + 设备输出），对口型要求高的场景请在业务侧补偿。播放器的 `volume` 不影响推给 SDK 的声音，调音量用 `source.volume`。
 </Note>
 
+#### 网页里的媒体声音
+
+`WKWebView` 里 `<video>` / `<audio>` 的声音（如网页白板里播放的课件）用 `WebMediaPlaybackCapture` 接到本地播放声音，效果同上，自 1.22.0 起提供。网页媒体在 WebKit 自己的进程里播放，`PlayerItemPlaybackTap` 挂不上；`WebMediaPlaybackCapture` 往页面注入一段脚本，用 Web Audio 接管每个媒体元素的声音（元素本身不再直接出声），按 10 毫秒一块交给 SDK，每个媒体元素一路 `LocalPlaybackSource`，播放、暂停、跳转时自动清掉积压，网页里的静音也会同步过来。
+
+```swift
+let capture = WebMediaPlaybackCapture(engine: srtc)               // SMeeting：meeting.createWebMediaPlaybackCapture()
+capture.onEvent = { event in print(event) }                         // 接管 / 未接管 / 移除等事件，可选
+capture.install(into: webView.configuration.userContentController)  // 在 load 之前
+webView.load(request)
+
+capture.isEnabled = false                       // 不在频道内时：已接管的媒体改由网页自己出声
+await capture.pauseAllMedia(in: webView)        // 暂停网页里全部媒体（如来电）
+capture.uninstall()                             // 不再使用时
+```
+
+`Configuration` 可调：
+
+| 属性 | 默认 | 说明 |
+| --- | --- | --- |
+| `forcesAnonymousCrossOrigin` | `true` | 给没写 `crossorigin` 的跨域媒体在加载前补上 `crossOrigin = "anonymous"` |
+| `mainFrameOnly` | `true` | 只在主框架注入，iframe 里的媒体也要接管时设为 `false` |
+| `sampleRate` | `48000` | 网页侧采集的采样率 |
+| `batchMilliseconds` | `20` | 每攒多少毫秒的声音发一次给 App，越小 CPU 越高、越大声音越晚 |
+
+`statistics` 返回每路媒体的收块数、断档数、传递耗时、积压时长与估算的「声音晚于画面」毫秒数，用于排查。
+
+<Warning>
+**跨域媒体要求服务器回 CORS 头。** Web Audio 只能拿到同源或经 CORS 放行的媒体声音。网页没写 `crossorigin` 的跨域媒体（如对象存储的签名地址），SDK 会补上 `crossOrigin = "anonymous"`，此时媒体服务器必须返回 `Access-Control-Allow-Origin`（并放行 `range` 请求头）。服务器没配 CORS 时这个媒体会加载失败，SDK 会去掉 `crossorigin` 重新加载、改由网页自己出声，并回调 `mediaSkipped(reason: .crossOrigin)`——播放不受影响，只是回到不接管时的效果。
+</Warning>
+
+<Note>
+- iOS 上 WebKit 播放网页媒体时会用独占的播放会话，**中断不混音的通话会话、麦克风随之停采**（与是否接入本功能无关）。网页里会播放媒体的 App 请在入会前设置 `AudioRouteSession.shared.mixWithOthers = true`。
+- 网页的 `AudioContext` 需要能自动启动：`WKWebViewConfiguration.mediaTypesRequiringUserActionForPlayback` 设为空，否则要等用户点过网页后才开始接管，在那之前由网页自己出声。
+- 声音比画面晚约 50 毫秒（iPhone 13 / iPhone XS Max 实测）；首次起播的一两秒内回声消除仍在收敛，可能有短暂回声。
+- 只接管媒体元素。网页用 Web Audio 自己合成的声音、`srcObject` 为 MediaStream 的元素不接管。iOS 上网页设置媒体元素的 `volume` 本来就不生效。
+</Note>
+
 #### 音频诊断
 
 排查回声、断续、破音、声音小等问题时使用，自 1.18.0 起提供。开始后 SDK 把三路声音按同一条时间线写成 WAV 文件，并每 10 秒往日志（`info` 级别）记录一次电平、破音、断音与网络收发情况。

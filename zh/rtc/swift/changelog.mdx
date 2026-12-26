@@ -3,6 +3,14 @@ title: "更新日志"
 description: "Swift SRTC 音视频 SDK 版本更新记录"
 ---
 
+### [1.22.0] - 2026.12.27
+#### 新增
++ 网页里的媒体声音：`WebMediaPlaybackCapture` 把 `WKWebView` 里 `<video>` / `<audio>` 的声音接到本地播放声音（每个媒体元素一路 `LocalPlaybackSource`），开麦外放时不会被麦克风回传给对端、iOS 上不被压低音量、会录进 macOS 本地录制。跨域媒体需要服务器回 CORS 头，见 [SRTCEngine › 网页里的媒体声音](/zh/rtc/swift/api-reference/SRTCEngine#网页里的媒体声音)。
+
+<Note>
+API 只新增不删改，1.21.0 的接入代码可直接编译，平台下限不变（iOS 16 / macOS 12.3）。`SRTCBroadcastKit` 本次为 **1.0.43**（无功能改动），做 iOS 全屏屏幕共享的请把扩展 target 的依赖一起升级。
+</Note>
+
 ### [1.21.0] - 2026.12.26
 #### 新增
 + 本地播放声音：`SRTCEngine.createLocalPlaybackSource(id:)` 返回 `LocalPlaybackSource`，App 自己播放的声音（课件视频等）推给它后与远端声音一起从通话的播放链路放出——作为回声消除的参考，开麦外放时不会被麦克风回传给对端；不经过 AI 降噪；自动录进 macOS 本地录制；iOS 上不被通话会话压低音量。见 [SRTCEngine › 本地播放声音](/zh/rtc/swift/api-reference/SRTCEngine#本地播放声音)。
