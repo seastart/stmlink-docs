@@ -18,17 +18,17 @@ description: "用可选插件 srtc_deepfilternet 给 HarmonyOS 麦克风开启 A
 在 SRTC 本身的两个 HAR（见[集成方式](/zh/rtc/harmony/integration)）之外再下载插件：
 
 ```bash
-curl -O https://repo.open.seastart.cn/repository/vcs-releases/srtc-deepfilternet-harmony-1.8.0.har
+curl -O https://repo.open.seastart.cn/repository/vcs-releases/srtc-deepfilternet-harmony-1.8.1.har
 ```
 
-SHA-256：`f54c5b39a574618c7636063e204d8d2ef661c23887ac6b7981d3cf17b4cdb941`。放进 `entry/libs/` 并改名为 `srtc_deepfilternet-1.8.0.har`，在模块级 `oh-package.json5` 声明：
+SHA-256：`85d8b068d5ed4fc3726278d26e8df6ae20c22860f62a36a7a640423bc97729c8`。放进 `entry/libs/` 并改名为 `srtc_deepfilternet-1.8.1.har`，在模块级 `oh-package.json5` 声明：
 
 ```json5
 {
   "dependencies": {
-    "srtc": "file:./libs/srtc-1.8.0.har",
+    "srtc": "file:./libs/srtc-1.8.1.har",
     "@ohos/webrtc": "file:./libs/ohos_webrtc-1.1.1-rc.4.har",
-    "srtc_deepfilternet": "file:./libs/srtc_deepfilternet-1.8.0.har"
+    "srtc_deepfilternet": "file:./libs/srtc_deepfilternet-1.8.1.har"
   }
 }
 ```
