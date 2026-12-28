@@ -581,6 +581,22 @@ meeting.audioCaptureProcessor = processor
 + 全局生效，同一时刻只能挂一个；入会前后任意时刻都可以设置。
 + 处理器遵循 `AudioProcessingDeclaring` 时（如降噪插件声明关闭自带降噪），SDK 按声明关掉 WebRTC 对应的软件处理，清空时恢复。
 
+#### `audioRenderProcessor`
+
+远端音频播放前处理器，类型 `AudioProcessor?`，`nil` 表示清除，自 1.29.0 起提供，直接读写 SRTC 层的 [`SRTCEngine.audioRenderProcessor`](/zh/rtc/swift/api-reference/SRTCEngine#audiorenderprocessor)。典型用法是做「只调本 App 通话声音、不改系统音量」的音量滑杆：在 `audioProcessingProcess(audioBuffer:)` 里把每个声道的采样乘上增益。
+
+```swift
+let gain = MyGainProcessor()                 // 自己实现 AudioProcessor
+self.speakerGain = gain                      // 业务持有
+meeting.audioRenderProcessor = gain          // 入会前后都可以设置
+```
+
++ **SDK 对处理器是弱引用**，业务方要自己持有处理器对象，否则它会被立即释放、处理静默失效。
++ 作用在**远端混音进扬声器之前**，全局生效，同一时刻只能挂一个；与 SDK 的音频诊断录音并存、互不影响。
++ **不影响**本地播放声音（`createLocalPlaybackSource`、`createWebMediaPlaybackCapture`），它们在这个处理器之后叠加，音量用各自的 `volume`。
++ 回声消除参考与 macOS 本地录制的远端声音取的是处理后的声音：调小后本地录制里的远端声音也随之变小。
++ 回调在音频线程上，处理要快、不要加会阻塞的锁；改增益时建议在一个缓冲内平滑过渡，避免咔哒声。
+
 #### 音频诊断
 
 `startAudioDiagnostics(directory:)`、`stopAudioDiagnostics()`、`isAudioDiagnosticsRunning`，自 1.22.0 起提供，用于排查回声、断续、破音、声音小等问题。文件格式、声道含义与日志内容见 [SRTC 音频诊断](/zh/rtc/swift/api-reference/SRTCEngine#音频诊断)。

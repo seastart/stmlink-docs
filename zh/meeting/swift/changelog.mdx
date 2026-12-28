@@ -3,6 +3,14 @@ title: "更新日志"
 description: "Swift SMeeting 会议 SDK 版本更新记录"
 ---
 
+### [1.29.0] - 2026.12.28
+#### 新增
++ 远端音频播放前处理器：`audioRenderProcessor`，透传 SRTC 的同名接口。可用来只调本 App 里通话声音的大小、不改系统音量；不影响本地播放声音。用法见 [SMeetingEngine › audioRenderProcessor](/zh/meeting/swift/api-reference/SMeetingEngine#audiorenderprocessor)。
+
+<Note>
+API 只新增不删改，1.28.0 的接入代码可直接编译，平台下限不变。依赖的 SRTC 仍为 1.24.0，`srtc-swift-sdk` 依赖无需改动。
+</Note>
+
 ### [1.28.0] - 2026.12.28
 #### 新增
 + `requestShare(source:…)` 新增 `additionalWindowIds`：macOS 共享单个窗口时把本 App 的其它窗口（如批注覆盖层）一并采集；共享中用 `screenTrack?.updateAdditionalWindowIds(_:)` 增删，见 [屏幕共享](/zh/meeting/swift/advanced/screen-sharing#窗口共享时一并采集自家窗口)。
