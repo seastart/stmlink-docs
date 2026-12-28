@@ -26,8 +26,8 @@
   "en/meeting/android/advanced/virtual-background": {
     "reviewed": false,
     "source": "zh/meeting/android/advanced/virtual-background.md",
-    "zh_blob": "71324a885ea05e9ff6f0b4fb3897ce1913748f3f",
-    "zh_commit": "59bf35cc06348f534e88cc17ea21e207a9d5f993"
+    "zh_blob": "07cd60128efdf702dea5f15045d765579ae663b3",
+    "zh_commit": "02761cff0311261c78a81affb5918c4f3f4d5b13"
   },
   "en/meeting/android/advanced/voice-changer": {
     "reviewed": false,
@@ -152,8 +152,8 @@
   "en/meeting/android/changelog": {
     "reviewed": false,
     "source": "zh/meeting/android/changelog.mdx",
-    "zh_blob": "52b71d6a61123b6eafa9ae21454408531e6d9a25",
-    "zh_commit": "61791290e7651810f99c4ded7d17471ef078e940"
+    "zh_blob": "de47ddd17108dc8c2164a30dfb671162e1819e15",
+    "zh_commit": "02761cff0311261c78a81affb5918c4f3f4d5b13"
   },
   "en/meeting/android/enums": {
     "reviewed": false,
@@ -926,8 +926,8 @@
   "en/rtc/android/advanced/virtual-background": {
     "reviewed": false,
     "source": "zh/rtc/android/advanced/virtual-background.md",
-    "zh_blob": "22f9d7d4dd39c96f9fddc6c91eae93daff1e3a33",
-    "zh_commit": "59bf35cc06348f534e88cc17ea21e207a9d5f993"
+    "zh_blob": "94782331ca2e3087431ed660608306141f272c15",
+    "zh_commit": "02761cff0311261c78a81affb5918c4f3f4d5b13"
   },
   "en/rtc/android/advanced/voice-changer": {
     "reviewed": false,
@@ -1046,8 +1046,8 @@
   "en/rtc/android/changelog": {
     "reviewed": false,
     "source": "zh/rtc/android/changelog.mdx",
-    "zh_blob": "7e0adb7b138ea87478ef64594df792289b2c76f9",
-    "zh_commit": "61791290e7651810f99c4ded7d17471ef078e940"
+    "zh_blob": "3228c2589d7ac5d63e77cbcf310aba8ea751284c",
+    "zh_commit": "02761cff0311261c78a81affb5918c4f3f4d5b13"
   },
   "en/rtc/android/enums": {
     "reviewed": false,

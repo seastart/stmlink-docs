@@ -5,6 +5,14 @@ description: "New features, fixes, dependency upgrades, and compatibility notes 
 
 > This page records the main version changes of the Android SMeeting SDK. For dependency versions, see [Integration](/en/meeting/android/integration); at runtime, you can query the actual version with `MeetingEngine.version()`.
 
+## Dependency update: visionkit 0.3.2 (2026-12-28)
+
+There is no new meeting SDK version. visionkit `0.3.2` brings in RTC `2.1.4` automatically, so you don't need to add it separately.
+
+### Fixed
+
++ Vision plugin `cn.seastart.rtc:visionkit:0.3.2`: fixed a drop in video frame rate on some phones after turning on whole-frame masking (`FRAME`). The API is unchanged. See [Virtual background and person masking](/en/meeting/android/advanced/virtual-background).
+
 ## Dependency update: RTC 2.1.4 (2026-12-28)
 
 There is no new meeting SDK version. Meeting SDK `2.1.4` and `2.1.5` bring in RTC `2.1.1`, so you must explicitly add `cn.seastart.rtc:rtc:2.1.4` to your project to get the fix below.

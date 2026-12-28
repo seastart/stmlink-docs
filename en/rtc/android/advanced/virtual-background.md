@@ -22,7 +22,7 @@ Virtual background and person masking may require a purchased license; contact S
 ```groovy
 dependencies {
     implementation 'cn.seastart.rtc:rtc:2.1.3'
-    implementation 'cn.seastart.rtc:visionkit:0.3.1'
+    implementation 'cn.seastart.rtc:visionkit:0.3.2'
 }
 ```
 
@@ -88,7 +88,7 @@ vb.setInferenceInterval(2)
 vb.setMaskSync(true)
 ```
 
-When the inference interval is `1`, mask sync makes no difference either way. We recommend having your app set these two parameters per device model rather than exposing them to end users.
+When the inference interval is `1`, mask sync makes no difference either way. We recommend having your app set these two parameters per device model rather than exposing them to end users. Masking the whole frame (`FRAME`) does not run person segmentation, so the inference interval has no effect on it.
 
 ## 5. Notes
 
@@ -150,7 +150,7 @@ The plugin checks the code against the SRTC server address the SDK is connected 
 
 ## Migrating from 2.0.x
 
-1. Add the dependency `cn.seastart.rtc:visionkit:0.3.1`
+1. Add the dependency `cn.seastart.rtc:visionkit:0.3.2`
 2. Move your calls from `RTCEngine` to the plugin object according to the table below
 3. Call `rtcEngine.setVideoCaptureProcessor(vb)` to attach it (previously not needed)
 
