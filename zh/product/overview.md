@@ -1,6 +1,6 @@
 ---
 title: "产品全景"
-description: "一页看懂我们能提供什么：SRTC 音视频 SDK、SMeeting 会议 SDK、会议室连接器（硬件设备接入）、云录制与语音录制、AI 能力（实时字幕、会议纪要、同声传译、AI 语音客服，可私有化、接客户自己的大模型）、管理后台、终端产品、私有化与光闸部署。不写代码的同学从这里开始"
+description: "一页看懂我们能提供什么：SRTC 音视频 SDK、SMeeting 会议 SDK、会议室连接器（硬件设备接入）、云录制与语音录制、AI 能力（实时字幕、会议纪要、同声传译、AI 语音客服、变声与人像打码、人脸识别签到，可私有化、接客户自己的大模型）、管理后台、终端产品、私有化与光闸部署。不写代码的同学从这里开始"
 ---
 
 我们提供一整套**可私有化部署**的实时音视频平台：从底层的音视频能力，到开箱即用的会议，
@@ -47,10 +47,13 @@ description: "一页看懂我们能提供什么：SRTC 音视频 SDK、SMeeting 
     每人选自己的语言，听别人讲话的译音，原声自动压低；目前中英互译
   </Card>
   <Card title="AI 语音客服与智能体" icon="robot" href="/zh/product/ai/voice-agent">
-    内置网页语音客服开箱即用；也可用 Python SDK 自己开发智能体、接电话线路
+    内置网页语音客服开箱即用；也可用 Python SDK 自己开发智能体、接企业知识库和电话线路，或做 AI 行为分析
   </Card>
   <Card title="AI 降噪、虚拟背景与变声" icon="wand-magic-sparkles" href="/zh/product/ai/media-ai">
     终端本地运行的 AI 降噪、背景虚化 / 替换、人像打码、变声、美颜，各端支持情况一览
+  </Card>
+  <Card title="人脸识别签到" icon="face-viewfinder" href="/zh/product/ai/face-recognition">
+    入会时核对是不是本场参会人，会中持续核验；按项目交付
   </Card>
 </Columns>
 

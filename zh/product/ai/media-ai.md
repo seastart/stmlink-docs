@@ -18,38 +18,50 @@ description: "终端本地运行的音视频 AI 处理：AI 降噪（RNNoise、D
 | **虚拟背景** | 人像分割后背景虚化，或替换成指定图片 | 可能需要购买授权，请联系 SeaStart；提供低端机保帧率的参数 |
 | **人像打码** | 给画面中的人打马赛克或高斯模糊，可只打人像或整个画面 | 可能需要购买授权，请联系 SeaStart；没识别出人像时自动打整个画面 |
 | **变声** | 改变音高与音色，隐藏说话人原声，语音仍清晰 | 可能需要购买授权，请联系 SeaStart；有低沉、明亮预设，也可自定义或随机 |
-| **美颜** | 磨皮、美白、红润、锐化、滤镜 | 视频渲染组件，需要组件密钥 |
+| **美颜** | 磨皮、美白、红润、锐化等基础美颜 | 选配能力，各端支持情况见下表；需要在其它端使用请联系 SeaStart |
 
 ---
 
 ## 各端支持情况
 
-表中 ✅ 可点进对应的接入文档；没有列出的端或空白格表示目前文档中没有该能力。
+表中 ✅ 可点进对应的接入文档；空白格表示该端暂无现成的接入文档，有需求请联系 SeaStart。
 
 ### SRTC 音视频 SDK
 
-| 能力 | Web | Android | iOS（Objective-C，已停止维护） | Swift | Windows | 微信小程序 |
-| --- | --- | --- | --- | --- | --- | --- |
-| AI 降噪 · RNNoise | [✅](/zh/rtc/web/advanced/rnnoise) | | | | | |
-| AI 降噪 · DeepFilterNet | [✅](/zh/rtc/web/advanced/deepfilternet) | [✅](/zh/rtc/android/advanced/deepfilternet) | | [✅](/zh/rtc/swift/advanced/deepfilternet) | | |
-| AI 降噪（SDK 内置模式） | | | | | [✅](/zh/rtc/windows/api-reference/IRTCChannelSetting) 降噪模式可选 AI / AI + 声学 | |
-| 虚拟背景、人像打码 | [✅](/zh/rtc/web/advanced/virtual-background) | [✅](/zh/rtc/android/advanced/virtual-background) | [✅](/zh/rtc/ios/advanced/virtual-background) | [✅](/zh/rtc/swift/advanced/virtual-background) | | |
-| 变声 | [✅](/zh/rtc/web/advanced/voice-changer) | [✅](/zh/rtc/android/advanced/voice-changer) | | [✅](/zh/rtc/swift/advanced/voice-changer) | | |
-| 美颜 | | | [✅](/zh/rtc/ios/advanced/beauty) | | | [✅](/zh/rtc/wechat-miniprogram/api-reference/streaming) 微信推流组件自带 |
+| 能力 | Web | Android | iOS（Objective-C，已停止维护） | Swift | 鸿蒙 | Windows | 微信小程序 |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| AI 降噪 · RNNoise | [✅](/zh/rtc/web/advanced/rnnoise) | | | | | | |
+| AI 降噪 · DeepFilterNet | [✅](/zh/rtc/web/advanced/deepfilternet) | [✅](/zh/rtc/android/advanced/deepfilternet) | | [✅](/zh/rtc/swift/advanced/deepfilternet) | [✅](/zh/rtc/harmony/advanced/deepfilternet) | [✅](/zh/rtc/windows/api-reference/IRTCLocalMicTrack#ai-降噪) | |
+| AI 降噪（SDK 内置模式） | | | | | | [✅](/zh/rtc/windows/api-reference/IRTCChannelSetting) 降噪模式可选 AI / AI + 声学 | |
+| 虚拟背景、人像打码 | [✅](/zh/rtc/web/advanced/virtual-background) | [✅](/zh/rtc/android/advanced/virtual-background) | [✅](/zh/rtc/ios/advanced/virtual-background) | [✅](/zh/rtc/swift/advanced/virtual-background) | [✅](/zh/rtc/harmony/advanced/virtual-background) | [✅](/zh/rtc/windows/api-reference/IRTCLocalCameraTrack#虚拟背景) | |
+| 变声 | [✅](/zh/rtc/web/advanced/voice-changer) | [✅](/zh/rtc/android/advanced/voice-changer) | | [✅](/zh/rtc/swift/advanced/voice-changer) | | [✅](/zh/rtc/windows/api-reference/IRTCLocalMicTrack#变声) | |
+| 美颜 | | | [✅](/zh/rtc/ios/advanced/beauty) | | | | [✅](/zh/rtc/wechat-miniprogram/api-reference/streaming) 微信推流组件自带 |
 
 ### SMeeting 会议 SDK
 
-| 能力 | Web | Android | iOS（Objective-C，已停止维护） | Swift | Windows |
-| --- | --- | --- | --- | --- | --- |
-| AI 降噪 · DeepFilterNet | [✅](/zh/meeting/web/advanced/deepfilternet) | [✅](/zh/meeting/android/advanced/deepfilternet) | | [✅](/zh/meeting/swift/advanced/deepfilternet) | |
-| AI 降噪（SDK 内置模式） | | | | | [✅](/zh/meeting/windows/api-reference/smeeting-settings) 降噪模式 |
-| 虚拟背景、人像打码 | [✅](/zh/meeting/web/advanced/virtual-background) | [✅](/zh/meeting/android/advanced/virtual-background) | [✅](/zh/meeting/ios/advanced/virtual-background) | [✅](/zh/meeting/swift/advanced/virtual-background) | |
-| 变声 | [✅](/zh/meeting/web/advanced/voice-changer) | [✅](/zh/meeting/android/advanced/voice-changer) | | [✅](/zh/meeting/swift/advanced/voice-changer) | |
+| 能力 | Web | Android | iOS（Objective-C，已停止维护） | Swift | 鸿蒙 | Windows |
+| --- | --- | --- | --- | --- | --- | --- |
+| AI 降噪 · DeepFilterNet | [✅](/zh/meeting/web/advanced/deepfilternet) | [✅](/zh/meeting/android/advanced/deepfilternet) | | [✅](/zh/meeting/swift/advanced/deepfilternet) | [✅](/zh/meeting/harmony/advanced/deepfilternet) | [✅](/zh/meeting/windows/api-reference/smeeting-media#ai-降噪) |
+| AI 降噪（SDK 内置模式） | | | | | | [✅](/zh/meeting/windows/api-reference/smeeting-settings) 降噪模式 |
+| 虚拟背景、人像打码 | [✅](/zh/meeting/web/advanced/virtual-background) | [✅](/zh/meeting/android/advanced/virtual-background) | [✅](/zh/meeting/ios/advanced/virtual-background) | [✅](/zh/meeting/swift/advanced/virtual-background) | [✅](/zh/meeting/harmony/advanced/virtual-background) | [✅](/zh/meeting/windows/api-reference/smeeting-media#虚拟背景) |
+| 变声 | [✅](/zh/meeting/web/advanced/voice-changer) | [✅](/zh/meeting/android/advanced/voice-changer) | | [✅](/zh/meeting/swift/advanced/voice-changer) | | [✅](/zh/meeting/windows/api-reference/smeeting-media#变声) |
 
 <Note>
-Web 端的降噪、虚拟背景与人像打码、变声以独立 npm 插件提供（`@seastart/srtc-plugin-rnnoise`、`@seastart/srtc-plugin-deepfilternet`、`@seastart/srtc-plugin-visionkit`、`@seastart/srtc-plugin-voicechanger`），除变声外，模型和 wasm 文件需要随网站一起托管，见各自页面。Android、Swift 的这些能力同样是可选插件，不用的 App 不需要引入。
+Web 端的降噪、虚拟背景与人像打码、变声以独立 npm 插件提供（`@seastart/srtc-plugin-rnnoise`、`@seastart/srtc-plugin-deepfilternet`、`@seastart/srtc-plugin-visionkit`、`@seastart/srtc-plugin-voicechanger`），除变声外，模型和 wasm 文件需要随网站一起托管，见各自页面。Android、Swift、鸿蒙的这些能力同样是可选插件，不用的 App 不需要引入。
+Windows 随 SDK 发布包提供（SRTC 0.2.1-alpha.15、SMeeting 1.0.0-alpha.10 起），需要一起分发的文件见[集成页](/zh/rtc/windows/integration)；C# 封装的支持范围见[更新日志](/zh/rtc/windows/changelog)。
 挂处理器的通用机制见 [音频处理器](/zh/rtc/web/advanced/audio-processor)。
 </Note>
+
+---
+
+## 按角色决定谁看到原画、听到原声
+
+上面的打码和变声在**发送端**处理，所有人看到、听到的都一样。Web 端还可以在**接收端**处理：发言人发的是原画原声，
+每个接收方在自己本机决定要不要打码、变声。例如远程评标时，投标人看到打码画面、听到变声，监督人看到原画、听到原声。
+
++ 只改变本机看到、听到的内容，云录制、语音转写和其他人收到的仍是原画原声
++ 处理没就绪或出错时显示黑帧、输出静音，不会露出原画原声
++ 目前仅 Web 端支持，做法见[接收端打码](/zh/rtc/web/advanced/virtual-background#接收端打码)、[接收端变声](/zh/rtc/web/advanced/voice-changer#接收端变声)
 
 ---
 
