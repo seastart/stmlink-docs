@@ -6,8 +6,8 @@ description: "Windows SRTC C++ 的 10 分钟最小可跑流程：初始化 IRTCE
 
 调用顺序上有两层对象，先分清楚：
 
-+ [IRTCEngine](./api-reference/IRTCEngine.md) —— 进程级，一个就够。负责创建频道、枚举设备、IM、日志上传
-+ [IRTCChannel](./api-reference/IRTCChannel.md) —— 一个频道一个对象，成员查询、轨道、推拉流、本地录制都在它上面
++ [IRTCEngine](./api-reference/IRTCEngine.md) —— 进程级，一个就够。负责创建频道、枚举设备、本地摄像头 / 麦克风 / 屏幕、扬声器、IM、日志上传
++ [IRTCChannel](./api-reference/IRTCChannel.md) —— 一个频道一个对象，成员查询、远端轨道、推拉流、本地录制都在它上面
 
 ### 初始化SDK
 ```cpp
@@ -32,7 +32,7 @@ if ((ret != SRTC::StatusCode::OK) || !_irtc)
 _irtc->setEventHandler(this);
 ```
 
-这里只有**不属于任何频道**的回调：设备变化、网络探测、IM。
+这里只有**不属于任何频道**的回调：设备变化、网络探测、本地音量、IM。
 更多内容[查看](./api-reference/IRTCEngineEvent.md)。频道级回调见下一步。
 
 
@@ -74,10 +74,13 @@ if (ret != SRTC::StatusCode::OK)
 更多参数设置[参看](./api-reference/IRTCChannelSetting.md)，频道级回调[参看](./api-reference/IRTCChannelEvent.md)。
 
 ### 开关摄像头
+
+本地设备从引擎获取，加入频道前也能打开和预览；`publish` 要在 `join()` 成功之后调用。
+
 ```cpp
     SRTC::IRTCLocalCameraTrack* _camStream = nullptr;
     const char* trackKey = "camera";
-    SRTC::StatusCode ret = _ch->getCameraTrack(trackKey, &_camStream);
+    SRTC::StatusCode ret = _irtc->getLocalCameraTrack(trackKey, &_camStream);
     if ((ret != SRTC::StatusCode::OK) || !_camStream)
     {
         return ret;
@@ -92,7 +95,7 @@ if (ret != SRTC::StatusCode::OK)
 ```cpp
     SRTC::IRTCLocalCameraTrack* _camStream = nullptr;
     const char* trackKey = "camera";
-    SRTC::StatusCode ret = _ch->getCameraTrack(trackKey, &_camStream);
+    SRTC::StatusCode ret = _irtc->getLocalCameraTrack(trackKey, &_camStream);
     if ((ret != SRTC::StatusCode::OK) || !_camStream)
     {
         return ret;
@@ -115,8 +118,7 @@ if (ret != SRTC::StatusCode::OK)
 ### 开关麦克风
 ```cpp
     SRTC::IRTCLocalMicTrack* _micStream = nullptr;
-    const char* trackKey = "mic";
-    SRTC::StatusCode ret = _ch->getAudioTrack(trackKey, &_micStream);
+    SRTC::StatusCode ret = _irtc->getLocalMicTrack(&_micStream);
     if ((ret != SRTC::StatusCode::OK) || !_micStream)
     {
         return ret;
@@ -129,8 +131,7 @@ if (ret != SRTC::StatusCode::OK)
 
 ```cpp
     SRTC::IRTCLocalMicTrack* _micStream = nullptr;
-    const char* trackKey = "mic";
-    SRTC::StatusCode ret = _ch->getAudioTrack(trackKey, &_micStream);
+    SRTC::StatusCode ret = _irtc->getLocalMicTrack(&_micStream);
     if ((ret != SRTC::StatusCode::OK) || !_micStream)
     {
         return ret;
@@ -148,7 +149,7 @@ if (ret != SRTC::StatusCode::OK)
 ```cpp
     SRTC::IRTCLocalScreenTrack* _screenStream = nullptr;
     const char* trackKey = "screen";
-    SRTC::StatusCode ret = _ch->getScreenTrack(trackKey, &_screenStream);
+    SRTC::StatusCode ret = _irtc->getLocalScreenTrack(trackKey, &_screenStream);
     if ((ret != SRTC::StatusCode::OK) || !_screenStream)
     {
         return ret;
@@ -162,7 +163,7 @@ if (ret != SRTC::StatusCode::OK)
 ```cpp
     SRTC::IRTCLocalScreenTrack* _screenStream = nullptr;
     const char* trackKey = "screen";
-    SRTC::StatusCode ret = _ch->getScreenTrack(trackKey, &_screenStream);
+    SRTC::StatusCode ret = _irtc->getLocalScreenTrack(trackKey, &_screenStream);
     if ((ret != SRTC::StatusCode::OK) || !_screenStream)
     {
         return ret;
@@ -177,28 +178,19 @@ if (ret != SRTC::StatusCode::OK)
 
 
 ### 开关扬声器
+
+加入频道后，远端声音默认自动播放。
+
 ```cpp
-    SRTC::IRTCRemoteAudioTrack* _speakerStream = nullptr;
-    SRTC::StatusCode ret = _ch->getRemoteAudioTrack("", "", &_speakerStream);
-    if ((ret != SRTC::StatusCode::OK) || !_speakerStream)
-    {
-        return ret;
-    }
-    _speakerStream->startPlay(nullptr);
+    _irtc->enableAudioOutput(true);          // 打开
+    _irtc->enableAudioOutput(false);         // 静音
 ```
 
 ```cpp
-    SRTC::IRTCRemoteAudioTrack* _speakerStream = nullptr;
-    SRTC::StatusCode ret = _ch->getRemoteAudioTrack("", "", &_speakerStream);
-    if ((ret != SRTC::StatusCode::OK) || !_speakerStream)
-    {
-        return ret;
-    }
-
-    _speakerStream->stopPlay();
+    _irtc->setAudioOutputDevice("default");  // 选择扬声器，名称来自 getEnumSpeaker
 ```
 
-更多本地扬声器方法[参看](./api-reference/IRTCRemoteAudioTrack.md)
+只控制某一个成员的声音[参看](./api-reference/IRTCRemoteAudioTrack.md)
 
 
 
@@ -264,7 +256,14 @@ if (ret != SRTC::StatusCode::OK)
 
 
 ### 退出频道
+
+退出频道不会关闭本地设备，不再使用时先停止采集：
+
 ```cpp
+_camStream->stopCapture();
+_micStream->stopCapture();
+_screenStream->stopCapture();
+
 _irtc->leaveChannel(_ch->getChannelId());
 _ch = nullptr;      // 对象已销毁，必须自己置空
 ```

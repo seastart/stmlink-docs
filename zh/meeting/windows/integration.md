@@ -23,7 +23,7 @@ Windows 端三种接入方式共用**同一个包、同一套运行时依赖**�
 
 + 目标平台：Windows x86（Win32 / 32 位）或 x64（64 位）—— **按工程的目标平台选对应的包**
 + 语言：C++；C 接口改用 `SMeeting_C.h` 里的 `SMeetingEngine_*` 函数，头文件 / 导入库 / 部署方式与 C++ 完全相同，见 [C 快速开始](/zh/meeting/windows/quickstart-c)
-+ 运行时：SDK 包内已附带所需的 VC++ 运行库 DLL，**无需**在目标机器上单独安装运行库分发包
++ 运行时：目标机器需安装 Microsoft Visual C++ 2015–2022 运行库（[x86](https://aka.ms/vs/17/release/vc_redist.x86.exe)、[x64](https://aka.ms/vs/17/release/vc_redist.x64.exe)），位数与程序一致。SDK 包内不含完整的运行库
 
 </Tab>
 <Tab title="C#">
@@ -37,7 +37,7 @@ Windows 端三种接入方式共用**同一个包、同一套运行时依赖**�
 + 目标平台：**与原生包一致** —— x86 程序用 x86 包的 `meeting_dll/net/SMeetingNet.dll` + `meeting_dll/bin`；
   x64 程序用 x64 包的同名文件。工程请**显式把平台设为 x86 / x64，不要用 `Any CPU`**
 + 语言：C#（其他 .NET 语言亦可）
-+ 运行时：包内已附带所需 VC++ 运行库 DLL，无需单独安装
++ 运行时：目标机器需安装 Microsoft Visual C++ 2015–2022 运行库（[x86](https://aka.ms/vs/17/release/vc_redist.x86.exe)、[x64](https://aka.ms/vs/17/release/vc_redist.x64.exe)），位数与程序一致
 
 </Tab>
 </Tabs>
@@ -50,15 +50,19 @@ Windows 端三种接入方式共用**同一个包、同一套运行时依赖**�
 
 | 版本 | 架构 | 下载地址 |
 | --- | --- | --- |
-| 2.0 | x86（32 位） | [meeting-win-sdk-2.0.zip](https://repo.open.seastart.cn/repository/vcs-releases/meeting-win-sdk-2.0.zip) |
-| 2.0 | x64（64 位） | [meeting-win-sdk-x64-2.0.zip](https://repo.open.seastart.cn/repository/vcs-releases/meeting-win-sdk-x64-2.0.zip) |
+| 1.0.0-alpha.10 | x86（32 位） | [meeting-win-sdk-1.0.0-alpha.10.zip](https://repo.open.seastart.cn/repository/vcs-releases/meeting-win-sdk-1.0.0-alpha.10.zip) |
+| 1.0.0-alpha.10 | x64（64 位） | [meeting-win-sdk-x64-1.0.0-alpha.10.zip](https://repo.open.seastart.cn/repository/vcs-releases/meeting-win-sdk-x64-1.0.0-alpha.10.zip) |
 
-新版本发布后按同样的命名规则取用，替换版本号即可。x64 包是在版本号**前面**多一段 `-x64`：
+每个版本一个包，文件名带完整版本号，取其他版本替换版本号即可。x64 包是在版本号**前面**多一段 `-x64`：
 
 ```text
 https://repo.open.seastart.cn/repository/vcs-releases/meeting-win-sdk-<版本号>.zip
 https://repo.open.seastart.cn/repository/vcs-releases/meeting-win-sdk-x64-<版本号>.zip
 ```
+
+<Note>
+`meeting-win-sdk-2.0.zip` / `meeting-win-sdk-x64-2.0.zip` 是 1.0.0-alpha.9 及以前使用的固定文件名，已停止更新。按版本号命名的包从 1.0.0-alpha.10 开始提供。
+</Note>
 
 <Note>
 会议 SDK 包里**已经包含底层音视频库**（`srtc.dll` 等），不需要再单独下载 SRTC 的 Windows SDK。
@@ -80,9 +84,19 @@ meeting_dll/
 │   └── SMeeting.lib      # 导入库，链接时用（C++ / C）
 ├── net/
 │   └── SMeetingNet.dll   # C# 封装程序集（C# 用，见下方「工程配置」）
+├── models/               # 模型文件，用到时随程序分发
+│   ├── selfie_segmenter_fixed.onnx   # 虚拟背景、人像打码
+│   ├── face_detection.onnx
+│   └── face_landmark.onnx
 └── bin/                  # 运行时依赖，全部需要随程序分发
     ├── SMeeting.dll      # 会议 SDK 主体
     ├── srtc.dll          # 底层音视频库
+    ├── visionkit.dll                   # 虚拟背景、人像打码
+    ├── onnxruntime.dll                 # 模型推理
+    ├── onnxruntime_providers_shared.dll
+    ├── audiokit.dll                    # AI 降噪
+    ├── DeepFilterNet3_onnx.tar.gz      # AI 降噪模型，不要解压
+    ├── akvoice.dll                     # 变声
     ├── ...               # 媒体、编解码、网络等依赖库
     └── plugin/           # 插件（保持子目录结构）
 ```
@@ -127,10 +141,23 @@ meeting_dll/
 ├── YourApp.exe
 ├── SMeeting.dll
 ├── srtc.dll
-├── ...              ← bin 下其余 DLL
+├── ...              ← bin 下其余文件
+├── selfie_segmenter_fixed.onnx   ← 来自 models，用到虚拟背景或人像打码时拷贝
 └── plugin/          ← 保持子目录结构不变
     └── *.dll
 ```
+
+1.0.0-alpha.10 新增的文件：
+
+| 文件 | 用途 | 缺少时 |
+| --- | --- | --- |
+| `visionkit.dll`、`onnxruntime.dll` | 虚拟背景、人像打码 | **`srtc.dll` 无法加载，程序起不来**。不用这两个功能也必须带上 |
+| `onnxruntime_providers_shared.dll` | `onnxruntime.dll` 的配套文件 | 请与 `onnxruntime.dll` 一起分发 |
+| `audiokit.dll`、`DeepFilterNet3_onnx.tar.gz` | AI 降噪 | AI 降噪不可用，其他功能正常 |
+| `akvoice.dll` | 变声 | 开启变声后麦克风静音，其他功能正常 |
+| `meeting_dll/models/` 下的 `selfie_segmenter_fixed.onnx` | 虚拟背景、人像打码的模型 | 虚拟背景和人像打码不可用，其他功能正常 |
+
+`models/` 不在 `bin` 里。用到虚拟背景或人像打码时，把 `selfie_segmenter_fixed.onnx` 拷贝到可执行文件同目录，或在调用接口时传入模型路径，见[虚拟背景](/zh/meeting/windows/api-reference/smeeting-media#虚拟背景)。AI 降噪和变声最低要求 Windows 10。
 
 <Warning>
 两个容易遗漏的点：
@@ -186,7 +213,7 @@ SDK 时很容易漏掉新增的依赖库。
 ├── SMeetingNet.dll  ← meeting_dll/net 下的封装
 ├── SMeeting.dll     ← meeting_dll/bin 下的原生主体
 ├── srtc.dll
-├── ...              ← bin 下其余 DLL
+├── ...              ← bin 下其余文件
 └── plugin/          ← 保持子目录结构不变
 ```
 
@@ -198,7 +225,7 @@ SDK 时很容易漏掉新增的依赖库。
 </Steps>
 
 <Note>
-`SMeetingNet.dll` 只是薄封装，真正的实现仍在 `SMeeting.dll` 里；原生依赖的部署要点与 C++ 一致，
+`SMeetingNet.dll` 只是薄封装，真正的实现仍在 `SMeeting.dll` 里；原生依赖的部署要点与 C++ 一致（包括 1.0.0-alpha.10 新增的文件），
 参见上方 C++ 标签的「部署运行时依赖」。
 </Note>
 

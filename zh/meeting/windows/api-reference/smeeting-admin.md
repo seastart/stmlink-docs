@@ -119,6 +119,24 @@ virtual StatusCode adminUpdateRoomScreenshotDisabled(bool screenshot_disabled, C
 
 `StatusCode` - 错误码
 
+### 更新房间水印状态
+```cpp
+virtual StatusCode adminUpdateWatermarkDisabled(bool watermark_disabled, Callback back = NULL) = 0;
+```
+
+**参数**
+
+| 参数 | 类型 | 说明 |
+| --- | --- | --- |
+| watermark_disabled | bool | true 关闭水印，false 开启水印 |
+| back | Callback | 异步回调函数 |
+
+自 `1.0.0-alpha.10` 起提供，主持人和联席主持人可用。成功后全房间（含操作者自己）收到 `onRoomWaterMarkDisabledChanged`，应用据此显示或隐藏水印。
+
+**返回值**
+
+`StatusCode` - 错误码
+
 ### 更新房间 MCU 模式
 ```cpp
 virtual StatusCode adminUpdateRoomMCUMode() = 0;
@@ -405,7 +423,7 @@ virtual StatusCode adminUpdateLayout(std::string layout, Callback back = NULL) =
 
 | 参数 | 类型 | 说明 |
 | --- | --- | --- |
-| layout | std::string | 布局配置 |
+| layout | std::string | 布局 JSON，格式见 [MCU 布局](/zh/meeting/windows/api-reference/smeeting-mcu#布局格式) |
 | back | Callback | 异步回调函数 |
 
 **返回值**

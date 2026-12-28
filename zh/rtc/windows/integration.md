@@ -18,7 +18,7 @@ Windows 端两种接入方式共用**同一个包、同一套运行时依赖**�
 
 + 目标平台：Windows x86（Win32 / 32 位）或 x64（64 位）—— **按工程的目标平台选对应的包**
 + 语言：C++
-+ 运行时：SDK 包内已附带所需的 VC++ 运行库 DLL，**无需**在目标机器上单独安装运行库分发包
++ 运行时：目标机器需安装 Microsoft Visual C++ 2015–2022 运行库（[x86](https://aka.ms/vs/17/release/vc_redist.x86.exe)、[x64](https://aka.ms/vs/17/release/vc_redist.x64.exe)），位数与程序一致。SDK 包内不含完整的运行库
 
 </Tab>
 <Tab title="C#">
@@ -33,7 +33,7 @@ Windows 端两种接入方式共用**同一个包、同一套运行时依赖**�
 + 目标平台：**与原生包一致** —— x86 程序用 x86 包的 `rtc_dll/net/srtcNet.dll` + `rtc_dll/bin`；
   x64 程序用 x64 包的同名文件
 + 语言：C#（其他 .NET 语言亦可）
-+ 运行时：包内已附带所需 VC++ 运行库 DLL，无需单独安装
++ 运行时：目标机器需安装 Microsoft Visual C++ 2015–2022 运行库（[x86](https://aka.ms/vs/17/release/vc_redist.x86.exe)、[x64](https://aka.ms/vs/17/release/vc_redist.x64.exe)），位数与程序一致
 
 </Tab>
 </Tabs>
@@ -46,15 +46,20 @@ C++ 与 C# 封装在**同一个包**里，下载地址一致：
 
 | 版本 | 架构 | 下载地址 |
 | --- | --- | --- |
-| 2.1 | x86（32 位） | [rtc-win-sdk-2.1.zip](https://repo.open.seastart.cn/repository/vcs-releases/rtc-win-sdk-2.1.zip) |
-| 2.1 | x64（64 位） | [rtc-win-sdk-x64-2.1.zip](https://repo.open.seastart.cn/repository/vcs-releases/rtc-win-sdk-x64-2.1.zip) |
+| 0.2.1-alpha.15 | x86（32 位） | [rtc-win-sdk-0.2.1-alpha.15.zip](https://repo.open.seastart.cn/repository/vcs-releases/rtc-win-sdk-0.2.1-alpha.15.zip) |
+| 0.2.1-alpha.15 | x64（64 位） | [rtc-win-sdk-x64-0.2.1-alpha.15.zip](https://repo.open.seastart.cn/repository/vcs-releases/rtc-win-sdk-x64-0.2.1-alpha.15.zip) |
 
-新版本发布后按同样的命名规则取用，替换版本号即可。x64 包是在版本号**前面**多一段 `-x64`：
+每个版本一个包，文件名带完整版本号，取其它版本替换版本号即可。x64 包是在版本号**前面**多一段 `-x64`：
 
 ```text
 https://repo.open.seastart.cn/repository/vcs-releases/rtc-win-sdk-<版本号>.zip
 https://repo.open.seastart.cn/repository/vcs-releases/rtc-win-sdk-x64-<版本号>.zip
 ```
+
+<Note>
+`rtc-win-sdk-2.1.zip` / `rtc-win-sdk-x64-2.1.zip` 是 0.2.1-alpha.14 及以前使用的固定文件名，已停止更新。
+按版本号命名的包从 0.2.1-alpha.15 开始提供。
+</Note>
 
 ---
 
@@ -71,9 +76,19 @@ rtc_dll/
 │   └── srtc.lib      # 导入库，链接时用（C++）
 ├── net/
 │   └── srtcNet.dll   # C# 封装程序集（C# 用，见下方「工程配置」）
+├── models/           # 模型文件，用到时随程序分发
+│   ├── selfie_segmenter_fixed.onnx   # 虚拟背景、人像打码
+│   ├── face_detection.onnx
+│   └── face_landmark.onnx
 └── bin/              # 运行时依赖，全部需要随程序分发
     ├── srtc.dll      # SDK 主体
     ├── srtcLive.dll  # 采集/编解码/渲染
+    ├── visionkit.dll                   # 虚拟背景、人像打码
+    ├── onnxruntime.dll                 # 模型推理
+    ├── onnxruntime_providers_shared.dll
+    ├── audiokit.dll                    # AI 降噪
+    ├── DeepFilterNet3_onnx.tar.gz      # AI 降噪模型，不要解压
+    ├── akvoice.dll                     # 变声
     ├── ...           # 媒体、编解码、网络等依赖库
     └── plugin/       # 插件及其 xml 配置
 ```
@@ -122,6 +137,19 @@ AnyLive/ook 运行时不在包内，见下面「部署运行时依赖」的说�
     └── *.xml
 ```
 
+0.2.1-alpha.15 新增的文件：
+
+| 文件 | 用途 | 缺少时 |
+| --- | --- | --- |
+| `visionkit.dll`、`onnxruntime.dll` | 虚拟背景、人像打码 | **`srtc.dll` 无法加载，程序起不来**。不用这两个功能也必须带上 |
+| `onnxruntime_providers_shared.dll` | `onnxruntime.dll` 的配套文件 | 请与 `onnxruntime.dll` 一起分发 |
+| `audiokit.dll`、`DeepFilterNet3_onnx.tar.gz` | AI 降噪 | AI 降噪不可用，其它功能正常 |
+| `akvoice.dll` | 变声 | 开启变声后麦克风静音，其它功能正常 |
+| `rtc_dll/models/` 下的 `selfie_segmenter_fixed.onnx` | 虚拟背景、人像打码的模型 | 虚拟背景和人像打码不可用，其它功能正常 |
+
+`models/` 不在 `bin` 里，用到虚拟背景或人像打码时单独拷贝，
+路径传给 [installVirtualBackground](./api-reference/IRTCLocalCameraTrack.md#装载与卸载)。AI 降噪和变声最低要求 Windows 10。
+
 <Warning>
 三个容易遗漏的点：
 
@@ -132,15 +160,14 @@ AnyLive/ook 运行时不在包内，见下面「部署运行时依赖」的说�
 </Warning>
 
 <Warning>
-**0.2.1-alpha.6 起，`rtc-win-sdk-2.1.zip`（x86）与 `rtc-win-sdk-x64-2.1.zip`（x64）
-都不再包含 AnyLive/ook 运行时**：
+**0.2.1-alpha.6 起，x86 与 x64 包都不再包含 AnyLive/ook 运行时**：
 `AnyLiveMVSC.dll`、`libEGL.dll`、`libGLESv2.dll`、`libeay32.dll`、`ssleay32.dll`、
 `stlport.5.1.dll`，以及 `plugin/` 下的 `anyLiveM.dll`、`cocktail_service.dll`、`libmm.dll`、
 `linkmic_service.dll`、`onvif_receiver.dll`、`transcoder.dll` 和上面提到的三个 `.xml`。
 
 这些文件本身没有变化，但需要**另行获取**（例如从 meeting SDK 包，或上一版 rtc 包中取）。
 缺失时程序是**运行期加载失败**而不是编译报错 —— 表现为进入频道后收发流不可用。
-升级到本版本时请确认这批文件仍在你的分发目录里。
+从更早的版本升级时请确认这批文件仍在你的分发目录里。
 </Warning>
 </Step>
 </Steps>
@@ -189,7 +216,7 @@ SDK 时很容易漏掉新增的依赖库。
 
 <Note>
 `plugin/` 子目录与其下的 `.xml` 配置必须保持原样，不要平铺或遗漏 —— 否则屏幕共享等功能不可用；
-原生依赖的部署要点与 C++ 一致，参见上方 C++ 标签的「部署运行时依赖」。
+原生依赖的部署要点与 C++ 一致（包括 0.2.1-alpha.15 新增的文件），参见上方 C++ 标签的「部署运行时依赖」。
 </Note>
 
 </Tab>

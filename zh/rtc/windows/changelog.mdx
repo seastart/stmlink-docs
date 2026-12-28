@@ -4,6 +4,82 @@ description: "Windows SRTC 音视频 SDK 版本更新记录"
 ---
 
 
+### [13] - 2026.12.28
+版本号：0.2.1-alpha.15
+
+下载：[x86](https://repo.open.seastart.cn/repository/vcs-releases/rtc-win-sdk-0.2.1-alpha.15.zip) ·
+[x64](https://repo.open.seastart.cn/repository/vcs-releases/rtc-win-sdk-x64-0.2.1-alpha.15.zip)
+
+**添加**
+
++ **加入频道前打开设备**：摄像头、屏幕、麦克风改从引擎获取，加入前就能预览、看音量，加入后直接发布。
+  新增 `IRTCEngine::getLocalCameraTrack` / `getLocalScreenTrack` / `getLocalMicTrack` 和本地音量回调 `onLocalSpeakers`
++ **扬声器控制**：新增 `IRTCEngine::setAudioOutputDevice`（选择扬声器）、`enableAudioOutput`（总开关）
++ **会前网络检测**：新增 `IRTCEngine::networkCheck` / `cancelNetworkCheck`，检测网络连接、MTU、域名解析和服务器连接
++ **AI 降噪**：`IRTCLocalMicTrack` 新增 `enableAiDenoise` 等接口，强度可调；CPU 过载时自动暂停并回调 `onAiDenoiseOverload`
++ **变声**：`IRTCLocalMicTrack` 新增 `enableVoiceChanger` 等接口，支持预设、自定义和随机参数。可能需要购买授权，请联系 SeaStart
++ **虚拟背景与人像打码**：`IRTCLocalCameraTrack` 新增 `installVirtualBackground`、`setVirtualBackgroundAnonymize` 等接口，
+  支持背景虚化、背景替换、马赛克和高斯模糊打码。可能需要购买授权，请联系 SeaStart
++ **自己控制音频订阅**：`IRTCChannelSetting` 新增 `auto_recv_audio`，默认 1（自动订阅）
++ C# 封装 `srtcNet` 同步新增本地设备、扬声器、本地音量、`AutoRecvAudio`、AI 降噪和变声接口；
+  虚拟背景、人像打码和会前网络检测暂未提供 C# 接口
++ 发布包（x86、x64）新增运行时文件，升级时请一起分发：
+  + `bin/`：`visionkit.dll`、`onnxruntime.dll`、`onnxruntime_providers_shared.dll`、`audiokit.dll`、`akvoice.dll`、`DeepFilterNet3_onnx.tar.gz`
+  + `models/`：`face_detection.onnx`、`face_landmark.onnx`、`selfie_segmenter_fixed.onnx`
+  + 其中 `visionkit.dll` 和 `onnxruntime.dll` 必须带上，缺少时 `srtc.dll` 无法加载
+
+**修改**
+
++ 错误描述更新，默认英文；需要中文时调用 `RTCEngine_SetLanguage("zh-CN")`
++ `RTCEngine_GetLastErrorMessage` 遇到服务端业务错误时，优先返回服务端给出的文案；接口调用成功后清空
++ 退出频道只停止发布，不再自动关闭摄像头、屏幕和麦克风
++ 远端声音加入频道后默认自动播放，不需要再调用 `startPlay`
++ 频道的 `onSpeakers` 只含远端成员，自己的音量改看 `onLocalSpeakers`
++ 下载包改为按版本号命名，`rtc-win-sdk-2.1.zip` / `rtc-win-sdk-x64-2.1.zip` 停止更新
+
+**修复**
+
++ 修复环境没有配置日志中心时，加入频道崩溃的问题
++ 修复设备名含中文时，按名称选择摄像头、麦克风不生效的问题
++ 修复退出频道、移除视频视图时偶发崩溃的问题
+
+**API 变更（不兼容，使用方必须重新编译）**
+
+`IRTCEngine`、`IRTCChannel`、`IRTCChannelSetting`、本地与远端轨道等纯虚接口都有改动，
+**只替换 dll 不重编会崩溃**。C# 工程请同时更新 `srtcNet.dll` 并重新编译。
+
++ **错误码重新编排**：枚举名不变、数值改变。用枚举名判断的代码重新编译即可，按数字判断的必须修改。常用的：
+
+  | 枚举名 | 旧值 | 新值 |
+  | --- | :---: | :---: |
+  | Timeout | 100005 | 101007 |
+  | InvalidArgs | 100006 | 101031 |
+  | Conflict | 100007 | 101005 |
+  | SdkTokenInvalid | 100008 | 101004 |
+  | NetError | 100009 | 101006 |
+  | DeviceNoFind | 101002 | 101021 |
+  | UserNotFound | 101003 | 101204 |
+  | NotSupport | 101006 | 101032 |
+
+  全部对照见[错误码](/zh/rtc/windows/error-codes#旧码对照)。101003 ~ 101007 和 101204 新旧都有但含义不同；
+  部分枚举名现在数值相同，不能同时写进一个 `switch`
++ `RTCEngine_GetStatusMsg` / `RTCEngine_GetLastErrorMessage` 的缓冲区由至少 100 改为**至少 256 字节**
++ **本地设备移到引擎**，`IRTCChannel` 上的三个接口删除：
+  + `getCameraTrack(key, &tk)` → `IRTCEngine::getLocalCameraTrack(key, &tk)`
+  + `getScreenTrack(key, &tk)` → `IRTCEngine::getLocalScreenTrack(key, &tk)`
+  + `getAudioTrack(key, &tk)` → `IRTCEngine::getLocalMicTrack(&tk)`
+  + 退出频道后不再使用设备时，自己调用 `stopCapture()`
++ `IRTCChannel::getRemoteAudioTrack` 的 `uid`、`trackId` 必填，传空返回 `InvalidArgs`。
+  原来用空参数控制扬声器的代码，改用 `IRTCEngine::enableAudioOutput` / `setAudioOutputDevice`
++ `IRTCRemoteAudioTrack::startPlay(opt)` → `startPlay()`，只控制这一路声音
++ 查询不存在的成员时，返回值由 `NotFound` 改为 `UserNotFound`
++ C#：`channel.GetAudioTrack("mic")` → `GetAudioTrack()`；`StartPlay(options)` → `StartPlay()`；
+  `GetCameraTrack` / `GetScreenTrack` 写法不变
+
+**已知限制**
+
++ AI 降噪和变声最低要求 Windows 10
+
 ### [12] - 2026.10.13
 版本号：0.2.1-alpha.14
 

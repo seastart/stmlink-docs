@@ -9,7 +9,7 @@ description: "Windows SMeeting C# 封装（SMeetingNet）的 10 分钟最小可�
 
 调用顺序与 [C++ 快速开始](/zh/meeting/windows/quickstart) 完全一致，先分清楚两层对象：
 
-+ `SMeetingEngine` —— 进程级，一个就够。登录、会议管理 HTTP 接口、频道生命周期、设备枚举、IM、资源盘
++ `SMeetingEngine` —— 进程级，一个就够。登录、会议管理 HTTP 接口、频道生命周期、设备枚举、会前网络检测、IM、云存储
 + `SMeetingChannel` —— 一个会议一个对象，入会、房间与成员数据、会中操作、媒体对象都在它上面
 
 ### 初始化 SDK
@@ -23,7 +23,7 @@ if (engine == null)
 {
     return;      // 初始化失败
 }
-Console.WriteLine(SMeetingEngine.Version());      // 例：1.0.0-alpha.9
+Console.WriteLine(SMeetingEngine.Version());      // 例：1.0.0-alpha.10+20261228
 
 // 引擎级配置必须在 Login 之前设置——底层 rtc 引擎是在 Login 里建的
 engine.Setting.EnableStreamLog = 1;
@@ -39,8 +39,29 @@ engine.Setting.SdkLogPath = @"D:\log\";
 engine.DeviceChanged += (s, e) => Console.WriteLine($"{e.Type} add={e.IsAdd} {e.Name}");
 ```
 
-这里只有**不属于任何会议**的回调：设备变化、默认设备变化、网络探测、IM、会议开始提醒（`MeetingStartMessage`）。
+这里只有**不属于任何会议**的回调：设备变化、默认设备变化、会前网络检测、IM、会议开始提醒（`MeetingStartMessage`）。
 会议内的回调都在 `SMeetingChannel` 上。
+
+以下引擎级事件自 1.0.0-alpha.10 起提供：
+
+| 事件 | 说明 |
+| --- | --- |
+| `ImCustomMessage` | 会外自定义消息：`Action`、`Content`、`Sid`、`Uid`、`Name` |
+| `HostEnteredMessage` | 主持人已入会。核对 `MeetingId` 后带原密码重新 `Enter`，SDK 不会自动入会 |
+| `WaitingMeetingEndMessage` | 正在等待的会议已结束或取消，应离开等待页 |
+| `NetworkCheckItem` / `NetworkCheckResult` | 会前网络检测的单项结果与最终结果 |
+
+`ImCallMessage` 新增 `ForceJoin`，为 `true` 时建议不弹来电界面，直接入会。
+
+### 会前网络检测
+
+```csharp
+engine.NetworkCheckResult += (s, e) => Console.WriteLine($"{e.Code} {e.ResultJson}");
+engine.NetworkCheck(null, null, null, 3000);      // 已登录时地址、应用 ID、token 都可以不传
+// engine.CancelNetworkCheck();                   // 取消检测
+```
+
+1.0.0-alpha.10 起提供，不需要入会。结果的字段见[会前网络检测](/zh/meeting/windows/api-reference/smeeting-engine#会前网络检测)。
 
 ### 登录
 
@@ -71,7 +92,7 @@ engine.CreateRoom(model, (code, data) =>
 {
     if (code == SMeetingStatusCode.Ok)
     {
-        // data 为会议号
+        // data 为 json：{"meeting_id":"","room_no":""}，入会用 room_no
     }
 });
 ```
@@ -138,18 +159,22 @@ string member  = channel.GetMemberJson(uid);   // 指定成员 json
 
 ### 摄像头
 
+`GetLocalCamera` / `GetLocalMic` / `GetLocalScreen` 在 `CreateChannel` 之后、`Enter` 之前就能用，可以先预览再入会。
+
 ```csharp
 SMeetingLocalCamera camera = channel.GetLocalCamera();
 if (camera == null) return;
 
 camera.AddPlayView(new SMeetingHwndView(hwnd));        // hwnd 为渲染控件的窗口句柄
-camera.SwitchCamera("Integrated Camera", 640, 480);    // 可选：切换设备与分辨率
-camera.RequestOpenCamera((code, data) => { /* 打开结果 */ });
+camera.OpenCamera("Integrated Camera", 640, 480);      // 只打开设备和预览；传 "", 0, 0 使用默认设备与分辨率
+camera.RequestPushCamera((code, data) => { /* 推流结果 */ });   // 入会后调用，其他人才能看到；设备没打开时会先打开
 ```
 
 ```csharp
+camera.UnPushCamera();          // 只停止推流，本地预览保留
+
 camera.RemoveAllPlayView();
-camera.CloseCamera((code, data) => { /* 关闭结果 */ });
+camera.CloseCamera();           // 关闭摄像头，同时停止推流
 ```
 
 ### 麦克风
@@ -159,11 +184,18 @@ SMeetingLocalMic mic = channel.GetLocalMic();
 if (mic == null) return;
 
 mic.SwitchMic("Default Microphone");    // 可选；传 "default" 表示系统默认设备
-mic.RequestOpenMic((code, data) => { /* 打开结果 */ });
+mic.RequestPushMic((code, data) => { /* 推流结果 */ });   // 设备没打开时会先打开；只想本地打开用 OpenMic
 ```
 
 ```csharp
-mic.CloseMic((code, data) => { /* 关闭结果 */ });
+mic.UnPushMic();     // 只停止推流
+mic.CloseMic();      // 关闭麦克风，同时停止推流
+```
+
+收到主持人的 `AdminRequestOpenMic` / `AdminRequestOpenCamera` 请求时，用 `ConfirmPushMic` / `ConfirmPushCamera` 回应，`uid` 传事件里的 `Uid`：
+
+```csharp
+channel.AdminRequestOpenMic += (s, e) => mic.ConfirmPushMic(true, e.Uid, (code, data) => { });
 ```
 
 ### 扬声器（听到所有人）
@@ -218,13 +250,14 @@ if (screen == null) return;
 
 screen.AddScreenAudio(true);                        // 是否带系统声音
 
-// tp: 1 屏幕共享，2 窗口共享
+// tp: 显示器和窗口共享都传 1
 // data: 显示器共享传 "x,y,width,height"；窗口共享传 "hwnd:句柄"
-screen.RequestShare(1, "0,0,1920,1080", (code, data) => { /* 共享结果 */ });
+screen.RequestPushScreen(1, "0,0,1920,1080", (code, data) => { /* 共享结果 */ });
 ```
 
 ```csharp
-screen.StopShare((code, data) => { /* 停止结果 */ });
+screen.UnPushScreen();     // 停止推流，并通知其他成员共享已结束
+screen.StopShare();        // 停止本地采集
 ```
 
 可共享的目标用 `engine.EnumScreen()` 枚举：`Type == 5` 是显示器（取 `X` / `Y` / `Width` / `Height` 拼矩形），
@@ -236,11 +269,17 @@ screen.StopShare((code, data) => { /* 停止结果 */ });
 // 公开聊天：tp 1 文本，2 文件，3 图片，4 声音
 channel.SendRoomChatMessage(1, "大家好！", (code, data) => { });
 
-// 点对点自定义消息：注意顺序是「目标 id 在前、内容在后」
+// 私聊：第三个参数传对方 uid（1.0.0-alpha.10 起）
+channel.SendRoomChatMessage(1, "单独说一句", targetUid, (code, data) => { });
+
+// 历史消息：页码从 1 开始，每页最多 1000 条（1.0.0-alpha.10 起）
+channel.RoomChatMsgList(1, 20, (code, data) => { });
+
+// 自定义消息：目标 id 在前、内容在后；目标传空串发给全房间
 channel.SendRoomCustomMessage(targetUid, "{\"cmd\":1}", (code, data) => { });
 ```
 
-收到的消息在 `RoomChatMessage` / `RoomCustomMessage` 事件里。
+收到的聊天在 `RoomChatMessage` 事件里，自定义消息在 `CustomMessage` 事件里（1.0.0-alpha.10 起）。
 
 ### 主持人操作
 
@@ -250,8 +289,11 @@ channel.AdminCloseUserCamera(uid, (code, data) => { });
 channel.AdminRequestUserOpenMic(uid, (code, data) => { });
 channel.AdminCloseUserMic(uid, (code, data) => { });
 channel.AdminKickUserOut(uid, (code, data) => { });
+channel.AdminUpdateWatermarkDisabled(true, (code, data) => { });   // true 关闭水印（1.0.0-alpha.10 起）
 channel.AdminDestroyRoom((code, data) => { });          // 结束（解散）会议
 ```
+
+有告警权限的成员（默认是主持人和联席主持人）会收到 `MeetingAlarm` 事件，如录制异常、推流失败，字段见 [SMeetingMeetingAlarm](/zh/meeting/windows/api-reference/smeeting-types#smeetingmeetingalarm)（1.0.0-alpha.10 起）。
 
 ### 本地录制
 
@@ -284,9 +326,11 @@ engine.Dispose();               // 释放引擎
 
 + **除入会过程中的事件外，所有事件都在 SDK 内部线程触发**，界面更新请自己 marshal
   （WinForms 用 `BeginInvoke`）到 UI 线程
-+ 带 `SMeetingCallback` 的异步接口（`Login` / `Enter` / `RequestOpenCamera` 等）回调只触发**一次**，
++ 带 `SMeetingCallback` 的异步接口（`Login` / `Enter` / `RequestPushCamera` 等）回调只触发**一次**，
   参数是 `(SMeetingStatusCode code, string data)`
 + 媒体对象都是**频道借出的句柄**：只在频道存活期间有效，退出频道后一律不要再使用
 + `SMeetingNet.dll` 是 C++/CLI 混合模式程序集，位数必须与 `bin` 及工程目标平台一致，见[集成](/zh/meeting/windows/integration)
+
+AI 降噪、变声、虚拟背景和人像打码暂未提供 C# 接口。
 
 更完整的可运行示例见 WinForms Demo（九宫格布局，含设备选择、翻页、共享与聊天）。

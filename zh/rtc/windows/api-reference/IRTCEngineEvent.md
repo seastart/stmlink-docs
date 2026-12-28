@@ -11,7 +11,7 @@ description: "引擎级事件回调接口：设备变化、网络探测与 IM �
 
 ## 回调方法
 
-这里只有**不属于任何单个频道**的回调：设备变化、网络探测、IM。
+这里只有**不属于任何单个频道**的回调：设备变化、网络探测、本地音量、AI 降噪、IM。
 频道级回调（加入频道、成员进出、流变化、统计、断线重连、录制状态）已经移到
 [IRTCChannelEvent](./IRTCChannelEvent.md)，并且去掉了 `channelId` 首参。
 
@@ -56,6 +56,28 @@ virtual void onDefDeviceChange(int type, const char* name, int namesize) = 0;
 | type | int | 设备类型（1：麦克风，2：扬声器） |
 | name | const char* | 新默认设备名称 |
 | namesize | int | 设备名称长度 |
+
+### 本地音量回调
+```cpp
+virtual void onLocalSpeakers(const char* speakersJson) {}
+```
+
+**参数**
+
+| 参数 | 类型 | 说明 |
+| --- | --- | --- |
+| speakersJson | const char* | 本地麦克风音量 JSON 数组，格式见[音柱回调](../types.md#音柱回调) |
+
+注：获取麦克风轨道后开始回调，约 200 毫秒一次，加入频道前后都有。加入频道前 `uid` 固定为 `self`，加入后为自己的 uid。
+在 SDK 的工作线程上触发。不需要时可以不实现。
+
+### AI 降噪过载回调
+```cpp
+virtual void onAiDenoiseOverload() {}
+```
+
+注：CPU 跟不上时 SDK 自动暂停 AI 降噪并回调一次，麦克风声音不中断。
+可调用 [resumeAiDenoise](./IRTCLocalMicTrack.md#恢复-ai-降噪) 恢复。在 SDK 的工作线程上触发。不需要时可以不实现。
 
 ### IM 启用回调
 ```cpp

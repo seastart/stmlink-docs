@@ -8,8 +8,8 @@ description: "Windows SMeeting 会议 SDK C++ 快速集成，10 分钟跑通基�
 
 ## 基本概念
 
-+ **ISMeetingEngine**：SDK 引擎类，负责登录、会议管理 HTTP 接口、设备枚举、IM、资源盘以及频道生命周期。
-+ **ISMeetingChannel**：一个会议对应一个 channel，由 `ISMeetingEngine::createChannel()` 创建，包含会中所有操作和媒体对象。
++ **ISMeetingEngine**：SDK 引擎类，负责登录、会议管理 HTTP 接口、本地设备、设备枚举、会前网络检测、IM 以及频道生命周期。
++ **ISMeetingChannel**：一个会议对应一个 channel，由 `ISMeetingEngine::createChannel()` 创建，包含会中所有操作和远端媒体对象。
 + 部分接口只允许在进入会议后调用。
 
 由于 `ISMeetingEngine` / `ISMeetingChannel` 及回调都是纯虚接口，**接口签名变动会改变 vtable**；升级 SDK 后必须重新编译业务工程，不能只替换 dll。
@@ -45,7 +45,11 @@ public:
         // IM 已启用
     }
 
-    // ... 实现其他需要的引擎级回调
+    void onImCallMessage(std::string uid, std::string name, std::string content, bool forceJoin) override {
+        // 收到会议呼叫；forceJoin 为 true 时建议直接入会
+    }
+
+    // ... 其余纯虚回调都要实现，不需要的留空函数体即可
 };
 ```
 
@@ -89,8 +93,8 @@ model.meeting_mode = 1;  // 1: 普通
 
 engine->createRoom(model, [&](SMeeting::StatusCode status, std::string msg) {
     if (status == SMeeting::StatusCode::OK) {
-        // msg 为会议号
-        std::cout << "会议创建成功，会议号：" << msg << std::endl;
+        // msg 为 JSON：{"meeting_id":"","room_no":""}，入会用 room_no
+        std::cout << "会议创建成功：" << msg << std::endl;
     }
 });
 ```
@@ -157,7 +161,11 @@ public:
         // 处理用户进入事件
     }
 
-    // ... 实现其他需要的频道级回调
+    void onCustomMessage(std::string action, std::string msg, std::string uid, bool pri) override {
+        // 收到自定义消息
+    }
+
+    // ... 其余纯虚回调都要实现，不需要的留空函数体即可
 };
 ```
 
@@ -232,8 +240,8 @@ channel->updateName(new_name, [&](SMeeting::StatusCode status, std::string msg) 
 ## 获取设备列表
 
 ```cpp
-// type: 1=麦克风，2=扬声器，3=摄像头
-std::vector<int> types = {1, 2, 3};
+// 会议设备，type: 2=SIP，3=H323，4=GB28181，5=RTSP 拉流
+std::vector<int> types = {2, 3, 5};
 int page = 1;
 std::string find_key = "";
 
@@ -248,26 +256,49 @@ engine->listAgent(types, page, find_key, [&](SMeeting::StatusCode status, std::s
 
 ## 摄像头操作
 
+摄像头、麦克风、屏幕共享对象从引擎获取，入会前就能打开和预览。`openXxx` 只打开设备，`requestPushXxx` 才会让其他人看到或听到，见[打开设备与推流](/zh/meeting/windows/api-reference/smeeting-media#打开设备与推流)。
+
 ### 获取摄像头对象
 
 ```cpp
 SMeeting::IMEETLocalCamera* camera = nullptr;
-SMeeting::StatusCode sc = channel->getLocalCamera(&camera);
+SMeeting::StatusCode sc = engine->getLocalCamera(&camera);
 if (sc != SMeeting::StatusCode::OK) {
     return;
 }
 ```
 
+### 设置渲染窗口
+
+`addPlayView` 的参数是 `IRTCView*`，渲染到窗口时实现一个返回窗口句柄的类即可：
+
+```cpp
+class HwndView : public SMeeting::IRTCView {
+public:
+    explicit HwndView(HWND hwnd) : _hwnd(hwnd) {}
+    SMeeting::ViewEnumType ViewType() override { return SMeeting::ViewEnumType::Hwnd; }
+    void* getHwnd() override { return _hwnd; }
+    void updatePlanes(const unsigned char* buf, int w, int h, int fourcc, int label) override {}
+    void updateFull(int r, int g, int b) override {}
+private:
+    HWND _hwnd;
+};
+
+// view 对象要保持有效，removePlayView 之后才能释放
+HwndView* camera_view = new HwndView(hwnd);
+camera->addPlayView(camera_view);
+```
+
 ### 打开摄像头
 
 ```cpp
-// 设置渲染窗口（hwnd 为窗口句柄）
-camera->addPlayView(hwnd);
+// 会前预览：只打开设备，其他人看不到
+camera->openCamera();
 
-// 请求打开摄像头
-camera->requestOpenCamera([&](SMeeting::StatusCode status, std::string msg) {
+// 入会后推流：设备没打开时会先打开
+camera->requestPushCamera([&](SMeeting::StatusCode status, std::string msg) {
     if (status == SMeeting::StatusCode::OK) {
-        // 摄像头打开成功
+        // 其他成员可以看到画面
     }
 });
 ```
@@ -284,9 +315,8 @@ camera->switchCamera(camera_name, width, height);
 ### 关闭摄像头
 
 ```cpp
-camera->closeCamera([&](SMeeting::StatusCode status, std::string msg) {
-    // 摄像头关闭结果
-});
+camera->unPushCamera();   // 只停止推流，本地预览保留
+camera->closeCamera();    // 关闭摄像头，同时停止推流
 ```
 
 ---
@@ -306,8 +336,9 @@ channel->getRemoteVideo(uid, track_desc, &remote_video);
 ### 开始播放
 
 ```cpp
-// 设置渲染窗口
-remote_video->addPlayView(hwnd);
+// 设置渲染窗口，HwndView 见上文「设置渲染窗口」
+HwndView* remote_view = new HwndView(hwnd);
+remote_video->addPlayView(remote_view);
 
 // 开始加载远端视频流
 remote_video->loadRemoteVideo();
@@ -328,15 +359,19 @@ remote_video->removeAllPlayView();
 
 ```cpp
 SMeeting::IMEETLocalMic* mic = nullptr;
-channel->getLocalMic(&mic);
+engine->getLocalMic(&mic);
 ```
 
 ### 打开麦克风
 
 ```cpp
-mic->requestOpenMic([&](SMeeting::StatusCode status, std::string msg) {
+// 会前检测：只打开设备，音量见引擎回调 onLocalSpeakers
+mic->openMic();
+
+// 入会后推流：设备没打开时会先打开
+mic->requestPushMic([&](SMeeting::StatusCode status, std::string msg) {
     if (status == SMeeting::StatusCode::OK) {
-        // 麦克风打开成功
+        // 其他成员可以听到声音
     }
 });
 ```
@@ -351,9 +386,8 @@ mic->switchMic(mic_name);
 ### 关闭麦克风
 
 ```cpp
-mic->closeMic([&](SMeeting::StatusCode status, std::string msg) {
-    // 麦克风关闭结果
-});
+mic->unPushMic();   // 只停止推流，本地采集保留
+mic->closeMic();    // 关闭麦克风，同时停止推流
 ```
 
 ---
@@ -394,19 +428,19 @@ audio->closeSpeaker();
 
 ```cpp
 SMeeting::IMEETLocalScreen* screen = nullptr;
-channel->getLocalScreen(&screen);
+engine->getLocalScreen(&screen);
 ```
 
 ### 开始共享
 
 ```cpp
-// tp: 1=屏幕共享，2=窗口共享
-// data: 屏幕索引或窗口句柄字符串
+// tp: 显示器和窗口共享都传 1
+// data: 显示器传 "x,y,width,height"，窗口传 "hwnd:句柄"
 int tp = 1;
 std::string data = "0,0,1920,1080";  // 主屏幕
-//std::string data_hwnd = "hwnd:123321";//窗口采集
+//std::string data = "hwnd:123321";  // 窗口
 
-screen->requestShare(tp, data, [&](SMeeting::StatusCode status, std::string msg) {
+screen->requestPushScreen(tp, data, [&](SMeeting::StatusCode status, std::string msg) {
     if (status == SMeeting::StatusCode::OK) {
         // 共享开始成功
     }
@@ -416,9 +450,8 @@ screen->requestShare(tp, data, [&](SMeeting::StatusCode status, std::string msg)
 ### 停止共享
 
 ```cpp
-screen->stopShare([&](SMeeting::StatusCode status, std::string msg) {
-    // 共享停止结果
-});
+screen->unPushScreen();   // 停止推流，并通知其他成员共享已结束
+screen->stopShare();      // 停止本地采集
 ```
 
 ---
@@ -435,6 +468,16 @@ std::string msg = "大家好！";
 channel->sendRoomChatMessage(msg_type, msg, [&](SMeeting::StatusCode status, std::string m) {
     // 发送结果
 });
+
+// 私聊：第三个参数传对方 uid
+channel->sendRoomChatMessageTo(msg_type, msg, "user_123");
+```
+
+### 发送自定义消息
+
+```cpp
+// 第一个参数为接收者 uid，空串发给全房间；接收方在 onCustomMessage 里收到
+channel->sendRoomCustomMessage("", "{\"cmd\":1}");
 ```
 
 ---
@@ -508,7 +551,8 @@ channel->getMcuVideo(&mcu_video);
 ### 播放合成流
 
 ```cpp
-mcu_video->addPlayView(hwnd);
+HwndView* mcu_view = new HwndView(hwnd);
+mcu_video->addPlayView(mcu_view);
 mcu_video->loadRemoteVideo();
 ```
 
@@ -539,8 +583,11 @@ if (engine) {
 
 ```cpp
 #include "SMeeting.h"
+#include <chrono>
 #include <iostream>
+#include <thread>
 
+// 为突出流程，示例省略了部分纯虚回调；实际工程需全部实现，不需要的留空函数体
 class MyEngineHandler : public SMeeting::ISMeetingEngineEvent {
 public:
     void onDeviceChange(SMeeting::DeviceType tp, bool isadd, std::string name) override {
@@ -564,8 +611,11 @@ public:
         std::cout << "User entered: " << userdata << std::endl;
     }
 
-    // 实现其他需要的回调...
+    // 其余纯虚回调...
 };
+
+// 用你工程里的 JSON 库取出 room_no
+std::string parseRoomNo(const std::string& json);
 
 int main() {
     // 初始化引擎
@@ -578,6 +628,9 @@ int main() {
     MyEngineHandler engine_handler;
     engine->setEventHandler(&engine_handler);
 
+    // 会议回调对象要一直有效，直到离开会议
+    MyChannelHandler channel_handler;
+
     // 登录
     std::string token = "your_token";
     engine->login(token, [&](SMeeting::StatusCode status, std::string msg) {
@@ -588,19 +641,18 @@ int main() {
         // 创建会议
         SMeeting::SMeetingCreateMeetingModel model;
         model.title = "测试会议";
-        engine->createRoom(model, [&](SMeeting::StatusCode status, std::string roomno) {
+        engine->createRoom(model, [&](SMeeting::StatusCode status, std::string data) {
             if (status != SMeeting::StatusCode::OK) {
                 return;
             }
 
             // 创建频道
             SMeeting::ISMeetingChannel* channel = nullptr;
-            engine->createChannel(roomno, &channel);
+            engine->createChannel(parseRoomNo(data), &channel);
             if (!channel) {
                 return;
             }
 
-            MyChannelHandler channel_handler;
             channel->setEventHandler(&channel_handler);
 
             // 进入会议
@@ -616,6 +668,7 @@ int main() {
     std::this_thread::sleep_for(std::chrono::seconds(30));
 
     // 清理
+    engine->leaveAllChannel();
     engine->logout();
     engine->del();
 

@@ -66,6 +66,11 @@ virtual StatusCode enter(std::string pass = "", Callback back = NULL) = 0;
 
 `enter()` 会执行 `/v1/meet/enter` 并加入 rtc 频道。入会昵称、头像、流厂商等需在 `enter()` 前通过 `ISMeetingChannelSetting` 设置。
 
+以下两种结果不是错误，应进入等待页：
+
++ `2120`：会议不允许成员先于主持人入会，且主持人还没到。收到 `onHostEnteredMessage` 后带原密码重新 `enter()`
++ `2118`：会议开启了等候室，等待主持人放行
+
 **返回值**
 
 `StatusCode` - 错误码
@@ -202,18 +207,80 @@ virtual StatusCode sendRoomChatMessage(int tp, std::string msg, Callback back = 
 
 `StatusCode` - 错误码
 
-### 发送自定义消息
+### 发送聊天消息（可私聊）
 ```cpp
-virtual StatusCode sendRoomCustomMessage(std::string, std::string, Callback back = NULL) = 0;
+virtual StatusCode sendRoomChatMessageTo(int tp, std::string msg, std::string target_id, Callback back = NULL) = 0;
 ```
 
 **参数**
 
 | 参数 | 类型 | 说明 |
 | --- | --- | --- |
-| 第一个参数 | std::string | 消息键 |
-| 第二个参数 | std::string | 消息内容 |
+| tp | int | 消息类型，1 文本、2 文件、3 图片、4 声音 |
+| msg | std::string | 消息内容 |
+| target_id | std::string | 接收者 UID，传了是私聊，空串是群发 |
 | back | Callback | 异步回调函数 |
+
+自 `1.0.0-alpha.10` 起提供。私聊只推给接收者，发送成功后自己在界面上追加。
+
+发文件时，先用 [presignedPutObject](/zh/meeting/windows/api-reference/smeeting-engine#预签名上传) 上传，`tp` 传 `2`，`msg` 传 JSON 字符串：
+
+```json
+{ "key": "presignedPutObject 返回的 key", "name": "需求文档.pdf", "size": "1.20MB" }
+```
+
+不要发上传地址，它会过期。接收方用 `presignedGetObject("", key)` 换取下载地址。
+
+**返回值**
+
+`StatusCode` - 错误码
+
+### 获取历史聊天消息
+```cpp
+virtual StatusCode roomChatMsgList(int page, int per_page, Callback back = NULL) = 0;
+```
+
+**参数**
+
+| 参数 | 类型 | 说明 |
+| --- | --- | --- |
+| page | int | 页码，从 1 开始 |
+| per_page | int | 每页条数，最大 1000 |
+| back | Callback | 异步回调函数 |
+
+自 `1.0.0-alpha.10` 起提供。成功时回调数据为：
+
+```json
+{
+  "data": [
+    { "id": "", "meeting_id": "", "sender_id": "", "sender_name": "", "msg_type": 1, "msg": "", "created_at": 0 }
+  ],
+  "_meta": { "totalCount": 0, "pageCount": 0, "currentPage": 1, "perPage": 20 }
+}
+```
+
+<Warning>
+SMeeting 服务端 v1.17.0 之前，历史消息里会包含别人的私聊。服务端升级前，不建议同时开放私聊和历史消息。
+</Warning>
+
+**返回值**
+
+`StatusCode` - 错误码
+
+### 发送自定义消息
+```cpp
+virtual StatusCode sendRoomCustomMessage(std::string target_id, std::string content, Callback back = NULL) = 0;
+```
+
+**参数**
+
+| 参数 | 类型 | 说明 |
+| --- | --- | --- |
+| target_id | std::string | 接收者 UID，空串发给全房间 |
+| content | std::string | 消息内容，格式由业务约定 |
+| back | Callback | 异步回调函数 |
+
+接收方在 [onCustomMessage](/zh/meeting/windows/api-reference/smeeting-events#房间事件) 里收到。
 
 **返回值**
 

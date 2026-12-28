@@ -16,7 +16,8 @@ description: "单个频道的各项运行参数读取与设置，含默认值和
 | --- | --- | --- | --- |
 | stream_model | 3 | 流媒体模式 [查看](../enums.md#流媒体类型 StreamModelEnum) | 入会前设置，join() 时读取决定使用哪套流媒体实现 |
 | stat_interval | 0 | 上下行回调时间间隔（毫秒） | 会中可以随意设置，统计线程每轮重读 |
-| speaker_interval | 0 | 音柱信息回调时间间隔（毫秒） | 会中可以随意设置，统计线程每轮重读 |
+| speaker_interval | 0 | 频道音柱回调（`onSpeakers`）时间间隔（毫秒） | 会中可以随意设置，统计线程每轮重读 |
+| auto_recv_audio | 1 | 是否自动订阅远端音频（1：自动，0：由应用订阅） | 入会前设置 |
 | enable_audio_record | 0 | 使能本地录音 | 入会前设置 |
 | mcu_track | 1 | MCU 轨道设置 | 入会前设置 |
 | den_model | 2 | 音频降噪设置（0：声学，1:AI，2:AI+ 声学，3：关闭） | 会中可以随意设置，立即下发到本频道 |
@@ -27,6 +28,19 @@ description: "单个频道的各项运行参数读取与设置，含默认值和
 > `sdk_log_path` 和 `enable_stream_log` 已从本接口**移除**，改为 `RTCEngine_Init` 的
 > [RTCEngineOptions](../types.md#引擎初始化参数（RTCEngineOptions）) 参数 —— 它们在引擎初始化阶段就被消费，
 > 那时还没有任何频道对象。
+
+### 自己控制音频订阅
+
+`auto_recv_audio` 设为 0 后，新发布的远端音频不再自动订阅。需要收听时：
+
+```cpp
+SRTC::IRTCRemoteAudioTrack* tk = nullptr;
+if (ch->getRemoteAudioTrack(uid, trackId, &tk) == SRTC::StatusCode::OK && tk) {
+    ch->subscribe(tk);      // 停止收听用 ch->unsubscribe(tk)
+}
+```
+
+轨道被对方移除时自动取消订阅。
 
 ## 函数方法
 

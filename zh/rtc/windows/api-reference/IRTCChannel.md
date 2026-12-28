@@ -147,47 +147,8 @@ virtual StatusCode getMemberByLinkId(int linkId, char** s, int* c) = 0;
 | --- | --- |
 
 ## 流媒体相关函数
-### 获取视频轨道对象
-```cpp
-virtual StatusCode getCameraTrack(const char* trackKey,IRTCLocalCameraTrack ** track) = 0;
-```
-
-**参数**
-
-| trackKey | 本地视频轨道对象key，使用者维护此key。用于区分不同轨道对象，默认推流的desc |
-| --- | --- |
-| track | [视频轨道对象](./IRTCLocalCameraTrack.md) |
-
-
-
-
-### 获取共享屏幕流对象
-```cpp
-virtual StatusCode getScreenTrack(const char* trackKey,IRTCLocalScreenTrack ** track) = 0;
-```
-
-**参数**
-
-| trackKey | 本地视频轨道对象key，使用者维护此key。用于区分不同轨道对象,默认推流的desc |
-| --- | --- |
-| track | [屏幕轨道对象](./IRTCLocalScreenTrack.md) |
-
-
-
-
-### 获取音频流对象
-```cpp
-virtual StatusCode getAudioTrack(const char* trackKey,IRTCLocalMicTrack** track) = 0;
-```
-
-**参数**
-
-| trackKey | 本地音频轨道对象key，使用者维护此key。用于区分不同轨道对象,默认推流的desc |
-| --- | --- |
-| track | [麦克风轨道对象](./IRTCLocalMicTrack.md) |
-
-
-
+本地摄像头、屏幕、麦克风的轨道对象从引擎获取，见 [IRTCEngine 本地设备函数](./IRTCEngine.md#本地设备函数)。
+原来的 `getCameraTrack` / `getScreenTrack` / `getAudioTrack` 自 0.2.1-alpha.15 起删除。
 
 ### 获取成员音频轨道对象
 ```cpp
@@ -196,10 +157,14 @@ virtual StatusCode getRemoteAudioTrack(const char* uid, const char* trackId, IRT
 
 **参数**
 
-| uid | 用户id（空为全体用户） |
+| uid | 用户id，必填 |
 | --- | --- |
-| trackId | 用户音频流轨道id（空为全体轨道） |
-| track | [本地音频混音轨道对象](./IRTCRemoteAudioTrack.md) |
+| trackId | 用户音频流轨道id，必填 |
+| track | [成员音频轨道对象](./IRTCRemoteAudioTrack.md) |
+
+
+注：`uid` 或 `trackId` 为空返回 `InvalidArgs`，不再支持传空获取全体成员的混音。
+远端声音默认自动播放，总开关和扬声器选择见 [IRTCEngine](./IRTCEngine.md#设置扬声器设备)。
 
 
 

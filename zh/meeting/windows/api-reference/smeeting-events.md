@@ -25,7 +25,18 @@ description: "Windows SMeeting SDK 引擎级与会议级事件回调 C++ 接口�
 
 | 事件 | 参数 | 说明 |
 | --- | --- | --- |
-| onStreamProbeResult | int step, std::string result | 网络探测结果 |
+| onStreamProbeResult | int step, std::string result | 网络探测结果。当前不会触发，会前检测网络请用 `networkCheck` |
+| onNetworkCheckItem | std::string itemJson | 会前网络检测完成一项（1.0.0-alpha.10 起），JSON 格式见[会前网络检测](/zh/meeting/windows/api-reference/smeeting-engine#会前网络检测) |
+| onNetworkCheckResult | StatusCode code, std::string resultJson | 会前网络检测结束（1.0.0-alpha.10 起），只回调一次。`code` 为 `OK` 时看 `resultJson` 的 `status`；为 `UserCancelled` 时表示被取消；检测没能进行时 `resultJson` 为空 |
+
+### 本地音频事件
+
+自 `1.0.0-alpha.10` 起提供。
+
+| 事件 | 参数 | 说明 |
+| --- | --- | --- |
+| onLocalSpeakers | std::string speakers | 本地麦克风音量。`openMic()` 打开麦克风后就会触发，不需要入会，可用于会前检测麦克风。格式为 `[{"uid":"","db":0,"pow":0}]`，默认 200 ms 一次 |
+| onAiDenoiseOverload | - | CPU 性能不足，AI 降噪已自动暂停。可提示用户，再用 `resumeAiDenoise()` 恢复 |
 
 ### IM 事件
 
@@ -35,8 +46,11 @@ description: "Windows SMeeting SDK 引擎级与会议级事件回调 C++ 接口�
 | onImDisconnected | int reason, StatusCode code, std::string message | IM 断开 |
 | onImReconnected | - | IM 重连成功 |
 | onImReconnecting | - | IM 重连中 |
-| onImCallMessage | std::string uid, std::string name, std::string content | 呼叫消息 |
+| onImCallMessage | std::string uid, std::string name, std::string content, bool forceJoin | 呼叫消息。`content` 为 JSON，含 `meeting_id`、`room_no`、`title`、`force_join`。`forceJoin`（1.0.0-alpha.10 起）为 `true` 时建议不弹来电界面，直接进入会议 |
 | onMeetingStartMessage | std::string content | 会议开始消息 |
+| onImCustomMessage | std::string action, std::string content, std::string sid, std::string uid, std::string name | 会外自定义消息（1.0.0-alpha.10 起），由你的后端调用服务端接口发送。`action` 和 `content` 是发送时填写的内容，`sid` / `uid` / `name` 是发送方信息 |
+| onHostEnteredMessage | std::string meetingId, std::string roomNo, std::string title | 主持人已入会（1.0.0-alpha.10 起），发给入会时得到 `2120`、正在等主持人的成员。核对 `meetingId` 后带原密码重新 `enter()`，SDK 不会自动入会；会议同时开着等候室时会再得到 `2118` |
+| onWaitingMeetingEndMessage | std::string meetingId, std::string roomNo, std::string title | 会议已结束或取消（1.0.0-alpha.10 起），发给还在等候室或等主持人的成员。提示用户并离开等待页，不需要再调用 `exitWaitRoom()` |
 
 ---
 
@@ -75,9 +89,11 @@ description: "Windows SMeeting SDK 引擎级与会议级事件回调 C++ 接口�
 | onRoomLockChanged | bool lock | 房间锁定状态 |
 | onRoomShareStart | std::string uid, ShareType st | 共享开始 |
 | onRoomShareStop | std::string uid, ShareType st, bool by_admin, std::string op_uid | 共享停止 |
-| onRoomChatMessage | std::string uid, bool pri, ChatMsgType msg_type, std::string msg | 聊天消息 |
-| onRoomCustomMessage | std::string uid, bool pri, std::string msg | 自定义消息 |
+| onRoomChatMessage | std::string uid, bool pri, ChatMsgType msg_type, std::string msg | 聊天消息。`pri` 为 `true` 表示私聊（`1.0.0-alpha.10` 起，之前固定为 `false`） |
+| onCustomMessage | std::string action, std::string msg, std::string uid, bool pri | 自定义消息（1.0.0-alpha.10 起）：成员发的、服务端发的，以及 SDK 不认识的会中消息。`action` 为消息名，`msg` 为内容，不认识的消息为原始 JSON 字符串 |
+| onRoomCustomMessage | std::string uid, bool pri, std::string msg | 旧回调，建议改用 `onCustomMessage`。只有服务端发的和 SDK 不认识的消息会触发，`msg` 为整段原始 JSON；成员发的自定义消息在 `onRoomChatMessage` 收到，`msg_type` 为 5 |
 | onRoomMcuTaskChange | int task_type, int task_status | MCU 任务变化 |
+| onMeetingAlarm | const SMeetingMeetingAlarm& alarm | 会中告警（1.0.0-alpha.10 起）：录制异常、推流失败、AI 智能体发现的异常等。只有有告警权限的成员才会收到，默认是主持人和联席主持人。字段见 [SMeetingMeetingAlarm](/zh/meeting/windows/api-reference/smeeting-types#smeetingmeetingalarm) |
 | onRoomShareStateChange | bool share_state | 共享状态变化 |
 | onRoomWaitRoomStateChange | bool new_st | 等候室状态变化 |
 

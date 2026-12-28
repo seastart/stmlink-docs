@@ -21,7 +21,7 @@ if (engine == null)
 {
     return;      // 初始化失败（环境/权限问题）
 }
-Console.WriteLine(SrtcEngine.Version());               // 例：0.2.1-alpha.14
+Console.WriteLine(SrtcEngine.Version());               // 例：0.2.1-alpha.15
 ```
 
 `EnableLog = 0`（或传 `null`）会关掉 SDK 文件日志。初始化失败时 `Init` 返回 `null`，
@@ -101,18 +101,18 @@ st = channel.Publish(cam, new SrtcVideoPublishOptions
 ### 打开麦克风并发布
 
 ```csharp
-var mic = channel.GetAudioTrack("mic");
+var mic = channel.GetAudioTrack();
 mic.StartCapture(new SrtcMicCaptureOptions());          // 默认 48kHz 单声道
 channel.Publish(mic, new SrtcAudioPublishOptions { Desc = "mic", Codec = (int)SrtcStreamCodec.Opus });
 ```
 
-### 播放频道混音（听到所有人）
+### 播放远端声音（听到所有人）
 
-远端音频用**空 uid、空 trackId** 取频道级混音，`StartPlay` 之后即可听到所有人，无需单独订阅：
+加入频道后，远端声音默认自动播放，无需单独订阅。扬声器在引擎上控制：
 
 ```csharp
-var speaker = channel.GetRemoteAudioTrack("", "");
-speaker.StartPlay(new SrtcAudioOutputOptions());         // 传 null 表示用默认扬声器
+engine.EnableAudioOutput(true);                          // false 为静音
+engine.SetAudioOutputDevice("default");                  // 选择扬声器，default 为系统默认
 ```
 
 ### 播放远端视频
@@ -157,7 +157,13 @@ channel.Publish(screen, new SrtcVideoPublishOptions { Desc = "screen", Width = 1
 
 ### 退出频道
 
+退出频道不会关闭本地设备，不再使用时先停止采集：
+
 ```csharp
+cam.StopCapture();
+mic.StopCapture();
+screen.StopCapture();
+
 channel.Dispose();          // 若还想复用 engine，只销毁频道
 engine.Dispose();           // 或释放引擎，连带所有频道
 ```

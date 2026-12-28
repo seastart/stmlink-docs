@@ -210,7 +210,9 @@ virtual void onSpeakers(const char* speakersJson) = 0;
 
 | 参数 | 类型 | 说明 |
 | --- | --- | --- |
-| speakersJson | const char* | 发言者能量数据 JSON 数组 |
+| speakersJson | const char* | 发言者能量数据 JSON 数组，格式见[音柱回调](../types.md#音柱回调) |
+
+注：只含远端成员。自己的音量见 [IRTCEngineEvent::onLocalSpeakers](./IRTCEngineEvent.md#本地音量回调)。
 
 ### 设备状态变化回调
 ```cpp

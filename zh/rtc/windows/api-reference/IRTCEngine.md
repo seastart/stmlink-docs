@@ -60,8 +60,9 @@ RTCENGINE_API void RTCENGINE_CALL RTCEngine_GetStatusMsg(StatusCode code, char* 
 | msg | 错误码描述信息 |
 
 
-注：`msg` 需要传参时由外部分配内存，至少 100 长度。内容为 **UTF-8**，语言由
+注：`msg` 需要传参时由外部分配内存，至少 256 字节（旧版为 100）。内容为 **UTF-8**，带结尾 `\0`，语言由
 [`RTCEngine_SetLanguage()`](#设置语言) 决定，**默认英文**（不要用文案做分支判断，用错误码）。
+服务端业务错误码返回 `Server error: code=N`，其它未知错误码返回 `Unknown error: code=N`。
 
 ### 设置语言
 ```cpp
@@ -85,13 +86,13 @@ RTCENGINE_API void RTCENGINE_CALL RTCEngine_GetLastErrorMessage(char* msg);
 
 **参数**
 
-| msg | 出参，错误信息。需要传参时由外部分配内存，至少 100 长度 |
+| msg | 出参，错误信息。需要传参时由外部分配内存，至少 256 字节（旧版为 100） |
 | --- | --- |
 
 
-注：把**上一次 srtc 接口**返回的错误码对应的文案写入缓冲区（UTF-8，语言同
-[`RTCEngine_SetLanguage()`](#设置语言)，默认英文）。该错误码由 srtc 自己维护、不取自底层库，
-在任一接口返回非 `OK` 时更新，建议在同步调用失败后立即读取；无错误时为空。
+注：把**上一次 srtc 接口**返回的错误码对应的文案写入缓冲区（UTF-8，带结尾 `\0`，语言同
+[`RTCEngine_SetLanguage()`](#设置语言)，默认英文）。接口返回的是服务端业务错误码时，优先给出服务端返回的文案。
+该错误码在每次接口返回时更新，成功时清空，请在同步调用失败后立即读取。
 多线程下读的是进程内最后一次错误码，可能被其它线程覆盖。
 
 
@@ -237,6 +238,127 @@ virtual StatusCode getEnumSpeaker(char** devices, int* iSize) = 0;
 | Devices | 扬声器信息json, [扬声器信息](../types.md#麦克风/扬声器枚举信息) |
 | --- | --- |
 | iSize | 扬声器信息json 长度 |
+
+
+
+
+### 设置扬声器设备
+```cpp
+virtual StatusCode setAudioOutputDevice(const char* deviceName) = 0;
+```
+
+**参数**
+
+| deviceName | 扬声器设备名称，来自[获取扬声器信息](#获取扬声器信息)。空串或 `default` 为系统默认设备 |
+| --- | --- |
+
+
+注：对整个进程生效，加入频道前后都可调用。找不到设备返回 `DeviceNoFind`。
+
+
+
+
+### 开关扬声器
+```cpp
+virtual StatusCode enableAudioOutput(bool enable) = 0;
+```
+
+**参数**
+
+| enable | true 播放远端声音，false 静音。默认开启 |
+| --- | --- |
+
+
+注：对整个进程生效。只想关掉某一个成员的声音，用 [IRTCRemoteAudioTrack](./IRTCRemoteAudioTrack.md)。
+
+
+
+
+## 本地设备函数
+
+摄像头、屏幕、麦克风属于引擎，不属于某个频道：
+
++ 加入频道前就能打开、预览；加入后把同一个对象交给 [IRTCChannel::publish](./IRTCChannel.md#推送视频轨道) 发布
++ 轨道对象由 SDK 管理，不需要释放，在释放引擎前一直有效
++ 退出频道只停止发布，**不会关闭设备**。不再使用时请自己调用 `stopCapture()`
+
+### 获取摄像头轨道对象
+```cpp
+virtual StatusCode getLocalCameraTrack(const char* trackKey, IRTCLocalCameraTrack** tk) = 0;
+```
+
+**参数**
+
+| trackKey | 轨道标识，由使用者自定，也是默认推流的 desc |
+| --- | --- |
+| tk | 出参，[摄像头轨道对象](./IRTCLocalCameraTrack.md) |
+
+
+注：只支持一路摄像头。再次获取时请传同一个 `trackKey`，传不同的值返回 `NotSupport`。
+
+
+
+
+### 获取屏幕共享轨道对象
+```cpp
+virtual StatusCode getLocalScreenTrack(const char* trackKey, IRTCLocalScreenTrack** tk) = 0;
+```
+
+**参数**
+
+| trackKey | 轨道标识，由使用者自定，也是默认推流的 desc |
+| --- | --- |
+| tk | 出参，[屏幕轨道对象](./IRTCLocalScreenTrack.md) |
+
+
+注：只支持一路屏幕共享，`trackKey` 的规则同摄像头。
+
+
+
+
+### 获取麦克风轨道对象
+```cpp
+virtual StatusCode getLocalMicTrack(IRTCLocalMicTrack** tk) = 0;
+```
+
+**参数**
+
+| tk | 出参，[麦克风轨道对象](./IRTCLocalMicTrack.md) |
+| --- | --- |
+
+
+注：调用后开始回调本地音量，见[本地音量回调](./IRTCEngineEvent.md#本地音量回调)。
+
+
+
+
+## 会前网络检测
+
+### 开始会前网络检测
+```cpp
+virtual StatusCode networkCheck(const RTCNetworkCheckOptions* opt, IRTCNetworkCheckEvent* e) = 0;
+```
+
+**参数**
+
+| opt | 检测参数，[RTCNetworkCheckOptions](../types.md#会前网络检测参数（rtcnetworkcheckoptions）) |
+| --- | --- |
+| e | 检测回调，[IRTCNetworkCheckEvent](../types.md#会前网络检测回调（irtcnetworkcheckevent）) |
+
+
+注：依次检测网络权限、网络连接、MTU、域名解析、服务器连接，全程约 5 秒，不需要加入频道。
+接口立即返回，结果通过回调给出。缺少参数返回 `InvalidArgs`；已有检测在进行返回 `Conflict`。
+服务端不支持会前网络检测时，服务器一项为失败（`api_unreachable`）。
+
+
+
+
+### 取消会前网络检测
+```cpp
+virtual StatusCode cancelNetworkCheck() = 0;
+```
+
+注：取消后 `onNetworkCheckResult` 的 `code` 为 `UserCancelled`，未执行的项记为 `skipped`。
 
 
 

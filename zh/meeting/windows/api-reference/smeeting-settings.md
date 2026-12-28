@@ -9,7 +9,7 @@ description: "Windows SMeeting SDK 引擎级与会议级配置项 C++ 参考"
 
 ## ISMeetingSetting（引擎级）
 
-通过 `ISMeetingEngine::getSetting()` 获取。这两项在 `login()` 初始化 rtc 引擎时读取，之后修改无效。
+通过 `ISMeetingEngine::getSetting()` 获取。请在初始化引擎后马上设置，要早于 `login()`、获取本地设备、枚举设备和会前网络检测，之后修改无效。
 
 | 配置项 | 设置方法 | 获取方法 | 类型 |
 | --- | --- | --- | --- |

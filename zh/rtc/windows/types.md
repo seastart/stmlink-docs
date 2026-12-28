@@ -90,6 +90,109 @@ struct RTCEngineOptions {
 | --- | --- | --- |
 | deviceId | char * | 设备名称，default 为默认设备 |
 
+注：0.2.1-alpha.15 起没有接口使用此结构体，选择扬声器改用 [IRTCEngine::setAudioOutputDevice](./api-reference/IRTCEngine.md#设置扬声器设备)。
+
+
+
+
+### 会前网络检测参数（RTCNetworkCheckOptions）
+```cpp
+struct RTCNetworkCheckOptions {
+    const char* api_base   = nullptr;
+    const char* app_id     = nullptr;
+    const char* token      = nullptr;
+    int         timeout_ms = 3000;
+};
+```
+
+| 参数名称 | 参数类型 | 参数说明 |
+| --- | --- | --- |
+| api_base | const char* | 接口地址前缀，如 `https://rtc.example.com/client/`，末尾的 `/` 可省略 |
+| app_id | const char* | 应用 ID |
+| token | const char* | 任意一个 SRTC token。`api_base` 或 `app_id` 为空时从中解析 |
+| timeout_ms | int | 单项超时（毫秒），小于等于 0 时按 3000 处理 |
+
+`api_base` + `app_id` 与 `token` 二选一。传给 [networkCheck](./api-reference/IRTCEngine.md#开始会前网络检测)。
+
+
+### 会前网络检测回调（IRTCNetworkCheckEvent）
+```cpp
+class IRTCNetworkCheckEvent {
+public:
+    virtual void onNetworkCheckItem(const char* itemJson, int itemSize) = 0;
+    virtual void onNetworkCheckResult(StatusCode code, const char* resultJson, int resultSize) = 0;
+};
+```
+
+| 回调 | 说明 |
+| --- | --- |
+| onNetworkCheckItem | 每完成一项回调一次，`itemJson` 为单项结果 |
+| onNetworkCheckResult | 检测结束时回调一次，`resultJson` 为整体结果。`code` 为 `OK` 表示检测跑完，`UserCancelled` 表示被取消 |
+
+两个回调都在 SDK 的工作线程上触发，更新界面需自行切换线程。回调对象要保持有效，直到 `onNetworkCheckResult` 返回。
+
+整体结果：
+
+```json
+{
+    "status": "warning",
+    "items": [
+        {
+            "id": "mtu",
+            "status": "warning",
+            "reason": "mtu_too_small",
+            "message": "……",
+            "costMs": 620,
+            "data": {}
+        }
+    ],
+    "costMs": 5000
+}
+```
+
+| 参数名称 | 参数类型 | 参数说明 |
+| --- | --- | --- |
+| status | string | 汇总状态：有 `fail` 即 `fail`；没有 `fail` 但有 `warning` 即 `warning`；否则 `ok` |
+| items | list | 固定 5 项，顺序为 `permission`、`connectivity`、`mtu`、`dns`、`server` |
+| costMs | int | 总耗时（毫秒） |
+
+单项结果：
+
+| 参数名称 | 参数类型 | 参数说明 |
+| --- | --- | --- |
+| id | string | 检测项：`permission`（网络权限，Windows 固定通过）、`connectivity`（网络连接）、`mtu`（最大传输单元）、`dns`（域名解析）、`server`（接口 / 信令 / 媒体服务器） |
+| status | string | `pass` 通过、`warning` 有风险但可用、`fail` 失败、`skipped` 无需检测、`unsupported` 当前设备不支持 |
+| reason | string | 原因码，通过时为空，取值见下表 |
+| message | string | 可直接展示的中文说明，不随语言设置变化 |
+| costMs | int | 本项耗时（毫秒） |
+| data | obj | 本项测量值，见下 |
+
+`data` 的内容：
+
+| 检测项 | 字段 |
+| --- | --- |
+| connectivity | `netType`：`wifi` / `ethernet` / `cellular` / `unknown` |
+| mtu | `maxSize`：能通过的最大包长（字节） |
+| dns | `hosts`：每个域名的 `host`、`ips`、`costMs`、`ok` |
+| server | `api`、`signal`、`media` 三个子检查，各含 `ok`、`status`、`reason`、`rttMs`。`api` 失败时另有 `httpStatus`、`code`，`signal` 另有 `via`（`tcp` / `ws`） |
+
+原因码：
+
+| 原因码 | 说明 |
+| --- | --- |
+| offline | 当前没有网络连接 |
+| query_failed | 查询不到网络状态 |
+| mtu_too_small | 1200 字节的探测包不通，但媒体服务器可达 |
+| udp_blocked | 媒体 UDP 不通 |
+| df_not_supported | 系统不允许设置不分片，无法检测 MTU |
+| dns_failed | 域名解析失败 |
+| api_unreachable | 接口服务器不可达，或服务端不支持会前网络检测 |
+| signal_unreachable | 信令服务器不可达 |
+| media_unavailable | 服务端没有可用的媒体节点 |
+| server_info_unavailable | 拿不到服务端检测信息，依赖它的检测会跳过 |
+| vendor_not_supported | 当前流媒体类型无需媒体检测 |
+| cancelled | 检测被取消，该项没有执行 |
+
 
 
 
@@ -292,8 +395,10 @@ av_frame_s
 ### 音柱回调
 | [0].pow | long | 能量 |
 | --- | --- | --- |
-| [0].userid | string | uid |
+| [0].uid | string | 用户 uid。`onLocalSpeakers` 在加入频道前固定为 `self` |
 | [0].db | int | db |
+
+频道的 `onSpeakers` 和引擎的 `onLocalSpeakers` 使用同一格式。
 
 
 ```cpp
@@ -301,8 +406,8 @@ av_frame_s
 [
     {
         "pow":10,
-        "userid":"12345678",
-        "db":-60,
+        "uid":"12345678",
+        "db":-60
     }
 ]
 
