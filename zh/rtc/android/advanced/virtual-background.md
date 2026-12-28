@@ -22,7 +22,7 @@ description: "用可选插件 cn.seastart.rtc:visionkit 给摄像头开启虚拟
 ```groovy
 dependencies {
     implementation 'cn.seastart.rtc:rtc:2.1.3'
-    implementation 'cn.seastart.rtc:visionkit:0.3.1'
+    implementation 'cn.seastart.rtc:visionkit:0.3.2'
 }
 ```
 
@@ -88,7 +88,7 @@ vb.setInferenceInterval(2)
 vb.setMaskSync(true)
 ```
 
-推理间隔为 `1` 时，蒙版对齐开与不开没有区别。这两个参数建议由应用按机型下发，不暴露给终端用户。
+推理间隔为 `1` 时，蒙版对齐开与不开没有区别。这两个参数建议由应用按机型下发，不暴露给终端用户。整画面打码（`FRAME`）不做人像分割，不受推理间隔影响。
 
 ## 5. 注意事项
 
@@ -150,7 +150,7 @@ vb.licenseStatus("anon")
 
 ## 从 2.0.x 迁移
 
-1. 加依赖 `cn.seastart.rtc:visionkit:0.3.1`
+1. 加依赖 `cn.seastart.rtc:visionkit:0.3.2`
 2. 按下表把 `RTCEngine` 上的调用改到插件对象上
 3. 调用 `rtcEngine.setVideoCaptureProcessor(vb)` 挂上（以前不需要这一步）
 
