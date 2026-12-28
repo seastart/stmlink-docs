@@ -3,7 +3,7 @@ title: "AI 降噪（DeepFilterNet）"
 description: "用可选插件 cn.seastart.rtc:denoise 给麦克风开启可调强度的 AI 降噪：依赖引入、开关与强度调节、设备不支持与算力不足的处理，以及自定义采集处理器 AudioCaptureProcessor 的用法"
 ---
 
-`cn.seastart.rtc:denoise` 是基于 [DeepFilterNet3](https://github.com/Rikorose/DeepFilterNet) 的 AI 降噪插件，与 Web 的 [DeepFilterNet 降噪插件](/zh/rtc/web/advanced/deepfilternet) 使用同一份算法、模型和参数，各端听感一致。它实现了 SDK 的 `AudioCaptureProcessor` 接口，通过 `RTCEngine.setAudioCaptureProcessor` 挂载即生效，支持**运行时调整降噪强度**与**临时旁路**。
+`cn.seastart.rtc:denoise` 是 Android 端的 AI 降噪插件，`0.2.0` 起模型换成 [DPDFNet](https://github.com/ceva-ip/DPDFNet)（类名沿用 DeepFilterNet，接口不变），与 Web 的 [DeepFilterNet 降噪插件](/zh/rtc/web/advanced/deepfilternet) 使用同一份算法、模型和参数，各端听感一致。它实现了 SDK 的 `AudioCaptureProcessor` 接口，通过 `RTCEngine.setAudioCaptureProcessor` 挂载即生效，支持**运行时调整降噪强度**与**临时旁路**。
 
 插件是独立的可选依赖，自 RTC `2.0.39` 起提供。不用 AI 降噪的 App 不需要引入它。
 
@@ -11,12 +11,12 @@ description: "用可选插件 cn.seastart.rtc:denoise 给麦克风开启可调�
 
 ```groovy
 dependencies {
-    implementation 'cn.seastart.rtc:rtc:2.0.39'
-    implementation 'cn.seastart.rtc:denoise:0.1.0'
+    implementation 'cn.seastart.rtc:rtc:2.1.4'
+    implementation 'cn.seastart.rtc:denoise:0.2.0'
 }
 ```
 
-- 插件会传递依赖 `cn.seastart.rtc:rtc`，要求 RTC `2.0.39` 及以上。
+- 插件会传递依赖 `cn.seastart.rtc:rtc`，`0.2.0` 对应 RTC `2.1.4`。
 - 插件支持 `arm64-v8a` 和 `armeabi-v7a`，与 SDK 一致。
 - 模型已内置在插件里，不需要额外拷贝资源。
 
@@ -78,16 +78,17 @@ denoiser?.setEnabled(true)         // 恢复降噪，同时清除算力不足导
 AI 降噪需要一定的 CPU 算力，SDK 分两层处理：
 
 - **开启前**：只有低性能小核的设备（常见于部分电视、盒子和入门机型）不支持，`isSupported()` 返回 `false`，构造函数抛 `DenoiseNotSupportedException`（`102032`）。建议先判断再展示开关，而不是让用户点了才报错。
-- **运行中**：设备持续过载（例如同时在跑其它重负载任务）时，插件会自动转入旁路、保证通话不卡顿，并回调 `overloadListener`。建议提示用户「设备性能不足，降噪已暂停」，由用户决定是否调用 `setEnabled(true)` 重新开启。
+- **运行中**：手机算力跟不上（例如同时在跑其它重负载任务）时，插件会自动停止降噪、发送原声，保证通话不卡顿，并回调 `overloadListener`。建议提示用户「设备性能不足，降噪已暂停」，由用户决定是否调用 `setEnabled(true)` 重新开启。
 
 ## 5. 注意事项
 
 - **挂载时 SDK 会自动关闭系统与 WebRTC 自带的降噪**，卸载后恢复，避免两道降噪叠加让人声发闷；回声消除、自动增益不受影响。这次切换会让麦克风采集重建一次，声音有不到半秒的空档。只想临时关闭降噪时用 `setEnabled(false)`，不会重建采集。
 - 模型在后台加载（通常不到 1 秒），加载完成前音频原样通过，不会卡住采集。
+- 开启后本端声音增加约 80ms 延迟。
 - 只在 48kHz 单声道采集下工作，其它采集格式原样通过。
 - 本端音量（`getVolume`、说话人电平）反映的是降噪前的音量。
 - `setAudioCaptureProcessor` 全局只有一个处理器，作用于所有频道；同时使用变声时用 `AudioCaptureProcessorChain` 串联，见 [变声](/zh/rtc/android/advanced/voice-changer#5-与-ai-降噪串联)。`releaseSDK()` 不会清除它。
-- 许可：DeepFilterNet 本体为 Apache-2.0/MIT；模型权重的授权请在分发前自行核实。
+- 许可：AI 降噪模型 DPDFNet 采用 Apache-2.0 许可，许可文本随插件一起提供。
 
 ## 6. 自定义采集处理器
 

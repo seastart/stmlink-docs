@@ -5,13 +5,13 @@ description: "SMeeting HarmonyOS 会议里开启 AI 降噪：引入 SRTC 可选�
 
 ### 概述
 
-AI 降噪是 SRTC 的**可选插件** `srtc_deepfilternet`（SRTC 1.8.0 起，基于 DeepFilterNet3，与各端同一份模型和参数）。会议层只提供同名透传 [`meeting.audioCaptureProcessor`](/zh/meeting/harmony/api-reference/SMeetingEngine)（SMeeting 1.15.0 起），不依赖插件本身。插件的完整接口、采样率说明与诊断见 SRTC 的 [AI 降噪](/zh/rtc/harmony/advanced/deepfilternet)。
+AI 降噪是 SRTC 的**可选插件** `srtc_deepfilternet`（SRTC 1.8.0 起；1.9.0 起模型换成 DPDFNet，与各端同一份模型和参数）。会议层只提供同名透传 [`meeting.audioCaptureProcessor`](/zh/meeting/harmony/api-reference/SMeetingEngine)（SMeeting 1.15.0 起），不依赖插件本身。插件的完整接口、采样率说明与诊断见 SRTC 的 [AI 降噪](/zh/rtc/harmony/advanced/deepfilternet)。
 
 ---
 
 ### 引入
 
-在会议 SDK 的三个 HAR（见[集成方式](/zh/meeting/harmony/integration)）之外，再引入 `srtc-deepfilternet-harmony-1.8.0.har`（放进 `libs/` 改名为 `srtc_deepfilternet-1.8.0.har`，在模块级 `oh-package.json5` 声明 `"srtc_deepfilternet": "file:./libs/srtc_deepfilternet-1.8.0.har"`）。
+在会议 SDK 的三个 HAR（见[集成方式](/zh/meeting/harmony/integration)）之外，再引入 `srtc-deepfilternet-harmony-1.9.0.har`（放进 `libs/` 改名为 `srtc_deepfilternet-1.9.0.har`，在模块级 `oh-package.json5` 声明 `"srtc_deepfilternet": "file:./libs/srtc_deepfilternet-1.9.0.har"`）。
 
 ---
 

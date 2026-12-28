@@ -4,6 +4,18 @@ description: "Windows SRTC 音视频 SDK 版本更新记录"
 ---
 
 
+### [14] - 2026.12.28
+版本号：0.2.1-alpha.16
+
+下载：[x86](https://repo.open.seastart.cn/repository/vcs-releases/rtc-win-sdk-0.2.1-alpha.16.zip) ·
+[x64](https://repo.open.seastart.cn/repository/vcs-releases/rtc-win-sdk-x64-0.2.1-alpha.16.zip)
+
+**修改**
+
++ **AI 降噪换成新模型**：人声更完整、噪声更干净，接口不变
++ `bin/` 里的 AI 降噪模型文件由 `DeepFilterNet3_onnx.tar.gz` 换成 `dpdfnet2_48khz_hr.akm`，升级时请与 `audiokit.dll` 一起替换，新旧不能混用；
+  调用 `enableAiDenoise` 时传了模型路径的，要改成新文件的路径
+
 ### [13] - 2026.12.28
 版本号：0.2.1-alpha.15
 

@@ -3,6 +3,14 @@ title: "更新日志"
 description: "Swift SMeeting 会议 SDK 版本更新记录"
 ---
 
+### [1.27.0] - 2026.12.28
+#### 变更
++ 依赖 SRTC 升级到 1.23.0：AI 降噪插件换成新模型，人声更完整、噪声更干净；修复部分 Mac 打开麦克风后对端听到啸叫的问题。
+
+<Note>
+API 无变化，1.26.0 的接入代码可直接编译，平台下限不变。用到 SRTC 插件或 iOS 全屏屏幕共享的，`srtc-swift-sdk` 依赖请一起改为 `exact: "1.23.0"`。
+</Note>
+
 ### [1.26.0] - 2026.12.27
 #### 新增
 + 网页里的媒体声音：`createWebMediaPlaybackCapture(configuration:)`，透传 SRTC 1.22.0 的 `WebMediaPlaybackCapture`。会议中在 `WKWebView` 里播放音视频（如网页白板的课件）时用它，效果同 `createLocalPlaybackSource`。用法见 [SRTC › 网页里的媒体声音](/zh/rtc/swift/api-reference/SRTCEngine#网页里的媒体声音)。

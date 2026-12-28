@@ -5,6 +5,14 @@ description: "Android SRTC 音视频 SDK 版本更新记录"
 
 > 本页根据 `rtc-android` 仓库的版本配置和提交记录整理。可通过 `RTCEngine.version()` 获取运行中的实际 SDK 版本。
 
+### [denoise 0.2.0] - 2026.12.28
+
+仅 AI 降噪插件 `cn.seastart.rtc:denoise` 更新，RTC 与会议 SDK 不需要升级。
+
+#### 变更
+
++ AI 降噪插件 `cn.seastart.rtc:denoise:0.2.0`：换成新模型，人声更完整、噪声更干净，接口不变；手机算力跟不上时自动停止降噪、发送原声，并回调 `overloadListener`，见 [AI 降噪](/zh/rtc/android/advanced/deepfilternet)。
+
 ### [visionkit 0.3.2] - 2026.12.28
 
 仅视觉插件 `cn.seastart.rtc:visionkit` 更新，RTC 与会议 SDK 不需要升级。

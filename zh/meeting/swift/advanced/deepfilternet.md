@@ -5,7 +5,7 @@ description: "在会议里给麦克风开启 AI 降噪：加 srtc-swift-sdk 的 
 
 ### 概述
 
-会议层通过 `SMeetingEngine.audioCaptureProcessor` 挂载麦克风采集处理器，自 `1.9.0` 起提供。最常见的用法是挂 SRTC 的 AI 降噪插件 `SRTCDeepFilterNet`：它基于 DeepFilterNet3，与 Web、Android 端使用同一份算法和模型，支持运行时调整降噪强度与临时旁路。
+会议层通过 `SMeetingEngine.audioCaptureProcessor` 挂载麦克风采集处理器，自 `1.9.0` 起提供。最常见的用法是挂 SRTC 的 AI 降噪插件 `SRTCDeepFilterNet`：SRTC `1.23.0` 起模型换成 DPDFNet，与 Web、Android 端使用同一份算法和模型，支持运行时调整降噪强度与临时旁路。
 
 插件是独立的可选产品，不用 AI 降噪的 App 不需要引入。插件自身的接口、强度、过载与设备判断的细节见 SRTC 文档 [AI 降噪（DeepFilterNet）](/zh/rtc/swift/advanced/deepfilternet)，本页只讲会议层怎么接。
 
@@ -13,12 +13,12 @@ description: "在会议里给麦克风开启 AI 降噪：加 srtc-swift-sdk 的 
 
 ### 集成
 
-插件在 `srtc-swift-sdk` 分发仓里，需要在工程里再声明一条 `srtc-swift-sdk` 依赖，版本用 `exact:` 锁到与 SMeeting 配套的 SRTC 版本（SMeeting 1.20.0 配 SRTC `1.15.0`），并把 `SRTCDeepFilterNet` 挂到 App target：
+插件在 `srtc-swift-sdk` 分发仓里，需要在工程里再声明一条 `srtc-swift-sdk` 依赖，版本用 `exact:` 锁到与 SMeeting 配套的 SRTC 版本（SMeeting 1.27.0 配 SRTC `1.23.0`），并把 `SRTCDeepFilterNet` 挂到 App target：
 
 ```swift
 dependencies: [
-    .package(url: "https://github.com/seastart/smeeting-swift-sdk.git", from: "1.24.0"),
-    .package(url: "https://github.com/seastart/srtc-swift-sdk.git", exact: "1.22.0"),
+    .package(url: "https://github.com/seastart/smeeting-swift-sdk.git", from: "1.27.0"),
+    .package(url: "https://github.com/seastart/srtc-swift-sdk.git", exact: "1.23.0"),
 ],
 targets: [
     .target(
@@ -31,7 +31,7 @@ targets: [
 ]
 ```
 
-Xcode 工程同理：在 Package Dependencies 里加 `srtc-swift-sdk`，规则选 Exact Version `1.15.0`，只给 App target 勾选 `SRTCDeepFilterNet`。
+Xcode 工程同理：在 Package Dependencies 里加 `srtc-swift-sdk`，规则选 Exact Version `1.23.0`，只给 App target 勾选 `SRTCDeepFilterNet`。
 
 <Warning>
 `srtc-swift-sdk` 的版本必须与 SMeeting 锁定的 SRTC 版本一致，否则依赖解析直接失败。升级 SMeeting 时一并检查这条依赖。屏幕共享扩展 target 不要挂这个产品。

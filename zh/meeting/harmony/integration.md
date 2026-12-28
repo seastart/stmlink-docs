@@ -29,8 +29,8 @@ HarmonyOS 的 HAR 没有依赖传递性，SMeeting 把 `srtc` 声明为 `peerDep
 三个包都从制品仓下载（自 SMeeting 1.15.0 / SRTC 1.8.0 起多了 SRTC 依赖的 WebRTC 底座 `@ohos/webrtc` 1.1.1-rc.4，它不在 OpenHarmony 中心仓）：
 
 ```bash
-curl -O https://repo.open.seastart.cn/repository/vcs-releases/smeeting-harmony-1.15.0.har
-curl -O https://repo.open.seastart.cn/repository/vcs-releases/srtc-harmony-1.8.0.har
+curl -O https://repo.open.seastart.cn/repository/vcs-releases/smeeting-harmony-1.16.0.har
+curl -O https://repo.open.seastart.cn/repository/vcs-releases/srtc-harmony-1.9.0.har
 curl -O https://repo.open.seastart.cn/repository/vcs-releases/ohos-webrtc-harmony-1.1.1-rc.4.har
 ```
 
@@ -40,22 +40,22 @@ curl -O https://repo.open.seastart.cn/repository/vcs-releases/ohos-webrtc-harmon
 your-project/
 └── entry/
     ├── libs/
-    │   ├── smeeting-1.15.0.har
-    │   ├── srtc-1.8.0.har
+    │   ├── smeeting-1.16.0.har
+    │   ├── srtc-1.9.0.har
     │   └── ohos_webrtc-1.1.1-rc.4.har
     ├── oh-package.json5
     └── src/main/module.json5
 ```
 
 <Note>
-两个 SDK **独立编号**，版本号不需要对齐。当前 SMeeting 1.15.0 依赖 SRTC 1.8.0（HAR 里以 `peerDependencies` 钉住 `srtc@1.8.0`），SRTC 1.8.0 又以 `peerDependencies` 钉住 `@ohos/webrtc@1.1.1-rc.4`，请搭配使用；升级 SMeeting 时请按本页说明确认它对应的 SRTC 版本。
+两个 SDK **独立编号**，版本号不需要对齐。当前 SMeeting 1.16.0 依赖 SRTC 1.9.0（HAR 里以 `peerDependencies` 钉住 `srtc@1.9.0`），SRTC 1.9.0 又以 `peerDependencies` 钉住 `@ohos/webrtc@1.1.1-rc.4`，请搭配使用；升级 SMeeting 时请按本页说明确认它对应的 SRTC 版本。
 
 HAR 校验值（sha256），可用 `shasum -a 256 <文件>` 核对：
 
 | 文件 | SHA-256 |
 |---|---|
-| `smeeting-harmony-1.15.0.har` | `2cd033e8a50449b6e208f7c93659d6ee1d28e9dfe24f72956305e4aa427e7c1a` |
-| `srtc-harmony-1.8.0.har` | `99a1f7f929cdbd4640f2bb4ed8804e43beddcd8cd2231dfb1c3bae7a1ad7258e` |
+| `smeeting-harmony-1.16.0.har` | `06d1d38170cd9c1e19bbdcf892830727e9afb644289d4dbadd7c01944d2eac60` |
+| `srtc-harmony-1.9.0.har` | `69c869b48a4f5525588b098b9f592ce85fe55c184f16b2facc58111f8d69de3e` |
 | `ohos-webrtc-harmony-1.1.1-rc.4.har` | `0b7c1bc9f2f25500480eced11380f82349e9ab915143ae4c2633b97148d88949` |
 
 虚拟背景、AI 降噪是 SRTC 的可选插件，会议层不依赖它们，用到时按[虚拟背景](/zh/meeting/harmony/advanced/virtual-background)、[AI 降噪](/zh/meeting/harmony/advanced/deepfilternet)另加。
@@ -70,8 +70,8 @@ HAR 校验值（sha256），可用 `shasum -a 256 <文件>` 核对：
 ```json5
 {
   "dependencies": {
-    "smeeting": "file:./libs/smeeting-1.15.0.har",
-    "srtc": "file:./libs/srtc-1.8.0.har",
+    "smeeting": "file:./libs/smeeting-1.16.0.har",
+    "srtc": "file:./libs/srtc-1.9.0.har",
     "@ohos/webrtc": "file:./libs/ohos_webrtc-1.1.1-rc.4.har"
   }
 }
@@ -82,7 +82,7 @@ HAR 校验值（sha256），可用 `shasum -a 256 <文件>` 核对：
 ```json5
 {
   "dependencies": {
-    "srtc": "file:./entry/libs/srtc-1.8.0.har",
+    "srtc": "file:./entry/libs/srtc-1.9.0.har",
     "@ohos/webrtc": "file:./entry/libs/ohos_webrtc-1.1.1-rc.4.har"
   }
 }

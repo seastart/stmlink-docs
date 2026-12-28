@@ -28,23 +28,23 @@ description: "用可选插件 srtc_visionkit 给 HarmonyOS 摄像头加背景虚
 除了 SRTC 本身的两个 HAR（见[集成方式](/zh/rtc/harmony/integration)），再下载插件和它依赖的 visionkit 内核：
 
 ```bash
-curl -O https://repo.open.seastart.cn/repository/vcs-releases/srtc-visionkit-harmony-1.8.1.har
+curl -O https://repo.open.seastart.cn/repository/vcs-releases/srtc-visionkit-harmony-1.9.0.har
 curl -O https://repo.open.seastart.cn/repository/vcs-releases/visionkit-harmony-0.2.0.har
 ```
 
 | 文件 | SHA-256 |
 |---|---|
-| `srtc-visionkit-harmony-1.8.1.har` | `dd6771d2b5c7da2641ce5d90bf3dbaecd2ec928d85225d8e79e523d34f55cf2e` |
+| `srtc-visionkit-harmony-1.9.0.har` | `af45f1600b7b99261c582fe1c0ade80f4b562b690762c3a1bb6eb3f1391f4ea8` |
 | `visionkit-harmony-0.2.0.har` | `e8b71523cb94ff0d1fa3c1d3728e931d3fb20195cb4138f31a7937896834bbc0` |
 
-放进 `entry/libs/`（插件改名为 `srtc_visionkit-1.8.1.har`、内核改名为 `visionkit-0.2.0.har`），然后在模块级 `oh-package.json5` 声明：
+放进 `entry/libs/`（插件改名为 `srtc_visionkit-1.9.0.har`、内核改名为 `visionkit-0.2.0.har`），然后在模块级 `oh-package.json5` 声明：
 
 ```json5
 {
   "dependencies": {
-    "srtc": "file:./libs/srtc-1.8.1.har",
+    "srtc": "file:./libs/srtc-1.9.0.har",
     "@ohos/webrtc": "file:./libs/ohos_webrtc-1.1.1-rc.4.har",
-    "srtc_visionkit": "file:./libs/srtc_visionkit-1.8.1.har",
+    "srtc_visionkit": "file:./libs/srtc_visionkit-1.9.0.har",
     "@seastart/visionkit": "file:./libs/visionkit-0.2.0.har"
   }
 }
@@ -55,7 +55,7 @@ curl -O https://repo.open.seastart.cn/repository/vcs-releases/visionkit-harmony-
 ```json5
 {
   "dependencies": {
-    "srtc": "file:./entry/libs/srtc-1.8.1.har",
+    "srtc": "file:./entry/libs/srtc-1.9.0.har",
     "@ohos/webrtc": "file:./entry/libs/ohos_webrtc-1.1.1-rc.4.har",
     "@seastart/visionkit": "file:./entry/libs/visionkit-0.2.0.har"
   }

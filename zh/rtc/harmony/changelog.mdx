@@ -3,6 +3,15 @@ title: "更新日志"
 description: "HarmonyOS SRTC 音视频 SDK 版本更新记录"
 ---
 
+### [1.9.0] - 2026.12.28
+
+制品：`https://repo.open.seastart.cn/repository/vcs-releases/srtc-harmony-1.9.0.har`（SHA-256 `69c869b48a4f5525588b098b9f592ce85fe55c184f16b2facc58111f8d69de3e`）。接口无变化，1.8.x 的接入代码可直接编译，最低系统版本不变（HarmonyOS 5.0.3 / API 15）；替换 HAR 并同步 `oh-package.json5` 里的文件名即可。`@ohos/webrtc` 仍是 1.1.1-rc.4，不用换。
+
+用到可选插件的要一起换：`srtc-deepfilternet-harmony-1.9.0.har`（SHA-256 `0118ce28ac39121c2b9df220f1cb4b5bf5afb42e9e70267bdc4d2b3f147f49fe`）、`srtc-visionkit-harmony-1.9.0.har`（SHA-256 `af45f1600b7b99261c582fe1c0ade80f4b562b690762c3a1bb6eb3f1391f4ea8`，功能没有变化）。
+
+#### 变更
++ AI 降噪插件 `srtc_deepfilternet` 换成新模型，人声更完整、噪声更干净，接口不变；算力跟不上时自动停止降噪、发送原声，并回调 `onOverload`，见 [AI 降噪](/zh/rtc/harmony/advanced/deepfilternet)。`create` 传了自定义 `model` 的，旧模型文件不再支持，去掉该参数使用内置模型即可。
+
 ### [1.8.1] - 2026.12.28
 
 制品：`https://repo.open.seastart.cn/repository/vcs-releases/srtc-harmony-1.8.1.har`（244KB，SHA-256 `e2c53e69167eee952d34666d35aeae736f432c5b20c02f690314fbd93d3fc5c1`）。接口无变化，1.8.0 的接入代码可直接编译，最低系统版本不变（HarmonyOS 5.0.3 / API 15）；替换 HAR 并同步 `oh-package.json5` 里的文件名即可。`@ohos/webrtc` 仍是 1.1.1-rc.4，不用换。

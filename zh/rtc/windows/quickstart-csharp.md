@@ -21,7 +21,7 @@ if (engine == null)
 {
     return;      // 初始化失败（环境/权限问题）
 }
-Console.WriteLine(SrtcEngine.Version());               // 例：0.2.1-alpha.15
+Console.WriteLine(SrtcEngine.Version());               // 例：0.2.1-alpha.16
 ```
 
 `EnableLog = 0`（或传 `null`）会关掉 SDK 文件日志。初始化失败时 `Init` 返回 `null`，

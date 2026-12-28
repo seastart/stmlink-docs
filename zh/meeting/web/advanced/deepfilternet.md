@@ -5,7 +5,7 @@ description: "在 Web 会议里给麦克风开启 AI 降噪：安装 @seastart/s
 
 ### 概述
 
-会议层通过 `setAudioProcessor` 设置麦克风音频处理器，自 `0.3.4` 起提供。最常见的用法是挂 SRTC 的 AI 降噪插件 `@seastart/srtc-plugin-deepfilternet`：它基于 DeepFilterNet，与 Android、iOS 端使用同一份算法和模型，支持运行时调整降噪强度与旁路。
+会议层通过 `setAudioProcessor` 设置麦克风音频处理器，自 `0.3.4` 起提供。最常见的用法是挂 SRTC 的 AI 降噪插件 `@seastart/srtc-plugin-deepfilternet`：`0.2.0` 起模型换成 DPDFNet，与 Android、iOS 端使用同一份算法和模型，支持运行时调整降噪强度与旁路。
 
 插件的安装、静态资源托管、选项与运行时方法见 SRTC 文档 [DeepFilterNet 降噪插件](/zh/rtc/web/advanced/deepfilternet)，本页只讲会议层怎么接。仅 Web 端提供，小程序不支持。
 
@@ -17,7 +17,7 @@ description: "在 Web 会议里给麦克风开启 AI 降噪：安装 @seastart/s
 npm install @seastart/smeeting-web-sdk@latest @seastart/srtc-plugin-deepfilternet --save
 ```
 
-插件运行时要加载模型和 WebAssembly 文件，需先按 [托管静态资源](/zh/rtc/web/advanced/deepfilternet#托管静态资源) 把它们放到你的站点上。
+插件运行时要加载模型和 WebAssembly 文件，需先按 [托管静态资源](/zh/rtc/web/advanced/deepfilternet#托管静态资源) 把它们放到你的站点上。从 0.1.x 升级到 0.2.0 时要重新拷贝一次。
 
 ---
 

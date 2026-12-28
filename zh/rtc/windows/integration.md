@@ -46,8 +46,8 @@ C++ 与 C# 封装在**同一个包**里，下载地址一致：
 
 | 版本 | 架构 | 下载地址 |
 | --- | --- | --- |
-| 0.2.1-alpha.15 | x86（32 位） | [rtc-win-sdk-0.2.1-alpha.15.zip](https://repo.open.seastart.cn/repository/vcs-releases/rtc-win-sdk-0.2.1-alpha.15.zip) |
-| 0.2.1-alpha.15 | x64（64 位） | [rtc-win-sdk-x64-0.2.1-alpha.15.zip](https://repo.open.seastart.cn/repository/vcs-releases/rtc-win-sdk-x64-0.2.1-alpha.15.zip) |
+| 0.2.1-alpha.16 | x86（32 位） | [rtc-win-sdk-0.2.1-alpha.16.zip](https://repo.open.seastart.cn/repository/vcs-releases/rtc-win-sdk-0.2.1-alpha.16.zip) |
+| 0.2.1-alpha.16 | x64（64 位） | [rtc-win-sdk-x64-0.2.1-alpha.16.zip](https://repo.open.seastart.cn/repository/vcs-releases/rtc-win-sdk-x64-0.2.1-alpha.16.zip) |
 
 每个版本一个包，文件名带完整版本号，取其它版本替换版本号即可。x64 包是在版本号**前面**多一段 `-x64`：
 
@@ -87,7 +87,7 @@ rtc_dll/
     ├── onnxruntime.dll                 # 模型推理
     ├── onnxruntime_providers_shared.dll
     ├── audiokit.dll                    # AI 降噪
-    ├── DeepFilterNet3_onnx.tar.gz      # AI 降噪模型，不要解压
+    ├── dpdfnet2_48khz_hr.akm           # AI 降噪模型
     ├── akvoice.dll                     # 变声
     ├── ...           # 媒体、编解码、网络等依赖库
     └── plugin/       # 插件及其 xml 配置
@@ -143,9 +143,14 @@ AnyLive/ook 运行时不在包内，见下面「部署运行时依赖」的说�
 | --- | --- | --- |
 | `visionkit.dll`、`onnxruntime.dll` | 虚拟背景、人像打码 | **`srtc.dll` 无法加载，程序起不来**。不用这两个功能也必须带上 |
 | `onnxruntime_providers_shared.dll` | `onnxruntime.dll` 的配套文件 | 请与 `onnxruntime.dll` 一起分发 |
-| `audiokit.dll`、`DeepFilterNet3_onnx.tar.gz` | AI 降噪 | AI 降噪不可用，其它功能正常 |
+| `audiokit.dll`、`dpdfnet2_48khz_hr.akm` | AI 降噪 | AI 降噪不可用，其它功能正常 |
 | `akvoice.dll` | 变声 | 开启变声后麦克风静音，其它功能正常 |
 | `rtc_dll/models/` 下的 `selfie_segmenter_fixed.onnx` | 虚拟背景、人像打码的模型 | 虚拟背景和人像打码不可用，其它功能正常 |
+
+<Note>
+从 0.2.1-alpha.15 升级时，AI 降噪的模型文件由 `DeepFilterNet3_onnx.tar.gz` 换成 `dpdfnet2_48khz_hr.akm`，
+`audiokit.dll` 和模型文件要一起替换，新旧不能混用。旧模型文件可以删除。
+</Note>
 
 `models/` 不在 `bin` 里，用到虚拟背景或人像打码时单独拷贝，
 路径传给 [installVirtualBackground](./api-reference/IRTCLocalCameraTrack.md#装载与卸载)。AI 降噪和变声最低要求 Windows 10。

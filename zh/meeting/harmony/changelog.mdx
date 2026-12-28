@@ -3,6 +3,16 @@ title: "更新日志"
 description: "HarmonyOS SMeeting 会议 SDK 版本更新记录"
 ---
 
+### [1.16.0] - 2026.12.28
+
+制品：`https://repo.open.seastart.cn/repository/vcs-releases/smeeting-harmony-1.16.0.har`（SHA-256 `06d1d38170cd9c1e19bbdcf892830727e9afb644289d4dbadd7c01944d2eac60`），依赖 SRTC 1.9.0。接口无变化，1.15.0 的接入代码可直接编译。升级时 `smeeting`、`srtc` 两个 HAR 一起换，用到的插件也要换成 1.9.0；`@ohos/webrtc` 不用换。
+
+#### 变更
++ 依赖的 SRTC 升级到 **1.9.0**：[AI 降噪](/zh/meeting/harmony/advanced/deepfilternet)插件换成新模型，人声更完整、噪声更干净。
+
+#### 修复
++ 修复摄像头开启虚拟背景后，对端看到的画面一直停在低分辨率、网络好也不会变清晰的问题。
+
 ### [1.15.0] - 2026.12.21
 
 制品：`https://repo.open.seastart.cn/repository/vcs-releases/smeeting-harmony-1.15.0.har`（SHA-256 `2cd033e8a50449b6e208f7c93659d6ee1d28e9dfe24f72956305e4aa427e7c1a`），依赖 SRTC 1.8.0。接口无破坏性变化，1.14.x 的接入代码可直接编译。

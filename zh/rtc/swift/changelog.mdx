@@ -3,6 +3,17 @@ title: "更新日志"
 description: "Swift SRTC 音视频 SDK 版本更新记录"
 ---
 
+### [1.23.0] - 2026.12.28
+#### 变更
++ AI 降噪插件 `SRTCDeepFilterNet` 换成新模型，人声更完整、噪声更干净，接口不变，见 [AI 降噪](/zh/rtc/swift/advanced/deepfilternet)。初始化时传了 `modelURL` 的，旧模型文件不再支持，去掉该参数使用内置模型即可。
+
+#### 修复
++ 修复部分 Mac 打开麦克风后，对端听到啸叫的问题。
+
+<Note>
+API 无变化，1.22.0 的接入代码可直接编译，平台下限不变（iOS 16 / macOS 12.3）。`SRTCBroadcastKit` 本次为 **1.0.44**（无功能改动），做 iOS 全屏屏幕共享的请把扩展 target 的依赖一起升级。
+</Note>
+
 ### [1.22.0] - 2026.12.27
 #### 新增
 + 网页里的媒体声音：`WebMediaPlaybackCapture` 把 `WKWebView` 里 `<video>` / `<audio>` 的声音接到本地播放声音（每个媒体元素一路 `LocalPlaybackSource`），开麦外放时不会被麦克风回传给对端、iOS 上不被压低音量、会录进 macOS 本地录制。跨域媒体需要服务器回 CORS 头，见 [SRTCEngine › 网页里的媒体声音](/zh/rtc/swift/api-reference/SRTCEngine#网页里的媒体声音)。

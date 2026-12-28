@@ -338,12 +338,12 @@ virtual StatusCode disableAiDenoise() = 0;
 
 | 参数 | 说明 |
 | --- | --- |
-| modelPath | 模型包路径，空串使用 `srtc.dll` 同目录的 `DeepFilterNet3_onnx.tar.gz`，模型包不要解压 |
+| modelPath | 模型文件路径，空串使用 `srtc.dll` 同目录的 `dpdfnet2_48khz_hr.akm` |
 | level | 降噪强度 0～100，默认 50 |
 
 自 `1.0.0-alpha.10` 起提供，最低 Windows 10，依赖 `audiokit.dll`。入会前后都能设置，切换麦克风、重连后继续生效。
 
-+ 加载模型约需 1 秒，不要在界面线程调用
++ 加载模型约需 1 秒，不要在界面线程调用；开启后本端声音增加约 80ms 延迟
 + 返回 `NotSupport`：缺少 `audiokit.dll`，或 CPU 性能不足；返回 `InvalidArgs`：模型读取失败
 + CPU 跟不上时 SDK 会自动暂停降噪并回调 `onAiDenoiseOverload`，用 `resumeAiDenoise` 恢复
 

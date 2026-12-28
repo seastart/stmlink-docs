@@ -61,8 +61,8 @@ virtual StatusCode stopCapture() = 0;
 
 ## AI 降噪
 
-用 DeepFilterNet3 模型去除环境噪声。对整个进程的麦克风生效，最低 Windows 10。
-依赖发布包里的 `audiokit.dll` 和 `DeepFilterNet3_onnx.tar.gz`。
+用 DPDFNet 模型去除环境噪声（0.2.1-alpha.16 起）。对整个进程的麦克风生效，最低 Windows 10。
+依赖发布包里的 `audiokit.dll` 和 `dpdfnet2_48khz_hr.akm`。
 
 ### 开启 AI 降噪
 ```cpp
@@ -71,12 +71,12 @@ virtual StatusCode enableAiDenoise(const char* modelPath, int level) = 0;
 
 **参数**
 
-| modelPath | 模型包路径（UTF-8）。传 nullptr 使用 `srtc.dll` 同目录的 `DeepFilterNet3_onnx.tar.gz`，模型包不要解压 |
+| modelPath | 模型文件路径（UTF-8）。传 nullptr 使用 `srtc.dll` 同目录的 `dpdfnet2_48khz_hr.akm` |
 | --- | --- |
 | level | 降噪强度 0 ~ 100，建议 50 |
 
 
-注：加载模型约需 1 秒，不要在界面线程调用。
+注：加载模型约需 1 秒，不要在界面线程调用。开启后本端声音增加约 80ms 延迟。
 
 + 返回 `NotSupport`：缺少 `audiokit.dll`、位数不匹配，或 CPU 性能不足
 + 返回 `InvalidArgs`：强度越界，或模型读取失败

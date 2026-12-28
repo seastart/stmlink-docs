@@ -5,7 +5,7 @@ description: "用 SRTCDeepFilterNet 插件给麦克风开启可调强度的 AI �
 
 ### 概述
 
-`SRTCDeepFilterNet` 是基于 [DeepFilterNet3](https://github.com/Rikorose/DeepFilterNet) 的 AI 降噪插件，与 Web 的 [DeepFilterNet 降噪插件](/zh/rtc/web/advanced/deepfilternet) 使用同一份算法、模型和参数，各端听感一致。它实现了 SDK 的 `AudioProcessor` 接口，挂到 `SRTCEngine.audioCaptureProcessor` 上即生效，支持**运行时调整降噪强度**与**临时旁路**。
+`SRTCDeepFilterNet` 是 iOS 与 macOS 的 AI 降噪插件，`1.23.0` 起模型换成 [DPDFNet](https://github.com/ceva-ip/DPDFNet)（产品名、类名沿用 DeepFilterNet，接口不变），与 Web 的 [DeepFilterNet 降噪插件](/zh/rtc/web/advanced/deepfilternet) 使用同一份算法、模型和参数，各端听感一致。它实现了 SDK 的 `AudioProcessor` 接口，挂到 `SRTCEngine.audioCaptureProcessor` 上即生效，支持**运行时调整降噪强度**与**临时旁路**。
 
 插件是 `srtc-swift-sdk` 包里的**可选产品**，自 `1.8.0` 起提供，iOS 与 macOS 都可用。不用 AI 降噪的 App 不需要引入它。
 
@@ -18,7 +18,7 @@ description: "用 SRTCDeepFilterNet 插件给麦克风开启可调强度的 AI �
 ```swift
 // Package.swift
 dependencies: [
-    .package(url: "https://github.com/seastart/srtc-swift-sdk.git", from: "1.8.0")
+    .package(url: "https://github.com/seastart/srtc-swift-sdk.git", from: "1.23.0")
 ],
 targets: [
     .target(
@@ -105,7 +105,7 @@ denoiser?.setEnabled(true)         // 恢复降噪，同时清除算力不足导
 AI 降噪需要一定的 CPU 算力，SDK 分两层处理：
 
 + **开启前**：`isSupported` 为 `false` 的设备不支持，构造函数会抛 `SRTCError.featureNotSupported`（错误码低位 `032`，iOS 为 `103032`、macOS 为 `105032`）。目前的苹果设备都支持，建议仍按跨端统一的写法先判断再开启。
-+ **运行中**：设备持续过载（例如同时在跑其它重负载任务）时，插件会自动转入旁路、保证通话不卡顿，并回调 `onOverload`。建议提示用户「设备性能不足，降噪已暂停」，由用户决定是否调用 `setEnabled(true)` 重新开启。
++ **运行中**：设备算力跟不上（例如同时在跑其它重负载任务）时，插件会自动停止降噪、发送原声，保证通话不卡顿，并回调 `onOverload`。建议提示用户「设备性能不足，降噪已暂停」，由用户决定是否调用 `setEnabled(true)` 重新开启。
 
 ---
 
@@ -115,10 +115,11 @@ AI 降噪需要一定的 CPU 算力，SDK 分两层处理：
 + **挂载时 SDK 会自动关闭 WebRTC 自带的软件降噪**，卸载后恢复，避免两道降噪叠加让人声发闷；回声消除、自动增益不受影响。
 + **系统的语音处理仍然生效**。iOS / macOS 通话时系统自带的回声消除与降噪无法单独关闭，AI 降噪叠加在它之上。正式上线前建议在目标设备上试听确认效果。
 + 模型在后台加载（通常不到 1 秒），加载完成前音频原样通过，不会卡住采集。
++ 开启后本端声音增加约 50ms 延迟。
 + 只在 48kHz 采集下工作。蓝牙耳机通话模式等把采集降到 8kHz / 16kHz 时自动旁路，回到 48kHz 后恢复。
 + **只处理麦克风**。macOS 共享的电脑声音（屏幕音频）与自定义音频（`pushAudioBuffer`）在降噪之后才混入，原样发出，不会被当成噪声压掉（自 1.16.3 起；此前会一起被降噪）。
 + `audioCaptureProcessor` 全局只有一个，作用于所有频道。需要同时做变声等其它处理时，用 `AudioProcessorChain` 串联，降噪放前面，见 [变声](/zh/rtc/swift/advanced/voice-changer#与-ai-降噪串联)。
-+ 许可：DeepFilterNet 本体为 Apache-2.0/MIT；模型权重的授权请在分发前自行核实。
++ 许可：AI 降噪模型 DPDFNet 采用 Apache-2.0 许可，许可文本随插件一起提供。
 
 ---
 

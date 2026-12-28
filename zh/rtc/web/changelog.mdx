@@ -19,6 +19,13 @@ npm info @seastart/srtc-web-sdk version
 
 ### 近期更新
 
+### AI 降噪插件 0.2.0 - 2026-12-28
+
+仅 `@seastart/srtc-plugin-deepfilternet` 更新，SDK 不需要升级。
+
++ **AI 降噪换成新模型**：人声更完整、噪声更干净，接口不变。需要浏览器支持 WebAssembly SIMD（Chrome / Edge 91、Safari 16.4、Firefox 89 及以上）。
++ **升级时必须重新拷贝静态资源**：目录由 `v2/` 改为 `v3/`，只升级 npm 包会加载失败，见 [托管静态资源](/zh/rtc/web/advanced/deepfilternet#托管静态资源)。
+
 ### v0.7.14 - 2026-12-25
 
 + **修复：重复订阅混音导致没有声音**。`subscribeRemoteAudioMixTrack` 在混音已订阅、过滤器没变时返回同一条轨道，不再停掉正在播放的声音；此前每次调用都会停掉旧的、返回一条未播放的新轨道，表现为扬声器已打开却听不到任何人。过滤器变化时仍返回新的轨道，需重新调用 `startPlay`；过滤器传函数时按引用判断是否变化，请复用同一个函数。接口无变化，可直接升级。

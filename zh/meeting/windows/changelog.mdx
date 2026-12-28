@@ -5,6 +5,18 @@ description: "Windows SMeeting 会议 SDK 版本更新记录"
 
 > 本页记录 Windows SMeeting SDK 各版本的主要变更。可通过 `SMeetingEngine_Version` 获取当前 SDK 版本。
 
+## 1.0.0-alpha.11 - 2026-12-28
+
+配套 SRTC Windows SDK：0.2.1-alpha.16。下载：
+[x86](https://repo.open.seastart.cn/repository/vcs-releases/meeting-win-sdk-1.0.0-alpha.11.zip) ·
+[x64](https://repo.open.seastart.cn/repository/vcs-releases/meeting-win-sdk-x64-1.0.0-alpha.11.zip)
+
+**修改**
+
++ **AI 降噪换成新模型**：人声更完整、噪声更干净，接口不变
++ `bin/` 里的 AI 降噪模型文件由 `DeepFilterNet3_onnx.tar.gz` 换成 `dpdfnet2_48khz_hr.akm`，升级时请与 `audiokit.dll` 一起替换，新旧不能混用；
+  调用 `enableAiDenoise` 时传了模型路径的，要改成新文件的路径
+
 ## 1.0.0-alpha.10 - 2026-12-28
 
 配套 SRTC Windows SDK：0.2.1-alpha.15。下载：

@@ -50,8 +50,8 @@ Windows 端三种接入方式共用**同一个包、同一套运行时依赖**�
 
 | 版本 | 架构 | 下载地址 |
 | --- | --- | --- |
-| 1.0.0-alpha.10 | x86（32 位） | [meeting-win-sdk-1.0.0-alpha.10.zip](https://repo.open.seastart.cn/repository/vcs-releases/meeting-win-sdk-1.0.0-alpha.10.zip) |
-| 1.0.0-alpha.10 | x64（64 位） | [meeting-win-sdk-x64-1.0.0-alpha.10.zip](https://repo.open.seastart.cn/repository/vcs-releases/meeting-win-sdk-x64-1.0.0-alpha.10.zip) |
+| 1.0.0-alpha.11 | x86（32 位） | [meeting-win-sdk-1.0.0-alpha.11.zip](https://repo.open.seastart.cn/repository/vcs-releases/meeting-win-sdk-1.0.0-alpha.11.zip) |
+| 1.0.0-alpha.11 | x64（64 位） | [meeting-win-sdk-x64-1.0.0-alpha.11.zip](https://repo.open.seastart.cn/repository/vcs-releases/meeting-win-sdk-x64-1.0.0-alpha.11.zip) |
 
 每个版本一个包，文件名带完整版本号，取其他版本替换版本号即可。x64 包是在版本号**前面**多一段 `-x64`：
 
@@ -95,7 +95,7 @@ meeting_dll/
     ├── onnxruntime.dll                 # 模型推理
     ├── onnxruntime_providers_shared.dll
     ├── audiokit.dll                    # AI 降噪
-    ├── DeepFilterNet3_onnx.tar.gz      # AI 降噪模型，不要解压
+    ├── dpdfnet2_48khz_hr.akm           # AI 降噪模型
     ├── akvoice.dll                     # 变声
     ├── ...               # 媒体、编解码、网络等依赖库
     └── plugin/           # 插件（保持子目录结构）
@@ -153,9 +153,14 @@ meeting_dll/
 | --- | --- | --- |
 | `visionkit.dll`、`onnxruntime.dll` | 虚拟背景、人像打码 | **`srtc.dll` 无法加载，程序起不来**。不用这两个功能也必须带上 |
 | `onnxruntime_providers_shared.dll` | `onnxruntime.dll` 的配套文件 | 请与 `onnxruntime.dll` 一起分发 |
-| `audiokit.dll`、`DeepFilterNet3_onnx.tar.gz` | AI 降噪 | AI 降噪不可用，其他功能正常 |
+| `audiokit.dll`、`dpdfnet2_48khz_hr.akm` | AI 降噪 | AI 降噪不可用，其他功能正常 |
 | `akvoice.dll` | 变声 | 开启变声后麦克风静音，其他功能正常 |
 | `meeting_dll/models/` 下的 `selfie_segmenter_fixed.onnx` | 虚拟背景、人像打码的模型 | 虚拟背景和人像打码不可用，其他功能正常 |
+
+<Note>
+从 1.0.0-alpha.10 升级时，AI 降噪的模型文件由 `DeepFilterNet3_onnx.tar.gz` 换成 `dpdfnet2_48khz_hr.akm`，
+`audiokit.dll` 和模型文件要一起替换，新旧不能混用。旧模型文件可以删除。
+</Note>
 
 `models/` 不在 `bin` 里。用到虚拟背景或人像打码时，把 `selfie_segmenter_fixed.onnx` 拷贝到可执行文件同目录，或在调用接口时传入模型路径，见[虚拟背景](/zh/meeting/windows/api-reference/smeeting-media#虚拟背景)。AI 降噪和变声最低要求 Windows 10。
 

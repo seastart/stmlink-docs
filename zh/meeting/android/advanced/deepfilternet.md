@@ -3,7 +3,7 @@ title: "AI 降噪（DeepFilterNet）"
 description: "在会议里给麦克风开启 AI 降噪：引入 cn.seastart.rtc:denoise 插件，用 MeetingEngine.setAudioCaptureProcessor 挂载，以及设备不支持、算力不足和自定义采集处理器的处理方式"
 ---
 
-会议层通过 `MeetingEngine.setAudioCaptureProcessor` 挂载麦克风采集处理器，自 `2.0.43` 起提供。最常见的用法是挂 SRTC 的 AI 降噪插件 `cn.seastart.rtc:denoise`：它基于 DeepFilterNet3，与 Web、iOS 端使用同一份算法和模型，支持运行时调整降噪强度与临时旁路。
+会议层通过 `MeetingEngine.setAudioCaptureProcessor` 挂载麦克风采集处理器，自 `2.0.43` 起提供。最常见的用法是挂 SRTC 的 AI 降噪插件 `cn.seastart.rtc:denoise`：`0.2.0` 起模型换成 DPDFNet，与 Web、iOS 端使用同一份算法和模型，支持运行时调整降噪强度与临时旁路。
 
 插件是独立的可选依赖，不用 AI 降噪的 App 不需要引入。插件自身的接口、强度、过载与设备判断的细节见 SRTC 文档 [AI 降噪（DeepFilterNet）](/zh/rtc/android/advanced/deepfilternet)，本页只讲会议层怎么接。
 
@@ -12,11 +12,11 @@ description: "在会议里给麦克风开启 AI 降噪：引入 cn.seastart.rtc:
 ```groovy
 dependencies {
     implementation 'cn.seastart.meeting:meeting:2.0.43'
-    implementation 'cn.seastart.rtc:denoise:0.1.0'
+    implementation 'cn.seastart.rtc:denoise:0.2.0'
 }
 ```
 
-- Meeting `2.0.43` 传递依赖 RTC `2.0.39`，插件要求 RTC `2.0.39` 及以上，两者版本是配套的。
+- 插件 `0.2.0` 依赖 RTC `2.1.4`。Meeting 自带的 RTC 版本较低时，Gradle 会自动选用 `2.1.4`。
 - 插件支持 `arm64-v8a` 和 `armeabi-v7a`，模型已内置，不需要额外拷贝资源。
 
 ## 2. 开启与关闭

@@ -23,7 +23,7 @@ if (engine == null)
 {
     return;      // 初始化失败
 }
-Console.WriteLine(SMeetingEngine.Version());      // 例：1.0.0-alpha.10+20261228
+Console.WriteLine(SMeetingEngine.Version());      // 例：1.0.0-alpha.11+20261228
 
 // 引擎级配置必须在 Login 之前设置——底层 rtc 引擎是在 Login 里建的
 engine.Setting.EnableStreamLog = 1;

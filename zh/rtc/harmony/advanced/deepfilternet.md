@@ -5,11 +5,11 @@ description: "用可选插件 srtc_deepfilternet 给 HarmonyOS 麦克风开启 A
 
 ### 概述
 
-`srtc_deepfilternet` 是 SRTC HarmonyOS SDK 的**可选插件**（自 1.8.0 起），基于 [DeepFilterNet3](https://github.com/Rikorose/DeepFilterNet)，与 Web / Android / iOS 的 DeepFilterNet 插件使用同一份算法、模型和参数，各端听感一致。
+`srtc_deepfilternet` 是 SRTC HarmonyOS SDK 的**可选插件**（自 1.8.0 起），用于给麦克风降噪。1.9.0 起模型换成 [DPDFNet](https://github.com/ceva-ip/DPDFNet)（插件名、类名沿用 DeepFilterNet，接口不变），与 Web / Android / iOS 的 DeepFilterNet 插件使用同一份算法、模型和参数，各端听感一致。
 
 它挂在麦克风的发送前处理位置：WebRTC 自带的回声消除 / 自动增益**之后**、Opus 编码**之前**，对端听到的就是降噪后的声音。处理在 native 实时音频线程上执行，不占用 JS 线程。
 
-插件约 18MB（含两个 ABI 的推理库与模型），不用 AI 降噪的 App 不需要引入。
+不用 AI 降噪的 App 不需要引入。
 
 ---
 
@@ -18,17 +18,17 @@ description: "用可选插件 srtc_deepfilternet 给 HarmonyOS 麦克风开启 A
 在 SRTC 本身的两个 HAR（见[集成方式](/zh/rtc/harmony/integration)）之外再下载插件：
 
 ```bash
-curl -O https://repo.open.seastart.cn/repository/vcs-releases/srtc-deepfilternet-harmony-1.8.1.har
+curl -O https://repo.open.seastart.cn/repository/vcs-releases/srtc-deepfilternet-harmony-1.9.0.har
 ```
 
-SHA-256：`85d8b068d5ed4fc3726278d26e8df6ae20c22860f62a36a7a640423bc97729c8`。放进 `entry/libs/` 并改名为 `srtc_deepfilternet-1.8.1.har`，在模块级 `oh-package.json5` 声明：
+SHA-256：`0118ce28ac39121c2b9df220f1cb4b5bf5afb42e9e70267bdc4d2b3f147f49fe`。放进 `entry/libs/` 并改名为 `srtc_deepfilternet-1.9.0.har`，在模块级 `oh-package.json5` 声明：
 
 ```json5
 {
   "dependencies": {
-    "srtc": "file:./libs/srtc-1.8.1.har",
+    "srtc": "file:./libs/srtc-1.9.0.har",
     "@ohos/webrtc": "file:./libs/ohos_webrtc-1.1.1-rc.4.har",
-    "srtc_deepfilternet": "file:./libs/srtc_deepfilternet-1.8.1.har"
+    "srtc_deepfilternet": "file:./libs/srtc_deepfilternet-1.9.0.har"
   }
 }
 ```
@@ -47,7 +47,7 @@ const srtc = new SRTCEngine();
 
 // 1. 不支持的设备（纯小核 CPU）直接隐藏降噪开关
 if (DeepFilterNetProcessor.isSupported) {
-  // 2. 创建：读插件内置模型并在后台线程加载（0.6–4 秒），加载完成前音频原样通过
+  // 2. 创建：读插件内置模型并在后台线程加载，加载完成前音频原样通过
   const denoiser = await DeepFilterNetProcessor.create(context, 50);
   // 3. 运行中算力不足时插件自动暂停降噪，并回调一次
   denoiser.onOverload = () => {
@@ -61,10 +61,10 @@ if (DeepFilterNetProcessor.isSupported) {
 | 接口 | 说明 |
 |---|---|
 | `DeepFilterNetProcessor.isSupported` | 设备是否支持；不支持时 `create` 抛 `108032` |
-| `create(context, level = 50, model?)` | `level` 为降噪强度 0–100（越大压制越强，与 Web 默认值一致）；`model` 传自定义模型（`DeepFilterNet3_onnx.tar.gz` 的完整字节，不要解压），缺省用内置 |
+| `create(context, level = 50, model?)` | `level` 为降噪强度 0–100（越大压制越强，与 Web 默认值一致）；`model` 传自定义模型（`dpdfnet2_48khz_hr.akm` 的完整字节；1.8.x 用的 `DeepFilterNet3_onnx.tar.gz` 不再支持），缺省用内置 |
 | `setSuppressionLevel(level)` | 运行时调整强度，不需要重建 |
 | `setEnabled(enabled)` | 开关：关闭时音频原样通过、处理器仍挂着；重新开启会清除过载暂停状态 |
-| `onOverload` | 近 3 秒平均每帧超过 8ms 时自动转为直通并回调一次（JS 线程）；`setEnabled(true)` 可重新开启 |
+| `onOverload` | 设备算力跟不上时自动停止降噪、发送原声，并回调一次（JS 线程）；`setEnabled(true)` 可重新开启 |
 | `stats()` | 诊断：实际采样率、已降噪 / 直通的帧数、每帧耗时 |
 | `destroy()` | 彻底释放模型；之后该实例不能再用 |
 
@@ -88,13 +88,15 @@ srtc.audioCaptureProcessor = undefined;
 
 ### 采样率
 
-DeepFilterNet3 只处理 48kHz，而鸿蒙的采集采样率由系统决定——实测 nova 12 Pro 上通话音源是 **16kHz 单声道**。插件在内部把 8k / 16k / 24k 重采样到 48k 处理后再降回原采样率（往返约 1ms 延迟），其他采样率（44.1k、32k）直通并打一条日志。实际采样率可以用 `stats().sampleRate` 或 hilog（tag `SRTC-DFN`）确认：
+降噪模型只处理 48kHz，而鸿蒙的采集采样率由系统决定——实测 nova 12 Pro 上通话音源是 **16kHz 单声道**。插件在内部把 8k / 16k / 24k 重采样到 48k 处理后再降回原采样率，其他采样率（44.1k、32k）直通并打一条日志。实际采样率可以用 `stats().sampleRate` 或 hilog（tag `SRTC-DFN`）确认：
 
 ```bash
 hdc shell hilog | grep -a SRTC-DFN
 # APM 格式 16000 Hz × 1 声道（重采样倍数 3）
-# 运行统计：已降噪 3000 帧、直通 0 帧，近 3 秒平均 2.69ms/帧（48k 帧），采样率 16000
+# 运行统计：已降噪 3000 帧、直通 0 帧，近 3 秒平均 6.70ms/帧（48k 帧），采样率 16000
 ```
+
+开启后本端声音增加约 80ms 延迟。
 
 ---
 
