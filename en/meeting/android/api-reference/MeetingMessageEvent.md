@@ -7,11 +7,35 @@ description: "Receive the current meeting's member chat messages, system message
 
 ## Usage notes
 
-+ Chat messages, system messages, and app extension messages share the current meeting's message channel but keep separate callbacks; your app should handle them separately by business type.
++ Use `onReceiveChatMessage` for chat messages and `onCustomMessage` (since 2.1.6) for custom messages.
++ For backward compatibility, a custom message still triggers the original `onReceiveChatMessage` / `onReceiveSystemMessage` / `onExtensionMessage` as well. Handle it in only one place to avoid duplicates.
 + This listener is cleared when you exit the meeting; reassign it for the next meeting.
-+ Chat messages are for user content and extension messages are for app-defined actions and data; don't mix them.
 
 ## Methods
+
+### onCustomMessage(action, message, operatorUid, isPrivate)
+
+```kotlin
+fun onCustomMessage(
+    action: String,
+    message: String,
+    operatorUid: String,
+    isPrivate: Boolean
+)
+```
+
+Description: Received a custom message (since 2.1.6). Messages sent by members and by the server both arrive here, and in-meeting messages the SDK does not recognize are passed through as is.
+
+Parameters:
+
+| Parameter | Description |
+| --- | --- |
+| `action` | Message name. `user_send_room_chat_message` for messages members send with `sendRoomCustomMessage`, `admin_send_room_chat_message` for messages sent through the server API, and the original name for others. |
+| `message` | Content of the custom message; for messages the SDK does not recognize, the original content (JSON string). |
+| `operatorUid` | Sender UID; may be an empty string when sent by the server. |
+| `isPrivate` | Whether the message was sent only to specified members; always `false` for messages the SDK does not recognize, because it cannot be determined. |
+
+Returns: None (`Unit`).
 
 ### onReceiveChatMessage(operatorUid, message, chatMessageType)
 
@@ -44,7 +68,7 @@ fun onReceiveSystemMessage(
 )
 ```
 
-Description: Received a room system message.
+Description: Received a room message sent by the server. For custom messages (type `ChatMsgType.Custom`), prefer `onCustomMessage`.
 
 Parameters:
 
@@ -66,7 +90,7 @@ fun onExtensionMessage(
 )
 ```
 
-Description: Received an in-meeting custom message whose name uses the app extension prefix.
+Description: Received an in-meeting custom message whose name starts with `app`; prefer `onCustomMessage`.
 
 Parameters:
 

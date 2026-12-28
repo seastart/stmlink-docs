@@ -1977,7 +1977,7 @@ fun sendRoomCustomMessage(
 )
 ```
 
-Description: Sends an app-defined custom message; recipients handle extension messages through `MeetingMessageEvent.onExtensionMessage()`.
+Description: Sends an app-defined custom message; recipients receive it in [`MeetingMessageEvent.onCustomMessage()`](/en/meeting/android/api-reference/MeetingMessageEvent) (since 2.1.6; in earlier versions it arrives in `onReceiveChatMessage()` with type `ChatMsgType.Custom`).
 
 Parameters:
 

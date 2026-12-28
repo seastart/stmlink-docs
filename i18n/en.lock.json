@@ -56,8 +56,8 @@
   "en/meeting/android/api-reference/MeetingEngine": {
     "reviewed": false,
     "source": "zh/meeting/android/api-reference/MeetingEngine.md",
-    "zh_blob": "682bdaaa874214d3e75168bb87b8a9027d64c8d4",
-    "zh_commit": "64869ea8f21965558697f5293214dc222f0b3a2a"
+    "zh_blob": "e7b9c497fe1e94e9ceb8c4e371fe94460d230def",
+    "zh_commit": "6e8d81c66454c80530b7ee565feadaeebd99d754"
   },
   "en/meeting/android/api-reference/MeetingEngineEvent": {
     "reviewed": false,
@@ -90,10 +90,10 @@
     "zh_commit": "84c0091f4d5b4daf6ad53052edc29f452f0a64fb"
   },
   "en/meeting/android/api-reference/MeetingMessageEvent": {
-    "reviewed": true,
+    "reviewed": false,
     "source": "zh/meeting/android/api-reference/MeetingMessageEvent.md",
-    "zh_blob": "780da7161d3f13a693c209693108fced2653ca8f",
-    "zh_commit": "b63ce5f6591e2a82e1ad045d6d2b6b3a83244a2e"
+    "zh_blob": "bd1d5af3b19e270e8fd882c4d887a63619f53845",
+    "zh_commit": "6e8d81c66454c80530b7ee565feadaeebd99d754"
   },
   "en/meeting/android/api-reference/MeetingMicDeviceEvent": {
     "reviewed": true,
@@ -152,8 +152,8 @@
   "en/meeting/android/changelog": {
     "reviewed": false,
     "source": "zh/meeting/android/changelog.mdx",
-    "zh_blob": "de47ddd17108dc8c2164a30dfb671162e1819e15",
-    "zh_commit": "02761cff0311261c78a81affb5918c4f3f4d5b13"
+    "zh_blob": "9cfd1714faf7da93ecb8188bc007221f6dc8cc9e",
+    "zh_commit": "6e8d81c66454c80530b7ee565feadaeebd99d754"
   },
   "en/meeting/android/enums": {
     "reviewed": false,
@@ -170,8 +170,8 @@
   "en/meeting/android/integration": {
     "reviewed": false,
     "source": "zh/meeting/android/integration.md",
-    "zh_blob": "d08046de792cd6a44b9aab6ad2f68248de119380",
-    "zh_commit": "13e60b781ae8892f693c272ec1705ca13c7467f5"
+    "zh_blob": "8f66eeb051a203a86dc5f512db0771e022818a48",
+    "zh_commit": "6e8d81c66454c80530b7ee565feadaeebd99d754"
   },
   "en/meeting/android/media-quality": {
     "reviewed": false,

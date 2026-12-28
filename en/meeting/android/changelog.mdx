@@ -1,9 +1,19 @@
 ---
 title: "Changelog"
-description: "New features, fixes, dependency upgrades, and compatibility notes for the Android SMeeting SDK from 2.0.27-alpha.7 to 2.1.5, including breaking API changes. Read this before upgrading the SDK."
+description: "New features, fixes, dependency upgrades, and compatibility notes for the Android SMeeting SDK from 2.0.27-alpha.7 to 2.1.6, including breaking API changes. Read this before upgrading the SDK."
 ---
 
 > This page records the main version changes of the Android SMeeting SDK. For dependency versions, see [Integration](/en/meeting/android/integration); at runtime, you can query the actual version with `MeetingEngine.version()`.
+
+## 2.1.6 (2026-12-28)
+
+### Added
+
++ Added the custom message callback [`MeetingMessageEvent.onCustomMessage`](/en/meeting/android/api-reference/MeetingMessageEvent): custom messages sent by members and by the server both arrive here, and in-meeting messages the SDK does not recognize are passed to your app as is, consistent with the SDKs for other platforms. The existing `onReceiveChatMessage` / `onReceiveSystemMessage` / `onExtensionMessage` still fire; handle the message in only one place.
+
+### Upgrade notes
+
++ If you implement the `MeetingMessageEvent` interface directly in Java, add the `onCustomMessage` method so that your code compiles. Classes that extend `MeetingMessageSimpleEvent` are not affected.
 
 ## Dependency update: visionkit 0.3.2 (2026-12-28)
 
@@ -15,7 +25,7 @@ There is no new meeting SDK version. visionkit `0.3.2` brings in RTC `2.1.4` aut
 
 ## Dependency update: RTC 2.1.4 (2026-12-28)
 
-There is no new meeting SDK version. Meeting SDK `2.1.4` and `2.1.5` bring in RTC `2.1.1`, so you must explicitly add `cn.seastart.rtc:rtc:2.1.4` to your project to get the fix below.
+There is no new meeting SDK version. Meeting SDK `2.1.4` through `2.1.6` bring in RTC `2.1.1`, so you must explicitly add `cn.seastart.rtc:rtc:2.1.4` to your project to get the fix below.
 
 ### Fixed
 
