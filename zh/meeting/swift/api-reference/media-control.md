@@ -148,7 +148,7 @@ try await meeting.requestShare()
 
 ---
 
-#### `requestShare(source:preset:audioPreset:view:byAdmin:adminUid:excludedWindowIds:excludesCurrentApplication:)`
+#### `requestShare(source:preset:audioPreset:view:byAdmin:adminUid:excludedWindowIds:excludesCurrentApplication:additionalWindowIds:)`
 
 指定采集源的重载，**仅 macOS 12.3 及以上**。
 
@@ -173,6 +173,7 @@ try await meeting.requestShare(source: displays[0], excludedWindowIds: ids)
 | `adminUid` | `String?` | 否 | 发起邀请的主持人 ID |
 | `excludedWindowIds` | `[UInt32]` | 否 | 整屏共享时要挖掉的自家窗口，取值 `UInt32(NSWindow.windowNumber)`；采集单个窗口时无意义。默认 `[]` |
 | `excludesCurrentApplication` | `Bool` | 否 | 置 `true` 回到「整个 App 都不共享」的旧行为，此时 `excludedWindowIds` 被忽略。默认 `false` |
+| `additionalWindowIds` | `[UInt32]` | 否 | 共享单个窗口时一并采集的自家窗口（如批注覆盖层），共享中用 `screenTrack?.updateAdditionalWindowIds(_:)` 增删；共享整屏时无意义。默认 `[]`，自 1.28.0 起提供 |
 
 **返回值：** 无
 

@@ -359,7 +359,7 @@ iOS 全屏采集下 `startCapture()` 成功只代表 SDK 开始监听，画面�
 `screenBroadcastDidFinish(_:reason:)` 通知。
 </Note>
 
-#### `createLocalScreenTrack(source:preset:audioPreset:excludedWindowIds:excludesCurrentApplication:)`
+#### `createLocalScreenTrack(source:preset:audioPreset:excludedWindowIds:excludesCurrentApplication:additionalWindowIds:)`
 
 macOS 12.3+ 专用重载，用于指定显示器或窗口源。
 
@@ -387,8 +387,11 @@ let shared = srtc.createLocalScreenTrack(
 | `audioPreset` | `ScreenAudioPreset?` | 否 | 是否采集系统音频 |
 | `excludedWindowIds` | `[UInt32]` | 否 | 整屏共享时要挖掉的自家窗口，取值 `UInt32(NSWindow.windowNumber)`；采集单个窗口时无意义。默认 `[]` |
 | `excludesCurrentApplication` | `Bool` | 否 | 置 `true` 回到「整个 App 都不共享」的旧行为，此时 `excludedWindowIds` 被忽略。默认 `false` |
+| `additionalWindowIds` | `[UInt32]` | 否 | 采集单个窗口时一并采集的自家窗口（如批注覆盖层），共享中用 `LocalScreenTrack.updateAdditionalWindowIds(_:)` 增删；共享整屏时无意义。默认 `[]`，自 1.24.0 起提供 |
 
 **返回值：** `LocalScreenTrack`
+
+采集单个窗口时，画面按窗口实际像素等比缩放，长边不超过 `preset` 宽高中较大值（1.24.0 起）；带 `audioPreset` 时采集整机声音（排除本 App 自己的声音）。
 
 <Warning>
 自 1.4.2 起，整屏共享**默认包含本 App 自己的窗口**。凡是会渲染这路共享画面的窗口都要放进 `excludedWindowIds`，否则形成无限镜像。窗口列表在 `startCapture()` 时快照一次，之后新开的窗口一律进画面。
@@ -416,7 +419,7 @@ let customVideoTrack = srtc.createLocalCustomVideoTrack(desc: "canvas")
 
 #### 指定轨道 ID 建轨（1.5.5 起）
 
-`createLocalCustomVideoTrack(desc:trackId:)`、`createLocalScreenTrack(preset:audioPreset:mode:trackId:)`，以及 macOS 的 `createLocalScreenTrack(source:preset:audioPreset:excludedWindowIds:excludesCurrentApplication:trackId:)`，与同名的原接口相同，只是多一个 `trackId: String` 参数，用它作为轨道 ID，不再随机生成。
+`createLocalCustomVideoTrack(desc:trackId:)`、`createLocalScreenTrack(preset:audioPreset:mode:trackId:)`，以及 macOS 的 `createLocalScreenTrack(source:preset:audioPreset:excludedWindowIds:excludesCurrentApplication:additionalWindowIds:trackId:)`，与同名的原接口相同，只是多一个 `trackId: String` 参数，用它作为轨道 ID，不再随机生成。
 
 适用于「同一路画面先后换采集源」：几条轨道对象各自采集、**先后互斥**发布，但对外始终是同一个轨道 ID。网宿 CDN 的流名由轨道 ID 决定，云端录制只拉开录时的那一路流，换了 ID，录制会判定推流中断；同 ID 先取消发布再发布则不受影响。
 

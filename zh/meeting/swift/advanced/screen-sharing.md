@@ -96,7 +96,19 @@ try await meeting.requestShare(source: source, excludedWindowIds: ids)
 try await meeting.requestShare(source: source, audioPreset: .default, excludedWindowIds: ids)
 ```
 
-声音与画面是同一条采集，随共享一起发布、随 `stopShare()` 一起停止，不需要另外处理。本 App 自己发出的声音默认不会被采进去。电脑声音不经过 AI 降噪、变声，原样发给其他成员（自 1.21.1 起）。
+声音与画面是同一条采集，随共享一起发布、随 `stopShare()` 一起停止，不需要另外处理。本 App 自己发出的声音默认不会被采进去。电脑声音不经过 AI 降噪、变声，原样发给其他成员（自 1.21.1 起）。共享单个窗口时采集的也是整机声音，不只是被共享应用的声音（自 1.28.0 起）。电脑声音需要 macOS 13 及以上。
+
+#### macOS：窗口共享时一并采集自家窗口
+
+共享单个窗口时，盖在上面的批注覆盖层等自家窗口默认进不了画面。把它们放进 `additionalWindowIds`（自 1.28.0 起）：
+
+```swift
+try await meeting.requestShare(source: window, additionalWindowIds: [UInt32(overlay.windowNumber)])
+// 共享中增删：传完整列表，传 [] 回到只采目标窗口
+try await meeting.screenTrack?.updateAdditionalWindowIds([UInt32(overlay.windowNumber)])
+```
+
+附加窗口按真实层级叠在被共享窗口上，画面裁到被共享窗口区域，其它应用的窗口不会进来。窗口共享的画面按窗口实际像素等比缩放，长边不超过 `preset` 宽高中较大值，跟随窗口缩放、移动。
 
 #### 本地预览
 
@@ -121,7 +133,7 @@ class SampleHandler: SRTCBroadcastSampleHandler {}
 `SRTCBroadcastKit` 是音视频层 `srtc-swift-sdk` 的产物，而 SwiftPM 不允许使用传递依赖的产品，所以要在工程里**再加一条依赖**，版本与 SMeeting 内部锁定的 SRTC 版本保持一致（见 [集成方式](/zh/meeting/swift/integration)）：
 
 ```swift
-.package(url: "https://github.com/seastart/srtc-swift-sdk.git", exact: "1.23.0"),
+.package(url: "https://github.com/seastart/srtc-swift-sdk.git", exact: "1.24.0"),
 ```
 
 <Warning>

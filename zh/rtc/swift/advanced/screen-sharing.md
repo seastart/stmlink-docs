@@ -106,6 +106,21 @@ try await screenTrack.updateExcludedWindowIds(previewWindowIds + toolbarWindowId
 + 窗口还没显示时就可以登记，显示出来时不会进画面
 + 采集单个窗口、或 `excludesCurrentApplication` 为 `true` 时只记下列表，不影响当前画面
 
+#### 窗口共享时一并采集自家窗口
+
+采集单个窗口（`WindowSource`）时只采那一个窗口，盖在它上面的批注覆盖层等自家窗口默认进不了画面。把这些窗口放进 `additionalWindowIds`（1.24.0 起）：
+
+```swift
+let track = srtc.createLocalScreenTrack(source: window, additionalWindowIds: [UInt32(overlay.windowNumber)])
+// 共享中增删：传完整列表，传 [] 回到只采目标窗口
+try await track.updateAdditionalWindowIds([UInt32(overlay.windowNumber)])
+```
+
++ 附加窗口按真实层级叠在目标窗口上，画面裁到目标窗口区域，其它应用的窗口不会进来
++ 窗口共享的画面按窗口实际像素等比缩放，长边不超过采集选项宽高中较大值，跟随窗口缩放、移动
++ 窗口共享开启电脑声音（`audioPreset`）时采集的是整机声音（排除本 App 自己的声音），需要 macOS 13 及以上
++ 共享整个显示器时本项被忽略
+
 <Warning>
 不要用 `NSWindow.sharingType = .none` 代替排除列表：macOS 12.x 的 ScreenCaptureKit 不认这个设置，窗口照样进画面，较新的系统才会跳过。
 </Warning>

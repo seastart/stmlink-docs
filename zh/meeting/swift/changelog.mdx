@@ -3,6 +3,17 @@ title: "更新日志"
 description: "Swift SMeeting 会议 SDK 版本更新记录"
 ---
 
+### [1.28.0] - 2026.12.28
+#### 新增
++ `requestShare(source:…)` 新增 `additionalWindowIds`：macOS 共享单个窗口时把本 App 的其它窗口（如批注覆盖层）一并采集；共享中用 `screenTrack?.updateAdditionalWindowIds(_:)` 增删，见 [屏幕共享](/zh/meeting/swift/advanced/screen-sharing#窗口共享时一并采集自家窗口)。
+
+#### 变更
++ 依赖 SRTC 升级到 1.24.0：macOS 窗口共享开启电脑声音时采集整机声音（排除本 App 自己的声音）；修复窗口共享画面固定 1920×1080、Retina 大窗口被裁或补黑边的问题。
+
+<Note>
+API 只新增不删改，1.27.0 的接入代码可直接编译，平台下限不变。用到 SRTC 插件或 iOS 全屏屏幕共享的，`srtc-swift-sdk` 依赖请一起改为 `exact: "1.24.0"`。
+</Note>
+
 ### [1.27.0] - 2026.12.28
 #### 变更
 + 依赖 SRTC 升级到 1.23.0：AI 降噪插件换成新模型，人声更完整、噪声更干净；修复部分 Mac 打开麦克风后对端听到啸叫的问题。

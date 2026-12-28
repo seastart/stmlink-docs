@@ -33,7 +33,7 @@ The SDK is distributed as a prebuilt XCFramework containing slices for three pla
 ```swift
 // Package.swift
 dependencies: [
-    .package(url: "https://github.com/seastart/srtc-swift-sdk.git", from: "1.22.0")
+    .package(url: "https://github.com/seastart/srtc-swift-sdk.git", from: "1.24.0")
 ],
 targets: [
     .target(
