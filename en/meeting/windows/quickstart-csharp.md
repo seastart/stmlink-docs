@@ -10,7 +10,7 @@ write callback vtables yourself.
 
 The call order is identical to the [C++ quickstart](/en/meeting/windows/quickstart). There are two layers:
 
-+ `SMeetingEngine`—process-wide, one is enough. Login, the meeting management HTTP APIs, channel lifecycle, device enumeration, IM, resource drive
++ `SMeetingEngine`—process-wide, one is enough. Login, the meeting management HTTP APIs, channel lifecycle, device enumeration, pre-call network check, IM, cloud storage
 + `SMeetingChannel`—one per meeting: entering, room and member data, in-meeting operations, media objects
 
 ### Initialize the SDK
@@ -24,7 +24,7 @@ if (engine == null)
 {
     return;      // initialization failed
 }
-Console.WriteLine(SMeetingEngine.Version());      // e.g. 1.0.0-alpha.9
+Console.WriteLine(SMeetingEngine.Version());      // e.g. 1.0.0-alpha.10+20261228
 
 // Engine-level settings must be in place before Login — the rtc engine is built inside Login
 engine.Setting.EnableStreamLog = 1;
@@ -41,8 +41,29 @@ Use `SMeetingEngine.GetStatusMessage(code)` for the text of a status code; its l
 engine.DeviceChanged += (s, e) => Console.WriteLine($"{e.Type} add={e.IsAdd} {e.Name}");
 ```
 
-Only callbacks that **belong to no meeting** live here: device changes, default device changes, network
-probe, IM, meeting-start reminder (`MeetingStartMessage`). Everything else is on `SMeetingChannel`.
+Only callbacks that **belong to no meeting** live here: device changes, default device changes, pre-call
+network check, IM, meeting-start reminder (`MeetingStartMessage`). Everything else is on `SMeetingChannel`.
+
+The following engine-level events are available since 1.0.0-alpha.10:
+
+| Event | Description |
+| --- | --- |
+| `ImCustomMessage` | Out-of-meeting custom message: `Action`, `Content`, `Sid`, `Uid`, `Name` |
+| `HostEnteredMessage` | The host has entered. Check `MeetingId`, then call `Enter` again with the original password; the SDK doesn't enter automatically |
+| `WaitingMeetingEndMessage` | The meeting you're waiting for ended or was canceled; leave the waiting page |
+| `NetworkCheckItem` / `NetworkCheckResult` | Single-item results and the final result of the pre-call network check |
+
+`ImCallMessage` gains `ForceJoin`; when it's `true`, we recommend entering the meeting directly without showing the incoming call screen.
+
+### Pre-call network check
+
+```csharp
+engine.NetworkCheckResult += (s, e) => Console.WriteLine($"{e.Code} {e.ResultJson}");
+engine.NetworkCheck(null, null, null, 3000);      // when logged in, the address, app ID, and token can all be omitted
+// engine.CancelNetworkCheck();                   // cancel the check
+```
+
+Available since 1.0.0-alpha.10, without entering a meeting. For the result fields, see [Pre-call network check](/en/meeting/windows/api-reference/smeeting-engine#pre-call-network-check).
 
 ### Log in
 
@@ -73,7 +94,7 @@ engine.CreateRoom(model, (code, data) =>
 {
     if (code == SMeetingStatusCode.Ok)
     {
-        // data is the meeting number
+        // data is json: {"meeting_id":"","room_no":""}; use room_no to enter
     }
 });
 ```
@@ -142,18 +163,22 @@ tracks live in its `stream_tracks` field (`desc` / `kind` / `width` / `height` /
 
 ### Camera
 
+`GetLocalCamera` / `GetLocalMic` / `GetLocalScreen` work after `CreateChannel` and before `Enter`, so you can preview before entering.
+
 ```csharp
 SMeetingLocalCamera camera = channel.GetLocalCamera();
 if (camera == null) return;
 
 camera.AddPlayView(new SMeetingHwndView(hwnd));        // hwnd is the render control's window handle
-camera.SwitchCamera("Integrated Camera", 640, 480);    // optional: pick device and resolution
-camera.RequestOpenCamera((code, data) => { /* result */ });
+camera.OpenCamera("Integrated Camera", 640, 480);      // only opens the device for preview; pass "", 0, 0 for the default device and resolution
+camera.RequestPushCamera((code, data) => { /* publish result */ });   // call after entering so others can see you; opens the device first if needed
 ```
 
 ```csharp
+camera.UnPushCamera();          // only stops publishing; the local preview stays
+
 camera.RemoveAllPlayView();
-camera.CloseCamera((code, data) => { /* result */ });
+camera.CloseCamera();           // turns off the camera and stops publishing
 ```
 
 ### Microphone
@@ -163,11 +188,18 @@ SMeetingLocalMic mic = channel.GetLocalMic();
 if (mic == null) return;
 
 mic.SwitchMic("Default Microphone");    // optional; pass "default" for the system default device
-mic.RequestOpenMic((code, data) => { /* result */ });
+mic.RequestPushMic((code, data) => { /* publish result */ });   // opens the device first if needed; use OpenMic to open it locally only
 ```
 
 ```csharp
-mic.CloseMic((code, data) => { /* result */ });
+mic.UnPushMic();     // only stops publishing
+mic.CloseMic();      // turns off the microphone and stops publishing
+```
+
+When you receive the host's `AdminRequestOpenMic` / `AdminRequestOpenCamera` request, respond with `ConfirmPushMic` / `ConfirmPushCamera`, passing the event's `Uid` as `uid`:
+
+```csharp
+channel.AdminRequestOpenMic += (s, e) => mic.ConfirmPushMic(true, e.Uid, (code, data) => { });
 ```
 
 ### Speaker (hear everyone)
@@ -224,13 +256,14 @@ if (screen == null) return;
 
 screen.AddScreenAudio(true);                        // whether to include system sound
 
-// tp: 1 screen share, 2 window share
+// tp: pass 1 for both monitor and window sharing
 // data: "x,y,width,height" for a monitor, "hwnd:<handle>" for a window
-screen.RequestShare(1, "0,0,1920,1080", (code, data) => { /* result */ });
+screen.RequestPushScreen(1, "0,0,1920,1080", (code, data) => { /* result */ });
 ```
 
 ```csharp
-screen.StopShare((code, data) => { /* result */ });
+screen.UnPushScreen();     // stops publishing and notifies other members that sharing ended
+screen.StopShare();        // stops local capture
 ```
 
 Enumerate share targets with `engine.EnumScreen()`: `Type == 5` is a monitor (build the rectangle from
@@ -242,11 +275,17 @@ Enumerate share targets with `engine.EnumScreen()`: `Type == 5` is a monitor (bu
 // public chat: tp 1 text, 2 file, 3 image, 4 sound
 channel.SendRoomChatMessage(1, "Hello everyone!", (code, data) => { });
 
-// point-to-point custom message: note the order — target id first, content second
+// private message: pass the recipient's uid as the third parameter (since 1.0.0-alpha.10)
+channel.SendRoomChatMessage(1, "Just between us", targetUid, (code, data) => { });
+
+// chat history: pages start from 1, up to 1000 items per page (since 1.0.0-alpha.10)
+channel.RoomChatMsgList(1, 20, (code, data) => { });
+
+// custom message: target id first, content second; an empty target sends to the whole room
 channel.SendRoomCustomMessage(targetUid, "{\"cmd\":1}", (code, data) => { });
 ```
 
-Incoming messages arrive in the `RoomChatMessage` / `RoomCustomMessage` events.
+Incoming chat messages arrive in the `RoomChatMessage` event, and custom messages in the `CustomMessage` event (since 1.0.0-alpha.10).
 
 ### Host operations
 
@@ -256,8 +295,11 @@ channel.AdminCloseUserCamera(uid, (code, data) => { });
 channel.AdminRequestUserOpenMic(uid, (code, data) => { });
 channel.AdminCloseUserMic(uid, (code, data) => { });
 channel.AdminKickUserOut(uid, (code, data) => { });
+channel.AdminUpdateWatermarkDisabled(true, (code, data) => { });   // true turns the watermark off (since 1.0.0-alpha.10)
 channel.AdminDestroyRoom((code, data) => { });          // end (dissolve) the meeting
 ```
+
+Members allowed to see alarms (by default the host and co-hosts) receive the `MeetingAlarm` event, for example for recording errors and stream push failures. For the fields, see [SMeetingMeetingAlarm](/en/meeting/windows/api-reference/smeeting-types#smeetingmeetingalarm) (since 1.0.0-alpha.10).
 
 ### Local recording
 
@@ -290,11 +332,13 @@ engine.Dispose();               // release the engine
 
 + Except for the events raised while entering, **all events arrive on SDK internal threads**—marshal to
   your UI thread yourself (WinForms: `BeginInvoke`)
-+ Async APIs taking an `SMeetingCallback` (`Login` / `Enter` / `RequestOpenCamera`, …) invoke the callback
++ Async APIs taking an `SMeetingCallback` (`Login` / `Enter` / `RequestPushCamera`, …) invoke the callback
   **once**, with `(SMeetingStatusCode code, string data)`
 + Every media object is a **handle borrowed from its channel**: valid only while that channel is alive,
   and never to be used after leaving
 + `SMeetingNet.dll` is a C++/CLI mixed-mode assembly, so its bitness must match `bin` and your project's
   target platform—see [Integration](/en/meeting/windows/integration)
+
+AI noise suppression, voice changer, virtual background, and person masking don't have C# APIs yet.
 
 A fuller runnable example is the WinForms demo (9-grid layout, with device pickers, paging, sharing and chat).

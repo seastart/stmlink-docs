@@ -60,7 +60,8 @@ RTCENGINE_API void RTCENGINE_CALL RTCEngine_GetStatusMsg(StatusCode code, char* 
 | msg | Error code description |
 
 
-Note: the caller must allocate the memory for msg before passing it in, at least 100 bytes. The text is **UTF-8**, and the language is determined by [`RTCEngine_SetLanguage()`](#set-the-language); **English by default** (don't branch on the text—use the error code).
+Note: the caller must allocate the memory for msg before passing it in, at least 256 bytes (100 in older versions). The text is **UTF-8** with a trailing `\0`, and the language is determined by [`RTCEngine_SetLanguage()`](#set-the-language); **English by default** (don't branch on the text—use the error code).
+Business error codes from the server return `Server error: code=N`; other unknown codes return `Unknown error: code=N`.
 
 ### Set the language
 ```cpp
@@ -82,11 +83,13 @@ RTCENGINE_API void RTCENGINE_CALL RTCEngine_GetLastErrorMessage(char* msg);
 
 **Parameters**
 
-| msg | Output, the error message. The caller must allocate at least 100 bytes before passing it in |
+| msg | Output, the error message. The caller must allocate at least 256 bytes (100 in older versions) before passing it in |
 | --- | --- |
 
 
-Note: writes the text of the error code returned by the **last srtc API call** into the buffer (UTF-8, same language as [`RTCEngine_SetLanguage()`](#set-the-language), English by default). That error code is maintained by srtc itself, not taken from the underlying library, and is updated whenever an API returns non-`OK`; call it right after a failing synchronous call. Empty when there is no error. With multiple threads, it reads the last error code within the process, which may be overwritten by another thread.
+Note: writes the text of the error code returned by the **last srtc API call** into the buffer (UTF-8 with a trailing `\0`, same language as [`RTCEngine_SetLanguage()`](#set-the-language), English by default). When the API returned a business error code from the server, the text provided by the server takes priority.
+The error code is updated every time an API returns and cleared on success, so read it right after a failing synchronous call.
+With multiple threads, it reads the last error code within the process, which may be overwritten by another thread.
 
 
 
@@ -231,6 +234,127 @@ virtual StatusCode getEnumSpeaker(char** devices, int* iSize) = 0;
 | Devices | Speaker info JSON, see [Speaker info](/en/rtc/windows/types#microphone/speaker-enumeration-info) |
 | --- | --- |
 | iSize | Length of the speaker info JSON |
+
+
+
+
+### Set the speaker device
+```cpp
+virtual StatusCode setAudioOutputDevice(const char* deviceName) = 0;
+```
+
+**Parameters**
+
+| deviceName | Speaker device name from [Get speaker info](#get-speaker-info). An empty string or `default` means the system default device |
+| --- | --- |
+
+
+Note: applies to the whole process and can be called before or after joining a channel. Returns `DeviceNoFind` if the device isn't found.
+
+
+
+
+### Turn the speaker on or off
+```cpp
+virtual StatusCode enableAudioOutput(bool enable) = 0;
+```
+
+**Parameters**
+
+| enable | true plays remote audio, false mutes it. On by default |
+| --- | --- |
+
+
+Note: applies to the whole process. To silence only one user, use [IRTCRemoteAudioTrack](/en/rtc/windows/api-reference/IRTCRemoteAudioTrack).
+
+
+
+
+## Local device functions
+
+The camera, screen, and microphone belong to the engine, not to a channel:
+
++ You can open and preview them before joining a channel; after joining, publish the same object with [IRTCChannel::publish](/en/rtc/windows/api-reference/IRTCChannel#publish-a-video-track)
++ The SDK manages the track objects. You don't need to free them, and they stay valid until you release the engine
++ Leaving a channel only stops publishing; it **doesn't turn the devices off**. Call `stopCapture()` yourself when you no longer need them
+
+### Get the camera track object
+```cpp
+virtual StatusCode getLocalCameraTrack(const char* trackKey, IRTCLocalCameraTrack** tk) = 0;
+```
+
+**Parameters**
+
+| trackKey | Track identifier that you define; it's also the default publishing desc |
+| --- | --- |
+| tk | Output parameter, the [camera track object](/en/rtc/windows/api-reference/IRTCLocalCameraTrack) |
+
+
+Note: only one camera is supported. Pass the same `trackKey` when you get it again; a different value returns `NotSupport`.
+
+
+
+
+### Get the screen sharing track object
+```cpp
+virtual StatusCode getLocalScreenTrack(const char* trackKey, IRTCLocalScreenTrack** tk) = 0;
+```
+
+**Parameters**
+
+| trackKey | Track identifier that you define; it's also the default publishing desc |
+| --- | --- |
+| tk | Output parameter, the [screen track object](/en/rtc/windows/api-reference/IRTCLocalScreenTrack) |
+
+
+Note: only one screen share is supported. `trackKey` follows the same rule as for the camera.
+
+
+
+
+### Get the microphone track object
+```cpp
+virtual StatusCode getLocalMicTrack(IRTCLocalMicTrack** tk) = 0;
+```
+
+**Parameters**
+
+| tk | Output parameter, the [microphone track object](/en/rtc/windows/api-reference/IRTCLocalMicTrack) |
+| --- | --- |
+
+
+Note: local audio level callbacks start after this call; see [Local audio level callback](/en/rtc/windows/api-reference/IRTCEngineEvent#local-audio-level-callback).
+
+
+
+
+## Pre-call network check
+
+### Start the pre-call network check
+```cpp
+virtual StatusCode networkCheck(const RTCNetworkCheckOptions* opt, IRTCNetworkCheckEvent* e) = 0;
+```
+
+**Parameters**
+
+| opt | Check options, [RTCNetworkCheckOptions](/en/rtc/windows/types#pre-call-network-check-options-rtcnetworkcheckoptions) |
+| --- | --- |
+| e | Check callbacks, [IRTCNetworkCheckEvent](/en/rtc/windows/types#pre-call-network-check-callbacks-irtcnetworkcheckevent) |
+
+
+Note: checks network permission, network connection, MTU, DNS resolution, and server connectivity in order. It takes about 5 seconds and doesn't require joining a channel.
+The call returns immediately, and results arrive through the callbacks. Missing options return `InvalidArgs`; if a check is already running, it returns `Conflict`.
+If the server doesn't support the pre-call network check, the server item fails (`api_unreachable`).
+
+
+
+
+### Cancel the pre-call network check
+```cpp
+virtual StatusCode cancelNetworkCheck() = 0;
+```
+
+Note: after canceling, the `code` of `onNetworkCheckResult` is `UserCancelled`, and items that didn't run are marked `skipped`.
 
 
 

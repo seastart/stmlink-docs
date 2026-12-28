@@ -18,7 +18,7 @@ Linking the x86 package into a 64-bit project (or the other way around) fails at
 
 + Target platform: Windows x86 (Win32 / 32-bit) or x64 (64-bit)—**choose the package that matches your project's target platform**
 + Language: C++
-+ Runtime: the SDK package already ships the required VC++ runtime DLLs, so you **don't need** to install a runtime redistributable on the target machine
++ Runtime: the target machine needs the Microsoft Visual C++ 2015–2022 Redistributable ([x86](https://aka.ms/vs/17/release/vc_redist.x86.exe), [x64](https://aka.ms/vs/17/release/vc_redist.x64.exe)), matching the bitness of your app. The SDK package doesn't include the complete runtime
 
 </Tab>
 <Tab title="C#">
@@ -33,7 +33,7 @@ runtime with `BadImageFormatException`, not at compile time.
 + Target platform: **must match the native package**—an x86 program uses `rtc_dll/net/srtcNet.dll` + `rtc_dll/bin`
   from the x86 package; an x64 program uses the same files from the x64 package
 + Language: C# (other .NET languages work too)
-+ Runtime: the package already ships the required VC++ runtime DLLs; no separate install needed
++ Runtime: the target machine needs the Microsoft Visual C++ 2015–2022 Redistributable ([x86](https://aka.ms/vs/17/release/vc_redist.x86.exe), [x64](https://aka.ms/vs/17/release/vc_redist.x64.exe)), matching the bitness of your app
 
 </Tab>
 </Tabs>
@@ -46,15 +46,20 @@ The C++ SDK and the C# wrapper ship in the **same package**, so the download is 
 
 | Version | Architecture | Download |
 | --- | --- | --- |
-| 2.1 | x86 (32-bit) | [rtc-win-sdk-2.1.zip](https://repo.open.seastart.cn/repository/vcs-releases/rtc-win-sdk-2.1.zip) |
-| 2.1 | x64 (64-bit) | [rtc-win-sdk-x64-2.1.zip](https://repo.open.seastart.cn/repository/vcs-releases/rtc-win-sdk-x64-2.1.zip) |
+| 0.2.1-alpha.15 | x86 (32-bit) | [rtc-win-sdk-0.2.1-alpha.15.zip](https://repo.open.seastart.cn/repository/vcs-releases/rtc-win-sdk-0.2.1-alpha.15.zip) |
+| 0.2.1-alpha.15 | x64 (64-bit) | [rtc-win-sdk-x64-0.2.1-alpha.15.zip](https://repo.open.seastart.cn/repository/vcs-releases/rtc-win-sdk-x64-0.2.1-alpha.15.zip) |
 
-When a new version is released, use the same naming pattern and replace the version number. The x64 package has an extra `-x64` segment **before** the version number:
+Each version has its own package with the full version number in the file name; replace the version number to get another version. The x64 package has an extra `-x64` segment **before** the version number:
 
 ```text
 https://repo.open.seastart.cn/repository/vcs-releases/rtc-win-sdk-<version>.zip
 https://repo.open.seastart.cn/repository/vcs-releases/rtc-win-sdk-x64-<version>.zip
 ```
+
+<Note>
+`rtc-win-sdk-2.1.zip` / `rtc-win-sdk-x64-2.1.zip` are the fixed file names used for 0.2.1-alpha.14 and earlier and are no longer updated.
+Packages named by version number are available starting with 0.2.1-alpha.15.
+</Note>
 
 ---
 
@@ -71,9 +76,19 @@ rtc_dll/
 │   └── srtc.lib      # Import library, used at link time (C++)
 ├── net/
 │   └── srtcNet.dll   # C# wrapper assembly (for C#; see "Project configuration" below)
+├── models/           # Model files; ship them with your program when needed
+│   ├── selfie_segmenter_fixed.onnx   # Virtual background, person masking
+│   ├── face_detection.onnx
+│   └── face_landmark.onnx
 └── bin/              # Runtime dependencies, all of which must ship with your program
     ├── srtc.dll      # SDK core
     ├── srtcLive.dll  # Capture / encoding and decoding / rendering
+    ├── visionkit.dll                   # Virtual background, person masking
+    ├── onnxruntime.dll                 # Model inference
+    ├── onnxruntime_providers_shared.dll
+    ├── audiokit.dll                    # AI noise suppression
+    ├── DeepFilterNet3_onnx.tar.gz      # AI noise suppression model; don't extract it
+    ├── akvoice.dll                     # Voice changer
     ├── ...           # Media, codec, networking, and other dependencies
     └── plugin/       # Plugins and their xml configuration
 ```
@@ -122,6 +137,19 @@ YourAppDir/
     └── *.xml
 ```
 
+Files added in 0.2.1-alpha.15:
+
+| File | Purpose | If missing |
+| --- | --- | --- |
+| `visionkit.dll`, `onnxruntime.dll` | Virtual background, person masking | **`srtc.dll` can't load and the program doesn't start**. Ship them even if you don't use these features |
+| `onnxruntime_providers_shared.dll` | Companion file of `onnxruntime.dll` | Ship it together with `onnxruntime.dll` |
+| `audiokit.dll`, `DeepFilterNet3_onnx.tar.gz` | AI noise suppression | AI noise suppression is unavailable; other features work |
+| `akvoice.dll` | Voice changer | The microphone is silent once the voice changer is turned on; other features work |
+| `selfie_segmenter_fixed.onnx` under `rtc_dll/models/` | Model for virtual background and person masking | Virtual background and person masking are unavailable; other features work |
+
+`models/` isn't inside `bin`. Copy it separately if you use virtual background or person masking,
+and pass the path to [installVirtualBackground](/en/rtc/windows/api-reference/IRTCLocalCameraTrack#install-and-uninstall). AI noise suppression and the voice changer require Windows 10 or later.
+
 <Warning>
 Three things that are easy to miss:
 
@@ -132,15 +160,14 @@ Three things that are easy to miss:
 </Warning>
 
 <Warning>
-**Starting with 0.2.1-alpha.6, neither `rtc-win-sdk-2.1.zip` (x86) nor `rtc-win-sdk-x64-2.1.zip` (x64)
-includes the AnyLive/OOK runtime**:
+**Starting with 0.2.1-alpha.6, neither the x86 nor the x64 package includes the AnyLive/OOK runtime**:
 `AnyLiveMVSC.dll`, `libEGL.dll`, `libGLESv2.dll`, `libeay32.dll`, `ssleay32.dll`,
 `stlport.5.1.dll`, plus `anyLiveM.dll`, `cocktail_service.dll`, `libmm.dll`,
 `linkmic_service.dll`, `onvif_receiver.dll`, `transcoder.dll` under `plugin/`, and the three `.xml` files mentioned above.
 
 These files haven't changed, but you need to **obtain them separately** (for example, from the SMeeting Windows SDK package or the previous SRTC package).
 If they're missing, the program **fails to load them at runtime** rather than failing to compile—sending and receiving streams doesn't work after you join a channel.
-When you upgrade to this version, make sure these files are still in your distribution directory.
+When you upgrade from an earlier version, make sure these files are still in your distribution directory.
 </Warning>
 </Step>
 </Steps>
@@ -191,7 +218,7 @@ native DLLs from `bin` fail at load time or when joining a channel
 
 <Note>
 The `plugin/` subdirectory and the `.xml` configuration files under it must be kept as-is—otherwise
-features such as screen sharing don't work. The native dependency deployment is the same as for C++;
+features such as screen sharing don't work. The native dependency deployment is the same as for C++ (including the files added in 0.2.1-alpha.15);
 see "Deploy runtime dependencies" in the C++ tab above.
 </Note>
 

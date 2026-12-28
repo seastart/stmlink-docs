@@ -1,9 +1,100 @@
 ---
 title: "Changelog"
-description: "Release history of the SMeeting Windows SDK from 1.0.0-alpha.5, including the breaking engine / meeting API split that requires recompiling, the new x64 package and bin file changes in alpha.6, the C interface exports in alpha.7, the language setting API plus the bundled C header in alpha.8, and the new C# wrapper in alpha.9. Read this before upgrading."
+description: "SMeeting Windows SDK release history from 1.0.0-alpha.5: engine / meeting API split, x64 package, C interface exports, language setting, C# wrapper, and in alpha.10 renumbered error codes and engine-level local devices. Read this before upgrading."
 ---
 
 > This page records the main changes in each version of the SMeeting Windows SDK. You can get the current SDK version with `SMeetingEngine_Version`.
+
+## 1.0.0-alpha.10 - 2026-12-28
+
+Works with SRTC Windows SDK 0.2.1-alpha.15. Download:
+[x86](https://repo.open.seastart.cn/repository/vcs-releases/meeting-win-sdk-1.0.0-alpha.10.zip) ·
+[x64](https://repo.open.seastart.cn/repository/vcs-releases/meeting-win-sdk-x64-1.0.0-alpha.10.zip)
+
+**Added**
+
++ **New custom message callback `onCustomMessage`** (C event `SMeeting_Event_CustomMessage` = 215, .NET event `CustomMessage`):
+  in-meeting messages sent by members, sent by the server, or not recognized by the SDK all arrive here, with the message name `action`. The old callbacks still fire; handle only one of them
++ **Open devices before the meeting**: the microphone and camera now come from the engine, so you can preview the video and check the level (`onLocalSpeakers`) before entering, then publish directly after entering
++ **Pre-call network check**: added `networkCheck` / `cancelNetworkCheck`, which check the network connection, MTU, DNS resolution, and server connectivity
++ **AI noise suppression**: `IMEETLocalMic` gains `enableAiDenoise` and related methods with adjustable strength; when the CPU can't keep up, it pauses automatically and calls `onAiDenoiseOverload`
++ **Voice changer**: `IMEETLocalMic` gains `enableVoiceChanger` and related methods, with preset, custom, and random parameters. It may require a purchased license; contact SeaStart
++ **Virtual background and person masking**: `IMEETLocalCamera` gains `enableVirtualBackground`, `setVirtualBackgroundAnonymize`, and related methods,
+  with background blur, background images, and mosaic or Gaussian blur masking. They may require a purchased license; contact SeaStart
++ **Private messages and chat history**: added `sendRoomChatMessageTo` and `roomChatMsgList`
++ **In-meeting alarms**: added the `onMeetingAlarm` callback, which notifies members allowed to see alarms about recording errors, stream push failures, and problems found by an AI agent. Requires an SMeeting server that supports in-meeting alarms
++ **Waiting for the host**: when entering returns `2120`, show a waiting page; `onHostEnteredMessage` fires once the host enters, and `onWaitingMeetingEndMessage` fires when the meeting ends or is canceled;
+  added `detailRoomByRoomNo` to show meeting info on the waiting page
++ **Out-of-meeting custom messages**: added the `onImCustomMessage` callback
++ Added `adminUpdateWatermarkDisabled`, so the host can turn the watermark on or off during the meeting
++ Added `SMeetingEngine_GetLastErrorMessage` to get the error description provided by the server
++ In the C interface, the function result callback `SMeeting_Func_CallBack` has a new `key` field that tells you which function the result belongs to. `SMeetingEngine_setCameraRenderKey` can be called once you're logged in, so you can preview before entering a meeting
++ The C interface provides all of the above (the local level is `SMeeting_Event_LocalSpeakers` = 510); C# doesn't have the local level, AI noise suppression, voice changer, virtual background and person masking, or `GetLastErrorMessage` yet
++ The release packages (x86 and x64) include new runtime files; ship them when you upgrade:
+  + `bin/`: `visionkit.dll`, `onnxruntime.dll`, `onnxruntime_providers_shared.dll`, `audiokit.dll`, `akvoice.dll`, `DeepFilterNet3_onnx.tar.gz`
+  + `models/`: `face_detection.onnx`, `face_landmark.onnx`, `selfie_segmenter_fixed.onnx`
+  + `visionkit.dll` and `onnxruntime.dll` are mandatory; without them `srtc.dll` can't load
+
+**Changed**
+
++ Error descriptions are updated and in English by default; call `SMeetingEngine_SetLanguage("zh-CN")` if you need Chinese
++ `SMeetingEngine_GetStatusMsg` now outputs **UTF-8** instead of GB2312 and needs a buffer of at least 256 bytes
++ When no language is set, backend requests use the Windows regional language
++ Download packages are now named by version number; `meeting-win-sdk-2.0.zip` / `meeting-win-sdk-x64-2.0.zip` are no longer updated
+
+**Fixed**
+
++ Fixed a crash when entering a meeting in an environment without a log center configured
++ Fixed `pri` of `onRoomChatMessage` always being `false`, which made private messages indistinguishable
++ Fixed selecting a camera or microphone by name having no effect when the device name contains Chinese characters
++ Fixed an occasional crash when leaving a meeting through the C interface
++ Fixed `sendRoomCustomMessage` failing to send
++ Fixed the callbacks for watermark and screenshot permission changes not firing
++ Fixed the C interface always returning a conflict when entering again after being disconnected
++ Fixed not being able to switch speakers during playback
+
+**API changes (incompatible; consumers must recompile)**
+
+Pure virtual interfaces including `ISMeetingEngine`, `ISMeetingChannel`, and `IMEETLocalMic` have changed. **Swapping the DLLs without recompiling crashes.**
+C# projects must also update `SMeetingNet.dll` and recompile.
+
++ **Error codes renumbered**: enum names stay the same, values change. Code that checks enum names only needs a recompile; code that checks numbers must be updated. Common ones:
+
+  | Enum name | Old value | New value |
+  | --- | :---: | :---: |
+  | Timeout | 100005 | 101007 |
+  | InvalidArgs | 100006 | 101031 |
+  | Conflict | 100007 | 101005 |
+  | SdkTokenInvalid | 100008 | 101004 |
+  | NetError | 100009 | 101006 |
+  | DeviceNoFind | 101002 | 101021 |
+  | SDKMeetingFail | 201000 | 201009 |
+  | MeetingStatusReject | 201001 | 201004 |
+
+  For the full mapping, see [Error codes](/en/meeting/windows/error-codes#old-code-mapping). A few numbers exist in both versions but mean different things, for example `201001` now means "not logged in";
+  some enum names now share a value and can't appear in the same `switch`. Errors that the meeting SDK detects itself now use `201xxx`; for example, not being logged in changed from `NotInitialized` to `MeetingNotLoggedIn`
++ **Local devices moved to the engine**: `getLocalMic` / `getLocalCamera` / `getLocalScreen` moved from `ISMeetingChannel` to `ISMeetingEngine`;
+  change `channel->` to `engine->` where you call them. C# code stays the same
++ **Opening devices and publishing are now separate**; update C++, C, and C# code according to this table:
+
+  | Old API | New API |
+  | --- | --- |
+  | `requestOpenMic` / `requestOpenCamera` | `requestPushMic` / `requestPushCamera` |
+  | `confirmOpenMic` / `confirmOpenCamera` | `confirmPushMic` / `confirmPushCamera` |
+  | `closeMic(callback)` / `closeCamera(callback)` | `closeMic()` / `closeCamera()`; check the return value |
+  | `requestShare` | `requestPushScreen` |
+  | `confirmOpenShare(tp, data, callback)` | `confirmPushScreen(tp, data, uid, callback)` |
+  | `stopShare(callback)` | `unPushScreen()` first, then `stopShare()`; `stopShare()` alone doesn't notify other members |
+
+  The callback keys of the C interface changed too: turning on the microphone 800 → 812, turning on the camera 802 → 814, sharing 804 → 806; the closing functions (801, 803, 805) no longer trigger a callback
++ `onImCallMessage` has a new 4th parameter `bool forceJoin`; update code that overrides it
++ **Resource management APIs removed**: `resourcesList` / `resourcesCreate` / `resourcesRename` / `resourcesMoveto` / `resourcesRemove`, and the `SMeetingResourcesModel` struct.
+  For meeting attachments and background images, upload with `presignedPutObject` and save with `updateBgAndAttach`; `resourcesMeetingBg` stays
+
+**Known limitations**
+
++ AI noise suppression and the voice changer require Windows 10 or later
++ With the C interface, there is no preview when the camera is turned on before entering a meeting; set the render key after entering
 
 ## 1.0.0-alpha.9 - 2026-10-15
 

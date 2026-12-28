@@ -16,7 +16,8 @@ and changing them after `join()` has no effect.
 | --- | --- | --- | --- |
 | stream_model | 3 | Media streaming mode; see [StreamModelEnum](/en/rtc/windows/enums#media-streaming-mode-streammodelenum) | Set before joining; read at join() to decide which media streaming implementation to use |
 | stat_interval | 0 | Interval of the uplink/downlink callbacks (milliseconds) | Can be changed at any time while in the channel; the statistics thread re-reads it every cycle |
-| speaker_interval | 0 | Interval of the audio level callback (milliseconds) | Can be changed at any time while in the channel; the statistics thread re-reads it every cycle |
+| speaker_interval | 0 | Interval of the channel audio level callback (`onSpeakers`), in milliseconds | Can be changed at any time while in the channel; the statistics thread re-reads it every cycle |
+| auto_recv_audio | 1 | Whether to subscribe to remote audio automatically (1: automatic, 0: subscribed by your app) | Set before joining |
 | enable_audio_record | 0 | Enables local audio recording | Set before joining |
 | mcu_track | 1 | MCU track setting | Set before joining |
 | den_model | 2 | Audio noise suppression (0: acoustic, 1: AI, 2: AI + acoustic, 3: off) | Can be changed at any time while in the channel; applied to this channel immediately |
@@ -27,6 +28,19 @@ and changing them after `join()` has no effect.
 > `sdk_log_path` and `enable_stream_log` have been **removed** from this interface and are now parameters in
 > [RTCEngineOptions](/en/rtc/windows/types#engine-initialization-options-rtcengineoptions) for `RTCEngine_Init`—they're consumed while the engine initializes,
 > before any channel object exists.
+
+### Control audio subscription yourself
+
+With `auto_recv_audio` set to 0, newly published remote audio is no longer subscribed to automatically. To listen to a track:
+
+```cpp
+SRTC::IRTCRemoteAudioTrack* tk = nullptr;
+if (ch->getRemoteAudioTrack(uid, trackId, &tk) == SRTC::StatusCode::OK && tk) {
+    ch->subscribe(tk);      // To stop listening, use ch->unsubscribe(tk)
+}
+```
+
+The subscription is canceled automatically when the other user removes the track.
 
 ## Methods
 

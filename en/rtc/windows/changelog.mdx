@@ -1,8 +1,84 @@
 ---
 title: "Changelog"
-description: "Release history of the Windows SRTC C++ SDK, from rtc2.0 to 0.2.1-alpha.14: new features, changes, fixes, and whether each release changes the API (breaking releases require a recompile, not just a DLL swap). Read before upgrading the SDK."
+description: "Release history of the Windows SRTC C++ SDK, from rtc2.0 to 0.2.1-alpha.15: new features, changes, fixes, and whether each release changes the API (breaking releases require a recompile, not just a DLL swap). Read before upgrading the SDK."
 ---
 
+
+### [13] - 2026.12.28
+Version: 0.2.1-alpha.15
+
+Download: [x86](https://repo.open.seastart.cn/repository/vcs-releases/rtc-win-sdk-0.2.1-alpha.15.zip) ·
+[x64](https://repo.open.seastart.cn/repository/vcs-releases/rtc-win-sdk-x64-0.2.1-alpha.15.zip)
+
+**Added**
+
++ **Open devices before joining a channel**: the camera, screen, and microphone now come from the engine, so you can preview and check the level before joining, then publish directly after joining.
+  Added `IRTCEngine::getLocalCameraTrack` / `getLocalScreenTrack` / `getLocalMicTrack` and the local audio level callback `onLocalSpeakers`
++ **Speaker control**: added `IRTCEngine::setAudioOutputDevice` (choose the speaker) and `enableAudioOutput` (overall switch)
++ **Pre-call network check**: added `IRTCEngine::networkCheck` / `cancelNetworkCheck`, which check the network connection, MTU, DNS resolution, and server connectivity
++ **AI noise suppression**: `IRTCLocalMicTrack` gains `enableAiDenoise` and related methods with adjustable strength; when the CPU is overloaded, it pauses automatically and calls `onAiDenoiseOverload`
++ **Voice changer**: `IRTCLocalMicTrack` gains `enableVoiceChanger` and related methods, with preset, custom, and random parameters. It may require a purchased license; contact SeaStart
++ **Virtual background and person masking**: `IRTCLocalCameraTrack` gains `installVirtualBackground`, `setVirtualBackgroundAnonymize`, and related methods,
+  with background blur, background replacement, and mosaic or Gaussian blur masking. They may require a purchased license; contact SeaStart
++ **Control audio subscription yourself**: `IRTCChannelSetting` gains `auto_recv_audio`, 1 by default (subscribe automatically)
++ The C# wrapper `srtcNet` also gains local devices, speaker control, local audio level, `AutoRecvAudio`, AI noise suppression, and voice changer APIs;
+  virtual background, person masking, and the pre-call network check don't have C# APIs yet
++ The release packages (x86 and x64) include new runtime files; ship them when you upgrade:
+  + `bin/`: `visionkit.dll`, `onnxruntime.dll`, `onnxruntime_providers_shared.dll`, `audiokit.dll`, `akvoice.dll`, `DeepFilterNet3_onnx.tar.gz`
+  + `models/`: `face_detection.onnx`, `face_landmark.onnx`, `selfie_segmenter_fixed.onnx`
+  + `visionkit.dll` and `onnxruntime.dll` are mandatory; without them `srtc.dll` can't load
+
+**Changed**
+
++ Error descriptions are updated and in English by default; call `RTCEngine_SetLanguage("zh-CN")` if you need Chinese
++ For business errors from the server, `RTCEngine_GetLastErrorMessage` returns the text provided by the server first; it's cleared after a successful call
++ Leaving a channel only stops publishing and no longer turns off the camera, screen, and microphone automatically
++ Remote audio plays automatically by default after you join a channel; you no longer need to call `startPlay`
++ The channel's `onSpeakers` contains remote users only; use `onLocalSpeakers` for your own level
++ Download packages are now named by version number; `rtc-win-sdk-2.1.zip` / `rtc-win-sdk-x64-2.1.zip` are no longer updated
+
+**Fixed**
+
++ Fixed a crash when joining a channel in an environment without a log center configured
++ Fixed selecting a camera or microphone by name having no effect when the device name contains Chinese characters
++ Fixed an occasional crash when leaving a channel or removing a video view
+
+**API changes (incompatible; consumers must recompile)**
+
+Pure virtual interfaces including `IRTCEngine`, `IRTCChannel`, `IRTCChannelSetting`, and the local and remote tracks have changed.
+**Swapping the DLLs without recompiling crashes.** C# projects must also update `srtcNet.dll` and recompile.
+
++ **Error codes renumbered**: enum names stay the same, values change. Code that checks enum names only needs a recompile; code that checks numbers must be updated. Common ones:
+
+  | Enum name | Old value | New value |
+  | --- | :---: | :---: |
+  | Timeout | 100005 | 101007 |
+  | InvalidArgs | 100006 | 101031 |
+  | Conflict | 100007 | 101005 |
+  | SdkTokenInvalid | 100008 | 101004 |
+  | NetError | 100009 | 101006 |
+  | DeviceNoFind | 101002 | 101021 |
+  | UserNotFound | 101003 | 101204 |
+  | NotSupport | 101006 | 101032 |
+
+  For the full mapping, see [Error codes](/en/rtc/windows/error-codes#old-code-mapping). 101003 to 101007 and 101204 exist in both versions but mean different things;
+  some enum names now share a value and can't appear in the same `switch`
++ The buffer for `RTCEngine_GetStatusMsg` / `RTCEngine_GetLastErrorMessage` must now be **at least 256 bytes** instead of 100
++ **Local devices moved to the engine**; three methods on `IRTCChannel` are removed:
+  + `getCameraTrack(key, &tk)` → `IRTCEngine::getLocalCameraTrack(key, &tk)`
+  + `getScreenTrack(key, &tk)` → `IRTCEngine::getLocalScreenTrack(key, &tk)`
+  + `getAudioTrack(key, &tk)` → `IRTCEngine::getLocalMicTrack(&tk)`
+  + If you no longer need a device after leaving a channel, call `stopCapture()` yourself
++ `uid` and `trackId` are required in `IRTCChannel::getRemoteAudioTrack`; empty values return `InvalidArgs`.
+  Code that controlled the speaker with empty parameters should use `IRTCEngine::enableAudioOutput` / `setAudioOutputDevice`
++ `IRTCRemoteAudioTrack::startPlay(opt)` → `startPlay()`, which controls only that track
++ Querying a user that doesn't exist now returns `UserNotFound` instead of `NotFound`
++ C#: `channel.GetAudioTrack("mic")` → `GetAudioTrack()`; `StartPlay(options)` → `StartPlay()`;
+  `GetCameraTrack` / `GetScreenTrack` are called the same way as before
+
+**Known limitations**
+
++ AI noise suppression and the voice changer require Windows 10 or later
 
 ### [12] - 2026.10.13
 Version: 0.2.1-alpha.14

@@ -21,7 +21,7 @@ if (engine == null)
 {
     return;      // initialization failed (environment/permissions)
 }
-Console.WriteLine(SrtcEngine.Version());               // e.g. 0.2.1-alpha.14
+Console.WriteLine(SrtcEngine.Version());               // e.g. 0.2.1-alpha.15
 ```
 
 `EnableLog = 0` (or passing `null`) turns the SDK file log off. `Init` returns `null` on failure;
@@ -102,19 +102,18 @@ and an audio overload—pass `SrtcAudioPublishOptions` to publish audio.
 ### Open the microphone and publish
 
 ```csharp
-var mic = channel.GetAudioTrack("mic");
+var mic = channel.GetAudioTrack();
 mic.StartCapture(new SrtcMicCaptureOptions());          // 48 kHz mono by default
 channel.Publish(mic, new SrtcAudioPublishOptions { Desc = "mic", Codec = (int)SrtcStreamCodec.Opus });
 ```
 
-### Play the channel audio mix (hear everyone)
+### Play remote audio (hear everyone)
 
-Remote audio is fetched with an **empty uid and track id** to get the channel-wide mix. After
-`StartPlay` you hear everyone, with no explicit subscribe:
+After you join a channel, remote audio plays automatically by default, with no explicit subscribe. Control the speaker on the engine:
 
 ```csharp
-var speaker = channel.GetRemoteAudioTrack("", "");
-speaker.StartPlay(new SrtcAudioOutputOptions());         // null selects the default speaker
+engine.EnableAudioOutput(true);                          // false mutes it
+engine.SetAudioOutputDevice("default");                  // choose the speaker; default is the system default
 ```
 
 ### Render remote video
@@ -160,7 +159,13 @@ In `EnumScreen()`, `Type == 5` is a monitor and `Type == 0` is a window. For win
 
 ### Leave the channel
 
+Leaving a channel doesn't turn local devices off. Stop capture first if you no longer need them:
+
 ```csharp
+cam.StopCapture();
+mic.StopCapture();
+screen.StopCapture();
+
 channel.Dispose();          // destroy just the channel, keep the engine
 engine.Dispose();           // or dispose the engine, taking all channels with it
 ```

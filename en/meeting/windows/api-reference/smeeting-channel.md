@@ -66,6 +66,11 @@ virtual StatusCode enter(std::string pass = "", Callback back = NULL) = 0;
 
 `enter()` calls `/v1/meet/enter` and joins the underlying SRTC channel. Set the display name, avatar, streaming vendor, and so on for entering the meeting through `ISMeetingChannelSetting` before calling `enter()`.
 
+The following two results aren't errors; show a waiting page:
+
++ `2120`: the meeting doesn't allow members to enter before the host, and the host hasn't arrived. After `onHostEnteredMessage`, call `enter()` again with the original password
++ `2118`: the meeting has the waiting room on; wait for the host to admit you
+
 **Returns**
 
 `StatusCode` - Error code
@@ -202,18 +207,80 @@ virtual StatusCode sendRoomChatMessage(int tp, std::string msg, Callback back = 
 
 `StatusCode` - Error code
 
-### Send a custom message
+### Send a chat message (private or public)
 ```cpp
-virtual StatusCode sendRoomCustomMessage(std::string, std::string, Callback back = NULL) = 0;
+virtual StatusCode sendRoomChatMessageTo(int tp, std::string msg, std::string target_id, Callback back = NULL) = 0;
 ```
 
 **Parameters**
 
 | Parameter | Type | Description |
 | --- | --- | --- |
-| First parameter | std::string | Message key |
-| Second parameter | std::string | Message content |
+| tp | int | Message type: 1 text, 2 file, 3 image, 4 audio |
+| msg | std::string | Message content |
+| target_id | std::string | Recipient UID for a private message; an empty string sends to everyone |
 | back | Callback | Asynchronous callback |
+
+Available since `1.0.0-alpha.10`. A private message is delivered only to the recipient; after it's sent, add it to your own UI yourself.
+
+To send a file, upload it with [presignedPutObject](/en/meeting/windows/api-reference/smeeting-engine#presigned-upload) first, then pass `2` for `tp` and a JSON string for `msg`:
+
+```json
+{ "key": "key returned by presignedPutObject", "name": "requirements.pdf", "size": "1.20MB" }
+```
+
+Don't send the upload URL; it expires. The recipient gets a download URL with `presignedGetObject("", key)`.
+
+**Returns**
+
+`StatusCode` - Error code
+
+### Get chat history
+```cpp
+virtual StatusCode roomChatMsgList(int page, int per_page, Callback back = NULL) = 0;
+```
+
+**Parameters**
+
+| Parameter | Type | Description |
+| --- | --- | --- |
+| page | int | Page number, starting from 1 |
+| per_page | int | Items per page, up to 1000 |
+| back | Callback | Asynchronous callback |
+
+Available since `1.0.0-alpha.10`. On success, the callback data is:
+
+```json
+{
+  "data": [
+    { "id": "", "meeting_id": "", "sender_id": "", "sender_name": "", "msg_type": 1, "msg": "", "created_at": 0 }
+  ],
+  "_meta": { "totalCount": 0, "pageCount": 0, "currentPage": 1, "perPage": 20 }
+}
+```
+
+<Warning>
+Before SMeeting server v1.17.0, the history includes other people's private messages. Until the server is upgraded, we don't recommend offering private chat and chat history together.
+</Warning>
+
+**Returns**
+
+`StatusCode` - Error code
+
+### Send a custom message
+```cpp
+virtual StatusCode sendRoomCustomMessage(std::string target_id, std::string content, Callback back = NULL) = 0;
+```
+
+**Parameters**
+
+| Parameter | Type | Description |
+| --- | --- | --- |
+| target_id | std::string | Recipient UID; an empty string sends to the whole room |
+| content | std::string | Message content, in a format your business defines |
+| back | Callback | Asynchronous callback |
+
+Recipients get it in [onCustomMessage](/en/meeting/windows/api-reference/smeeting-events#room-events).
 
 **Returns**
 

@@ -128,7 +128,7 @@
 - [IRTCLocalVideoTrack](https://docs.stmlink.com/zh/rtc/windows/api-reference/IRTCLocalVideoTrack.md): 本地视频轨道基类，提供推流与渲染对象绑定
 - [IRTCLocalAudioTrack](https://docs.stmlink.com/zh/rtc/windows/api-reference/IRTCLocalAudioTrack.md): 本地音频轨道基类，提供推流与停止推流
 - [IRTCRemoteVideoTrack](https://docs.stmlink.com/zh/rtc/windows/api-reference/IRTCRemoteVideoTrack.md): 远端视频对象，管理渲染对象的添加与移除
-- [IRTCRemoteAudioTrack](https://docs.stmlink.com/zh/rtc/windows/api-reference/IRTCRemoteAudioTrack.md): 远端音频混音对象，控制音频输出的开启与停止
+- [IRTCRemoteAudioTrack](https://docs.stmlink.com/zh/rtc/windows/api-reference/IRTCRemoteAudioTrack.md): 单个远端成员的音频轨道，控制这一路声音的播放与停止
 - [IRTCCustomVideoTrack](https://docs.stmlink.com/zh/rtc/windows/api-reference/IRTCCustomVideoTrack.md): 推送自定义视频数据流的轨道接口
 - [IRTCCustomAudioTrack](https://docs.stmlink.com/zh/rtc/windows/api-reference/IRTCCustomAudioTrack.md): 推送自定义音频数据流的轨道接口
 - [IRTCView](https://docs.stmlink.com/zh/rtc/windows/api-reference/IRTCView.md): 渲染对象虚基类，继承它可接管渲染数据回调或设置渲染窗口句柄
@@ -337,7 +337,7 @@
 - [枚举类型](https://docs.stmlink.com/zh/meeting/android/enums.md): Android SMeeting 的会议、成员、设备、消息、共享、录制、点名与外部设备枚举
 - [媒体质量](https://docs.stmlink.com/zh/meeting/android/media-quality.md): 通过 SMeeting Android 的本地质量快照、按需详细统计和 FY 服务端报告观察当前会议的音视频质量
 - [错误码](https://docs.stmlink.com/zh/meeting/android/error-codes.md): SMeeting Android SDK 的错误来源、202xxx 常量与应用处理原则
-- [更新日志](https://docs.stmlink.com/zh/meeting/android/changelog.md): Android SMeeting SDK 从 2.0.27-alpha.7 到 2.1.5 的新增能力、修复、依赖升级与兼容性说明
+- [更新日志](https://docs.stmlink.com/zh/meeting/android/changelog.md): Android SMeeting SDK 从 2.0.27-alpha.7 到 2.1.6 的新增能力、修复、依赖升级与兼容性说明
 
 ## SMeeting 会议 SDK · Android SDK · 进阶实践
 
@@ -662,8 +662,8 @@
 - [Integration](https://docs.stmlink.com/en/rtc/windows/integration.md): Download links, environment requirements, project configuration, and runtime deployment for the Windows SRTC SDK, covering both the C++ native API and the C# (srtcNet) wrapper.
 - [Types](https://docs.stmlink.com/en/rtc/windows/types.md): Structs and JSON for the Windows SRTC C++ SDK: engine options, publishing and capture options, track and user info, device enumeration JSON, custom stream frames, callback JSON (uplink, downlink, audio level, network probe), and the recording layout. Read when filling structs or parsing callbacks.
 - [Enums](https://docs.stmlink.com/en/rtc/windows/enums.md): Enum values of the Windows SRTC C++ SDK: StreamCodec (AAC, Opus, H.264, H.265), StreamModelEnum media streaming modes, ViewEnumType render types, and LocalRecordStatusEnum local recording states. Read when setting a codec or mode, or handling recording status.
-- [Error codes](https://docs.stmlink.com/en/rtc/windows/error-codes.md): StatusCode values returned by the Windows SRTC C++ SDK: the common 100xxx codes shared by all platforms and the Windows-specific 101xxx codes, with the enum name and meaning of each. Read when a Windows SDK call returns a non-OK status.
-- [Changelog](https://docs.stmlink.com/en/rtc/windows/changelog.md): Release history of the Windows SRTC C++ SDK, from rtc2.0 to 0.2.1-alpha.14: new features, changes, fixes, and whether each release changes the API (breaking releases require a recompile, not just a DLL swap). Read before upgrading the SDK.
+- [Error codes](https://docs.stmlink.com/en/rtc/windows/error-codes.md): StatusCode values returned by the Windows SRTC C++ SDK: the 101xxx codes with enum names and meanings, and the mapping from the values used in 0.2.1-alpha.14 and earlier. Read when a Windows SDK call returns a non-OK status.
+- [Changelog](https://docs.stmlink.com/en/rtc/windows/changelog.md): Release history of the Windows SRTC C++ SDK, from rtc2.0 to 0.2.1-alpha.15: new features, changes, fixes, and whether each release changes the API (breaking releases require a recompile, not just a DLL swap). Read before upgrading the SDK.
 
 ## [EN] SRTC Audio & Video SDK · Windows SDK · Quickstart
 
@@ -683,7 +683,7 @@
 - [IRTCLocalVideoTrack](https://docs.stmlink.com/en/rtc/windows/api-reference/IRTCLocalVideoTrack.md): API reference for IRTCLocalVideoTrack, the Windows SRTC base class for local video tracks (camera and screen): add, remove, or clear IRTCView render targets for local preview. Read when showing a local preview.
 - [IRTCLocalAudioTrack](https://docs.stmlink.com/en/rtc/windows/api-reference/IRTCLocalAudioTrack.md): API reference for IRTCLocalAudioTrack, the Windows SRTC base class for local audio tracks such as IRTCLocalMicTrack. Read to understand the audio track class hierarchy.
 - [IRTCRemoteVideoTrack](https://docs.stmlink.com/en/rtc/windows/api-reference/IRTCRemoteVideoTrack.md): API reference for IRTCRemoteVideoTrack, the Windows SRTC remote video object (a user's video or the composite stream): add, remove, or clear IRTCView render targets. Read when rendering remote video.
-- [IRTCRemoteAudioTrack](https://docs.stmlink.com/en/rtc/windows/api-reference/IRTCRemoteAudioTrack.md): API reference for IRTCRemoteAudioTrack, the Windows SRTC remote audio mixing object: start audio output to a speaker (RTCAudioOutputOptions) and stop it. Read when playing remote audio.
+- [IRTCRemoteAudioTrack](https://docs.stmlink.com/en/rtc/windows/api-reference/IRTCRemoteAudioTrack.md): API reference for IRTCRemoteAudioTrack, the Windows SRTC audio track of a single remote user: start and stop playing that track. Read when controlling the audio of one user.
 - [IRTCCustomVideoTrack](https://docs.stmlink.com/en/rtc/windows/api-reference/IRTCCustomVideoTrack.md): API reference for IRTCCustomVideoTrack, the Windows SRTC custom video track: push your own encoded video frames (such as H.264 or H.265) with pushVideoFrame. Read when publishing video from a source other than a camera or screen.
 - [IRTCCustomAudioTrack](https://docs.stmlink.com/en/rtc/windows/api-reference/IRTCCustomAudioTrack.md): API reference for IRTCCustomAudioTrack, the Windows SRTC custom audio track: push your own encoded audio frames (such as AAC or Opus) with pushAudioFrame. Read when publishing audio from a source other than a microphone.
 - [IRTCView](https://docs.stmlink.com/en/rtc/windows/api-reference/IRTCView.md): API reference for IRTCView, the Windows SRTC virtual base class for render targets: choose HWND rendering (the SDK draws into your window handle) or callback rendering (the SDK hands you YUV frames or a solid RGB fill). Read when rendering local or remote video.
@@ -865,7 +865,7 @@
 - [Enums](https://docs.stmlink.com/en/meeting/android/enums.md): Meeting, member, device, message, sharing, recording, roll call, and external device enums of Android SMeeting, with values and meanings, plus where to find the SRTC enums Meeting uses directly. Read this when mapping enum values in events and models.
 - [Media quality](https://docs.stmlink.com/en/meeting/android/media-quality.md): Monitor current-meeting audio and video quality through SMeeting Android local quality snapshots, on-demand detailed statistics, and FY server reports.
 - [Error codes](https://docs.stmlink.com/en/meeting/android/error-codes.md): Where SMeeting Android SDK errors come from (Meeting SDK, SRTC SDK, librtc, server, HTTP), the full list of 202xxx MeetingErrorCode constants, passed-through RTC camera errors, and how your app should handle them. Read this when handling onFailure / onError.
-- [Changelog](https://docs.stmlink.com/en/meeting/android/changelog.md): New features, fixes, dependency upgrades, and compatibility notes for the Android SMeeting SDK from 2.0.27-alpha.7 to 2.1.5, including breaking API changes. Read this before upgrading the SDK.
+- [Changelog](https://docs.stmlink.com/en/meeting/android/changelog.md): New features, fixes, dependency upgrades, and compatibility notes for the Android SMeeting SDK from 2.0.27-alpha.7 to 2.1.6, including breaking API changes. Read this before upgrading the SDK.
 
 ## [EN] SMeeting Conferencing SDK · Android SDK · Advanced
 
@@ -907,7 +907,7 @@
 
 - [Integration](https://docs.stmlink.com/en/meeting/windows/integration.md): Download links for the x86 and x64 packages of the SMeeting Windows SDK, environment requirements, package layout, project setup, and how to deploy the runtime DLLs—for C++, C, and C# (the SMeetingNet wrapper). Read this before writing any code, and again when upgrading the SDK.
 - [Error codes](https://docs.stmlink.com/en/meeting/windows/error-codes.md): StatusCode error values of the SMeeting Windows SDK: common codes (100xxx), Windows SDK codes (101xxx, devices, channel and stream join), and meeting-layer codes (201xxx). Read this when a call or callback returns a non-OK StatusCode.
-- [Changelog](https://docs.stmlink.com/en/meeting/windows/changelog.md): Release history of the SMeeting Windows SDK from 1.0.0-alpha.5, including the breaking engine / meeting API split that requires recompiling, the new x64 package and bin file changes in alpha.6, the C interface exports in alpha.7, the language setting API plus the bundled C header in alpha.8, and the new C# wrapper in alpha.9. Read this before upgrading.
+- [Changelog](https://docs.stmlink.com/en/meeting/windows/changelog.md): SMeeting Windows SDK release history from 1.0.0-alpha.5: engine / meeting API split, x64 package, C interface exports, language setting, C# wrapper, and in alpha.10 renumbered error codes and engine-level local devices. Read this before upgrading.
 
 ## [EN] SMeeting Conferencing SDK · Windows SDK · Quickstart
 
@@ -926,7 +926,7 @@
 - [Sign-in APIs](https://docs.stmlink.com/en/meeting/windows/api-reference/smeeting-signin.md): C++ sign-in APIs of the SMeeting Windows SDK on ISMeetingChannel: list, create, and finish sign-in activities, get statistics and details, sign in as a member, and export sign-in details to a file.
 - [Media track APIs](https://docs.stmlink.com/en/meeting/windows/api-reference/smeeting-media.md): C++ media object APIs of the SMeeting Windows SDK: local microphone, camera, and screen objects, remote audio and video, MCU video, custom tracks, and local recording, plus the IMEETLocalMic, IMEETLocalCamera, IMEETLocalScreen, IMEETRemoteVideo, IMEETRemoteAudio, IMEETRecord, and IMEETVideo methods.
 - [Event callbacks](https://docs.stmlink.com/en/meeting/windows/api-reference/smeeting-events.md): All callbacks of the SMeeting Windows SDK: engine-level ISMeetingEngineEvent (devices, network probe, IM) and meeting-level ISMeetingChannelEvent (connection, members, room state, host controls, media quality, sign-in, recording, sub-meetings), with parameters and when to bind them.
-- [Settings](https://docs.stmlink.com/en/meeting/windows/api-reference/smeeting-settings.md): Setting items of the SMeeting Windows SDK: engine-level ISMeetingSetting (log path, stream log) read at login, and meeting-level ISMeetingChannelSetting with the getter/setter of each item and when it takes effect (at enter() or any time).
+- [Settings](https://docs.stmlink.com/en/meeting/windows/api-reference/smeeting-settings.md): Setting items of the SMeeting Windows SDK: engine-level ISMeetingSetting (log path, stream log) set before login, and meeting-level ISMeetingChannelSetting with the getter/setter of each item and when it takes effect (at enter() or any time).
 - [Enums and data structures](https://docs.stmlink.com/en/meeting/windows/api-reference/smeeting-types.md): Enums and structs of the SMeeting Windows SDK C++ API: StatusCode values, DisconnectReason, chat, raise-hand, camera, microphone, sharing, role, device, and network-level enums, plus SMeetingCreateMeetingModel fields with defaults, attachments, resources, and CustomPublishTrack.
 
 ## [EN] SMeeting Conferencing SDK · Swift SDK (iOS/macOS)

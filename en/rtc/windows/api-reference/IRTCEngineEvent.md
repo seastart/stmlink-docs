@@ -11,7 +11,7 @@ None
 
 ## Callbacks
 
-This interface only has callbacks that **don't belong to any single channel**: device changes, network probing, and IM.
+This interface only has callbacks that **don't belong to any single channel**: device changes, network probing, local audio level, AI noise suppression, and IM.
 Channel-level callbacks (joining a channel, users joining and leaving, stream changes, statistics, disconnection and reconnection, recording status) have moved to
 [IRTCChannelEvent](/en/rtc/windows/api-reference/IRTCChannelEvent), and their leading `channelId` parameter has been removed.
 
@@ -56,6 +56,28 @@ virtual void onDefDeviceChange(int type, const char* name, int namesize) = 0;
 | type | int | Device type (1: microphone, 2: speaker) |
 | name | const char* | Name of the new default device |
 | namesize | int | Length of the device name |
+
+### Local audio level callback
+```cpp
+virtual void onLocalSpeakers(const char* speakersJson) {}
+```
+
+**Parameters**
+
+| Parameter | Type | Description |
+| --- | --- | --- |
+| speakersJson | const char* | JSON array of the local microphone level; for the format, see [Audio level callback](/en/rtc/windows/types#audio-level-callback) |
+
+Note: starts after you get the microphone track and fires about every 200 milliseconds, both before and after you join a channel. `uid` is always `self` before you join and your own uid after.
+It arrives on an SDK worker thread. You don't have to implement it.
+
+### AI noise suppression overload callback
+```cpp
+virtual void onAiDenoiseOverload() {}
+```
+
+Note: when the CPU can't keep up, the SDK pauses AI noise suppression and calls this once; microphone audio isn't interrupted.
+Call [resumeAiDenoise](/en/rtc/windows/api-reference/IRTCLocalMicTrack#resume-ai-noise-suppression) to resume. It arrives on an SDK worker thread. You don't have to implement it.
 
 ### IM enabled callback
 ```cpp

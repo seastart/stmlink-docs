@@ -147,47 +147,8 @@ virtual StatusCode getMemberByLinkId(int linkId, char** s, int* c) = 0;
 | --- | --- |
 
 ## Media streaming functions
-### Get a video track object
-```cpp
-virtual StatusCode getCameraTrack(const char* trackKey,IRTCLocalCameraTrack ** track) = 0;
-```
-
-**Parameters**
-
-| trackKey | Key of the local video track object, maintained by you. Distinguishes different track objects; it's also the default publishing desc |
-| --- | --- |
-| track | [Video track object](/en/rtc/windows/api-reference/IRTCLocalCameraTrack) |
-
-
-
-
-### Get a screen sharing track object
-```cpp
-virtual StatusCode getScreenTrack(const char* trackKey,IRTCLocalScreenTrack ** track) = 0;
-```
-
-**Parameters**
-
-| trackKey | Key of the local video track object, maintained by you. Distinguishes different track objects; it's also the default publishing desc |
-| --- | --- |
-| track | [Screen track object](/en/rtc/windows/api-reference/IRTCLocalScreenTrack) |
-
-
-
-
-### Get an audio track object
-```cpp
-virtual StatusCode getAudioTrack(const char* trackKey,IRTCLocalMicTrack** track) = 0;
-```
-
-**Parameters**
-
-| trackKey | Key of the local audio track object, maintained by you. Distinguishes different track objects; it's also the default publishing desc |
-| --- | --- |
-| track | [Microphone track object](/en/rtc/windows/api-reference/IRTCLocalMicTrack) |
-
-
-
+Get the local camera, screen, and microphone track objects from the engine; see [IRTCEngine local device functions](/en/rtc/windows/api-reference/IRTCEngine#local-device-functions).
+The former `getCameraTrack` / `getScreenTrack` / `getAudioTrack` have been removed since 0.2.1-alpha.15.
 
 ### Get a user's audio track object
 ```cpp
@@ -196,10 +157,14 @@ virtual StatusCode getRemoteAudioTrack(const char* uid, const char* trackId, IRT
 
 **Parameters**
 
-| uid | User ID (empty for all users) |
+| uid | User ID, required |
 | --- | --- |
-| trackId | ID of the user's audio track (empty for all tracks) |
-| track | [Local audio mixing track object](/en/rtc/windows/api-reference/IRTCRemoteAudioTrack) |
+| trackId | ID of the user's audio track, required |
+| track | [User audio track object](/en/rtc/windows/api-reference/IRTCRemoteAudioTrack) |
+
+
+Note: an empty `uid` or `trackId` returns `InvalidArgs`; passing empty values to get the mix of all users is no longer supported.
+Remote audio plays automatically by default. For the overall switch and speaker selection, see [IRTCEngine](/en/rtc/windows/api-reference/IRTCEngine#set-the-speaker-device).
 
 
 

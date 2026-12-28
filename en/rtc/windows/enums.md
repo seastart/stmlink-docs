@@ -41,3 +41,47 @@ description: "Enum values of the Windows SRTC C++ SDK: StreamCodec (AAC, Opus, H
 | CreateMp4Finish | int | 7 - MP4 created |
 | fail | int | 200 - Error (check msg for the error message) |
 
+
+### Voice changer preset VoiceChangerPreset
+| Parameter name | Parameter type | Value |
+| --- | --- | --- |
+| Deep | int | 0 - Deep (default), pitch -4 semitones, formant 0.88 |
+| Bright | int | 1 - Bright, pitch +3 semitones, formant 1.12 |
+
+
+### Voice changer license status VoiceLicenseStatus
+| Parameter name | Parameter type | Value |
+| --- | --- | --- |
+| Valid | int | 0 - Valid |
+| None | int | 1 - No license code set |
+| Invalid | int | 2 - The license code is malformed or failed verification |
+| BindingMismatch | int | 3 - The license code doesn't match the current server or program |
+| Expired | int | 4 - The demo license has expired |
+| UpdateExpired | int | 5 - The current version is later than the license's free-upgrade cutoff date |
+| FeatureNotLicensed | int | 6 - The license code doesn't include this feature |
+
+
+### Virtual background license status VirtualBackgroundLicenseStatus
+| Parameter name | Parameter type | Value |
+| --- | --- | --- |
+| Valid | int | 0 - Valid |
+| None | int | 1 - No license code set |
+| Invalid | int | 2 - The license code is malformed or failed verification |
+| BindingMismatch | int | 3 - The license code doesn't match the current server or program |
+| Expired | int | 4 - The demo license has expired |
+| UpdateExpired | int | 5 - The current version is later than the license's free-upgrade cutoff date |
+| FeatureNotLicensed | int | 6 - The license code doesn't include this feature |
+
+
+### Masking style VirtualBackgroundAnonymizeStyle
+| Parameter name | Parameter type | Value |
+| --- | --- | --- |
+| Mosaic | int | 0 - Mosaic |
+| Blur | int | 1 - Gaussian blur |
+
+
+### Masking target VirtualBackgroundAnonymizeTarget
+| Parameter name | Parameter type | Value |
+| --- | --- | --- |
+| Person | int | 0 - Mask only the person and keep the background |
+| Frame | int | 1 - Mask the whole frame |

@@ -119,6 +119,24 @@ virtual StatusCode adminUpdateRoomScreenshotDisabled(bool screenshot_disabled, C
 
 `StatusCode` - Error code
 
+### Update the room watermark state
+```cpp
+virtual StatusCode adminUpdateWatermarkDisabled(bool watermark_disabled, Callback back = NULL) = 0;
+```
+
+**Parameters**
+
+| Parameter | Type | Description |
+| --- | --- | --- |
+| watermark_disabled | bool | true turns the watermark off, false turns it on |
+| back | Callback | Asynchronous callback |
+
+Available since `1.0.0-alpha.10`, for the host and co-hosts. On success, everyone in the room (including the operator) receives `onRoomWaterMarkDisabledChanged`; show or hide the watermark accordingly.
+
+**Returns**
+
+`StatusCode` - Error code
+
 ### Update the room MCU mode
 ```cpp
 virtual StatusCode adminUpdateRoomMCUMode() = 0;
@@ -405,7 +423,7 @@ virtual StatusCode adminUpdateLayout(std::string layout, Callback back = NULL) =
 
 | Parameter | Type | Description |
 | --- | --- | --- |
-| layout | std::string | Layout configuration |
+| layout | std::string | Layout JSON; for the format, see [MCU layout](/en/meeting/windows/api-reference/smeeting-mcu#layout-format) |
 | back | Callback | Asynchronous callback |
 
 **Returns**

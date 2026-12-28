@@ -10,37 +10,52 @@ description: "Enums and structs of the SMeeting Windows SDK C++ API: StatusCode 
 | Value | Name | Description |
 | --- | --- | --- |
 | 0 | OK | Success |
-| 100001 | SystemError | System error |
-| 100002 | NotInitialized | Not initialized |
-| 100003 | MediaNotInitialized | Media not initialized |
-| 100004 | ProtocolParsingError | Protocol parsing error |
-| 100005 | Timeout | Timeout |
-| 100006 | InvalidArgs | Invalid arguments |
-| 100007 | Conflict | Conflict |
-| 100008 | SdkTokenInvalid | Invalid token |
-| 100009 | NetError | Network error |
-| 100010 | MediaNetError | Media network error |
-| 100011 | NotFound | Not found |
-| 101000 | SDKFail | SDK failure |
-| 101001 | DeviceFail | Device failure |
-| 101002 | DeviceNoFind | Device not found |
-| 101003 | UserNotFound | User not found |
-| 101004 | NotDevPrivate | No device permission |
-| 101005 | InvalidOperation | Invalid operation |
-| 101006 | NotSupport | Not supported |
-| 101007 | DealBeQuick | Operation performed too quickly |
-| 101008 | MoudelNotSupport | Mode not supported |
-| 101009 | BeforeSetting | Must be set first |
-| 101100 | ChannelJoinError | Channel join error |
-| 101101 | ChannelJoinTimeOut | Channel join timeout |
-| 101200 | StreamJoinError | Stream join error |
-| 101201 | StreamJoinConflict | Stream join conflict |
-| 101202 | VideoCapturerError | Video capturer error |
-| 101203 | NotFindStreamTrack | Stream track not found |
-| 101204 | ExceedingSpecifiedQuantity | Exceeds the specified quantity |
-| 201000 | SDKMeetingFail | Internal SDK error |
-| 201001 | MeetingStatusReject | Rejected by room permissions |
-| 201002 | MeetingHostFail | Host error or no host set |
+| 101025 | SystemError | Internal system error |
+| 101024 | NotInitialized | Not initialized, or not allowed in the current state |
+| 101024 | MediaNotInitialized | The media module isn't initialized yet |
+| 101011 | ProtocolParsingError | Protocol or response parsing error |
+| 101007 | Timeout | Timed out |
+| 101031 | InvalidArgs | Invalid arguments |
+| 101005 | Conflict | Conflict from a repeated operation |
+| 101004 | SdkTokenInvalid | The SDK token is invalid |
+| 101006 | NetError | Network error |
+| 101012 | MediaNetError | Media network error |
+| 101003 | NotFound | The stream track doesn't exist |
+| 101026 | SyncDeal | The operation was canceled |
+| 101026 | UserCancelled | The operation was canceled, such as a canceled pre-call network check |
+| 101025 | SDKFail | Internal SDK error |
+| 101018 | DeviceFail | Device error |
+| 101021 | DeviceNoFind | Device not found |
+| 101204 | UserNotFound | The user wasn't found |
+| 101042 | NotDevPrivate | No permission to access the device |
+| 101024 | InvalidOperation | Invalid operation |
+| 101032 | NotSupport | Not supported in the current environment, or a required file is missing |
+| 101041 | DealBeQuick | Operation performed too quickly |
+| 101032 | MoudelNotSupport | Not supported by the current media streaming mode |
+| 101024 | BeforeSetting | Must be set before entering the meeting |
+| 101025 | ChannelJoinError | Error joining the channel |
+| 101007 | ChannelJoinTimeOut | Joining the channel timed out |
+| 101012 | StreamJoinError | Error joining the media stream |
+| 101005 | StreamJoinConflict | Duplicate media stream join |
+| 101018 | VideoCapturerError | Camera error |
+| 101003 | NotFindStreamTrack | The specified stream doesn't exist |
+| 101020 | ExceedingSpecifiedQuantity | Exceeds the allowed quantity |
+| 201001 | MeetingNotLoggedIn | Not logged in, or the SDK isn't initialized |
+| 201003 | MeetingNotInMeeting | Not in a meeting |
+| 201004 | MeetingStatusReject | Rejected by room permissions, such as turning on the microphone or camera or sharing not being allowed |
+| 201006 | MeetingAlreadyInMeeting | Already in the meeting, or an object for this meeting already exists |
+| 201007 | MeetingNetworkError | The request to the meeting service failed |
+| 201009 | SDKMeetingFail | Internal meeting SDK error |
+| 201010 | MeetingUserNotFound | The member isn't in the meeting |
+| 201012 | MeetingInvalidArgument | Invalid arguments |
+| 201013 | MeetingHostFail | Host error or no host set (not returned currently) |
+| 201208 | MeetingLocalTrackUnavailable | The local track is unavailable |
+| 201209 | MeetingRemoteTrackUnavailable | The remote track is unavailable (the member is in the meeting but has no such stream) |
+| 201211 | MeetingCapabilityUnsupported | The capability isn't supported, such as local preview for screen sharing |
+| 201353 | MeetingRequestTimeout | Timed out while waiting |
+| 201356 | MeetingResponseParseFailed | Failed to parse the meeting service response |
+
+For the values used by earlier versions, see [Old code mapping](/en/meeting/windows/error-codes#old-code-mapping).
 
 ### DisconnectReason
 
@@ -133,6 +148,61 @@ description: "Enums and structs of the SMeeting Windows SDK C++ API: StatusCode 
 | -2 | Terrible | Poor |
 | -3 | Catastrophic | Catastrophic |
 
+### VoiceChangerPreset
+
+Voice changer presets, available since `1.0.0-alpha.10`:
+
+| Value | Name | Description |
+| --- | --- | --- |
+| 0 | Deep | Deeper (default): pitch -4, formant 0.88 |
+| 1 | Bright | Brighter: pitch +3, formant 1.12 |
+
+### VirtualBackgroundAnonymizeStyle
+
+Person masking styles, available since `1.0.0-alpha.10`:
+
+| Value | Name | Description |
+| --- | --- | --- |
+| 0 | Mosaic | Mosaic (default) |
+| 1 | Blur | Gaussian blur |
+
+### VirtualBackgroundAnonymizeTarget
+
+Person masking targets, available since `1.0.0-alpha.10`:
+
+| Value | Name | Description |
+| --- | --- | --- |
+| 0 | Person | Mask only the person and keep the background (default) |
+| 1 | Frame | Mask the whole frame |
+
+### VirtualBackgroundLicenseStatus
+
+License status of virtual background and person masking, available since `1.0.0-alpha.10`:
+
+| Value | Name | Description |
+| --- | --- | --- |
+| 0 | Valid | Valid |
+| 1 | None | No license code set, or not verified yet |
+| 2 | Invalid | The license code is invalid |
+| 3 | BindingMismatch | The license code doesn't match the current server address or program |
+| 4 | Expired | Expired |
+| 5 | UpdateExpired | Past the free-upgrade cutoff date |
+| 6 | FeatureNotLicensed | The license code doesn't include this feature |
+
+### VoiceLicenseStatus
+
+License status of the voice changer, available since `1.0.0-alpha.10`:
+
+| Value | Name | Description |
+| --- | --- | --- |
+| 0 | Valid | Valid |
+| 1 | None | No license code set, or not verified yet |
+| 2 | Invalid | The license code is invalid |
+| 3 | BindingMismatch | The license code doesn't match the current server address or program |
+| 4 | Expired | Expired |
+| 5 | UpdateExpired | Past the free-upgrade cutoff date |
+| 6 | FeatureNotLicensed | The license code doesn't include this feature |
+
 ---
 
 ## Data structures
@@ -174,6 +244,33 @@ Meeting attachment:
 | --- | --- | --- |
 | name | std::string | Name |
 | key | std::string | Key |
+
+### SMeetingNetworkCheckOptions
+
+Options for the pre-call network check, used by [networkCheck](/en/meeting/windows/api-reference/smeeting-engine#pre-call-network-check). Available since `1.0.0-alpha.10`. Leave everything empty when logged in; when not logged in, set `api_base` and `app_id`, or only `token`.
+
+| Field | Type | Description | Default |
+| --- | --- | --- | --- |
+| api_base | std::string | SRTC service address, the `client_api` in an SRTC token, e.g. `https://rtc.example.com/client/` | - |
+| app_id | std::string | App ID | - |
+| token | std::string | Any SRTC token, used only to get the service address and app ID | - |
+| timeout_ms | int | Timeout per item (milliseconds) | 3000 |
+
+### SMeetingMeetingAlarm
+
+In-meeting alarm, see [onMeetingAlarm](/en/meeting/windows/api-reference/smeeting-events#room-events). Available since `1.0.0-alpha.10`:
+
+| Field | Type | Description |
+| --- | --- | --- |
+| alarm_id | std::string | Alarm ID |
+| source | std::string | Alarm source: `mcu` cloud recording / stream mixing task, `stream_push` live push, `agent` AI agent |
+| kind | std::string | Alarm type, a subtype within the source; for alarms reported by an AI agent, its custom type |
+| level | int | Alarm level: 2 warning, 3 critical |
+| brief | std::string | One-line summary |
+| detail | std::string | Details, only for alarms reported by AI agents |
+| target_uid | std::string | UID of the member the alarm is about; empty if none. Use it to locate their video |
+| target_name | std::string | Display name of the member the alarm is about |
+| alarm_at | long long | Time the alarm was raised (Unix timestamp in seconds) |
 
 ### CustomPublishTrack
 

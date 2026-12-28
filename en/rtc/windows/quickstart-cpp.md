@@ -6,8 +6,8 @@ description: "The minimal Windows SRTC C++ flow in about 10 minutes: initialize 
 
 There are two layers of objects in the call sequence; tell them apart first:
 
-+ [IRTCEngine](/en/rtc/windows/api-reference/IRTCEngine)—process-level; one is enough. It creates channels, enumerates devices, and handles IM and log upload
-+ [IRTCChannel](/en/rtc/windows/api-reference/IRTCChannel)—one object per channel. User queries, tracks, publishing and subscribing, and local recording are all on it
++ [IRTCEngine](/en/rtc/windows/api-reference/IRTCEngine)—process-level; one is enough. It creates channels, enumerates devices, provides the local camera / microphone / screen, controls the speaker, and handles IM and log upload
++ [IRTCChannel](/en/rtc/windows/api-reference/IRTCChannel)—one object per channel. User queries, remote tracks, publishing and subscribing, and local recording are all on it
 
 ### Initialize the SDK
 ```cpp
@@ -32,7 +32,7 @@ The log switch and log directory can only be set here; see [RTCEngineOptions](/e
 _irtc->setEventHandler(this);
 ```
 
-This handler only receives callbacks that **don't belong to any channel**: device changes, network probing, and IM.
+This handler only receives callbacks that **don't belong to any channel**: device changes, network probing, local audio level, and IM.
 For details, see [IRTCEngineEvent](/en/rtc/windows/api-reference/IRTCEngineEvent). Channel-level callbacks are covered in the next step.
 
 
@@ -74,10 +74,13 @@ if (ret != SRTC::StatusCode::OK)
 For more settings, see [IRTCChannelSetting](/en/rtc/windows/api-reference/IRTCChannelSetting); for channel-level callbacks, see [IRTCChannelEvent](/en/rtc/windows/api-reference/IRTCChannelEvent).
 
 ### Turn the camera on and off
+
+Local devices come from the engine, so you can open and preview them before joining a channel. Call `publish` after `join()` succeeds.
+
 ```cpp
     SRTC::IRTCLocalCameraTrack* _camStream = nullptr;
     const char* trackKey = "camera";
-    SRTC::StatusCode ret = _ch->getCameraTrack(trackKey, &_camStream);
+    SRTC::StatusCode ret = _irtc->getLocalCameraTrack(trackKey, &_camStream);
     if ((ret != SRTC::StatusCode::OK) || !_camStream)
     {
         return ret;
@@ -92,7 +95,7 @@ For more settings, see [IRTCChannelSetting](/en/rtc/windows/api-reference/IRTCCh
 ```cpp
     SRTC::IRTCLocalCameraTrack* _camStream = nullptr;
     const char* trackKey = "camera";
-    SRTC::StatusCode ret = _ch->getCameraTrack(trackKey, &_camStream);
+    SRTC::StatusCode ret = _irtc->getLocalCameraTrack(trackKey, &_camStream);
     if ((ret != SRTC::StatusCode::OK) || !_camStream)
     {
         return ret;
@@ -115,8 +118,7 @@ For more local camera methods, see [IRTCLocalCameraTrack](/en/rtc/windows/api-re
 ### Turn the microphone on and off
 ```cpp
     SRTC::IRTCLocalMicTrack* _micStream = nullptr;
-    const char* trackKey = "mic";
-    SRTC::StatusCode ret = _ch->getAudioTrack(trackKey, &_micStream);
+    SRTC::StatusCode ret = _irtc->getLocalMicTrack(&_micStream);
     if ((ret != SRTC::StatusCode::OK) || !_micStream)
     {
         return ret;
@@ -129,8 +131,7 @@ For more local camera methods, see [IRTCLocalCameraTrack](/en/rtc/windows/api-re
 
 ```cpp
     SRTC::IRTCLocalMicTrack* _micStream = nullptr;
-    const char* trackKey = "mic";
-    SRTC::StatusCode ret = _ch->getAudioTrack(trackKey, &_micStream);
+    SRTC::StatusCode ret = _irtc->getLocalMicTrack(&_micStream);
     if ((ret != SRTC::StatusCode::OK) || !_micStream)
     {
         return ret;
@@ -148,7 +149,7 @@ For more local microphone methods, see [IRTCLocalMicTrack](/en/rtc/windows/api-r
 ```cpp
     SRTC::IRTCLocalScreenTrack* _screenStream = nullptr;
     const char* trackKey = "screen";
-    SRTC::StatusCode ret = _ch->getScreenTrack(trackKey, &_screenStream);
+    SRTC::StatusCode ret = _irtc->getLocalScreenTrack(trackKey, &_screenStream);
     if ((ret != SRTC::StatusCode::OK) || !_screenStream)
     {
         return ret;
@@ -162,7 +163,7 @@ For more local microphone methods, see [IRTCLocalMicTrack](/en/rtc/windows/api-r
 ```cpp
     SRTC::IRTCLocalScreenTrack* _screenStream = nullptr;
     const char* trackKey = "screen";
-    SRTC::StatusCode ret = _ch->getScreenTrack(trackKey, &_screenStream);
+    SRTC::StatusCode ret = _irtc->getLocalScreenTrack(trackKey, &_screenStream);
     if ((ret != SRTC::StatusCode::OK) || !_screenStream)
     {
         return ret;
@@ -177,28 +178,19 @@ For more local screen sharing methods, see [IRTCLocalScreenTrack](/en/rtc/window
 
 
 ### Turn the speaker on and off
+
+After you join a channel, remote audio plays automatically by default.
+
 ```cpp
-    SRTC::IRTCRemoteAudioTrack* _speakerStream = nullptr;
-    SRTC::StatusCode ret = _ch->getRemoteAudioTrack("", "", &_speakerStream);
-    if ((ret != SRTC::StatusCode::OK) || !_speakerStream)
-    {
-        return ret;
-    }
-    _speakerStream->startPlay(nullptr);
+    _irtc->enableAudioOutput(true);          // On
+    _irtc->enableAudioOutput(false);         // Muted
 ```
 
 ```cpp
-    SRTC::IRTCRemoteAudioTrack* _speakerStream = nullptr;
-    SRTC::StatusCode ret = _ch->getRemoteAudioTrack("", "", &_speakerStream);
-    if ((ret != SRTC::StatusCode::OK) || !_speakerStream)
-    {
-        return ret;
-    }
-
-    _speakerStream->stopPlay();
+    _irtc->setAudioOutputDevice("default");  // Choose the speaker; names come from getEnumSpeaker
 ```
 
-For more speaker methods, see [IRTCRemoteAudioTrack](/en/rtc/windows/api-reference/IRTCRemoteAudioTrack).
+To control the audio of a single user, see [IRTCRemoteAudioTrack](/en/rtc/windows/api-reference/IRTCRemoteAudioTrack).
 
 
 
@@ -264,7 +256,14 @@ For more local recording methods, see [IRTCRecord](/en/rtc/windows/api-reference
 
 
 ### Leave the channel
+
+Leaving a channel doesn't turn local devices off. Stop capture first if you no longer need them:
+
 ```cpp
+_camStream->stopCapture();
+_micStream->stopCapture();
+_screenStream->stopCapture();
+
 _irtc->leaveChannel(_ch->getChannelId());
 _ch = nullptr;      // The object has been destroyed; you must set the pointer to null yourself
 ```

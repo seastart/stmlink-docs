@@ -24,7 +24,7 @@ Linking the x86 package into a 64-bit project (or the other way around) fails at
 
 + Target platform: Windows x86 (Win32 / 32-bit) or x64 (64-bit)—**pick the package that matches your project's target platform**
 + Language: C++, or C (the C interface uses the `SMeetingEngine_*` functions in `SMeeting_C.h`; headers, import library and deployment are identical to C++—see the [C quickstart](/en/meeting/windows/quickstart-c))
-+ Runtime: the SDK package already includes the VC++ runtime DLLs it needs, so you **don't** need to install a runtime redistributable on the target machine
++ Runtime: the target machine needs the Microsoft Visual C++ 2015–2022 Redistributable ([x86](https://aka.ms/vs/17/release/vc_redist.x86.exe), [x64](https://aka.ms/vs/17/release/vc_redist.x64.exe)), matching the bitness of your app. The SDK package doesn't include the complete runtime
 
 </Tab>
 <Tab title="C#">
@@ -36,7 +36,7 @@ Linking the x86 package into a 64-bit project (or the other way around) fails at
 + Target framework: **.NET Framework 4.7.2 or later** (the assembly targets 4.7.2 and runs fine on the 4.8 runtime)
 + Target platform: **the same as the native package**—an x86 app uses `meeting_dll/net/SMeetingNet.dll` + `meeting_dll/bin` from the x86 package, an x64 app uses the same files from the x64 package. Set your project's platform explicitly to x86 / x64; **don't use `Any CPU`**
 + Language: C# (other .NET languages work too)
-+ Runtime: the package already includes the VC++ runtime DLLs it needs
++ Runtime: the target machine needs the Microsoft Visual C++ 2015–2022 Redistributable ([x86](https://aka.ms/vs/17/release/vc_redist.x86.exe), [x64](https://aka.ms/vs/17/release/vc_redist.x64.exe)), matching the bitness of your app
 
 </Tab>
 </Tabs>
@@ -49,15 +49,19 @@ All three integrations live in the **same package**, so the download links are i
 
 | Version | Architecture | Download |
 | --- | --- | --- |
-| 2.0 | x86 (32-bit) | [meeting-win-sdk-2.0.zip](https://repo.open.seastart.cn/repository/vcs-releases/meeting-win-sdk-2.0.zip) |
-| 2.0 | x64 (64-bit) | [meeting-win-sdk-x64-2.0.zip](https://repo.open.seastart.cn/repository/vcs-releases/meeting-win-sdk-x64-2.0.zip) |
+| 1.0.0-alpha.10 | x86 (32-bit) | [meeting-win-sdk-1.0.0-alpha.10.zip](https://repo.open.seastart.cn/repository/vcs-releases/meeting-win-sdk-1.0.0-alpha.10.zip) |
+| 1.0.0-alpha.10 | x64 (64-bit) | [meeting-win-sdk-x64-1.0.0-alpha.10.zip](https://repo.open.seastart.cn/repository/vcs-releases/meeting-win-sdk-x64-1.0.0-alpha.10.zip) |
 
-When a new version is released, follow the same naming pattern and replace the version number. The x64 package has an extra `-x64` segment **before** the version number:
+Each version has its own package with the full version number in the file name; replace the version number to get another version. The x64 package has an extra `-x64` segment **before** the version number:
 
 ```text
 https://repo.open.seastart.cn/repository/vcs-releases/meeting-win-sdk-<version>.zip
 https://repo.open.seastart.cn/repository/vcs-releases/meeting-win-sdk-x64-<version>.zip
 ```
+
+<Note>
+`meeting-win-sdk-2.0.zip` / `meeting-win-sdk-x64-2.0.zip` are the fixed file names used for 1.0.0-alpha.9 and earlier and are no longer updated. Packages named by version number are available starting with 1.0.0-alpha.10.
+</Note>
 
 <Note>
 The SMeeting Windows SDK package **already includes the underlying audio and video library** (`srtc.dll` and others), so you don't need to download the SRTC Windows SDK separately.
@@ -79,9 +83,19 @@ meeting_dll/
 │   └── SMeeting.lib      # Import library, used at link time (C++ / C)
 ├── net/
 │   └── SMeetingNet.dll   # C# wrapper assembly (for C#, see "Project setup" below)
+├── models/               # Model files; ship them with your app when needed
+│   ├── selfie_segmenter_fixed.onnx   # Virtual background, person masking
+│   ├── face_detection.onnx
+│   └── face_landmark.onnx
 └── bin/                  # Runtime dependencies; ship all of them with your app
     ├── SMeeting.dll      # The conferencing SDK itself
     ├── srtc.dll          # Underlying audio and video library
+    ├── visionkit.dll                   # Virtual background, person masking
+    ├── onnxruntime.dll                 # Model inference
+    ├── onnxruntime_providers_shared.dll
+    ├── audiokit.dll                    # AI noise suppression
+    ├── DeepFilterNet3_onnx.tar.gz      # AI noise suppression model; don't extract it
+    ├── akvoice.dll                     # Voice changer
     ├── ...               # Media, codec, networking, and other dependencies
     └── plugin/           # Plugins (keep the subdirectory structure)
 ```
@@ -126,10 +140,23 @@ YourAppDirectory/
 ├── YourApp.exe
 ├── SMeeting.dll
 ├── srtc.dll
-├── ...              ← The other DLLs under bin
+├── ...              ← The other files under bin
+├── selfie_segmenter_fixed.onnx   ← From models; copy it if you use virtual background or person masking
 └── plugin/          ← Keep the subdirectory structure unchanged
     └── *.dll
 ```
+
+Files added in 1.0.0-alpha.10:
+
+| File | Purpose | If missing |
+| --- | --- | --- |
+| `visionkit.dll`, `onnxruntime.dll` | Virtual background, person masking | **`srtc.dll` can't load and the app doesn't start**. Ship them even if you don't use these features |
+| `onnxruntime_providers_shared.dll` | Companion file of `onnxruntime.dll` | Ship it together with `onnxruntime.dll` |
+| `audiokit.dll`, `DeepFilterNet3_onnx.tar.gz` | AI noise suppression | AI noise suppression is unavailable; other features work |
+| `akvoice.dll` | Voice changer | The microphone is silent once the voice changer is turned on; other features work |
+| `selfie_segmenter_fixed.onnx` under `meeting_dll/models/` | Model for virtual background and person masking | Virtual background and person masking are unavailable; other features work |
+
+`models/` isn't inside `bin`. If you use virtual background or person masking, copy `selfie_segmenter_fixed.onnx` next to your executable, or pass the model path when calling the API; see [Virtual background](/en/meeting/windows/api-reference/smeeting-media#virtual-background). AI noise suppression and the voice changer require Windows 10 or later.
 
 <Warning>
 Two things that are easy to miss:
@@ -184,7 +211,7 @@ YourAppDirectory/
 ├── SMeetingNet.dll  ← the wrapper from meeting_dll/net
 ├── SMeeting.dll     ← the native SDK from meeting_dll/bin
 ├── srtc.dll
-├── ...              ← The other DLLs under bin
+├── ...              ← The other files under bin
 └── plugin/          ← Keep the subdirectory structure unchanged
 ```
 
@@ -195,7 +222,7 @@ YourAppDirectory/
 </Steps>
 
 <Note>
-`SMeetingNet.dll` is only a thin wrapper—the real implementation still lives in `SMeeting.dll`, so the native deployment rules are the same as for C++. See the C++ tab's "Deploy the runtime dependencies" above.
+`SMeetingNet.dll` is only a thin wrapper—the real implementation still lives in `SMeeting.dll`, so the native deployment rules are the same as for C++ (including the files added in 1.0.0-alpha.10). See the C++ tab's "Deploy the runtime dependencies" above.
 </Note>
 
 </Tab>

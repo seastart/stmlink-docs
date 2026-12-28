@@ -8,8 +8,8 @@ This page shows how to integrate the SMeeting SDK with C++ on Windows.
 
 ## Basic concepts
 
-+ **ISMeetingEngine**: the SDK engine class. It handles login, the meeting management HTTP APIs, device enumeration, IM, the resource drive, and the channel object lifecycle.
-+ **ISMeetingChannel**: each meeting corresponds to one channel object, created by `ISMeetingEngine::createChannel()`. It contains all in-meeting operations and media objects.
++ **ISMeetingEngine**: the SDK engine class. It handles login, the meeting management HTTP APIs, local devices, device enumeration, the pre-call network check, IM, and the channel object lifecycle.
++ **ISMeetingChannel**: each meeting corresponds to one channel object, created by `ISMeetingEngine::createChannel()`. It contains all in-meeting operations and remote media objects.
 + Some APIs can only be called after you enter the meeting.
 
 Because `ISMeetingEngine` / `ISMeetingChannel` and the callbacks are all pure virtual interfaces, **any change to an API signature changes the vtable**. After upgrading the SDK you must recompile your project; replacing only the DLLs is not enough.
@@ -45,7 +45,11 @@ public:
         // IM is enabled
     }
 
-    // ... Implement the other engine-level callbacks you need
+    void onImCallMessage(std::string uid, std::string name, std::string content, bool forceJoin) override {
+        // Incoming meeting call; when forceJoin is true, we recommend entering directly
+    }
+
+    // ... Implement all other pure virtual callbacks too; leave the ones you don't need empty
 };
 ```
 
@@ -89,8 +93,8 @@ model.meeting_mode = 1;  // 1: normal
 
 engine->createRoom(model, [&](SMeeting::StatusCode status, std::string msg) {
     if (status == SMeeting::StatusCode::OK) {
-        // msg is the meeting number
-        std::cout << "Meeting created, meeting number: " << msg << std::endl;
+        // msg is JSON: {"meeting_id":"","room_no":""}; use room_no to enter the meeting
+        std::cout << "Meeting created: " << msg << std::endl;
     }
 });
 ```
@@ -157,7 +161,11 @@ public:
         // Handle a user entering
     }
 
-    // ... Implement the other channel-level callbacks you need
+    void onCustomMessage(std::string action, std::string msg, std::string uid, bool pri) override {
+        // Custom message received
+    }
+
+    // ... Implement all other pure virtual callbacks too; leave the ones you don't need empty
 };
 ```
 
@@ -232,8 +240,8 @@ channel->updateName(new_name, [&](SMeeting::StatusCode status, std::string msg) 
 ## Get the device list
 
 ```cpp
-// type: 1 = microphone, 2 = speaker, 3 = camera
-std::vector<int> types = {1, 2, 3};
+// Meeting devices, type: 2 = SIP, 3 = H323, 4 = GB28181, 5 = RTSP pull
+std::vector<int> types = {2, 3, 5};
 int page = 1;
 std::string find_key = "";
 
@@ -248,26 +256,49 @@ engine->listAgent(types, page, find_key, [&](SMeeting::StatusCode status, std::s
 
 ## Camera operations
 
+The camera, microphone, and screen sharing objects come from the engine, so you can open and preview them before entering a meeting. `openXxx` only opens the device; others see or hear it only after `requestPushXxx`. See [Opening devices and publishing](/en/meeting/windows/api-reference/smeeting-media#opening-devices-and-publishing).
+
 ### Get the camera object
 
 ```cpp
 SMeeting::IMEETLocalCamera* camera = nullptr;
-SMeeting::StatusCode sc = channel->getLocalCamera(&camera);
+SMeeting::StatusCode sc = engine->getLocalCamera(&camera);
 if (sc != SMeeting::StatusCode::OK) {
     return;
 }
 ```
 
+### Set the render window
+
+`addPlayView` takes an `IRTCView*`. To render to a window, implement a class that returns the window handle:
+
+```cpp
+class HwndView : public SMeeting::IRTCView {
+public:
+    explicit HwndView(HWND hwnd) : _hwnd(hwnd) {}
+    SMeeting::ViewEnumType ViewType() override { return SMeeting::ViewEnumType::Hwnd; }
+    void* getHwnd() override { return _hwnd; }
+    void updatePlanes(const unsigned char* buf, int w, int h, int fourcc, int label) override {}
+    void updateFull(int r, int g, int b) override {}
+private:
+    HWND _hwnd;
+};
+
+// Keep the view object valid; release it only after removePlayView
+HwndView* camera_view = new HwndView(hwnd);
+camera->addPlayView(camera_view);
+```
+
 ### Turn on the camera
 
 ```cpp
-// Set the render window (hwnd is the window handle)
-camera->addPlayView(hwnd);
+// Preview before the meeting: only opens the device, others can't see it
+camera->openCamera();
 
-// Request to turn on the camera
-camera->requestOpenCamera([&](SMeeting::StatusCode status, std::string msg) {
+// Publish after entering: opens the device first if it isn't open
+camera->requestPushCamera([&](SMeeting::StatusCode status, std::string msg) {
     if (status == SMeeting::StatusCode::OK) {
-        // Camera turned on
+        // Other members can see the video
     }
 });
 ```
@@ -284,9 +315,8 @@ camera->switchCamera(camera_name, width, height);
 ### Turn off the camera
 
 ```cpp
-camera->closeCamera([&](SMeeting::StatusCode status, std::string msg) {
-    // Result of turning off the camera
-});
+camera->unPushCamera();   // Only stops publishing; the local preview stays
+camera->closeCamera();    // Turns off the camera and stops publishing
 ```
 
 ---
@@ -306,8 +336,9 @@ channel->getRemoteVideo(uid, track_desc, &remote_video);
 ### Start playback
 
 ```cpp
-// Set the render window
-remote_video->addPlayView(hwnd);
+// Set the render window; for HwndView, see "Set the render window" above
+HwndView* remote_view = new HwndView(hwnd);
+remote_video->addPlayView(remote_view);
 
 // Start loading the remote video stream
 remote_video->loadRemoteVideo();
@@ -328,15 +359,19 @@ remote_video->removeAllPlayView();
 
 ```cpp
 SMeeting::IMEETLocalMic* mic = nullptr;
-channel->getLocalMic(&mic);
+engine->getLocalMic(&mic);
 ```
 
 ### Turn on the microphone
 
 ```cpp
-mic->requestOpenMic([&](SMeeting::StatusCode status, std::string msg) {
+// Test before the meeting: only opens the device; for the level, see the engine callback onLocalSpeakers
+mic->openMic();
+
+// Publish after entering: opens the device first if it isn't open
+mic->requestPushMic([&](SMeeting::StatusCode status, std::string msg) {
     if (status == SMeeting::StatusCode::OK) {
-        // Microphone turned on
+        // Other members can hear you
     }
 });
 ```
@@ -351,9 +386,8 @@ mic->switchMic(mic_name);
 ### Turn off the microphone
 
 ```cpp
-mic->closeMic([&](SMeeting::StatusCode status, std::string msg) {
-    // Result of turning off the microphone
-});
+mic->unPushMic();   // Only stops publishing; local capture stays
+mic->closeMic();    // Turns off the microphone and stops publishing
 ```
 
 ---
@@ -394,19 +428,19 @@ audio->closeSpeaker();
 
 ```cpp
 SMeeting::IMEETLocalScreen* screen = nullptr;
-channel->getLocalScreen(&screen);
+engine->getLocalScreen(&screen);
 ```
 
 ### Start sharing
 
 ```cpp
-// tp: 1 = screen sharing, 2 = window sharing
-// data: screen index or window handle string
+// tp: pass 1 for both monitor and window sharing
+// data: "x,y,width,height" for a monitor, "hwnd:handle" for a window
 int tp = 1;
 std::string data = "0,0,1920,1080";  // Primary screen
-//std::string data_hwnd = "hwnd:123321";//Window capture
+//std::string data = "hwnd:123321";  // Window
 
-screen->requestShare(tp, data, [&](SMeeting::StatusCode status, std::string msg) {
+screen->requestPushScreen(tp, data, [&](SMeeting::StatusCode status, std::string msg) {
     if (status == SMeeting::StatusCode::OK) {
         // Sharing started
     }
@@ -416,9 +450,8 @@ screen->requestShare(tp, data, [&](SMeeting::StatusCode status, std::string msg)
 ### Stop sharing
 
 ```cpp
-screen->stopShare([&](SMeeting::StatusCode status, std::string msg) {
-    // Result of stopping sharing
-});
+screen->unPushScreen();   // Stops publishing and notifies other members that sharing ended
+screen->stopShare();      // Stops local capture
 ```
 
 ---
@@ -435,6 +468,16 @@ std::string msg = "Hello, everyone!";
 channel->sendRoomChatMessage(msg_type, msg, [&](SMeeting::StatusCode status, std::string m) {
     // Send result
 });
+
+// Private message: pass the recipient's uid as the third parameter
+channel->sendRoomChatMessageTo(msg_type, msg, "user_123");
+```
+
+### Send a custom message
+
+```cpp
+// The first parameter is the recipient's uid; an empty string sends to the whole room. Recipients get it in onCustomMessage
+channel->sendRoomCustomMessage("", "{\"cmd\":1}");
 ```
 
 ---
@@ -508,7 +551,8 @@ channel->getMcuVideo(&mcu_video);
 ### Play the composite stream
 
 ```cpp
-mcu_video->addPlayView(hwnd);
+HwndView* mcu_view = new HwndView(hwnd);
+mcu_video->addPlayView(mcu_view);
 mcu_video->loadRemoteVideo();
 ```
 
@@ -539,8 +583,11 @@ if (engine) {
 
 ```cpp
 #include "SMeeting.h"
+#include <chrono>
 #include <iostream>
+#include <thread>
 
+// To focus on the flow, this example omits some pure virtual callbacks; a real project must implement all of them, leaving unneeded ones empty
 class MyEngineHandler : public SMeeting::ISMeetingEngineEvent {
 public:
     void onDeviceChange(SMeeting::DeviceType tp, bool isadd, std::string name) override {
@@ -564,8 +611,11 @@ public:
         std::cout << "User entered: " << userdata << std::endl;
     }
 
-    // Implement the other callbacks you need...
+    // Other pure virtual callbacks...
 };
+
+// Extract room_no with the JSON library in your project
+std::string parseRoomNo(const std::string& json);
 
 int main() {
     // Initialize the engine
@@ -578,6 +628,9 @@ int main() {
     MyEngineHandler engine_handler;
     engine->setEventHandler(&engine_handler);
 
+    // The meeting event handler must stay valid until you exit the meeting
+    MyChannelHandler channel_handler;
+
     // Log in
     std::string token = "your_token";
     engine->login(token, [&](SMeeting::StatusCode status, std::string msg) {
@@ -588,19 +641,18 @@ int main() {
         // Create a meeting
         SMeeting::SMeetingCreateMeetingModel model;
         model.title = "Test meeting";
-        engine->createRoom(model, [&](SMeeting::StatusCode status, std::string roomno) {
+        engine->createRoom(model, [&](SMeeting::StatusCode status, std::string data) {
             if (status != SMeeting::StatusCode::OK) {
                 return;
             }
 
             // Create the channel object
             SMeeting::ISMeetingChannel* channel = nullptr;
-            engine->createChannel(roomno, &channel);
+            engine->createChannel(parseRoomNo(data), &channel);
             if (!channel) {
                 return;
             }
 
-            MyChannelHandler channel_handler;
             channel->setEventHandler(&channel_handler);
 
             // Enter the meeting
@@ -616,6 +668,7 @@ int main() {
     std::this_thread::sleep_for(std::chrono::seconds(30));
 
     // Clean up
+    engine->leaveAllChannel();
     engine->logout();
     engine->del();
 

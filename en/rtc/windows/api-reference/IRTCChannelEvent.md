@@ -210,7 +210,9 @@ virtual void onSpeakers(const char* speakersJson) = 0;
 
 | Parameter | Type | Description |
 | --- | --- | --- |
-| speakersJson | const char* | JSON array of speakers' audio energy data |
+| speakersJson | const char* | JSON array of speakers' audio energy data; for the format, see [Audio level callback](/en/rtc/windows/types#audio-level-callback) |
+
+Note: contains remote users only. For your own level, see [IRTCEngineEvent::onLocalSpeakers](/en/rtc/windows/api-reference/IRTCEngineEvent#local-audio-level-callback).
 
 ### Device status change callback
 ```cpp

@@ -90,6 +90,109 @@ These two items used to be `enable_stream_log` / `sdk_log_path` on `IRTCSetting`
 | --- | --- | --- |
 | deviceId | char * | Device name; default means the default device |
 
+Note: no API uses this struct since 0.2.1-alpha.15. To choose the speaker, use [IRTCEngine::setAudioOutputDevice](/en/rtc/windows/api-reference/IRTCEngine#set-the-speaker-device).
+
+
+
+
+### Pre-call network check options (RTCNetworkCheckOptions)
+```cpp
+struct RTCNetworkCheckOptions {
+    const char* api_base   = nullptr;
+    const char* app_id     = nullptr;
+    const char* token      = nullptr;
+    int         timeout_ms = 3000;
+};
+```
+
+| Parameter name | Parameter type | Description |
+| --- | --- | --- |
+| api_base | const char* | API address prefix, such as `https://rtc.example.com/client/`; the trailing `/` is optional |
+| app_id | const char* | App ID |
+| token | const char* | Any SRTC token. Used to fill in `api_base` or `app_id` when they're empty |
+| timeout_ms | int | Timeout per item, in milliseconds; values of 0 or less are treated as 3000 |
+
+Provide either `api_base` + `app_id` or `token`. Passed to [networkCheck](/en/rtc/windows/api-reference/IRTCEngine#start-the-pre-call-network-check).
+
+
+### Pre-call network check callbacks (IRTCNetworkCheckEvent)
+```cpp
+class IRTCNetworkCheckEvent {
+public:
+    virtual void onNetworkCheckItem(const char* itemJson, int itemSize) = 0;
+    virtual void onNetworkCheckResult(StatusCode code, const char* resultJson, int resultSize) = 0;
+};
+```
+
+| Callback | Description |
+| --- | --- |
+| onNetworkCheckItem | Called once for each completed item; `itemJson` is the item result |
+| onNetworkCheckResult | Called once when the check ends; `resultJson` is the overall result. A `code` of `OK` means the check ran to completion, and `UserCancelled` means it was canceled |
+
+Both callbacks arrive on an SDK worker thread, so switch threads yourself before updating the UI. Keep the callback object valid until `onNetworkCheckResult` returns.
+
+Overall result:
+
+```json
+{
+    "status": "warning",
+    "items": [
+        {
+            "id": "mtu",
+            "status": "warning",
+            "reason": "mtu_too_small",
+            "message": "...",
+            "costMs": 620,
+            "data": {}
+        }
+    ],
+    "costMs": 5000
+}
+```
+
+| Parameter name | Parameter type | Description |
+| --- | --- | --- |
+| status | string | Overall status: `fail` if any item fails; otherwise `warning` if any item warns; otherwise `ok` |
+| items | list | Always 5 items, in the order `permission`, `connectivity`, `mtu`, `dns`, `server` |
+| costMs | int | Total time, in milliseconds |
+
+Item result:
+
+| Parameter name | Parameter type | Description |
+| --- | --- | --- |
+| id | string | Check item: `permission` (network permission, always passes on Windows), `connectivity` (network connection), `mtu` (maximum transmission unit), `dns` (DNS resolution), `server` (API / signaling / media servers) |
+| status | string | `pass`: passed; `warning`: at risk but usable; `fail`: failed; `skipped`: no check needed; `unsupported`: not supported on the current device |
+| reason | string | Reason code, empty when passed; see the table below |
+| message | string | Chinese description that can be shown to users directly; it doesn't follow the language setting |
+| costMs | int | Time spent on this item, in milliseconds |
+| data | obj | Measured values for this item; see below |
+
+Contents of `data`:
+
+| Check item | Fields |
+| --- | --- |
+| connectivity | `netType`: `wifi` / `ethernet` / `cellular` / `unknown` |
+| mtu | `maxSize`: largest packet size that gets through, in bytes |
+| dns | `hosts`: `host`, `ips`, `costMs`, and `ok` for each domain |
+| server | Three sub-checks, `api`, `signal`, and `media`, each with `ok`, `status`, `reason`, and `rttMs`. A failed `api` also has `httpStatus` and `code`; `signal` also has `via` (`tcp` / `ws`) |
+
+Reason codes:
+
+| Reason code | Description |
+| --- | --- |
+| offline | No network connection |
+| query_failed | The network status can't be queried |
+| mtu_too_small | 1200-byte probe packets don't get through, but the media server is reachable |
+| udp_blocked | Media UDP is blocked |
+| df_not_supported | The system doesn't allow setting Don't Fragment, so the MTU can't be checked |
+| dns_failed | DNS resolution failed |
+| api_unreachable | The API server is unreachable, or the server doesn't support the pre-call network check |
+| signal_unreachable | The signaling server is unreachable |
+| media_unavailable | The server has no available media node |
+| server_info_unavailable | Server check information is unavailable; checks that depend on it are skipped |
+| vendor_not_supported | Media checks aren't needed for the current media streaming type |
+| cancelled | The check was canceled and this item didn't run |
+
 
 
 
@@ -292,8 +395,10 @@ av_frame_s
 ### Audio level callback
 | [0].pow | long | Energy |
 | --- | --- | --- |
-| [0].userid | string | uid |
+| [0].uid | string | User uid. In `onLocalSpeakers`, it's always `self` before you join a channel |
 | [0].db | int | db |
+
+The channel's `onSpeakers` and the engine's `onLocalSpeakers` use the same format.
 
 
 ```cpp
@@ -301,8 +406,8 @@ av_frame_s
 [
     {
         "pow":10,
-        "userid":"12345678",
-        "db":-60,
+        "uid":"12345678",
+        "db":-60
     }
 ]
 

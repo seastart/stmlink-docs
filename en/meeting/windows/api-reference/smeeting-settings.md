@@ -1,6 +1,6 @@
 ---
 title: "Settings"
-description: "Setting items of the SMeeting Windows SDK: engine-level ISMeetingSetting (log path, stream log) read at login, and meeting-level ISMeetingChannelSetting with the getter/setter of each item and when it takes effect (at enter() or any time)."
+description: "Setting items of the SMeeting Windows SDK: engine-level ISMeetingSetting (log path, stream log) set before login, and meeting-level ISMeetingChannelSetting with the getter/setter of each item and when it takes effect (at enter() or any time)."
 ---
 
 Settings are split into **engine-level** `ISMeetingSetting` and **meeting-level** `ISMeetingChannelSetting`.
@@ -9,7 +9,7 @@ Settings are split into **engine-level** `ISMeetingSetting` and **meeting-level*
 
 ## ISMeetingSetting (engine level)
 
-Obtained through `ISMeetingEngine::getSetting()`. These two items are read when `login()` initializes the underlying SRTC engine; changing them afterward has no effect.
+Obtained through `ISMeetingEngine::getSetting()`. Set them right after initializing the engine, before `login()`, getting local devices, enumerating devices, or running the pre-call network check; changing them afterward has no effect.
 
 | Setting | Setter | Getter | Type |
 | --- | --- | --- | --- |

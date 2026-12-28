@@ -3,9 +3,9 @@ title: "ISMeetingEngine engine API"
 description: "Engine-level C++ API of the SMeeting Windows SDK: global init and version functions, engine settings and event handler, login and logout, meeting management HTTP APIs, creating and leaving ISMeetingChannel objects, device enumeration, log upload, IM, and resource drive APIs."
 ---
 
-`ISMeetingEngine` is the SDK engine object. It handles engine-level capabilities such as the login session, the meeting management HTTP APIs, the channel object lifecycle, device enumeration, IM, and the resource drive.
+`ISMeetingEngine` is the SDK engine object. It handles engine-level capabilities such as the login session, the meeting management HTTP APIs, the channel object lifecycle, local devices, device enumeration, the pre-call network check, IM, and cloud storage.
 
-All in-meeting operations and media objects are on [ISMeetingChannel](/en/meeting/windows/api-reference/smeeting-channel).
+In-meeting operations and remote media objects are on [ISMeetingChannel](/en/meeting/windows/api-reference/smeeting-channel).
 
 ---
 
@@ -51,7 +51,22 @@ SMEETING_API void SMEETING_CALL SMeetingEngine_GetStatusMsg(StatusCode code, cha
 | Parameter | Type | Description |
 | --- | --- | --- |
 | code | StatusCode | Error code |
-| msg | char* | Output buffer for the error description |
+| msg | char* | Output buffer for the error description, at least 256 bytes |
+
+The output is UTF-8, ends with `\0`, is in English by default, and follows `SMeetingEngine_SetLanguage`. `1.0.0-alpha.9` and earlier output GB2312.
+
+### Get the last error description
+```cpp
+SMEETING_API void SMEETING_CALL SMeetingEngine_GetLastErrorMessage(char* msg);
+```
+
+**Parameters**
+
+| Parameter | Type | Description |
+| --- | --- | --- |
+| msg | char* | Output buffer for the error description, at least 256 bytes, UTF-8 |
+
+Available since `1.0.0-alpha.10`. When a synchronous API returns a server error code in `1000`–`99999`, call this right away to get the description provided by the server; it's empty when there is no error. For asynchronous APIs, use the second parameter of the callback.
 
 ### Set the language
 ```cpp
@@ -64,7 +79,7 @@ SMEETING_API void SMEETING_CALL SMeetingEngine_SetLanguage(const char* lang);
 | --- | --- | --- |
 | lang | const char* | Language code (BCP 47, e.g. `"zh-CN"`, `"en"`) |
 
-A process-wide setting that affects the SDK's error texts and the language of backend requests. It can be called at any time; English is used when it is never called.
+A process-wide setting that affects the SDK's error texts and the language of backend requests. It can be called at any time. If it's never called, SDK error texts are in English and backend requests use the Windows regional language.
 
 ---
 
@@ -184,6 +199,8 @@ virtual StatusCode createRoom(SMeetingCreateMeetingModel model, Callback back = 
 | model | SMeetingCreateMeetingModel | Room configuration model |
 | back | Callback | Asynchronous callback |
 
+On success, the callback data is `{"meeting_id":"","room_no":""}`; use `room_no` to enter the meeting.
+
 **Returns**
 
 `StatusCode` - Error code
@@ -265,6 +282,24 @@ virtual StatusCode detailRoom(std::string meeting_id, Callback back = NULL) = 0;
 | --- | --- | --- |
 | meeting_id | std::string | Meeting ID |
 | back | Callback | Asynchronous callback |
+
+**Returns**
+
+`StatusCode` - Error code
+
+### Get meeting details by room number
+```cpp
+virtual StatusCode detailRoomByRoomNo(std::string room_no, Callback back = NULL) = 0;
+```
+
+**Parameters**
+
+| Parameter | Type | Description |
+| --- | --- | --- |
+| room_no | std::string | Room number |
+| back | Callback | Asynchronous callback |
+
+Available since `1.0.0-alpha.10`; returns the same data as `detailRoom`. Use it to show the meeting title and start time on the waiting page when entering returns `2120` (waiting for the host) or `2118` (waiting room).
 
 **Returns**
 
@@ -391,6 +426,20 @@ virtual StatusCode getChannelIds(std::string& s) = 0;
 
 ---
 
+## Local device APIs
+
+Since `1.0.0-alpha.10`, the microphone, camera, and screen sharing objects come from the engine, without creating a channel object first:
+
+```cpp
+virtual StatusCode getLocalMic(IMEETLocalMic**) = 0;
+virtual StatusCode getLocalCamera(IMEETLocalCamera**) = 0;
+virtual StatusCode getLocalScreen(IMEETLocalScreen**) = 0;
+```
+
+For parameters and usage, see [Local media stream APIs](/en/meeting/windows/api-reference/smeeting-media#local-media-stream-apis).
+
+---
+
 ## Device enumeration APIs
 
 ### Get the video device list
@@ -501,6 +550,67 @@ virtual void disableIm(Callback back = NULL) = 0;
 
 ---
 
+## Pre-call network check
+
+Available since `1.0.0-alpha.10`. Before entering a meeting, checks five items: network permission, network connection, MTU, DNS resolution, and server connectivity. You don't need to enter a meeting.
+
+### Start the check
+```cpp
+virtual StatusCode networkCheck(SMeetingNetworkCheckOptions opt) = 0;
+```
+
+**Parameters**
+
+| Parameter | Type | Description |
+| --- | --- | --- |
+| opt | [SMeetingNetworkCheckOptions](/en/meeting/windows/api-reference/smeeting-types#smeetingnetworkcheckoptions) | Check options; pass the defaults when logged in |
+
+Set the engine callbacks with `setEventHandler` first. The check runs asynchronously: `onNetworkCheckItem` fires for each finished item, and `onNetworkCheckResult` fires once at the end. Callbacks fire on SDK internal threads; don't do time-consuming work in them.
+
+```cpp
+engine->networkCheck(SMeeting::SMeetingNetworkCheckOptions());
+```
+
+`resultJson` in `onNetworkCheckResult`:
+
+```json
+{
+  "status": "ok",
+  "items": [
+    { "id": "connectivity", "status": "pass", "reason": "", "message": "", "costMs": 12, "data": {} }
+  ],
+  "costMs": 4800
+}
+```
+
+| Field | Description |
+| --- | --- |
+| status | Overall result: `ok` normal, `warning` usable but at risk, `fail` at least one item failed |
+| items | Always 5 items, in the order `permission` (network permission), `connectivity` (network connection), `mtu`, `dns` (DNS resolution), `server` (server connectivity). `onNetworkCheckItem` gives one of them each time |
+| items[].status | `pass` passed, `warning` at risk, `fail` failed, `skipped` not checked, `unsupported` not supported |
+| items[].reason | Reason code; an empty string when passed |
+| items[].message | Description |
+| costMs | Time taken (milliseconds) |
+
+`data.meeting_api` of the `server` item tells whether the meeting service is reachable. If it isn't, the item is `fail` and `reason` is `meeting_api_unreachable`. When not logged in, the meeting service isn't checked and `meeting_api` is `skipped`.
+
+**Returns**
+
+`StatusCode` - Error code. Returns `MeetingNotLoggedIn` when not logged in and no service address or token is given, `MeetingInvalidArgument` when no callback is set, and `Conflict` when a check is already in progress.
+
+### Cancel the check
+```cpp
+virtual StatusCode cancelNetworkCheck() = 0;
+```
+
+After canceling, you receive `onNetworkCheckResult` with `code` set to `UserCancelled`. Does nothing when no check is in progress.
+
+**Returns**
+
+`StatusCode` - Error code
+
+---
+
 ## Cloud storage APIs
 
 ### Presigned upload
@@ -512,10 +622,15 @@ virtual StatusCode presignedPutObject(std::string type, std::string meeting_id, 
 
 | Parameter | Type | Description |
 | --- | --- | --- |
-| type | std::string | File type |
+| type | std::string | Purpose: `chat` chat file, `attach` meeting attachment, `background` meeting background image |
 | meeting_id | std::string | Meeting ID |
-| ext | std::string | File extension |
+| ext | std::string | File extension without the dot, e.g. `pdf`; required, pass `bin` when there is none |
 | back | Callback | Asynchronous callback |
+
+On success, the callback data is `{"url":"","key":"","ext":""}`. Your app sends the file to `url` with PUT and the header `Content-Type: application/octet-stream`, then uses `key` according to the purpose:
+
++ Chat file: send it with `sendRoomChatMessage` or `sendRoomChatMessageTo`; for the message format, see [file messages](/en/meeting/windows/api-reference/smeeting-channel#send-a-chat-message-private-or-public)
++ Meeting attachment or background image: save it with `updateBgAndAttach`
 
 **Returns**
 
@@ -533,6 +648,8 @@ virtual StatusCode presignedGetObject(std::string id, std::string res_key, Callb
 | id | std::string | Resource ID (not supported by the server yet; pass an empty string) |
 | res_key | std::string | Resource key (for chat files, the key in the message) |
 | back | Callback | Asynchronous callback |
+
+The download URL expires; get a new one before each download.
 
 **Returns**
 

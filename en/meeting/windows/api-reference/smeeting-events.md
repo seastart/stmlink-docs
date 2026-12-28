@@ -25,7 +25,18 @@ Meeting-level callbacks no longer take `roomno` as the first parameter. If one h
 
 | Event | Parameters | Description |
 | --- | --- | --- |
-| onStreamProbeResult | int step, std::string result | Network probe result |
+| onStreamProbeResult | int step, std::string result | Network probe result. It doesn't fire currently; to check the network before a meeting, use `networkCheck` |
+| onNetworkCheckItem | std::string itemJson | One item of the pre-call network check finished (since 1.0.0-alpha.10). For the JSON format, see [Pre-call network check](/en/meeting/windows/api-reference/smeeting-engine#pre-call-network-check) |
+| onNetworkCheckResult | StatusCode code, std::string resultJson | The pre-call network check ended (since 1.0.0-alpha.10); fires once. When `code` is `OK`, check `status` in `resultJson`; `UserCancelled` means it was canceled; `resultJson` is empty when the check couldn't run |
+
+### Local audio events
+
+Available since `1.0.0-alpha.10`.
+
+| Event | Parameters | Description |
+| --- | --- | --- |
+| onLocalSpeakers | std::string speakers | Local microphone level. Fires once `openMic()` turns on the microphone, without entering a meeting, so you can use it to test the microphone before the meeting. The format is `[{"uid":"","db":0,"pow":0}]`, every 200 ms by default |
+| onAiDenoiseOverload | - | The CPU can't keep up and AI noise suppression was paused automatically. Tell the user, then call `resumeAiDenoise()` to resume |
 
 ### IM events
 
@@ -35,8 +46,11 @@ Meeting-level callbacks no longer take `roomno` as the first parameter. If one h
 | onImDisconnected | int reason, StatusCode code, std::string message | IM disconnected |
 | onImReconnected | - | IM reconnected |
 | onImReconnecting | - | IM is reconnecting |
-| onImCallMessage | std::string uid, std::string name, std::string content | Call message |
+| onImCallMessage | std::string uid, std::string name, std::string content, bool forceJoin | Call message. `content` is JSON with `meeting_id`, `room_no`, `title`, and `force_join`. When `forceJoin` (since 1.0.0-alpha.10) is `true`, we recommend entering the meeting directly without showing the incoming call screen |
 | onMeetingStartMessage | std::string content | Meeting start message |
+| onImCustomMessage | std::string action, std::string content, std::string sid, std::string uid, std::string name | Out-of-meeting custom message (since 1.0.0-alpha.10), sent by your backend through the Server API. `action` and `content` are what the sender specified; `sid` / `uid` / `name` identify the sender |
+| onHostEnteredMessage | std::string meetingId, std::string roomNo, std::string title | The host has entered (since 1.0.0-alpha.10). Sent to members who got `2120` when entering and are waiting for the host. Check `meetingId`, then call `enter()` again with the original password; the SDK doesn't enter automatically. If the meeting also has the waiting room on, you get `2118` next |
+| onWaitingMeetingEndMessage | std::string meetingId, std::string roomNo, std::string title | The meeting ended or was canceled (since 1.0.0-alpha.10). Sent to members still in the waiting room or waiting for the host. Tell the user and leave the waiting page; you don't need to call `exitWaitRoom()` |
 
 ---
 
@@ -75,9 +89,11 @@ Meeting-level callbacks no longer take `roomno` as the first parameter. If one h
 | onRoomLockChanged | bool lock | Room lock state |
 | onRoomShareStart | std::string uid, ShareType st | Sharing started |
 | onRoomShareStop | std::string uid, ShareType st, bool by_admin, std::string op_uid | Sharing stopped |
-| onRoomChatMessage | std::string uid, bool pri, ChatMsgType msg_type, std::string msg | Chat message |
-| onRoomCustomMessage | std::string uid, bool pri, std::string msg | Custom message |
+| onRoomChatMessage | std::string uid, bool pri, ChatMsgType msg_type, std::string msg | Chat message. `pri` is `true` for private messages (since `1.0.0-alpha.10`; always `false` before that) |
+| onCustomMessage | std::string action, std::string msg, std::string uid, bool pri | Custom message (since 1.0.0-alpha.10): sent by members or by the server, plus in-meeting messages the SDK does not recognize. `action` is the message name and `msg` the content, or the original JSON string for messages it does not recognize |
+| onRoomCustomMessage | std::string uid, bool pri, std::string msg | Legacy callback; prefer `onCustomMessage`. Fires only for messages sent by the server or not recognized by the SDK, and `msg` is the whole original JSON; custom messages sent by members arrive in `onRoomChatMessage` with `msg_type` 5 |
 | onRoomMcuTaskChange | int task_type, int task_status | MCU task changed |
+| onMeetingAlarm | const SMeetingMeetingAlarm& alarm | In-meeting alarm (since 1.0.0-alpha.10): recording errors, stream push failures, problems found by an AI agent, and more. Received only by members allowed to see alarms, by default the host and co-hosts. For the fields, see [SMeetingMeetingAlarm](/en/meeting/windows/api-reference/smeeting-types#smeetingmeetingalarm) |
 | onRoomShareStateChange | bool share_state | Sharing state changed |
 | onRoomWaitRoomStateChange | bool new_st | Waiting room state changed |
 
