@@ -3,7 +3,7 @@ title: "AI noise suppression (DeepFilterNet)"
 description: "Turn on AI noise suppression for the microphone in meetings: add the cn.seastart.rtc:denoise plugin, attach it with MeetingEngine.setAudioCaptureProcessor, and handle unsupported devices, CPU overload, and custom capture processors"
 ---
 
-The meeting layer attaches microphone capture processors through `MeetingEngine.setAudioCaptureProcessor`, available since `2.0.43`. The most common use is attaching the SRTC AI noise suppression plugin `cn.seastart.rtc:denoise`. It is based on DeepFilterNet3, uses the same algorithm and model as the Web and iOS SDKs, and lets you adjust the suppression strength and bypass it at runtime.
+The meeting layer attaches microphone capture processors through `MeetingEngine.setAudioCaptureProcessor`, available since `2.0.43`. The most common use is attaching the SRTC AI noise suppression plugin `cn.seastart.rtc:denoise`. Since `0.2.0` it uses the DPDFNet model, with the same algorithm and model as the Web and iOS SDKs, and lets you adjust the suppression strength and bypass it at runtime.
 
 The plugin is a separate, optional dependency; apps that don't use AI noise suppression don't need it. For the plugin's own API, strength, overload handling, and device checks, see the SRTC page [AI noise suppression (DeepFilterNet)](/en/rtc/android/advanced/deepfilternet). This page only covers how to wire it into a meeting.
 
@@ -12,11 +12,11 @@ The plugin is a separate, optional dependency; apps that don't use AI noise supp
 ```groovy
 dependencies {
     implementation 'cn.seastart.meeting:meeting:2.0.43'
-    implementation 'cn.seastart.rtc:denoise:0.1.0'
+    implementation 'cn.seastart.rtc:denoise:0.2.0'
 }
 ```
 
-- Meeting `2.0.43` transitively depends on RTC `2.0.39`, and the plugin requires RTC `2.0.39` or later, so the two versions match.
+- Plugin `0.2.0` depends on RTC `2.1.4`. If Meeting brings in an earlier RTC version, Gradle selects `2.1.4` automatically.
 - The plugin supports `arm64-v8a` and `armeabi-v7a`. The model is bundled, so you don't need to copy any extra assets.
 
 ## 2. Enable and disable

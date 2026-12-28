@@ -338,12 +338,12 @@ virtual StatusCode disableAiDenoise() = 0;
 
 | Parameter | Description |
 | --- | --- |
-| modelPath | Path of the model package; an empty string uses `DeepFilterNet3_onnx.tar.gz` next to `srtc.dll`. Don't extract the package |
+| modelPath | Path of the model file; an empty string uses `dpdfnet2_48khz_hr.akm` next to `srtc.dll` |
 | level | Suppression strength 0–100, 50 by default |
 
 Available since `1.0.0-alpha.10`; requires Windows 10 or later and `audiokit.dll`. You can set it before or after entering a meeting, and it stays in effect after switching microphones or reconnecting.
 
-+ Loading the model takes about 1 second; don't call it on the UI thread
++ Loading the model takes about 1 second; don't call it on the UI thread. Your local audio is delayed by about 80 ms when it's on
 + Returns `NotSupport` when `audiokit.dll` is missing or the CPU isn't powerful enough, and `InvalidArgs` when the model can't be read
 + When the CPU can't keep up, the SDK pauses noise suppression automatically and calls `onAiDenoiseOverload`; resume it with `resumeAiDenoise`
 

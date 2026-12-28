@@ -24,7 +24,7 @@ if (engine == null)
 {
     return;      // initialization failed
 }
-Console.WriteLine(SMeetingEngine.Version());      // e.g. 1.0.0-alpha.10+20261228
+Console.WriteLine(SMeetingEngine.Version());      // e.g. 1.0.0-alpha.11+20261228
 
 // Engine-level settings must be in place before Login — the rtc engine is built inside Login
 engine.Setting.EnableStreamLog = 1;

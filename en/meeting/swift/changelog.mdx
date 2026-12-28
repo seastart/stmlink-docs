@@ -3,6 +3,14 @@ title: "Changelog"
 description: "Release history of the SMeeting Swift conferencing SDK: new APIs, fixes, and changes per version, the SRTC version each release pins, the matching srtc-swift-sdk version for the iOS full-screen sharing extension, and breaking changes such as the iOS 16 / macOS 14 minimum. Read before upgrading."
 ---
 
+### [1.27.0] - 2026.12.28
+#### Changed
++ SRTC dependency upgraded to 1.23.0: the AI noise suppression plugin uses a new model, with more complete voices and cleaner noise removal; fixed howling heard by the remote side after opening the microphone on some Macs.
+
+<Note>
+The API is unchanged. Code written for 1.26.0 compiles as is, and the minimum platform versions are unchanged. If you use SRTC plugins or iOS full-screen sharing, change the `srtc-swift-sdk` dependency to `exact: "1.23.0"` as well.
+</Note>
+
 ### [1.26.0] - 2026.12.27
 #### Added
 + Media audio in web pages: `createWebMediaPlaybackCapture(configuration:)`, which passes through SRTC 1.22.0's `WebMediaPlaybackCapture`. Use it when audio or video plays inside a `WKWebView` in a meeting (such as courseware in a web whiteboard); the effect is the same as `createLocalPlaybackSource`. For usage, see [SRTC › Media audio in web pages](/en/rtc/swift/api-reference/SRTCEngine#media-audio-in-web-pages).

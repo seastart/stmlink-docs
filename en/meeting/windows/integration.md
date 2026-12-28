@@ -49,8 +49,8 @@ All three integrations live in the **same package**, so the download links are i
 
 | Version | Architecture | Download |
 | --- | --- | --- |
-| 1.0.0-alpha.10 | x86 (32-bit) | [meeting-win-sdk-1.0.0-alpha.10.zip](https://repo.open.seastart.cn/repository/vcs-releases/meeting-win-sdk-1.0.0-alpha.10.zip) |
-| 1.0.0-alpha.10 | x64 (64-bit) | [meeting-win-sdk-x64-1.0.0-alpha.10.zip](https://repo.open.seastart.cn/repository/vcs-releases/meeting-win-sdk-x64-1.0.0-alpha.10.zip) |
+| 1.0.0-alpha.11 | x86 (32-bit) | [meeting-win-sdk-1.0.0-alpha.11.zip](https://repo.open.seastart.cn/repository/vcs-releases/meeting-win-sdk-1.0.0-alpha.11.zip) |
+| 1.0.0-alpha.11 | x64 (64-bit) | [meeting-win-sdk-x64-1.0.0-alpha.11.zip](https://repo.open.seastart.cn/repository/vcs-releases/meeting-win-sdk-x64-1.0.0-alpha.11.zip) |
 
 Each version has its own package with the full version number in the file name; replace the version number to get another version. The x64 package has an extra `-x64` segment **before** the version number:
 
@@ -94,7 +94,7 @@ meeting_dll/
     ├── onnxruntime.dll                 # Model inference
     ├── onnxruntime_providers_shared.dll
     ├── audiokit.dll                    # AI noise suppression
-    ├── DeepFilterNet3_onnx.tar.gz      # AI noise suppression model; don't extract it
+    ├── dpdfnet2_48khz_hr.akm           # AI noise suppression model
     ├── akvoice.dll                     # Voice changer
     ├── ...               # Media, codec, networking, and other dependencies
     └── plugin/           # Plugins (keep the subdirectory structure)
@@ -152,11 +152,16 @@ Files added in 1.0.0-alpha.10:
 | --- | --- | --- |
 | `visionkit.dll`, `onnxruntime.dll` | Virtual background, person masking | **`srtc.dll` can't load and the app doesn't start**. Ship them even if you don't use these features |
 | `onnxruntime_providers_shared.dll` | Companion file of `onnxruntime.dll` | Ship it together with `onnxruntime.dll` |
-| `audiokit.dll`, `DeepFilterNet3_onnx.tar.gz` | AI noise suppression | AI noise suppression is unavailable; other features work |
+| `audiokit.dll`, `dpdfnet2_48khz_hr.akm` | AI noise suppression | AI noise suppression is unavailable; other features work |
 | `akvoice.dll` | Voice changer | The microphone is silent once the voice changer is turned on; other features work |
 | `selfie_segmenter_fixed.onnx` under `meeting_dll/models/` | Model for virtual background and person masking | Virtual background and person masking are unavailable; other features work |
 
 `models/` isn't inside `bin`. If you use virtual background or person masking, copy `selfie_segmenter_fixed.onnx` next to your executable, or pass the model path when calling the API; see [Virtual background](/en/meeting/windows/api-reference/smeeting-media#virtual-background). AI noise suppression and the voice changer require Windows 10 or later.
+
+<Note>
+When upgrading from 1.0.0-alpha.10, the AI noise suppression model file changes from `DeepFilterNet3_onnx.tar.gz` to `dpdfnet2_48khz_hr.akm`.
+Replace `audiokit.dll` and the model file together; old and new files can't be mixed. You can delete the old model file.
+</Note>
 
 <Warning>
 Two things that are easy to miss:

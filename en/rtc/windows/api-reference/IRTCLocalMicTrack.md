@@ -61,8 +61,8 @@ virtual StatusCode stopCapture() = 0;
 
 ## AI noise suppression
 
-Removes background noise with the DeepFilterNet3 model. It applies to all microphone audio in the process and requires Windows 10 or later.
-It depends on `audiokit.dll` and `DeepFilterNet3_onnx.tar.gz` from the release package.
+Removes background noise with the DPDFNet model (since 0.2.1-alpha.16). It applies to all microphone audio in the process and requires Windows 10 or later.
+It depends on `audiokit.dll` and `dpdfnet2_48khz_hr.akm` from the release package.
 
 ### Enable AI noise suppression
 ```cpp
@@ -71,12 +71,12 @@ virtual StatusCode enableAiDenoise(const char* modelPath, int level) = 0;
 
 **Parameters**
 
-| modelPath | Path of the model package (UTF-8). Pass nullptr to use `DeepFilterNet3_onnx.tar.gz` next to `srtc.dll`. Don't extract the package |
+| modelPath | Path of the model file (UTF-8). Pass nullptr to use `dpdfnet2_48khz_hr.akm` next to `srtc.dll` |
 | --- | --- |
 | level | Suppression strength, 0 to 100; 50 is recommended |
 
 
-Note: loading the model takes about 1 second, so don't call this on the UI thread.
+Note: loading the model takes about 1 second, so don't call this on the UI thread. Your local audio is delayed by about 80 ms when it's on.
 
 + Returns `NotSupport`: `audiokit.dll` is missing, its bitness doesn't match, or the CPU isn't fast enough
 + Returns `InvalidArgs`: the strength is out of range, or the model can't be read

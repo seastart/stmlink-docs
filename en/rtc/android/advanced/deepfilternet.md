@@ -3,7 +3,7 @@ title: "AI noise suppression (DeepFilterNet)"
 description: "Enable AI noise suppression with adjustable strength on the microphone with the optional cn.seastart.rtc:denoise plugin: adding the dependency, on/off and strength control, handling unsupported devices and CPU overload, and using a custom AudioCaptureProcessor."
 ---
 
-`cn.seastart.rtc:denoise` is an AI noise suppression plugin based on [DeepFilterNet3](https://github.com/Rikorose/DeepFilterNet). It uses the same algorithm, model, and parameters as the Web [DeepFilterNet noise suppression plugin](/en/rtc/web/advanced/deepfilternet), so it sounds the same on every platform. It implements the SDK's `AudioCaptureProcessor` interface and takes effect once attached with `RTCEngine.setAudioCaptureProcessor`, with **suppression strength adjustable at runtime** and a **temporary bypass**.
+`cn.seastart.rtc:denoise` is the AI noise suppression plugin for Android. Since `0.2.0` it uses the [DPDFNet](https://github.com/ceva-ip/DPDFNet) model (class names keep the DeepFilterNet name and the API is unchanged). It uses the same algorithm, model, and parameters as the Web [DeepFilterNet noise suppression plugin](/en/rtc/web/advanced/deepfilternet), so it sounds the same on every platform. It implements the SDK's `AudioCaptureProcessor` interface and takes effect once attached with `RTCEngine.setAudioCaptureProcessor`, with **suppression strength adjustable at runtime** and a **temporary bypass**.
 
 The plugin is a separate, optional dependency, available since RTC `2.0.39`. Apps that don't use AI noise suppression don't need it.
 
@@ -11,12 +11,12 @@ The plugin is a separate, optional dependency, available since RTC `2.0.39`. App
 
 ```groovy
 dependencies {
-    implementation 'cn.seastart.rtc:rtc:2.0.39'
-    implementation 'cn.seastart.rtc:denoise:0.1.0'
+    implementation 'cn.seastart.rtc:rtc:2.1.4'
+    implementation 'cn.seastart.rtc:denoise:0.2.0'
 }
 ```
 
-- The plugin depends transitively on `cn.seastart.rtc:rtc` and requires RTC `2.0.39` or later.
+- The plugin depends transitively on `cn.seastart.rtc:rtc`; `0.2.0` corresponds to RTC `2.1.4`.
 - The plugin supports `arm64-v8a` and `armeabi-v7a`, the same as the SDK.
 - The model is built into the plugin; you don't need to copy any extra resources.
 
@@ -78,16 +78,17 @@ denoiser?.setEnabled(true)         // Resume suppression and clear a pause cause
 AI noise suppression needs a certain amount of CPU power. The SDK handles this in two layers:
 
 - **Before enabling**: only devices with low-performance little cores (common in some TVs, set-top boxes, and entry-level phones) are unsupported. On them `isSupported()` returns `false` and the constructor throws `DenoiseNotSupportedException` (`102032`). Check first and only then show the switch, rather than reporting an error after the user taps it.
-- **During a call**: if the device stays overloaded (for example, while running other heavy workloads), the plugin switches to bypass automatically so the call doesn't stutter, and calls `overloadListener`. Tell the user something like "Device too slow; noise suppression paused" and let them decide whether to call `setEnabled(true)` to turn it back on.
+- **During a call**: if the phone can't keep up (for example, while running other heavy workloads), the plugin automatically stops suppressing noise and sends the original audio so the call doesn't stutter, and calls `overloadListener`. Tell the user something like "Device too slow; noise suppression paused" and let them decide whether to call `setEnabled(true)` to turn it back on.
 
 ## 5. Notes
 
 - **When attached, the SDK turns off the system's and WebRTC's built-in noise suppression** and restores it on detach, so two layers of suppression don't stack and muffle the voice. Echo cancellation and automatic gain control are unaffected. This switch rebuilds microphone capture once, leaving a gap of less than half a second. To turn suppression off temporarily, use `setEnabled(false)`, which doesn't rebuild capture.
 - The model loads in the background (usually in under 1 second). Until it's loaded, audio passes through unchanged and capture isn't blocked.
+- Your local audio is delayed by about 80 ms when it's on.
 - It works only with 48 kHz mono capture; other capture formats pass through unchanged.
 - Local volume (`getVolume`, speaker levels) reflects the volume before noise suppression.
 - `setAudioCaptureProcessor` holds only one processor, applied to all channels. To use the voice changer as well, chain them with `AudioCaptureProcessorChain`; see [Voice changer](/en/rtc/android/advanced/voice-changer#5-chain-with-ai-noise-suppression). `releaseSDK()` doesn't clear it.
-- License: DeepFilterNet itself is Apache-2.0/MIT; verify the license of the model weights yourself before distribution.
+- License: the noise suppression model, DPDFNet, is licensed under Apache-2.0; the license text ships with the plugin.
 
 ## 6. Custom capture processors
 

@@ -5,7 +5,7 @@ description: "Turn on AI noise suppression for the microphone in meetings: add t
 
 ### Overview
 
-The meeting layer attaches microphone capture processors through `SMeetingEngine.audioCaptureProcessor`, available since `1.9.0`. The most common use is attaching the SRTC AI noise suppression plugin `SRTCDeepFilterNet`. It is based on DeepFilterNet3, uses the same algorithm and model as the Web and Android SDKs, and lets you adjust the suppression strength and bypass it at runtime.
+The meeting layer attaches microphone capture processors through `SMeetingEngine.audioCaptureProcessor`, available since `1.9.0`. The most common use is attaching the SRTC AI noise suppression plugin `SRTCDeepFilterNet`. Since SRTC `1.23.0` it uses the DPDFNet model, with the same algorithm and model as the Web and Android SDKs, and lets you adjust the suppression strength and bypass it at runtime.
 
 The plugin is a separate, optional product; apps that don't use AI noise suppression don't need it. For the plugin's own API, strength, overload handling, and device checks, see the SRTC page [AI noise suppression (DeepFilterNet)](/en/rtc/swift/advanced/deepfilternet). This page only covers how to wire it into a meeting.
 
@@ -13,12 +13,12 @@ The plugin is a separate, optional product; apps that don't use AI noise suppres
 
 ### Integration
 
-The plugin lives in the `srtc-swift-sdk` distribution repository, so declare an additional `srtc-swift-sdk` dependency in your project, pinned with `exact:` to the SRTC version that matches SMeeting (SMeeting 1.20.0 pairs with SRTC `1.15.0`), and add `SRTCDeepFilterNet` to your App target:
+The plugin lives in the `srtc-swift-sdk` distribution repository, so declare an additional `srtc-swift-sdk` dependency in your project, pinned with `exact:` to the SRTC version that matches SMeeting (SMeeting 1.27.0 pairs with SRTC `1.23.0`), and add `SRTCDeepFilterNet` to your App target:
 
 ```swift
 dependencies: [
-    .package(url: "https://github.com/seastart/smeeting-swift-sdk.git", from: "1.24.0"),
-    .package(url: "https://github.com/seastart/srtc-swift-sdk.git", exact: "1.22.0"),
+    .package(url: "https://github.com/seastart/smeeting-swift-sdk.git", from: "1.27.0"),
+    .package(url: "https://github.com/seastart/srtc-swift-sdk.git", exact: "1.23.0"),
 ],
 targets: [
     .target(
@@ -31,7 +31,7 @@ targets: [
 ]
 ```
 
-The same applies to Xcode projects: add `srtc-swift-sdk` under Package Dependencies, choose the Exact Version rule with `1.15.0`, and check `SRTCDeepFilterNet` only for the App target.
+The same applies to Xcode projects: add `srtc-swift-sdk` under Package Dependencies, choose the Exact Version rule with `1.23.0`, and check `SRTCDeepFilterNet` only for the App target.
 
 <Warning>
 The `srtc-swift-sdk` version must match the SRTC version that SMeeting pins; otherwise dependency resolution fails. Check this dependency whenever you upgrade SMeeting. Don't add this product to the screen sharing extension target.

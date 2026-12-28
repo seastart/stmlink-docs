@@ -19,6 +19,13 @@ npm info @seastart/srtc-web-sdk version
 
 ### Recent updates
 
+### AI noise suppression plugin 0.2.0 - 2026-12-28
+
+Only `@seastart/srtc-plugin-deepfilternet` is updated; you don't need to upgrade the SDK.
+
++ **New AI noise suppression model**: voices are more complete and noise is removed more cleanly. The API is unchanged. The browser must support WebAssembly SIMD (Chrome / Edge 91, Safari 16.4, Firefox 89, or later).
++ **You must copy the static assets again when upgrading**: the directory changes from `v2/` to `v3/`, and upgrading only the npm package makes loading fail. See [Host the static assets](/en/rtc/web/advanced/deepfilternet#host-the-static-assets).
+
 ### v0.7.14 - 2026-12-25
 
 + **Fixed: subscribing to the audio mix again muted playback**. When the mix is already subscribed and the filter hasn't changed, `subscribeRemoteAudioMixTrack` now returns the same track and no longer stops audio that is playing. Previously every call stopped the old track and returned a new one that wasn't playing, so the speaker looked on but nobody could be heard. If the filter changes, a new track is still returned and you need to call `startPlay` again; function filters are compared by reference, so reuse the same function. No API changes, so you can upgrade directly.

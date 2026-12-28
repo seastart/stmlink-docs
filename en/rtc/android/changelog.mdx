@@ -5,6 +5,14 @@ description: "Android SRTC SDK release history by version: new features, fixes, 
 
 > This page is compiled from the version configuration and commit history of the `rtc-android` repository. Call `RTCEngine.version()` to get the actual SDK version at runtime.
 
+### [denoise 0.2.0] - 2026.12.28
+
+Only the AI noise suppression plugin `cn.seastart.rtc:denoise` is updated; you don't need to upgrade the RTC or meeting SDK.
+
+#### Changed
+
++ AI noise suppression plugin `cn.seastart.rtc:denoise:0.2.0`: new model, with more complete voices and cleaner noise removal. The API is unchanged. When the phone can't keep up, it automatically stops suppressing noise, sends the original audio, and calls `overloadListener`. See [AI noise suppression](/en/rtc/android/advanced/deepfilternet).
+
 ### [visionkit 0.3.2] - 2026.12.28
 
 Only the vision plugin `cn.seastart.rtc:visionkit` is updated; you don't need to upgrade the RTC or meeting SDK.

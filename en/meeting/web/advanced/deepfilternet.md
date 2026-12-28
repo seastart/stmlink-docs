@@ -5,9 +5,9 @@ description: "Turn on AI noise suppression for the microphone in Web meetings: i
 
 ### Overview
 
-The meeting layer sets the microphone audio processor through `setAudioProcessor`, available since `0.3.4`. The most common use is attaching the SRTC AI noise suppression plugin `@seastart/srtc-plugin-deepfilternet`. It is based on DeepFilterNet, uses the same algorithm and model as the Android and iOS SDKs, and lets you adjust the suppression strength and bypass it at runtime.
+The meeting layer sets the microphone audio processor through `setAudioProcessor`, available since `0.3.4`. The most common use is attaching the SRTC AI noise suppression plugin `@seastart/srtc-plugin-deepfilternet`. Since `0.2.0` it uses the DPDFNet model, with the same algorithm and model as the Android and iOS SDKs, and lets you adjust the suppression strength and bypass it at runtime.
 
-For installing the plugin, hosting its static assets, and its options and runtime methods, see the SRTC page [DeepFilterNet noise suppression plugin](/en/rtc/web/advanced/deepfilternet). This page only covers how to wire it into a meeting. Web only; the mini program SDK does not support it.
+For installing the plugin, hosting its static assets, and its options and runtime methods, see the SRTC page [AI noise suppression plugin (DeepFilterNet)](/en/rtc/web/advanced/deepfilternet). This page only covers how to wire it into a meeting. Web only; the mini program SDK does not support it.
 
 ---
 
@@ -17,7 +17,7 @@ For installing the plugin, hosting its static assets, and its options and runtim
 npm install @seastart/smeeting-web-sdk@latest @seastart/srtc-plugin-deepfilternet --save
 ```
 
-The plugin loads model and WebAssembly files at runtime. Host them on your site first, as described in [Host the static assets](/en/rtc/web/advanced/deepfilternet#host-the-static-assets).
+The plugin loads model and WebAssembly files at runtime. Host them on your site first, as described in [Host the static assets](/en/rtc/web/advanced/deepfilternet#host-the-static-assets). When upgrading from 0.1.x to 0.2.0, copy them again.
 
 ---
 

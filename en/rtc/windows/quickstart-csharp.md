@@ -21,7 +21,7 @@ if (engine == null)
 {
     return;      // initialization failed (environment/permissions)
 }
-Console.WriteLine(SrtcEngine.Version());               // e.g. 0.2.1-alpha.15
+Console.WriteLine(SrtcEngine.Version());               // e.g. 0.2.1-alpha.16
 ```
 
 `EnableLog = 0` (or passing `null`) turns the SDK file log off. `Init` returns `null` on failure;
