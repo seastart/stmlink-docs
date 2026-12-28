@@ -124,6 +124,7 @@ audioRouterManager?.setMode(AudioManager.MODE_IN_COMMUNICATION)
 - 当前项目 `minSdk = 24`。
 - 在当前接入中，建议业务层**主动设置 mode**，不要依赖默认值。
 - 如果业务中存在会议、播放、语聊等不同音频场景，切换场景时建议重新调用一次 `setMode(...)`。
+- Android 12 及以上，系统可能在长时间无声音或其他通话期间暂时收回通话模式。RTC `2.1.4` 起，通话模式恢复后，SDK 会自动切回当前选中的输出设备（包括重新连接蓝牙耳机），不需要重新调用 `switchAudioRouter(...)`。
 
 ---
 

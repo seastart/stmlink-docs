@@ -102,6 +102,7 @@ audioRouterManager?.setMode(AudioManager.MODE_IN_COMMUNICATION)
 - SDK 要求 `minSdk = 24`，实际走的是 Android 6.0+ 路径。
 - 在 6.0+ 实现中，`init()` **不会自动设置音频模式**，需要业务层主动调用 `setMode(...)`。
 - 因此建议：**每次切换场景前都重新设置一次 mode**，例如语聊、会议、媒体播放等场景切换时都重新调用。
+- Android 12 及以上，系统可能在长时间无声音或其他通话期间暂时收回通话模式。自 `2.1.4` 起，通话模式恢复后，SDK 会自动切回当前选中的输出设备（包括重新连接蓝牙耳机），不需要重新调用 `switchAudioRouter(...)`。
 
 ---
 
