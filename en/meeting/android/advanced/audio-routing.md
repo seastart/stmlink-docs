@@ -124,6 +124,7 @@ For the common modes, refer to `AudioManager`, for example:
 - The current project's `minSdk = 24`.
 - In the current integration, we recommend that your app **set the mode explicitly** rather than rely on the default.
 - If your app has different audio scenarios such as meetings, playback, and voice chat, we recommend calling `setMode(...)` again when switching scenarios.
+- On Android 12 and later, the system may temporarily reclaim communication mode after a long period of silence or during another call. Starting with RTC `2.1.4`, once communication mode is restored, the SDK automatically switches back to the currently selected output device (including reconnecting a Bluetooth headset), so you don't need to call `switchAudioRouter(...)` again.
 
 ---
 

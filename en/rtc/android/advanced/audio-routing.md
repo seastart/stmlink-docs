@@ -102,6 +102,7 @@ Supported modes are defined by `AudioManager`. Common values include:
 - The SDK requires `minSdk = 24`, so it actually takes the Android 6.0+ path.
 - In the 6.0+ implementation, `init()` **doesn't set the audio mode automatically**; you must call `setMode(...)` yourself.
 - We therefore recommend **setting the mode again before every scenario switch**, for example when switching between voice chat, conferencing, and media playback.
+- On Android 12 and later, the system may temporarily reclaim communication mode after a long period of silence or during another call. Starting with `2.1.4`, once communication mode is restored, the SDK automatically switches back to the currently selected output device (including reconnecting a Bluetooth headset), so you don't need to call `switchAudioRouter(...)` again.
 
 ---
 

@@ -12,10 +12,10 @@
     "zh_commit": "7ee43c05d39cd630a8978d4715dde7640d536550"
   },
   "en/meeting/android/advanced/audio-routing": {
-    "reviewed": true,
+    "reviewed": false,
     "source": "zh/meeting/android/advanced/audio-routing.md",
-    "zh_blob": "a735359d2e16f3c7a17e5cf5ec5c02d2651c16a5",
-    "zh_commit": "6689fa152bccd4b1038f82d20d6e3a3324d4369f"
+    "zh_blob": "5b5f02e9291eaa93944a6b1596c884f8a632dede",
+    "zh_commit": "61791290e7651810f99c4ded7d17471ef078e940"
   },
   "en/meeting/android/advanced/deepfilternet": {
     "reviewed": false,
@@ -152,8 +152,8 @@
   "en/meeting/android/changelog": {
     "reviewed": false,
     "source": "zh/meeting/android/changelog.mdx",
-    "zh_blob": "df003ece2952a801fc263f6a5691a68d0d52a217",
-    "zh_commit": "59bf35cc06348f534e88cc17ea21e207a9d5f993"
+    "zh_blob": "52b71d6a61123b6eafa9ae21454408531e6d9a25",
+    "zh_commit": "61791290e7651810f99c4ded7d17471ef078e940"
   },
   "en/meeting/android/enums": {
     "reviewed": false,
@@ -900,10 +900,10 @@
     "zh_commit": "734d2175309d6c1961fb03b4e650dbfb6b3323f9"
   },
   "en/rtc/android/advanced/audio-routing": {
-    "reviewed": true,
+    "reviewed": false,
     "source": "zh/rtc/android/advanced/audio-routing.md",
-    "zh_blob": "ab3677d2b902ac619522a06d76fa94e92a44f15b",
-    "zh_commit": "5680c26e589c24978422536c159fd4787c0eb653"
+    "zh_blob": "54ceeae205fd3ad7643eb745b546bff107f42338",
+    "zh_commit": "61791290e7651810f99c4ded7d17471ef078e940"
   },
   "en/rtc/android/advanced/custom-track": {
     "reviewed": false,
@@ -1046,8 +1046,8 @@
   "en/rtc/android/changelog": {
     "reviewed": false,
     "source": "zh/rtc/android/changelog.mdx",
-    "zh_blob": "e749b2daf36228fa28951948f301a1fb3d56d0e2",
-    "zh_commit": "59bf35cc06348f534e88cc17ea21e207a9d5f993"
+    "zh_blob": "7e0adb7b138ea87478ef64594df792289b2c76f9",
+    "zh_commit": "61791290e7651810f99c4ded7d17471ef078e940"
   },
   "en/rtc/android/enums": {
     "reviewed": false,
@@ -1064,8 +1064,8 @@
   "en/rtc/android/integration": {
     "reviewed": false,
     "source": "zh/rtc/android/integration.md",
-    "zh_blob": "69502d9fd59b2b6df0e81da912541c003e8653df",
-    "zh_commit": "59bf35cc06348f534e88cc17ea21e207a9d5f993"
+    "zh_blob": "c452cfdca7122c11d5ef53843f0f61994e459242",
+    "zh_commit": "61791290e7651810f99c4ded7d17471ef078e940"
   },
   "en/rtc/android/media-quality": {
     "reviewed": false,

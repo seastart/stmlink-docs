@@ -5,6 +5,14 @@ description: "New features, fixes, dependency upgrades, and compatibility notes 
 
 > This page records the main version changes of the Android SMeeting SDK. For dependency versions, see [Integration](/en/meeting/android/integration); at runtime, you can query the actual version with `MeetingEngine.version()`.
 
+## Dependency update: RTC 2.1.4 (2026-12-28)
+
+There is no new meeting SDK version. Meeting SDK `2.1.4` and `2.1.5` bring in RTC `2.1.1`, so you must explicitly add `cn.seastart.rtc:rtc:2.1.4` to your project to get the fix below.
+
+### Fixed
+
++ Fixed an issue where audio switched from the speaker to the earpiece on some devices running Android 12 or later after a long period of silence or after a phone call ended. Bluetooth headsets now reconnect automatically after recovery.
+
 ## Dependency update: RTC 2.1.3 and visionkit 0.3.1 (2026-12-25)
 
 There is no new meeting SDK version. Add `cn.seastart.rtc:rtc:2.1.3` to your project to get the fixes below; visionkit `0.3.1` brings it in automatically, so you don't need to add it separately.
