@@ -136,7 +136,7 @@ CommonRoomEventType and the corresponding `data` are defined as follows:
     static readonly ROOM_SHARE_STOP = 'room_share_stop';
     /** Room chat message; data is RoomChatMsgEventData */
     static readonly ROOM_CHAT_MSG = 'room_chat_msg';
-    /** Room custom message; data is RoomCustomMsgEventData */
+    /** Room custom message; in-meeting messages the SDK does not recognize also arrive here (since 0.7.2); data is RoomCustomMsgEventData */
     static readonly ROOM_CUSTOM_MSG = 'room_custom_msg';
     /** Room MCU task; data is RoomMcuTaskEventData */
     static readonly ROOM_MCU_TASK = 'room_mcu_task';
@@ -482,7 +482,12 @@ export interface RoomChatMsgEventData {
 
 /** ROOM_CUSTOM_MSG: room custom message */
 export interface RoomCustomMsgEventData {
-    /** Message content */
+    /**
+     * Message name (since 0.7.2). user_send_room_chat_message for messages members send with sendRoomCustomMessage,
+     * admin_send_room_chat_message for messages sent through the server API, and the original name for others
+     */
+    action: string;
+    /** Message content; for messages the SDK does not recognize, the original content (JSON string) */
     msg: string;
     /** Sender */
     uid?: string;

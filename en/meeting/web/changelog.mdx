@@ -13,6 +13,14 @@ npm info @seastart/smeeting-web-sdk version
 
 ---
 
+### v0.7.2 - 2026-12-28
+
+#### Added
++ **Custom messages now carry their name**: the data of the room event `ROOM_CUSTOM_MSG` has a new `action` field that tells you where the message came from and what type it is. See [Event reference](/en/meeting/web/events).
+
+#### Changed
++ **Unrecognized in-meeting messages are no longer dropped**: in-meeting messages the SDK does not recognize now also arrive through `ROOM_CUSTOM_MSG`, with `msg` set to the original content (JSON string), consistent with the SDKs for other platforms. If your app already listens to this event, tell messages apart by `action`: `user_send_room_chat_message` for messages members send with `sendRoomCustomMessage`, and `admin_send_room_chat_message` for messages sent through the server API.
+
 ### v0.7.1 - 2026-12-25
 
 #### Fixed

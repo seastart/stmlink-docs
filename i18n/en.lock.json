@@ -608,8 +608,8 @@
   "en/meeting/web/changelog": {
     "reviewed": false,
     "source": "zh/meeting/web/changelog.mdx",
-    "zh_blob": "a29569511088e5deaee31c50fc6f1e16ec707597",
-    "zh_commit": "fa86a59b6f376772c49c7deaa81d1cd71b3d1e29"
+    "zh_blob": "0eefb99dbb778ca78d9f555bd1ff78c015e845ed",
+    "zh_commit": "58b07ca398a93315244025463538511c6d3e3456"
   },
   "en/meeting/web/error-codes": {
     "reviewed": false,
@@ -620,8 +620,8 @@
   "en/meeting/web/events": {
     "reviewed": false,
     "source": "zh/meeting/web/events.md",
-    "zh_blob": "aeb748bcb4a2f073086da613850f19ba50352fcb",
-    "zh_commit": "46af6fd84d82b74a4181d5e934e0665b99c3f4ad"
+    "zh_blob": "a25d9cb48fbd2829b01dd3c540352ecc1f414eee",
+    "zh_commit": "58b07ca398a93315244025463538511c6d3e3456"
   },
   "en/meeting/web/integration": {
     "reviewed": true,
