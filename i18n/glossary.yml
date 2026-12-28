@@ -272,6 +272,9 @@ srtc:
     en: free-upgrade cutoff date / demo license
   - zh: 美颜
     en: beauty filter
+  - zh: 人脸识别签到
+    en: face recognition check-in
+    note: 待定（2026-12-28 初译）。SMeeting 自带的「签到」仍译 sign-in
   - zh: 降噪
     en: noise suppression
   - zh: 音视频处理器（插件）

@@ -767,6 +767,12 @@
     "zh_blob": "80a84534accbfbfac22c3533a9054b10913220a7",
     "zh_commit": "434cd5f88ab1497b98e0f1d7c70024d852a2e8db"
   },
+  "en/product/ai/face-recognition": {
+    "reviewed": false,
+    "source": "zh/product/ai/face-recognition.md",
+    "zh_blob": "cea8f95f44b242d2e9dc22e152b410d86d19af4a",
+    "zh_commit": "c75b1f43e897e9c198e88513c080c7d8b565da6e"
+  },
   "en/product/ai/interpretation": {
     "reviewed": false,
     "source": "zh/product/ai/interpretation.md",
@@ -776,20 +782,20 @@
   "en/product/ai/media-ai": {
     "reviewed": false,
     "source": "zh/product/ai/media-ai.md",
-    "zh_blob": "86e4382f11863d53591d33100b9b34d0a31dc25f",
-    "zh_commit": "1ce357f8005acd97cc0d9cddf66d85e3f04d693b"
+    "zh_blob": "7bceca9335fbdf9066efaca2ca1da1db4b17180d",
+    "zh_commit": "c75b1f43e897e9c198e88513c080c7d8b565da6e"
   },
   "en/product/ai/models": {
     "reviewed": false,
     "source": "zh/product/ai/models.md",
-    "zh_blob": "50eee57f42a8195890cf0f94d9d765781dd2eedc",
-    "zh_commit": "089c1c0de29b8c1d42fe5b044425bb7f2e86c199"
+    "zh_blob": "43ff8a581cde5d1f924c8dc11feb6a29478158d8",
+    "zh_commit": "c75b1f43e897e9c198e88513c080c7d8b565da6e"
   },
   "en/product/ai/overview": {
     "reviewed": false,
     "source": "zh/product/ai/overview.md",
-    "zh_blob": "cd0df2b283b00d509120a700b62dbb9b5708e0f6",
-    "zh_commit": "64869ea8f21965558697f5293214dc222f0b3a2a"
+    "zh_blob": "247859878dea1b819dba1cbf380aa7f4596794f8",
+    "zh_commit": "c75b1f43e897e9c198e88513c080c7d8b565da6e"
   },
   "en/product/ai/summary": {
     "reviewed": false,
@@ -800,14 +806,14 @@
   "en/product/ai/transcription": {
     "reviewed": false,
     "source": "zh/product/ai/transcription.md",
-    "zh_blob": "d00d4359aa8abe159d8b4fcdb01bb5c866ad5d72",
-    "zh_commit": "434cd5f88ab1497b98e0f1d7c70024d852a2e8db"
+    "zh_blob": "620e2162fdb9dbcf3d99143780f9c91b9a30d679",
+    "zh_commit": "c75b1f43e897e9c198e88513c080c7d8b565da6e"
   },
   "en/product/ai/voice-agent": {
     "reviewed": false,
     "source": "zh/product/ai/voice-agent.md",
-    "zh_blob": "d09fff445e7190182360658ef3fa5674156c2f58",
-    "zh_commit": "434cd5f88ab1497b98e0f1d7c70024d852a2e8db"
+    "zh_blob": "3a846361d9c5a26eef0af21fbe5a2e966403a340",
+    "zh_commit": "c75b1f43e897e9c198e88513c080c7d8b565da6e"
   },
   "en/product/demos": {
     "reviewed": false,
@@ -884,8 +890,8 @@
   "en/product/overview": {
     "reviewed": false,
     "source": "zh/product/overview.md",
-    "zh_blob": "143afb540b47c8cd457a92ab242b82c0df28c730",
-    "zh_commit": "64869ea8f21965558697f5293214dc222f0b3a2a"
+    "zh_blob": "c054edcd41d9bd15940f6fae270cbe4a199f40ae",
+    "zh_commit": "c75b1f43e897e9c198e88513c080c7d8b565da6e"
   },
   "en/product/terminals/softsip": {
     "reviewed": false,

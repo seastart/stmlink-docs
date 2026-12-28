@@ -74,6 +74,10 @@ Turn on **Live translation** in **App AI settings** and choose a target language
 + When the LLM's concurrency is full, that sentence is **skipped** rather than delayed, so translations don't fall further and further behind
 + An LLM must be configured in the AI profile
 
+**Change the language mid-meeting, or don't translate this session**: the host can switch the translation language while transcription is running. Transcription isn't interrupted, and later sentences are translated into the new language.
+The host can also choose "Don't translate", so this session shows only the original even if the app has translation on by default.
+This requires meeting service 1.16.0+ and audio and video service 1.20.0+. If you build your own interface, use [`adminAsrSetTranslateLang`](/en/meeting/web/api-reference/SMeeting) in the meeting Web SDK (0.6.3+).
+
 Live translation produces text in **one** target language only. If each person should hear their own language, use [simultaneous interpretation](/en/product/ai/interpretation).
 
 ---

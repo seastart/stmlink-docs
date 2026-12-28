@@ -20,7 +20,7 @@ Click "Add service" and register it by **category**:
 
 | Category | Used for | Connection type |
 | --- | --- | --- |
-| Speech recognition | Captions, transcription, interpretation, voice agent | FunASR (websocket) |
+| Speech recognition | Captions, transcription, interpretation, voice agent | FunASR (websocket), HTTP full-sentence recognition |
 | LLM | Live translation, minutes, interpretation, voice agent | OpenAI-compatible LLM |
 | Speech synthesis | Interpretation audio, voice agent | Generic HTTP TTS (request body template), OpenAI-compatible TTS |
 | Real-time voice | — | Reserved, not yet supported |
@@ -33,6 +33,7 @@ Choosing a "One-click template" fills in the connection type, address format, an
 | --- | --- | --- |
 | FunASR Chinese 2pass | Speech recognition | Text as you speak + final full sentences; supports hot words |
 | FunASR English (offline) | Speech recognition | Full sentences only; English results are cleaned up automatically; hot words aren't sent |
+| SenseVoice (HTTP full-sentence recognition) | Speech recognition | Connects to services that only offer a file recognition API; text appears one sentence at a time |
 | OpenAI-compatible LLM / DeepSeek | LLM | Fill in the address, model name, and key |
 | Freewind offline TTS | Speech synthesis | The offline speech synthesis image we provide; see "Built-in open-source models" below |
 | IndexTTS | Speech synthesis | Connects to an IndexTTS service whose HTTP API returns base64 audio |
@@ -50,6 +51,13 @@ and self-hosted vLLM / Ollama. Key points:
 
 **Speech recognition: FunASR (websocket).** Enter a `ws://` or `wss://` address and choose the recognition mode: **2pass** (real-time interim results + final full sentences, for Chinese)
 or **offline** (full sentences only, for English).
+
+**Speech recognition: HTTP full-sentence recognition.** Use it when the customer's recognition service only offers an "upload audio, get text back" API, such as SenseVoice
+or an OpenAI-compatible `/audio/transcriptions` API. It requires audio and video service 1.18.0+ and media gateway 1.9.0+. Key points:
+
++ Audio is uploaded only after a sentence ends, so captions appear **one sentence at a time**, with no interim results
++ Hot words aren't supported
++ The voice agent can use it too, but interruption and replies wait until the whole sentence is recognized, which is slower than FunASR 2pass; we still recommend 2pass for the voice agent
 
 **Speech synthesis: two types.**
 

@@ -1,14 +1,15 @@
 ---
 title: "AI capabilities overview"
 sidebarTitle: "Overview"
-description: "All AI capabilities on one page: live captions, translation, minutes, simultaneous interpretation, voice agents, noise suppression, virtual background, person masking, voice changer. What each does, models needed, where to configure. Fully offline self-hosting, customer's own LLM."
+description: "All AI capabilities on one page: captions, translation, minutes, interpretation, voice agents, behavior analysis, noise suppression, virtual background, person masking, voice changer, beauty filter, face check-in. What each needs and where to configure it. Offline self-hosting, your own LLM."
 ---
 
-The platform's AI capabilities fall into two groups:
+The platform's AI capabilities fall into three groups:
 
 + **AI in meetings and calls**: live captions, live translation, meeting minutes, simultaneous interpretation, and the AI voice agent. Recognition, translation, and synthesis all run on the **server**,
   so members don't install any plugins; results come back to every client as captions, minutes, and interpretation audio
 + **Audio and video AI processing on the device**: AI noise suppression, virtual background, person masking, voice changer, and beauty filter. They run **locally** in the app or web page and don't go through the server
++ **AI capabilities delivered per project**: face recognition check-in, enterprise knowledge base Q&A, AI behavior analysis, and more, integrated or customized for the customer's business process
 
 ---
 
@@ -22,7 +23,10 @@ The platform's AI capabilities fall into two groups:
 | [Simultaneous interpretation](/en/product/ai/interpretation) | Each member picks "My language" and hears interpretation audio of what others say, with the original voice turned down | Speech recognition + LLM + speech synthesis | The host turns it on during the meeting; voice and original-voice volume in the **AI profile** |
 | [AI voice agent](/en/product/ai/voice-agent) | Click "Start conversation" on a web page to talk with AI in real time by voice, and interrupt it at any time | Speech recognition + LLM + speech synthesis | Prompt, greeting, and voice in the **AI profile**; enable the voice agent on the media gateway |
 | [Custom agents](/en/product/ai/voice-agent#build-your-own-agent) | Use the Python SDK to plug any recognition, LLM, or synthesis service into calls, including phone lines | Your choice | Up to your program |
+| [Voice assistant for enterprise knowledge bases and agents](/en/product/ai/voice-agent#connect-enterprise-knowledge-bases-and-agents) | Ask the company's own knowledge base or agent by voice and hear the AI answer | Speech recognition + LLM + speech synthesis + enterprise knowledge base or agent | Integrated per project; contact SeaStart |
+| [AI behavior analysis and in-meeting alarms](/en/product/ai/voice-agent#ai-behavior-analysis-and-in-meeting-alarms) | Automatically brings AI programs such as visual analysis into the meeting to watch the video, and notifies the host of issues such as someone leaving their seat; for exam proctoring and bid supervision | Your choice | Register the agent through the server API; meetings can be configured to start it automatically |
 | [AI noise suppression, virtual background, person masking, voice changer, beauty filter](/en/product/ai/media-ai) | Remove keyboard and fan noise; blur or replace the background; mask the person; change the voice to hide the original; smooth and brighten skin | On-device models | Client SDK APIs; the web meeting client has a built-in "AI noise suppression" switch |
+| [Face recognition check-in](/en/product/ai/face-recognition) | Checks at entry that the person is an expected attendee, and keeps verifying the video during the meeting | Face recognition | Delivered per project; contact SeaStart |
 
 All models used by AI in meetings and calls are registered and combined in the admin console under **AI capabilities → AI services and profiles**. See [AI services and profiles](/en/product/ai/models).
 
@@ -76,7 +80,8 @@ None of this changes audio and video forwarding itself: interpretation audio is 
 | Captions, the full transcript, hot words, supported languages | [Live captions and transcription](/en/product/ai/transcription) |
 | How minutes are generated, how to change templates, who can see them | [Meeting minutes](/en/product/ai/summary) |
 | How to use interpretation, its latency, which clients support it | [Simultaneous interpretation](/en/product/ai/interpretation) |
-| The AI voice agent, building your own agent, connecting phone calls to AI | [AI voice agent and custom agents](/en/product/ai/voice-agent) |
+| The AI voice agent, building your own agent, enterprise knowledge bases, AI behavior analysis, connecting phone calls to AI | [AI voice agent and custom agents](/en/product/ai/voice-agent) |
 | Noise suppression, virtual background, person masking, voice changer, and beauty filter support per platform | [Audio and video AI processing](/en/product/ai/media-ai) |
+| Attendee identity verification, face check-in | [Face recognition check-in](/en/product/ai/face-recognition) |
 | How to connect models in the console, which open-source models are built in | [AI services and profiles](/en/product/ai/models) |
 | How many server resources are needed, which ports to open | [Deployment and resource planning](/en/product/ai/deploy) |

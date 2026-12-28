@@ -1,7 +1,7 @@
 ---
 title: "AI voice agent and custom agents"
 sidebarTitle: "Voice agent and custom agents"
-description: "Three ways to have AI talk by voice in calls: the media gateway's built-in voice agent (web trial page, prompt / greeting / voice set in the admin console, interruptible, background-noise resistance and AI noise suppression, limits), your own agent with the Python SDK or pipecat, and phone lines to AI. Read to pick a route for AI customer service or calls."
+description: "Three ways to have AI talk by voice in calls: the built-in voice agent (configured in the admin console), your own agent with the Python SDK or pipecat (including enterprise knowledge bases and agents), and phone lines to AI. Also covers AI behavior analysis and in-meeting alarms for proctoring."
 ---
 
 There are three ways to let AI talk with people during calls, ordered from least to most development effort:
@@ -11,6 +11,8 @@ There are three ways to let AI talk with people during calls, ordered from least
 | [Built-in AI voice agent](#built-in-ai-voice-agent) | Voice Q&A on a web page, customer service trials, internal assistants; seeing results quickly | No development; just configure a prompt in the console |
 | [Build your own agent](#build-your-own-agent) | Connecting business systems, looking up orders, calling tools, or using real-time voice LLMs and custom conversation flows | Write a program with the Python SDK / pipecat |
 | [Phone lines to AI](#connect-phone-calls-to-ai) | AI answering incoming calls, AI outbound calls | Phone lines connected to the device gateway + an agent you build yourself |
+
+If the AI doesn't need to talk but should **watch the video and detect issues**, see [AI behavior analysis and in-meeting alarms](#ai-behavior-analysis-and-in-meeting-alarms).
 
 ---
 
@@ -110,6 +112,13 @@ receive audio itself, connect any recognition / LLM / synthesis service, and sen
 
 The agent appears in the channel like any other user, and people on web, apps, and in meetings can all talk with it.
 
+### Connect enterprise knowledge bases and agents
+
+This is also the route for letting employees or customers ask the company's own knowledge base by voice, or talk directly with an agent the company already has: the agent you build handles listening and speaking,
+passes the recognized question to the enterprise knowledge base or agent, and speaks the returned text through speech synthesis.
+
+Every enterprise knowledge base and agent has a different API, so this part is integrated per project: your team can develop it with the Python SDK, or we can do the integration. Contact SeaStart.
+
 ---
 
 ## Connect phone calls to AI
@@ -117,3 +126,21 @@ The agent appears in the channel like any other user, and people on web, apps, a
 Once a carrier SIP trunk or the customer's existing IP-PBX is connected to the **device gateway**, each incoming call is a regular user in a channel.
 Your backend creates a channel for each call and brings an agent you built into the same channel, enabling AI phone customer service and AI outbound calls.
 See [Connect phone lines](/en/product/device-access/phone-lines).
+
+---
+
+## AI behavior analysis and in-meeting alarms
+
+An agent doesn't have to talk; it can also just watch. Bring an AI program such as visual analysis into the meeting, and have it raise an alarm when someone leaves their seat or the video looks abnormal.
+This suits remote exam proctoring, remote bid evaluation, and bid supervision. The analysis model and rules are up to your own AI program; the platform takes care of the following:
+
++ **Automatic entry**: registered agents are brought into the meeting when it starts, re-dispatched if they drop, and told to leave when it ends; you can also start them only in specific meetings
++ **No disruption**: the agent enters as an audience member, isn't shown in the member list, and doesn't count toward concurrency licenses
++ **Alarm delivery**: alarms reported by the agent are sent to your backend through a callback and shown in the meeting to members with alarm permission, such as the host
+
+| You use | Read |
+| --- | --- |
+| SMeeting meetings | [AI agents and in-meeting alarms](/en/meeting/server-api/guides/ai-agent) |
+| SRTC channels, or you are developing the agent itself | [AI agent integration guide](/en/rtc/server-api/guides/ai-agent) |
+
+If you don't have an analysis program and need us to provide a solution, contact SeaStart.

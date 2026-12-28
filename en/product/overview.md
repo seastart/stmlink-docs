@@ -1,6 +1,6 @@
 ---
 title: "Product overview"
-description: "Everything STMLink offers: SRTC and SMeeting SDKs, Room Connector, cloud and voice recording, AI capabilities (captions, minutes, interpretation, voice agent—self-hosted with your own LLM), the admin console, endpoint apps, and self-hosted and CDS deployment. Start here if you don't code."
+description: "Everything STMLink offers: SRTC and SMeeting SDKs, Room Connector, cloud and voice recording, AI capabilities (captions, minutes, interpretation, voice agent, voice changer, face check-in—self-hosted), the admin console, endpoint apps, and self-hosted and CDS deployment. Start here if you don't code."
 ---
 
 We provide a complete **self-hostable** real-time audio and video platform: from low-level audio and video capabilities,
@@ -48,10 +48,13 @@ Recognition and synthesis can run offline on CPU, and the LLM is the customer's 
     Each person picks their own language and hears interpretation audio of others, with the original voice turned down automatically; currently Chinese ↔ English
   </Card>
   <Card title="AI voice agent and custom agents" icon="robot" href="/en/product/ai/voice-agent">
-    A built-in web voice agent ready to use; or build your own agent with the Python SDK and connect phone lines
+    A built-in web voice agent ready to use; or build your own agent with the Python SDK, connect enterprise knowledge bases and phone lines, or run AI behavior analysis
   </Card>
   <Card title="AI noise suppression, virtual background, and voice changer" icon="wand-magic-sparkles" href="/en/product/ai/media-ai">
     AI noise suppression, background blur / replacement, person masking, voice changer, and beauty filter running locally on the device, with support per platform at a glance
+  </Card>
+  <Card title="Face recognition check-in" icon="face-viewfinder" href="/en/product/ai/face-recognition">
+    Verify at entry that each person is an expected attendee, and keep verifying during the meeting; delivered per project
   </Card>
 </Columns>
 
