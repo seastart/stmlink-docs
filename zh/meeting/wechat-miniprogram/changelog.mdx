@@ -13,6 +13,14 @@ npm info @seastart/smeeting-wx-sdk version
 
 ---
 
+### v0.3.1 - 2026-12-28
+
+#### 新增
++ **自定义消息带上消息名**：房间事件 `ROOM_CUSTOM_MSG` 的 data 新增 `action`，可区分消息来源和类型，见 [事件参考](/zh/meeting/wechat-miniprogram/events)。
+
+#### 变更
++ **不认识的会中消息不再丢弃**：SDK 不认识的会中消息现在也从 `ROOM_CUSTOM_MSG` 通知，`msg` 为原始内容（JSON 字符串），与其他端 SDK 一致。已监听该事件的应用请按 `action` 区分：成员用 `sendRoomCustomMessage` 发的为 `user_send_room_chat_message`，服务端接口发的为 `admin_send_room_chat_message`。
+
 ### v0.3.0 - 2026-12-22
 
 #### 修复

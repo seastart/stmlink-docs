@@ -129,7 +129,7 @@ CommonRoomEventType及对应`data`定义如下：
     /** 房间聊天消息，对应data为 RoomChatMsgEventData（0.3.0 起带服务端消息 id 与私聊接收人 target_id，需服务端 v1.17.0+） */
     static readonly ROOM_CHAT_MSG = "room_chat_msg";
 
-    /** 房间自定义消息，对应data为 RoomCustomMsgEventData */
+    /** 房间自定义消息，SDK 不认识的会中消息也从这里通知（0.3.1 起），对应data为 RoomCustomMsgEventData（含消息名 action） */
     static readonly ROOM_CUSTOM_MSG = "room_custom_msg";
 
     /** 会中告警（录制异常、推流失败、AI 智能体发现的异常等），只有角色有告警权限的成员才会收到，对应data为 MeetingAlarmEventData（0.2.1 起） */

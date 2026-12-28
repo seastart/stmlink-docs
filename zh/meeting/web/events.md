@@ -136,7 +136,7 @@ CommonRoomEventType及对应`data`定义如下：
     static readonly ROOM_SHARE_STOP = 'room_share_stop';
     /** 房间聊天消息，对应data为 RoomChatMsgEventData */
     static readonly ROOM_CHAT_MSG = 'room_chat_msg';
-    /** 房间自定义消息，对应data为 RoomCustomMsgEventData */
+    /** 房间自定义消息，SDK 不认识的会中消息也从这里通知（0.7.2 起），对应data为 RoomCustomMsgEventData */
     static readonly ROOM_CUSTOM_MSG = 'room_custom_msg';
     /** 房间mcu任务，对应data为 RoomMcuTaskEventData */
     static readonly ROOM_MCU_TASK = 'room_mcu_task';
@@ -481,7 +481,12 @@ export interface RoomChatMsgEventData {
 
 /** ROOM_CUSTOM_MSG：房间自定义消息 */
 export interface RoomCustomMsgEventData {
-    /** 消息内容 */
+    /**
+     * 消息名（0.7.2 起）。成员用 sendRoomCustomMessage 发的为 user_send_room_chat_message，
+     * 服务端接口发的为 admin_send_room_chat_message，其余为原始消息名
+     */
+    action: string;
+    /** 消息内容；SDK 不认识的消息为原始内容（JSON 字符串） */
     msg: string;
     /** 发送用户 */
     uid?: string;
