@@ -1977,7 +1977,7 @@ fun sendRoomCustomMessage(
 )
 ```
 
-方法说明：发送应用自定义消息；接收方通过 `MeetingMessageEvent.onExtensionMessage()` 处理扩展消息。
+方法说明：发送应用自定义消息；接收方在 [`MeetingMessageEvent.onCustomMessage()`](/zh/meeting/android/api-reference/MeetingMessageEvent) 收到（2.1.6 起；更早版本在 `onReceiveChatMessage()` 收到，类型为 `ChatMsgType.Custom`）。
 
 参数说明：
 

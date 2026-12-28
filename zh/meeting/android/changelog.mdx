@@ -1,9 +1,19 @@
 ---
 title: "更新日志"
-description: "Android SMeeting SDK 从 2.0.27-alpha.7 到 2.1.5 的新增能力、修复、依赖升级与兼容性说明"
+description: "Android SMeeting SDK 从 2.0.27-alpha.7 到 2.1.6 的新增能力、修复、依赖升级与兼容性说明"
 ---
 
 > 本页记录 Android SMeeting SDK 的主要版本变化。依赖版本见[集成](/zh/meeting/android/integration)，运行时可通过 `MeetingEngine.version()` 查询实际版本。
+
+## 2.1.6（2026-12-28）
+
+### 新增
+
++ 新增自定义消息回调 [`MeetingMessageEvent.onCustomMessage`](/zh/meeting/android/api-reference/MeetingMessageEvent)：成员发的、服务端发的自定义消息都从这里通知，SDK 不认识的会中消息也会原样交给应用，与其他端 SDK 一致。原有的 `onReceiveChatMessage` / `onReceiveSystemMessage` / `onExtensionMessage` 照常触发，应用只需处理其中一处。
+
+### 升级注意
+
++ 用 Java 直接实现 `MeetingMessageEvent` 接口的，需要补上 `onCustomMessage` 方法才能编译；继承 `MeetingMessageSimpleEvent` 的不受影响。
 
 ## 依赖更新：visionkit 0.3.2（2026-12-28）
 
@@ -15,7 +25,7 @@ description: "Android SMeeting SDK 从 2.0.27-alpha.7 到 2.1.5 的新增能力�
 
 ## 依赖更新：RTC 2.1.4（2026-12-28）
 
-会议 SDK 没有新版本。会议 SDK `2.1.4`、`2.1.5` 自带的 RTC 是 `2.1.1`，需要在工程里显式加上 `cn.seastart.rtc:rtc:2.1.4` 才能获得下面的修复。
+会议 SDK 没有新版本。会议 SDK `2.1.4` ～ `2.1.6` 自带的 RTC 是 `2.1.1`，需要在工程里显式加上 `cn.seastart.rtc:rtc:2.1.4` 才能获得下面的修复。
 
 ### 修复
 
