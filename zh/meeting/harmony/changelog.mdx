@@ -3,6 +3,15 @@ title: "更新日志"
 description: "HarmonyOS SMeeting 会议 SDK 版本更新记录"
 ---
 
+### [1.17.0] - 2026.12.29
+
+制品：`https://repo.open.seastart.cn/repository/vcs-releases/smeeting-harmony-1.17.0.har`（SHA-256 `d5f9d0c81d1c17e6ba1684a4d84436062ba75582305d2f8bdfd640b2de04920b`），依赖 SRTC 升到 1.10.0（`srtc-harmony-1.10.0.har`），两个 HAR 要一起换。API 只新增不删改。
+
+#### 新增
++ `SMeetingEngine.getMediaStats()` 与 `SMeetingDelegate.onMediaStatsUpdate`：逐路收发统计（本地各层、每路已订阅远端视频按 `uid` + `trackId` 归属并带命中层），见 SRTC 1.10.0。
++ `getConnectionQuality()`：当前连接质量评估，网宿 CDN 会议由本地网络质量采样换算。
++ `updateCameraEncoding(layers)` / `updateScreenEncoding(layers)`：发布后按层调整摄像头 / 屏幕共享的码率上下限、帧率、分辨率与启停。降级策略参数在鸿蒙上不生效。
+
 ### [1.16.1] - 2026.12.29
 
 制品：`https://repo.open.seastart.cn/repository/vcs-releases/smeeting-harmony-1.16.1.har`（SHA-256 `b1de2d2d366b3d01a8d3a55a59bca4ca8e6234595a62aa73d8424fae40d43b7d`），依赖 SRTC 1.9.1。接口无变化，1.16.0 的接入代码可直接编译。升级时 `smeeting`、`srtc` 两个 HAR 一起换，用到的插件也要换成 1.9.1；`@ohos/webrtc` 不用换。

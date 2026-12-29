@@ -3,6 +3,22 @@ title: "更新日志"
 description: "HarmonyOS SRTC 音视频 SDK 版本更新记录"
 ---
 
+### [1.10.0] - 2026.12.29
+
+制品：`https://repo.open.seastart.cn/repository/vcs-releases/srtc-harmony-1.10.0.har`（SHA-256 `c493bbe316624134e56a9749268f579a4cd536d1115f296e1111937bcc068cef`）。API 只新增不删改，1.9.x 的接入代码可直接编译，最低系统版本不变（HarmonyOS 5.0.3 / API 15）；替换 HAR 并同步 `oh-package.json5` 里的文件名即可。`@ohos/webrtc` 仍是 1.1.1-rc.4，不用换。
+
+用到可选插件的要一起换：`srtc-visionkit-harmony-1.10.0.har`（SHA-256 `e25f372419ea6a440c8ec365b8831486d314070893f519bc97170891f7382030`）、`srtc-deepfilternet-harmony-1.10.0.har`（SHA-256 `2fcb6cc88063f1d68d114f76bc8ae96462ebbd290901b850cb3a1f23d14f6ebb`），插件本身功能没有变化。
+
+#### 新增
++ 逐路收发统计：`Channel.getMediaStats()` 与 `ChannelDelegate.onMediaStatsUpdate`（约每 2 秒一次，SeaStart / 网宿都有）。本地每条发布视频轨按层给出分辨率、帧率、码率、目标码率、丢包、编码受限原因；每条已订阅的远端视频按发布者 `uid` + 订阅时的 `trackId` 归属，并带当前命中的层，适合做每个画格的统计浮层。
++ 网宿 CDN 频道支持 `switchLayer`：订阅句柄不变，SDK 改拉目标层那条流，目标层出第一帧后再换过去，切换中不黑屏；约 150ms 内的连续调用以最后一次为准，失败或 10 秒内不出帧时留在原层并自动重试。`getSubscribeHit` 返回实际在收的层；对方取消发布了正在收的小流时自动切回大流。
++ 网宿 CDN 频道的 `getConnectionQuality()` / `onConnectionQualityChange` 由本地网络质量采样换算，档位与 SeaStart 相同。
++ `VideoPublishOptions.minBitrate`：视频码率下限，弱网时带宽估计不会把该层压到它以下。
++ `Channel.updateVideoEncoding(track, layers, degradationPreference?)`：发布后按层调整码率上下限、帧率、分辨率与启停（如停发大流只保小流），不重新协商。
+
+#### 已知限制
++ `DegradationPreference` / `TrackPriority` 在鸿蒙上仍不生效（底层 `@ohos/webrtc` 未透出）。屏幕共享默认保分辨率、弱网时降帧率；摄像头默认保帧率、弱网时先降分辨率。
+
 ### [1.9.1] - 2026.12.29
 
 制品：`https://repo.open.seastart.cn/repository/vcs-releases/srtc-harmony-1.9.1.har`（SHA-256 `ed38c5ac53bd83df743419d68a72e630b2f1d76e7f83c2f2eef1df09c3419add`）。接口无变化，1.9.0 的接入代码可直接编译，最低系统版本不变（HarmonyOS 5.0.3 / API 15）；替换 HAR 并同步 `oh-package.json5` 里的文件名即可。`@ohos/webrtc` 仍是 1.1.1-rc.4，不用换。

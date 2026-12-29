@@ -25,7 +25,7 @@ SDK 的视频预设统一使用 H264，底层的 H264 / H265 编解码只走设�
 SDK 以预编译 HAR 分发。自 1.8.0 起需要**两个** HAR：SDK 本体，以及它依赖的 WebRTC 底座 `@ohos/webrtc` 1.1.1-rc.4（我们编译的版本，OpenHarmony 中心仓上没有，随 SDK 一起放在制品仓）：
 
 ```bash
-curl -O https://repo.open.seastart.cn/repository/vcs-releases/srtc-harmony-1.9.1.har
+curl -O https://repo.open.seastart.cn/repository/vcs-releases/srtc-harmony-1.10.0.har
 curl -O https://repo.open.seastart.cn/repository/vcs-releases/ohos-webrtc-harmony-1.1.1-rc.4.har
 ```
 
@@ -33,11 +33,11 @@ curl -O https://repo.open.seastart.cn/repository/vcs-releases/ohos-webrtc-harmon
 
 | 文件 | SHA-256 |
 |---|---|
-| `srtc-harmony-1.9.1.har` | `ed38c5ac53bd83df743419d68a72e630b2f1d76e7f83c2f2eef1df09c3419add` |
+| `srtc-harmony-1.10.0.har` | `c493bbe316624134e56a9749268f579a4cd536d1115f296e1111937bcc068cef` |
 | `ohos-webrtc-harmony-1.1.1-rc.4.har` | `0b7c1bc9f2f25500480eced11380f82349e9ab915143ae4c2633b97148d88949` |
 
 ```bash
-shasum -a 256 srtc-harmony-1.9.1.har ohos-webrtc-harmony-1.1.1-rc.4.har
+shasum -a 256 srtc-harmony-1.10.0.har ohos-webrtc-harmony-1.1.1-rc.4.har
 ```
 
 把下载到的文件放进模块的 `libs/` 目录，去掉文件名里的 `-harmony`，WebRTC 底座用下划线：
@@ -46,7 +46,7 @@ shasum -a 256 srtc-harmony-1.9.1.har ohos-webrtc-harmony-1.1.1-rc.4.har
 your-project/
 └── entry/
     ├── libs/
-    │   ├── srtc-1.9.1.har
+    │   ├── srtc-1.10.0.har
     │   └── ohos_webrtc-1.1.1-rc.4.har
     ├── oh-package.json5
     └── src/main/module.json5
@@ -67,7 +67,7 @@ HarmonyOS 的 ohpm 没有按 Git tag 解析版本的机制，SDK 通过 `file:` 
 ```json5
 {
   "dependencies": {
-    "srtc": "file:./libs/srtc-1.9.1.har",
+    "srtc": "file:./libs/srtc-1.10.0.har",
     "@ohos/webrtc": "file:./libs/ohos_webrtc-1.1.1-rc.4.har"
   }
 }
@@ -78,7 +78,7 @@ HarmonyOS 的 ohpm 没有按 Git tag 解析版本的机制，SDK 通过 `file:` 
 ```json5
 {
   "dependencies": {
-    "srtc": "file:./entry/libs/srtc-1.9.1.har",
+    "srtc": "file:./entry/libs/srtc-1.10.0.har",
     "@ohos/webrtc": "file:./entry/libs/ohos_webrtc-1.1.1-rc.4.har"
   }
 }
