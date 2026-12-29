@@ -3,6 +3,37 @@ title: "Changelog"
 description: "Release history of the SMeeting Swift conferencing SDK: new APIs, fixes, and changes per version, the SRTC version each release pins, the matching srtc-swift-sdk version for the iOS full-screen sharing extension, and breaking changes such as the iOS 16 / macOS 14 minimum. Read before upgrading."
 ---
 
+### [1.30.0] - 2026.12.29
+#### Added
++ Wangsu CDN meetings support `switchRemoteVideoLayer(uid:trackDesc:to:)` (previously it threw `engineNotSupported`): the target layer is moved onto the track only after it produces its first frame, and then the original layer is dropped, so there's no black screen in between and rendering doesn't need to be rebound. See [Media control › Simulcast and encoding parameters](/en/meeting/swift/api-reference/media-control#simulcast-and-encoding-parameters).
++ In Wangsu CDN meetings, `getRemoteVideoSubscribeHit(uid:trackDesc:)`, `getConnectionQuality()`, and `meeting(_:connectionQualityDidChange:)` now have values; connection quality is converted from local samples. For how the values are measured, see [SRTC call quality › Connection quality on Wangsu channels](/en/rtc/swift/advanced/call-quality#connection-quality-on-wangsu-channels).
+
+#### Changed
++ SRTC dependency upgraded to 1.25.0.
+
+<Note>
+The API is unchanged. Code written for 1.29.0 compiles as is, and the minimum platform versions are unchanged. If you use iOS full-screen sharing, change the `srtc-swift-sdk` dependency of the extension target to `exact: "1.25.0"`.
+</Note>
+
+### [1.29.0] - 2026.12.28
+#### Added
++ Remote audio pre-playback processor: `audioRenderProcessor`, which passes through the SRTC API of the same name. Use it to adjust only the call volume inside your app without changing the system volume; it doesn't affect local playback audio. For usage, see [SMeetingEngine › audioRenderProcessor](/en/meeting/swift/api-reference/SMeetingEngine#audiorenderprocessor).
+
+<Note>
+The API only has additions, no changes or removals. Code written for 1.28.0 compiles as is, and the minimum platform versions are unchanged. The pinned SRTC version is still 1.24.0, so the `srtc-swift-sdk` dependency doesn't need to change.
+</Note>
+
+### [1.28.0] - 2026.12.28
+#### Added
++ `requestShare(source:…)` adds `additionalWindowIds`: when sharing a single window on macOS, your app's other windows (such as an annotation overlay) are captured along with it; add or remove them during sharing with `screenTrack?.updateAdditionalWindowIds(_:)`. See [Screen sharing](/en/meeting/swift/advanced/screen-sharing#macos-capture-your-own-windows-along-with-a-shared-window).
+
+#### Changed
++ SRTC dependency upgraded to 1.24.0: when macOS window sharing has computer audio enabled, system-wide audio is captured (excluding your own app's audio); fixed window-sharing video always being 1920×1080, which cropped large Retina windows or added black bars.
+
+<Note>
+The API only has additions, no changes or removals. Code written for 1.27.0 compiles as is, and the minimum platform versions are unchanged. If you use SRTC plugins or iOS full-screen sharing, change the `srtc-swift-sdk` dependency to `exact: "1.24.0"` as well.
+</Note>
+
 ### [1.27.0] - 2026.12.28
 #### Changed
 + SRTC dependency upgraded to 1.23.0: the AI noise suppression plugin uses a new model, with more complete voices and cleaner noise removal; fixed howling heard by the remote side after opening the microphone on some Macs.

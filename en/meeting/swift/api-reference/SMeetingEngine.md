@@ -581,6 +581,22 @@ meeting.audioCaptureProcessor = processor
 + Global; only one can be attached at a time, and you can set it at any time before or after entering a meeting.
 + When the processor conforms to `AudioProcessingDeclaring` (for example, the noise suppression plugin declares that built-in noise suppression should be off), the SDK turns off the corresponding WebRTC software processing as declared and restores it when cleared.
 
+#### `audioRenderProcessor`
+
+The processor applied to remote audio before playback, of type `AudioProcessor?`; `nil` clears it. Available since 1.29.0, it reads and writes [`SRTCEngine.audioRenderProcessor`](/en/rtc/swift/api-reference/SRTCEngine#audiorenderprocessor) at the SRTC layer directly. A typical use is a volume slider that "adjusts only your app's call audio without changing the system volume": in `audioProcessingProcess(audioBuffer:)`, multiply the samples of each channel by a gain.
+
+```swift
+let gain = MyGainProcessor()                 // Your own AudioProcessor implementation
+self.speakerGain = gain                      // Kept by your code
+meeting.audioRenderProcessor = gain          // Can be set before or after entering a meeting
+```
+
++ **The SDK holds the processor weakly**: keep your own reference to the processor; otherwise it's released immediately and processing silently stops working.
++ It acts **before remote audio is mixed into the speaker**. Global; only one can be attached at a time. It coexists with the SDK's audio diagnostics recording without affecting it.
++ It **doesn't affect** local playback audio (`createLocalPlaybackSource`, `createWebMediaPlaybackCapture`), which is mixed in after this processor; use each source's own `volume` for its level.
++ The echo cancellation reference and the remote audio in macOS local recording use the processed audio: when you turn it down, remote audio in the local recording gets quieter too.
++ The callback runs on the audio thread, so keep processing fast and don't take blocking locks; when changing the gain, ramp smoothly within a buffer to avoid clicks.
+
 #### Audio diagnostics
 
 `startAudioDiagnostics(directory:)`, `stopAudioDiagnostics()`, and `isAudioDiagnosticsRunning`, available since 1.22.0, help troubleshoot echo, choppy audio, distortion, and low volume. For the file format, channels, and log content, see [SRTC audio diagnostics](/en/rtc/swift/api-reference/SRTCEngine#audio-diagnostics).

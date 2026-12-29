@@ -359,7 +359,7 @@ The actual start / end is notified through `TrackDelegate.screenBroadcastDidStar
 `screenBroadcastDidFinish(_:reason:)`.
 </Note>
 
-#### `createLocalScreenTrack(source:preset:audioPreset:excludedWindowIds:excludesCurrentApplication:)`
+#### `createLocalScreenTrack(source:preset:audioPreset:excludedWindowIds:excludesCurrentApplication:additionalWindowIds:)`
 
 Overload for macOS 12.3+ only, used to specify a display or window source.
 
@@ -387,8 +387,11 @@ let shared = srtc.createLocalScreenTrack(
 | `audioPreset` | `ScreenAudioPreset?` | No | Whether to capture system audio |
 | `excludedWindowIds` | `[UInt32]` | No | Your own windows to cut out when sharing a full display, as `UInt32(NSWindow.windowNumber)`; meaningless when capturing a single window. Default `[]` |
 | `excludesCurrentApplication` | `Bool` | No | Set to `true` to go back to the old behavior of excluding the entire app from the capture; `excludedWindowIds` is then ignored. Default `false` |
+| `additionalWindowIds` | `[UInt32]` | No | Your own windows to capture together with a single captured window (such as an annotation overlay); add or remove them during sharing with `LocalScreenTrack.updateAdditionalWindowIds(_:)`. Meaningless when sharing a full display. Default `[]`; available since 1.24.0 |
 
 **Returns:** `LocalScreenTrack`
+
+When capturing a single window, the video is scaled proportionally from the window's actual pixels, with the long side no larger than the larger of the `preset` width and height (since 1.24.0); with `audioPreset`, system-wide audio is captured (excluding your own app's audio).
 
 <Warning>
 Since 1.4.2, full-display sharing **includes your own app's windows by default**. Put every window that renders this shared content into `excludedWindowIds`; otherwise you get an infinite mirror. The window list is snapshotted once at `startCapture()`, and windows opened afterward all appear in the capture.
@@ -416,7 +419,7 @@ After calling it, you can inject `CVPixelBuffer` values through `pushFrame(...)`
 
 #### Creating a track with a specified track ID (1.5.5+)
 
-`createLocalCustomVideoTrack(desc:trackId:)`, `createLocalScreenTrack(preset:audioPreset:mode:trackId:)`, and, on macOS, `createLocalScreenTrack(source:preset:audioPreset:excludedWindowIds:excludesCurrentApplication:trackId:)` are the same as the methods of the same name, except for an extra `trackId: String` parameter that is used as the track ID instead of a randomly generated one.
+`createLocalCustomVideoTrack(desc:trackId:)`, `createLocalScreenTrack(preset:audioPreset:mode:trackId:)`, and, on macOS, `createLocalScreenTrack(source:preset:audioPreset:excludedWindowIds:excludesCurrentApplication:additionalWindowIds:trackId:)` are the same as the methods of the same name, except for an extra `trackId: String` parameter that is used as the track ID instead of a randomly generated one.
 
 Use them when the same feed switches capture sources: several track objects capture separately and are published **one at a time**, but always appear under the same track ID. With the Wangsu CDN, the stream name is derived from the track ID, and cloud recording only pulls the stream that existed when recording started; if the ID changes, recording treats the stream as interrupted. Unpublishing and then republishing under the same ID isn't affected.
 

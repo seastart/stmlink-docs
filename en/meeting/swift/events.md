@@ -204,14 +204,14 @@ Quality is reported through **two separate feeds**; pick one based on what you n
 + `didReceiveQualityReport` fires on every report with the raw values (packet loss, RTT, jitter, bitrate, MOS), suitable for signal bar icons and detailed diagnostics panels
 + `connectionQualityDidChange` fires only when the level jumps to a different tier, suitable for "your network is poor" hints and proactive downgrade decisions
 
-These two are sent by the SFU, and **meetings whose media streaming vendor is Wangsu CDN don't receive them**. `didUpdateLocalQuality` carries uplink and downlink round-trip time, packet loss, and level computed by the SDK locally from WebRTC statistics; it's available with both media streaming vendors, and in CDN meetings it's the only source for a signal bar icon. When entering a screen, you can read the latest sample once with `getLocalQuality()`. For levels and fields, see [SRTC call quality](/en/rtc/swift/advanced/call-quality#local-network-quality).
+`didReceiveQualityReport` is sent by the SFU, and **meetings whose media streaming vendor is Wangsu CDN don't receive it**; in Wangsu CDN meetings, since 1.30.0, `connectionQualityDidChange` is fired by the SDK after converting local samples—for how the values are measured, see [SRTC call quality › Connection quality on Wangsu channels](/en/rtc/swift/advanced/call-quality#connection-quality-on-wangsu-channels). `didUpdateLocalQuality` carries uplink and downlink round-trip time, packet loss, and level computed by the SDK locally from WebRTC statistics; it's available with both media streaming vendors, and in CDN meetings it's the only source for a signal bar icon. When entering a screen, you can read the latest sample once with `getLocalQuality()`. For levels and fields, see [SRTC call quality](/en/rtc/swift/advanced/call-quality#local-network-quality).
 
 `activeSpeakersDidChange` gives a **full snapshot** (already sorted by volume in descending order), so just overwrite your UI with it; you don't need to merge increments yourself. When no one is speaking, `speakers` is an empty array. Since 1.6.0 you are in the snapshot too (`isLocal == true`, present while your mic is on and you are speaking), on the same scale as remote speakers; to leave yourself out, set `meeting.activeSpeakerOptions.includeLocal = false`.
 
 The data structures of these four events are defined in the underlying SRTC module, so you need `import SRTC` to use them; for the fields, see [Types](/en/meeting/swift/types). For level determination, cold-start values, and proactive layer switching, see [SRTC · Call quality and active speakers](/en/rtc/swift/advanced/call-quality).
 
 <Note>
-These four events are available only when the meeting uses the **SeaStart (SFU)** engine—meetings that go through the CDN (Wangsu) don't have this signaling path and receive none of them.
+`didReceiveQualityReport` is available only when the meeting uses the **SeaStart (SFU)** engine—meetings that go through the CDN (Wangsu) don't have this signaling path. Wangsu CDN meetings also receive the other three (since 1.30.0): quality level changes are converted from local samples, layer switching fires only when a manual `switchRemoteVideoLayer` completes, and speakers cover subscribed audio only.
 </Note>
 
 ---

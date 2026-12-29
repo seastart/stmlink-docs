@@ -354,7 +354,9 @@ A simplified level evaluation snapshot, used by `getConnectionQuality()` and the
 | `downlink` | `ConnectionQuality` | Downlink level |
 | `overall` | `ConnectionQuality` | The **worse** of the uplink and downlink levels |
 | `mos` | `Double` | The smaller of the uplink and downlink values, reflecting the side the user perceives as weakest |
-| `timestamp` | `Int64` | The `ts` of the corresponding report |
+| `timestamp` | `Int64` | The `ts` of the corresponding report (the local sampling time on Wangsu channels) |
+
+Since 1.25.0, Wangsu (CDN) channels also have this evaluation, converted from local samples; for how the values are measured, see [Call quality › Connection quality on Wangsu channels](/en/rtc/swift/advanced/call-quality#connection-quality-on-wangsu-channels).
 
 ---
 
@@ -426,7 +428,7 @@ Per-track send and receive statistics (since 1.20.0), delivered by `didUpdateMed
 | Field | Type | Description |
 | --- | --- | --- |
 | `uid` / `trackId` / `desc` | `String` | Publisher, and the track ID and description used when subscribing |
-| `hitTrackId` | `String?` | The layer actually hit right now (SeaStart only); equal to `trackId` means the primary layer is hit |
+| `hitTrackId` | `String?` | The layer actually hit right now (SeaStart; also on Wangsu since 1.25.0); equal to `trackId` means the primary layer is hit |
 | `width` / `height` | `Int?` | Decoded resolution |
 | `framesPerSecond` | `Double?` | Decoded frame rate |
 | `bitrateKbps` | `Double?` | Received bitrate, kbps |

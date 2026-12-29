@@ -17,7 +17,13 @@ The SFU periodically sends a set of control-plane messages, which the SDK turns 
 There's also `didUpdateLocalQuality` (since 1.9.0), which is **available on both engines** and computed locally by the SDK; see [Local network quality](#local-network-quality) below.
 
 <Note>
-The quality and layer events **exist only on the SeaStart (SFU) engine**. They travel over the signaling DataChannel on the subscribing PeerConnection, and the Wangsu (CDN) engine has no such path, so with CDN you don't receive them and `getConnectionQuality()` also returns `nil`. `didChangeActiveSpeakers` is the exception: on Wangsu channels the SDK computes remote speakers locally (covering subscribed audio only), so it fires on both engines. Use `Channel.streamVendor` to tell the current engine—see [Types](/en/rtc/swift/types#streamvendor).
+`didReceiveQualityReport` **exists only on the SeaStart (SFU) engine**: it travels over the signaling DataChannel on the subscribing PeerConnection, and the Wangsu (CDN) engine has no such path. The other events are also available on Wangsu channels, where the SDK produces them locally:
+
++ `didChangeConnectionQuality` / `getConnectionQuality()` (since 1.25.0): converted from local quality samples; for how the values are measured, see [Connection quality on Wangsu channels](#connection-quality-on-wangsu-channels);
++ `didSwitchLayer` (since 1.25.0): fires only when a manual `switchLayer` completes (Wangsu has no automatic server-side downgrade); see [Simulcast layer switching](#simulcast-switch-layers-manually);
++ `didChangeActiveSpeakers`: the SDK computes remote speakers locally, covering subscribed audio only.
+
+Use `Channel.streamVendor` to tell the current engine—see [Types](/en/rtc/swift/types#streamvendor).
 </Note>
 
 All callbacks have default empty implementations, so implement only the ones you care about. Register the same way as for other channel events:
@@ -93,6 +99,19 @@ After a reconnect, the SDK clears the quality cache (latest evaluation, level-ch
 </Note>
 
 ---
+
+### Connection quality on Wangsu channels
+
+Since 1.25.0, `getConnectionQuality()` and `didChangeConnectionQuality` also have values on Wangsu (CDN) channels. Wangsu has no SFU quality reports, so the SDK converts the same sampling round used by [Local network quality](#local-network-quality) (about every 2 seconds). The structure is still `QualityEvaluation`, but the values are measured differently from SeaStart:
+
+| Field | Meaning on Wangsu channels |
+| --- | --- |
+| `uplink` / `downlink` | The level of each direction from local sampling: `excellent` (RTT < 100ms and packet loss < 2%), `good` (< 200ms / < 5%), `poor` (everything else; the local `bad` level is also folded into `poor`), `lost` (connection failed), `unknown` (no connection in that direction) |
+| `overall` | The worse of the uplink and downlink levels; `unknown` doesn't override the other side |
+| `mos` | Estimated from RTT, jitter, and packet loss (simplified E-model, 1.0–4.5), taking the smaller of uplink and downlink; 0 when neither side has data |
+| `timestamp` | The local sampling time (on SeaStart it's the time of the SFU report) |
+
+It returns `nil` before the first sampling round after joining (about 2 seconds). `didReceiveQualityReport` is still unavailable on Wangsu channels.
 
 ### Local network quality
 
@@ -239,14 +258,24 @@ try channel.switchLayer(
 When a manual layer switch completes, `didSwitchLayer` fires as well, with `reason` set to `client`.
 
 <Warning>
-`targetTrackId` must be within the candidate layers declared when subscribing; **the SDK doesn't validate it again** (to avoid maintaining a duplicate copy of state). An out-of-range value doesn't raise an error immediately—the server just doesn't switch to it. To check which layer the server is actually serving right now, use `channel.getSubscribeHit(uid:trackId:)`.
+SeaStart channels: `targetTrackId` must be within the candidate layers declared when subscribing; **the SDK doesn't validate it again** (to avoid maintaining a duplicate copy of state). An out-of-range value doesn't raise an error immediately—the server just doesn't switch to it. To check which layer is actually being served right now, use `channel.getSubscribeHit(uid:trackId:)`.
 </Warning>
+
+**Wangsu (CDN) channels (since 1.25.0)**: on Wangsu each layer is a separate CDN stream and there's no server-side layer selection, so the SDK performs the switch. Usage is exactly the same for your app:
+
++ The subscription handle `trackId` stays the same. The SDK starts pulling the target layer's stream and moves it onto the handle **only after the target layer produces its first frame**, then drops the original layer—there's no black screen in between, and bound render views don't need to be rebound;
++ The call returns immediately, and consecutive calls within about 150ms are coalesced so only the last one runs; when the switch completes, `didSwitchLayer` fires (`reason` is `client`), and `getSubscribeHit` then returns the target layer;
++ If connecting to the target layer fails, the connection drops, or no frame arrives within 10 seconds, the SDK stays on the original layer and retries with backoff (2, 4, 8… seconds), up to 5 times;
++ If the remote side unpublishes the layer currently being received, the SDK switches back to the handle's own layer automatically; unsubscribing or leaving cleans up automatically;
++ Two layers are pulled at the same time briefly during the switch; only one remains after it completes.
 
 **Throws:**
 
-+ `SRTCError.engineNotSupported(_:)`—the current engine isn't SeaStart (for example, when using CDN)
-+ `SRTCError.transportNotReady`—the signaling channel isn't ready yet (just joined, or reconnecting)
-+ `SRTCError.webrtcError(_:)`—sending on the signaling channel failed (usually buffer congestion)
++ `SRTCError.transportNotReady`—the SeaStart signaling channel isn't ready yet (just joined, or reconnecting)
++ `SRTCError.webrtcError(_:)`—sending on the SeaStart signaling channel failed (usually buffer congestion)
++ `SRTCError.invalidState(_:)`—Wangsu: this stream hasn't been subscribed yet
++ `SRTCError.trackNotFound(_:)`—Wangsu: `targetTrackId` is neither the handle itself nor one of its secondary layers (`fallbackIds`)
++ `SRTCError.engineNotSupported(_:)`—the current engine doesn't support layer switching (since 1.25.0, both SeaStart and Wangsu support it)
 
 The typical usage covers three scenarios: "switching between large and small tiles, pagination, and downgrading in the background". Switch once manually when the layout changes, and leave the rest to the SFU's automatic policy.
 

@@ -148,7 +148,7 @@ When `shareType` is `.whiteBoard`, no media stream is created; it only broadcast
 
 ---
 
-#### `requestShare(source:preset:audioPreset:view:byAdmin:adminUid:excludedWindowIds:excludesCurrentApplication:)`
+#### `requestShare(source:preset:audioPreset:view:byAdmin:adminUid:excludedWindowIds:excludesCurrentApplication:additionalWindowIds:)`
 
 An overload that specifies the capture source, **macOS 12.3 and later only**.
 
@@ -173,6 +173,7 @@ try await meeting.requestShare(source: displays[0], excludedWindowIds: ids)
 | `adminUid` | `String?` | No | ID of the host who sent the request |
 | `excludedWindowIds` | `[UInt32]` | No | Your own windows to cut out when sharing the whole screen, as `UInt32(NSWindow.windowNumber)`; meaningless when capturing a single window. Default `[]` |
 | `excludesCurrentApplication` | `Bool` | No | Set to `true` to go back to the old behavior of "not sharing the app at all"; `excludedWindowIds` is then ignored. Default `false` |
+| `additionalWindowIds` | `[UInt32]` | No | Your own windows to capture together with a single shared window (such as an annotation overlay); add or remove them during sharing with `screenTrack?.updateAdditionalWindowIds(_:)`. Meaningless when sharing the whole screen. Default `[]`; available since 1.28.0 |
 
 **Returns:** None
 
@@ -397,7 +398,9 @@ Since 1.24.0.
 
 #### `switchRemoteVideoLayer(uid:trackDesc:to:)`
 
-Actively switches the receiving layer of a remote video without resubscribing; the returned `RemoteVideoTrack` stays the same and rendering doesn't need to be rebound. When you subscribe to `.cameraBig`, the SDK has already declared the low stream as a candidate layer, and the SFU steps down automatically based on bandwidth. Use this when your app wants to decide based on the UI (for example, switch to the high stream when enlarging a tile and back to the low stream when returning to the grid). After switching, `meeting(_:didSwitchLayer:)` fires with `reason` set to `client`.
+Actively switches the receiving layer of a remote video without resubscribing; the returned `RemoteVideoTrack` stays the same and rendering doesn't need to be rebound. When you subscribe to `.cameraBig`, the SDK has already declared the low stream as a candidate layer, and the SFU steps down automatically based on bandwidth. Use this when your app wants to decide based on the UI (for example, switch to the high stream when enlarging a tile and back to the low stream when returning to the grid). After switching, `meeting(_:didSwitchLayer:)` fires with `reason` set to `client`. The call returns immediately without waiting for the switch to complete.
+
+Wangsu CDN meetings also support it since 1.30.0: the SDK starts pulling the target layer's stream, moves it onto the track **only after the target layer produces its first frame**, and then drops the original layer, so there's no black screen in between; consecutive calls within about 150ms are coalesced so only the last one runs; if connecting to the target layer fails or no frame arrives within 10 seconds, the SDK stays on the original layer and retries with backoff (up to 5 times); if the remote side unpublishes the layer currently being received, the SDK switches back automatically. For details, see [SRTC · Simulcast layer switching](/en/rtc/swift/advanced/call-quality#simulcast-switch-layers-manually).
 
 ```swift
 try await meeting.subscribeRemoteVideoTrack(uid: uid, trackDesc: .cameraBig)
@@ -410,11 +413,11 @@ try meeting.switchRemoteVideoLayer(uid: uid, trackDesc: .cameraBig, to: .cameraS
 | `trackDesc` | `TrackDesc` | Yes | The track description used when subscribing, usually `.cameraBig` |
 | `target` | `TrackDesc` | Yes | The layer to switch to: `.cameraBig` / `.cameraSmall` |
 
-**Throws:** `SMeetingError.notInMeeting`, `SMeetingError.remoteTrackUnavailable`; Wangsu CDN meetings throw `SRTCError.engineNotSupported`, and `SRTCError.transportNotReady` is thrown when the signaling channel isn't ready.
+**Throws:** `SMeetingError.notInMeeting`, `SMeetingError.remoteTrackUnavailable`; `SRTCError.transportNotReady` when the SeaStart signaling channel isn't ready; `SRTCError.invalidState` in Wangsu CDN meetings when this stream hasn't been subscribed yet. In 1.29.0 and earlier, Wangsu CDN meetings throw `SRTCError.engineNotSupported`.
 
 #### `getRemoteVideoSubscribeHit(uid:trackDesc:)`
 
-Returns the layer currently actually received for a subscribed remote video (for example, `.cameraSmall` when a `.cameraBig` subscription has been stepped down to the low stream). Returns `nil` when not subscribed, when no result has arrived yet, or in Wangsu CDN meetings.
+Returns the layer currently actually received for a subscribed remote video (for example, `.cameraSmall` when a `.cameraBig` subscription has been stepped down to the low stream). Returns `nil` when not subscribed, when no result has arrived yet on SeaStart, or when Wangsu hasn't connected yet (supported in Wangsu CDN meetings since 1.30.0; always `nil` before that).
 
 #### `updateCameraEncoding(layers:degradationPreference:)`
 

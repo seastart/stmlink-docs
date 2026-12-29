@@ -106,6 +106,21 @@ try await screenTrack.updateExcludedWindowIds(previewWindowIds + toolbarWindowId
 + You can register a window before it's shown; it stays out of the capture once it appears
 + When capturing a single window, or when `excludesCurrentApplication` is `true`, the list is only recorded and doesn't affect the current video
 
+#### Capture your own windows along with a shared window
+
+When capturing a single window (`WindowSource`), only that window is captured, so your own windows on top of it, such as an annotation overlay, don't appear in the video by default. Put those windows into `additionalWindowIds` (since 1.24.0):
+
+```swift
+let track = srtc.createLocalScreenTrack(source: window, additionalWindowIds: [UInt32(overlay.windowNumber)])
+// Add or remove during sharing: pass the full list; pass [] to go back to capturing only the target window
+try await track.updateAdditionalWindowIds([UInt32(overlay.windowNumber)])
+```
+
++ Additional windows are layered over the target window in their real stacking order, and the video is cropped to the target window's area, so other apps' windows don't get in
++ Window-sharing video is scaled proportionally from the window's actual pixels, with the long side no larger than the larger of the capture options' width and height, and it follows the window as it resizes and moves
++ When window sharing has computer audio enabled (`audioPreset`), system-wide audio is captured (excluding your own app's audio); this requires macOS 13 or later
++ This option is ignored when sharing an entire display
+
 <Warning>
 Don't use `NSWindow.sharingType = .none` in place of the exclusion list: ScreenCaptureKit on macOS 12.x ignores that setting and the window still shows up in the capture; only newer systems skip it.
 </Warning>

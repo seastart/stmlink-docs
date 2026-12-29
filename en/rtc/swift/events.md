@@ -80,12 +80,12 @@ The most common entry point for your app is `didAddTrack`, because that's usuall
 
 Quality uses **two event streams**; pick one by purpose: `didReceiveQualityReport` delivers raw values every report cycle, suited for signal-strength icons and diagnostics panels; `didChangeConnectionQuality` fires only when the level changes, suited for "poor network" prompts and proactive downgrading. **Don't use the former to drive prompts or downgrading**—it flashes repeatedly when the level jitters.
 
-The first two are sent by the SFU and **exist only on the SeaStart engine**. `didUpdateLocalQuality` is computed by the SDK locally from WebRTC statistics and is also available on Wangsu (CDN) channels; on a CDN channel it's the only way to build a signal-strength icon. See [Call quality](/en/rtc/swift/advanced/call-quality#local-network-quality).
+`didReceiveQualityReport` is sent by the SFU and **exists only on the SeaStart engine**. `didChangeConnectionQuality` comes from SFU reports on SeaStart channels; on Wangsu (CDN) channels, since 1.25.0, the SDK fires it after converting local samples. `didUpdateLocalQuality` is computed by the SDK locally from WebRTC statistics and is available on both engines; on a CDN channel it's the only way to build a signal-strength icon. See [Call quality](/en/rtc/swift/advanced/call-quality#local-network-quality).
 
 `didChangeActiveSpeakers` delivers a **full snapshot** (already sorted by volume in descending order), so your app just overwrites the UI without merging increments itself; when nobody is speaking, it's an empty array.
 
 <Note>
-These four events exist only on the **SeaStart (SFU) engine**—they travel over the signaling DataChannel on the subscribing PeerConnection, and the Wangsu (CDN) engine has no such path. See [Call quality and active speakers](/en/rtc/swift/advanced/call-quality) for details.
+`didReceiveQualityReport` exists only on the **SeaStart (SFU) engine**—it travels over the signaling DataChannel on the subscribing PeerConnection, and the Wangsu (CDN) engine has no such path. The other three also fire on Wangsu channels (since 1.25.0), produced locally by the SDK: connection quality is converted from local samples, layer switching fires only when a manual `switchLayer` completes, and speakers cover subscribed audio only. See [Call quality and active speakers](/en/rtc/swift/advanced/call-quality) for details.
 </Note>
 
 ---

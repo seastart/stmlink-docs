@@ -96,7 +96,19 @@ Pass `audioPreset` to share the audio playing on the computer as well (available
 try await meeting.requestShare(source: source, audioPreset: .default, excludedWindowIds: ids)
 ```
 
-The audio comes from the same capture as the picture: it is published with the share and stops with `stopShare()`, with nothing else for you to handle. Sound from your own app isn't captured by default. Computer audio skips AI noise suppression and the voice changer and reaches other members unchanged (since 1.21.1).
+The audio comes from the same capture as the picture: it is published with the share and stops with `stopShare()`, with nothing else for you to handle. Sound from your own app isn't captured by default. Computer audio skips AI noise suppression and the voice changer and reaches other members unchanged (since 1.21.1). When sharing a single window, system-wide audio is captured too, not only the shared app's audio (since 1.28.0). Computer audio requires macOS 13 or later.
+
+#### macOS: capture your own windows along with a shared window
+
+When sharing a single window, your own windows on top of it, such as an annotation overlay, don't appear in the video by default. Put them into `additionalWindowIds` (since 1.28.0):
+
+```swift
+try await meeting.requestShare(source: window, additionalWindowIds: [UInt32(overlay.windowNumber)])
+// Add or remove during sharing: pass the full list; pass [] to go back to capturing only the target window
+try await meeting.screenTrack?.updateAdditionalWindowIds([UInt32(overlay.windowNumber)])
+```
+
+Additional windows are layered over the shared window in their real stacking order, and the video is cropped to the shared window's area, so other apps' windows don't get in. Window-sharing video is scaled proportionally from the window's actual pixels, with the long side no larger than the larger of the `preset` width and height, and it follows the window as it resizes and moves.
 
 #### Local preview
 
@@ -121,7 +133,7 @@ class SampleHandler: SRTCBroadcastSampleHandler {}
 `SRTCBroadcastKit` is a product of the audio and video layer's `srtc-swift-sdk`, and SwiftPM doesn't allow using products of transitive dependencies, so you must **add one more dependency** to your project, with a version matching the SRTC version pinned inside SMeeting (see [Integration](/en/meeting/swift/integration)):
 
 ```swift
-.package(url: "https://github.com/seastart/srtc-swift-sdk.git", exact: "1.24.0"),
+.package(url: "https://github.com/seastart/srtc-swift-sdk.git", exact: "1.25.0"),
 ```
 
 <Warning>
