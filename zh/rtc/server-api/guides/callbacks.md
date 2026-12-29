@@ -210,7 +210,7 @@ IP 直连设备的探测有几点限制：
 }
 ```
 
-+ `task_type` 按位组合，含义见[云录制与合流接入指南](/zh/rtc/server-api/guides/recording)
++ `task_type` 按位组合，含义见[合成录像与合流接入指南](/zh/rtc/server-api/guides/recording)
 + `task_status`：`0` 待开始、`1` 进行中、`2` 待结束、`3` 异常结束、`4` 正常结束
 + `err_desc` 仅在异常结束时有内容
 + `record_count` / `total_duration` / `total_size` 是本次录制产出的文件数、总时长（秒）、总字节
@@ -263,6 +263,36 @@ IP 直连设备的探测有几点限制：
   每一段都带好了播放地址，比逐条取省事。
 </Tip>
 
+### `stream_record_file` — 单人录像的一个文件已完成
+
+```json
+{
+  "channel": "fire",
+  "task_id": "s7nj6v",
+  "file_id": "s83nz0",
+  "uid": "expert_1",
+  "name": "张三",
+  "video": "user",
+  "video_uid": "expert_1",
+  "video_desc": "camera_big",
+  "audio": "auto",
+  "audio_uid": "",
+  "audio_desc": "",
+  "vod_size": 268435456,
+  "began_at_ms": 1718250917000,
+  "ended_at_ms": 1718254517000,
+  "duration_ms": 3600000,
+  "end_reason": 1
+}
+```
+
+收到就可以用 `file_id` [取播放地址](/zh/rtc/server-api/record#获取录制文件播放地址)。一个人可能有多个文件，**可能不按先后到达**，请按 `began_at_ms` 排序。
+
++ `uid` / `name`：录的是谁、他当时的昵称；录合成画面或混音时为空
++ `end_reason`：`1` 录满切到下一个文件、`2` 停止录制、`3` 离开或掉线、`4` 停止共享、`5` 录制服务异常后恢复（与下一个文件之间可能缺一段）
+
+见[单人录像接入指南](/zh/rtc/server-api/guides/user-record)。
+
 ### `alarm` — 业务告警
 
 录制 / 合流任务异常、推流持续失败、AI 智能体上报异常或派发失败时推送。同一异常持续期间只推一次，不会每轮重复推。
@@ -292,7 +322,7 @@ IP 直连设备的探测有几点限制：
 | 字段 | 说明 |
 | --- | --- |
 | `alarm_id` | 告警 ID |
-| `source` | 告警来源：`mcu` 云录制 / 合流任务、`stream_push` 直播推流、`agent` AI 智能体 |
+| `source` | 告警来源：`mcu` 云录制 / 合流任务、`stream_push` 直播推流、`stream_record` 单人录像、`agent` AI 智能体 |
 | `kind` | 同一来源下的细分类型，见下表 |
 | `level` | 级别：`1` 提示、`2` 警告、`3` 严重 |
 | `channel` | 所属频道，不属于某个频道时为空 |
@@ -307,11 +337,12 @@ IP 直连设备的探测有几点限制：
 | --- | --- | --- | --- |
 | `mcu` | `mcu_task`：任务异常 | MCU 任务 ID | `task_type`、`task_status`（含义同 `mcu_task`）、`title`、`room_no`、`gw`（任务所在网关，排查时告诉我们能快很多）、`op_uid`、`op_name` |
 | `stream_push` | `push_retry`：推流持续失败、正在重试 | `push_id` | 同 `mcu`，其中 `task_type` 恒为 `0` |
+| `stream_record` | `codec_unsupported`：画面编码不支持；`record_failed`：录制持续失败；`upload_failed`：文件上传失败；`disk_low`：录制服务器磁盘不足 | 单人录像的 `task_id` | 同 `stream_push` |
 | `agent` | `agent_failed`：智能体没能进入频道；其它值为智能体上报时自定义的类型（没传时为 `agent_alarm`） | AI 智能体任务 ID | `agent_id`、`agent_name`、`task_id`，以及智能体上报的自定义字段；`agent_failed` 另有 `reason`（同任务的结束原因） |
 
 用于接你自己的告警系统。录制是持续计费的能力，异常中断如果没人知道，损失的是录像本身。
 
-+ 告警**不代表任务已终止**，任务状态以 `mcu_task` 的 `task_status`、推流列表的 `status` 为准
++ 告警**不代表任务已终止**，任务状态以 `mcu_task` 的 `task_status`、推流列表的 `status`、单人录像任务列表的 `state` 为准
 + `source` 为 `stream_push` 时 `resource` 是推流任务的 `push_id`，不是 MCU 任务，不要拿去调 `mcu/*` 接口，
   见[媒体输出接入指南 · 推流失败告警](/zh/rtc/server-api/guides/media-output#推流失败告警)
 + AI 智能体怎么上报告警见 [AI 智能体接入指南](/zh/rtc/server-api/guides/ai-agent#回写告警)

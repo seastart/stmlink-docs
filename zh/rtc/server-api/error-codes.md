@@ -75,6 +75,9 @@ description: "服务端 API 响应体中 code 的取值"
 | `1104` | StreamPushNotFound | 推流任务不存在 |
 | `1105` | StreamPushUrlInvalid | 推流地址无效 |
 | `1106` | StreamPushGatewayFailed | 直播推流网关拒绝了推流请求 |
+| `1107` | StreamRecordGatewayNotFound | 没有可用的录制网关 |
+| `1108` | StreamRecordTaskNotFound | 录制任务不存在 |
+| `1109` | StreamRecordFileNotFound | 录制文件不存在 |
 | `1110` | NetCheckTooFrequent | 网络检测过于频繁，请稍后再试 |
 
 ## 框架通用错误码

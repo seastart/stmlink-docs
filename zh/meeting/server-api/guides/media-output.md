@@ -1,9 +1,12 @@
 ---
 title: "媒体输出接入指南"
+sidebarTitle: "推流与拉流接入指南"
 description: "把会议里的画面和声音送出去：HTTP-FLV / RTSP 拉流地址与 RTMP / RTMPS 推流任务。画面取合成画面或任意一人、声音取会议混音或任意一人，可自由组合；另可把多人的声音各占一个声道合成一路 PCM 给语音识别；含合流任务依赖、协议限制、推流状态与告警、旧接口迁移"
 ---
 
 本页讲会议层媒体输出的整体玩法。单个接口的参数与返回结构见[媒体输出](/zh/meeting/server-api/stream)。
+
+<Tip>推流和拉流都是**实时**的，不存文件。要存录像，见[录制、推流、拉流怎么选](/zh/meeting/server-api/guides/record-and-stream)。</Tip>
 
 <Note>会议层的媒体输出是对 SRTC 同名接口的透传，能力、协议限制和错误码与 SRTC 完全一致，详细说明见 SRTC 的[媒体输出接入指南](/zh/rtc/server-api/guides/media-output)。本页只讲会议层的差异和常用做法。</Note>
 
@@ -21,7 +24,7 @@ description: "把会议里的画面和声音送出去：HTTP-FLV / RTSP 拉流�
 | `video` | `mcu` / `user` / `none`，必填 | `mcu` 会议合成画面；`user` 某个人的画面（配 `video_uid`，填会中用户 ID）；`none` 不要画面 |
 | `video_desc` | 轨道描述 | 这个人同时发布多路视频（如摄像头和屏幕共享）时指定其中一路，不传取先到的那一路 |
 | `audio` | `auto`（默认）/ `mix` / `user` / `none` | `auto` 跟随画面：合成画面配会议混音、单人画面配本人声音，不要画面时不能用；`mix` 会议混音；`user` 某个人的声音（配 `audio_uid`） |
-| `audio_desc` | 轨道描述 | 这个人发布多路音频时指定其中一路，不传取第一路 |
+| `audio_desc` | 轨道描述 | 这个人有多路声音（如麦克风和共享声音）时只取其中一路；不传则全部混在一起 |
 
 `video` 和 `audio` 不能同时是 `none`；画面和声音可以来自不同的人，例如「主讲人画面 + 会议混音」即 `video=user`、`video_uid=主讲人`、`audio=mix`。
 
@@ -38,7 +41,7 @@ description: "把会议里的画面和声音送出去：HTTP-FLV / RTSP 拉流�
 用到合成画面（`video=mcu`）或会议混音时，会议须有**进行中的合流任务**（`task_type` 含 `2`）：
 
 + **合成模式的会议**进会后服务端自动起合流任务，可以直接用
-+ **普通会议**要先[开始录制任务](/zh/meeting/server-api/mcu)，`task_type` 带 `2`（如 `2` 只合流、`3` 录像+合流）。画面布局在那里配，见[云录制与合流接入指南](/zh/meeting/server-api/guides/recording)
++ **普通会议**要先[开始录制任务](/zh/meeting/server-api/mcu)，`task_type` 带 `2`（如 `2` 只合流、`3` 录像+合流）。画面布局在那里配，见[合成录像与合流接入指南](/zh/meeting/server-api/guides/recording)
 
 没有合流任务时，拉流直接返回 `1103`；推流允许先建，状态停在 `waiting`，合流任务起来后自动开推。
 只用单人画面和单人声音时不依赖合流任务。

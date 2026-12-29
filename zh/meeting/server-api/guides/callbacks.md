@@ -68,6 +68,7 @@ Content-Type: application/json; charset=utf-8
 | `meeting_status_change` | 会议状态变化（未开始 / 进行中 / 已结束之间流转）|
 | `mcu_status_change` | 录制或合流任务的状态变化 |
 | `mcu_record_done` | 一个录像文件已就绪，可以取播放地址了（一次录制多个文件时推多条） |
+| `user_record_file` | 单人录像的一个文件已完成，可以取播放地址了 |
 | `alarm` | 业务告警：录制任务出现异常、推流任务持续失败、AI 智能体发现异常或没能进入会议 |
 | `user_mic_state_change` | 用户打开或关闭麦克风 |
 | `user_camera_state_change` | 用户打开或关闭摄像头 |
@@ -144,7 +145,7 @@ Content-Type: application/json; charset=utf-8
 }
 ```
 
-+ `task_type` 按位组合，取值见[云录制与合流接入指南](/zh/meeting/server-api/guides/recording)
++ `task_type` 按位组合，取值见[合成录像与合流接入指南](/zh/meeting/server-api/guides/recording)
 + `task_status`：`0` 待开始、`1` 进行中、`2` 待结束、`3` 异常结束、`4` 正常结束
 + `err_desc` 只在 `task_status=3` 时有内容
 + `record_count` / `total_duration` / `total_size` 是本次录制产出的文件数、总时长（秒）、总字节
@@ -192,6 +193,37 @@ Content-Type: application/json; charset=utf-8
   它会把每一段都返回，按分片序号排好。
 </Tip>
 
+### `user_record_file` — 单人录像的一个文件已完成
+
+```json
+{
+  "meeting_id": "sny038",
+  "room_no": "803707296",
+  "task_id": "s7nj6v",
+  "file_id": "s83nz0",
+  "uid": "expert_1",
+  "name": "张三",
+  "video": "user",
+  "video_uid": "expert_1",
+  "video_desc": "camera_big",
+  "audio": "auto",
+  "audio_uid": "",
+  "audio_desc": "",
+  "vod_size": 268435456,
+  "began_at_ms": 1718250917000,
+  "ended_at_ms": 1718254517000,
+  "duration_ms": 3600000,
+  "end_reason": 1
+}
+```
+
+收到就可以用 `file_id` [取播放地址](/zh/meeting/server-api/record#获取录制文件播放地址)。一个人可能有多个文件，**可能不按先后到达**，请按 `began_at_ms` 排序。
+
++ `uid` / `name`：录的是谁、他当时的昵称；录合成画面或混音时为空
++ `end_reason`：`1` 录满切到下一个文件、`2` 停止录制、`3` 离开或掉线、`4` 停止共享、`5` 录制服务异常后恢复（与下一个文件之间可能缺一段）
+
+见[单人录像接入指南](/zh/meeting/server-api/guides/user-record)。
+
 ### `alarm` — 业务告警
 
 录制 / 合流任务异常、推流持续失败、AI 智能体上报异常或没能进入会议时推送。只推属于会议的告警，同一异常持续期间只推一次。
@@ -218,8 +250,8 @@ Content-Type: application/json; charset=utf-8
 | --- | --- |
 | `meeting_id` / `room_no` | 会议 ID / 会议号 |
 | `alarm_id` | 告警 ID |
-| `source` | 告警来源：`mcu` 云录制 / 合流任务、`stream_push` 直播推流、`agent` AI 智能体 |
-| `kind` | 同一来源下的细分类型：`mcu_task` 录制任务异常、`push_retry` 推流持续失败、`agent_failed` 智能体没能进入会议；AI 智能体上报的为它自定义的类型 |
+| `source` | 告警来源：`mcu` 云录制 / 合流任务、`stream_push` 直播推流、`stream_record` 单人录像、`agent` AI 智能体 |
+| `kind` | 同一来源下的细分类型：`mcu_task` 录制任务异常、`push_retry` 推流持续失败、单人录像的 `codec_unsupported` 画面编码不支持 / `record_failed` 录制持续失败 / `upload_failed` 上传失败 / `disk_low` 录制服务器磁盘不足、`agent_failed` 智能体没能进入会议；AI 智能体上报的为它自定义的类型 |
 | `level` | 级别：`1` 提示、`2` 警告、`3` 严重 |
 | `resource` | 告警对象：录制任务 ID / 推流任务 ID（`push_id`）/ AI 智能体任务 ID |
 | `target_uid` | 告警针对的会中用户 ID，无则为空 |
@@ -229,7 +261,7 @@ Content-Type: application/json; charset=utf-8
 | `extra` | 来源特有的附加信息：录制 / 推流告警带 `task_type`、`task_status`、`title`、`gw`（任务所在网关，排查时告诉我们能快很多）等；AI 智能体告警带 `agent_id`、`agent_name`、`task_id` 及智能体上报的自定义字段 |
 | `alarm_at` | 触发时间（秒级时间戳） |
 
-告警**不代表任务已终止** —— 录制以 `mcu_status_change` 的 `task_status` 为准，推流以[推流任务列表](/zh/meeting/server-api/stream#推流任务列表)的 `status` 为准。
+告警**不代表任务已终止** —— 录制以 `mcu_status_change` 的 `task_status` 为准，推流以[推流任务列表](/zh/meeting/server-api/stream#推流任务列表)的 `status` 为准，单人录像以[录制任务列表](/zh/meeting/server-api/record#录制任务列表)的 `state` 为准。
 `source` 为 `stream_push` 时 `resource` 是推流任务的 `push_id`，不是录制任务，不要拿去调 `mcu/*` 接口，见[媒体输出接入指南](/zh/meeting/server-api/guides/media-output)。
 
 级别为警告及以上的告警，还会以会中消息 `meeting_alarm` 私发给在会且有权查看告警的成员（默认是主持人和联席主持人），

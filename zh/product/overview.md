@@ -22,8 +22,8 @@ description: "一页看懂我们能提供什么：SRTC 音视频 SDK、SMeeting 
   <Card title="会议室连接器" icon="tv" href="/zh/product/device-access/overview">
     华为、科达等 SIP / H.323 视频终端，国标监控摄像头，RTSP 视频流，不换设备直接进会
   </Card>
-  <Card title="云录制" icon="circle-dot" href="/zh/rtc/server-api/guides/recording">
-    服务端多画面合成录制、转推直播，录像统一存储、在线回放下载
+  <Card title="云录制" icon="circle-dot" href="/zh/rtc/server-api/guides/record-and-stream">
+    整场合成一个画面，或每人单独一份录像；统一存储、在线回放下载
   </Card>
   <Card title="语音录制" icon="microphone" href="/zh/rtc/server-api/talkrec">
     按人分段录音，适合对讲、调度、执法等需要留痕的场景

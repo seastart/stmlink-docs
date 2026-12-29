@@ -1,11 +1,14 @@
 ---
-title: "云录制与合流接入指南"
-description: "会议的云端录制、合流与录音：任务类型怎么组合、什么时候会自动开、画面怎么排、产物怎么取；合成画面的拉流与推流见媒体输出接入指南"
+title: "合成录像与合流接入指南"
+description: "把整场的多人画面合成一个画面来录像、录音或合流：任务类型怎么组合、什么时候会自动开、画面怎么排、录像怎么取。每人单独一份见单人录像接入指南"
 ---
 
-本页讲云录制与合流的整体玩法。单个接口的参数与返回结构见[会议录制与直播](/zh/meeting/server-api/mcu)。
+**合成录像**：把整个会议的多人画面拼成一个画面来录。单个接口的参数与返回结构见[合成录像与合流](/zh/meeting/server-api/mcu)。
 
-<Tip>要把会议画面拉出去播放（HTTP-FLV / RTSP）或推到直播平台（RTMP / RTMPS），见[媒体输出接入指南](/zh/meeting/server-api/guides/media-output)：会议里有合流任务时用 `video=mcu` 取合成画面，也可以取任意一个人的画面。</Tip>
+<Tip>
+  要每个人单独一份录像，用[单人录像](/zh/meeting/server-api/guides/user-record)；要直播或让别的系统来取画面，用[推流或拉流](/zh/meeting/server-api/guides/media-output)。
+  不确定用哪个，先看[录制、推流、拉流怎么选](/zh/meeting/server-api/guides/record-and-stream)。
+</Tip>
 
 ## 一个任务，三种能力
 

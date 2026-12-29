@@ -1008,6 +1008,22 @@ description: "会前会后的会议编排：创建、修改、取消、查询，
   是否自动录像
 </ResponseField>
 
+<ResponseField name="user_record" type="object">
+  自动录单人的名单，没设置时为 null
+  <Expandable title="字段">
+    <ResponseField name="uids" type="array<string>">
+      录哪些人（会中用户ID）
+      示例：`["expert_1"]`
+    </ResponseField>
+
+    <ResponseField name="videos" type="array<string>">
+      每人录哪几路画面：camera_big 摄像头、screen 共享桌面、extra_screen 额外屏幕
+      示例：`["camera_big"]`
+    </ResponseField>
+
+  </Expandable>
+</ResponseField>
+
 <ResponseField name="layout_data" type="any">
   布局数据
 </ResponseField>
@@ -1081,6 +1097,14 @@ description: "会前会后的会议编排：创建、修改、取消、查询，
     "share_disabled": false,
     "title": "",
     "updated_at": 0,
+    "user_record": {
+      "uids": [
+        "expert_1"
+      ],
+      "videos": [
+        "camera_big"
+      ]
+    },
     "waiting_room_disabled": false,
     "watermark_disabled": false
   }
@@ -1278,6 +1302,22 @@ description: "会前会后的会议编排：创建、修改、取消、查询，
   是否自动录像
 </ParamField>
 
+<ParamField body="user_record" type="object">
+  自动录指定的人：每人每路画面单独存成文件，人进会就录，离会后回来接着录。与 auto_record（整场合成一个画面）互不影响，可同时用。文件用「录制文件列表」查询，每个文件完成时回调 user_record_file
+  <Expandable title="字段">
+    <ParamField body="uids" type="array<string>" required>
+      录哪些人（会中用户ID），最多 500 人；还没进会的也可以写，进会后自动录（最大长度 100）
+      示例：`["expert_1"]`
+    </ParamField>
+
+    <ParamField body="videos" type="array<string>">
+      每人录哪几路画面：camera_big 摄像头、screen 共享桌面、extra_screen 额外屏幕；都带本人声音。不传默认只录摄像头（最大长度 3）
+      示例：`["camera_big"]`
+    </ParamField>
+
+  </Expandable>
+</ParamField>
+
 <ParamField body="layout_data" type="object">
   布局数据
   <Expandable title="字段">
@@ -1461,6 +1501,14 @@ description: "会前会后的会议编排：创建、修改、取消、查询，
   "self_unmute_mic_disabled": false,
   "share_disabled": false,
   "title": "",
+  "user_record": {
+    "uids": [
+      "expert_1"
+    ],
+    "videos": [
+      "camera_big"
+    ]
+  },
   "waiting_room_disabled": false,
   "watermark_disabled": false
 }
@@ -1606,6 +1654,22 @@ description: "会前会后的会议编排：创建、修改、取消、查询，
 
 <ParamField body="auto_record" type="boolean">
   是否自动录像
+</ParamField>
+
+<ParamField body="user_record" type="object">
+  自动录指定的人，整体替换原名单；会议进行中也可改：新加的人立即开始录，去掉的人停录。不传不改；传空的 uids 表示都不录
+  <Expandable title="字段">
+    <ParamField body="uids" type="array<string>" required>
+      录哪些人（会中用户ID），最多 500 人；还没进会的也可以写，进会后自动录（最大长度 100）
+      示例：`["expert_1"]`
+    </ParamField>
+
+    <ParamField body="videos" type="array<string>">
+      每人录哪几路画面：camera_big 摄像头、screen 共享桌面、extra_screen 额外屏幕；都带本人声音。不传默认只录摄像头（最大长度 3）
+      示例：`["camera_big"]`
+    </ParamField>
+
+  </Expandable>
 </ParamField>
 
 <ParamField body="layout_data" type="object">
@@ -1784,6 +1848,14 @@ description: "会前会后的会议编排：创建、修改、取消、查询，
   "plan_time": 0,
   "screenshot_disabled": false,
   "title": "",
+  "user_record": {
+    "uids": [
+      "expert_1"
+    ],
+    "videos": [
+      "camera_big"
+    ]
+  },
   "waiting_room_disabled": false,
   "watermark_disabled": false
 }

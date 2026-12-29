@@ -1,10 +1,13 @@
 ---
 title: "媒体输出接入指南"
+sidebarTitle: "推流与拉流接入指南"
 description: "把频道里的画面和声音送出去：HTTP-FLV / RTSP 拉流地址与 RTMP / RTMPS 推流任务。画面取合成画面或任意一人、声音取房间混音或任意一人，可自由组合；另可把多人的声音各占一个声道合成一路 PCM 给语音识别；含合流任务依赖、协议限制、推流状态与告警、旧接口迁移对照"
 ---
 
 本页讲媒体输出的整体玩法：怎么选画面和声音、拉流和推流各自的限制、推流任务怎么管。
 单个接口的参数与返回结构见[媒体输出](/zh/rtc/server-api/stream)。
+
+<Tip>推流和拉流都是**实时**的，不存文件。要存录像，见[录制、推流、拉流怎么选](/zh/rtc/server-api/guides/record-and-stream)。</Tip>
 
 ## 一套来源，两种输出
 
@@ -26,7 +29,9 @@ description: "把频道里的画面和声音送出去：HTTP-FLV / RTSP 拉流�
 | `video_desc` | 轨道描述 | 这个人同时发布多路视频（如摄像头和屏幕共享）时指定其中一路，不传取先到的那一路 |
 | `audio` | `auto`（默认）/ `mix` / `user` / `none` | `mix` 房间混音；`user` 某个人的声音；`none` 不要声音 |
 | `audio_uid` | uid | `audio=user` 时必填 |
-| `audio_desc` | 轨道描述 | 这个人发布多路音频时指定其中一路，不传取第一路 |
+| `audio_desc` | 轨道描述 | 这个人有多路声音（如麦克风和共享声音）时只取其中一路；不传则**全部混在一起** |
+
+<Note>`audio_desc` 不传时，早先的版本只取先到的那一路，升级后改为混合此人的全部声音。只有一路声音时没有变化；仍想只取一路，请传 `audio_desc`。`rtsp_audio=opus` 直通时不能混音，仍取一路。</Note>
 
 `audio=auto` 表示**声音跟随画面**：
 
@@ -52,7 +57,7 @@ description: "把频道里的画面和声音送出去：HTTP-FLV / RTSP 拉流�
 
 `video=mcu`，或声音取到房间混音（`audio=mix`，或 `auto` 跟随合成画面）时，
 频道里必须有一个**进行中的合流任务**——[启动录制/合流任务](/zh/rtc/server-api/mcu)时 `task_type` 带 `2`。
-合成画面的布局、水印、成员名标签都在那里配，媒体输出只引用它的结果，见[云录制与合流接入指南](/zh/rtc/server-api/guides/recording)。
+合成画面的布局、水印、成员名标签都在那里配，媒体输出只引用它的结果，见[合成录像与合流接入指南](/zh/rtc/server-api/guides/recording)。
 
 没有合流任务时，拉流和推流的表现不同：
 
