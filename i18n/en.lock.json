@@ -326,8 +326,8 @@
   "en/meeting/server-api/guides/callbacks": {
     "reviewed": false,
     "source": "zh/meeting/server-api/guides/callbacks.md",
-    "zh_blob": "e1264dab45ba9f8e791bb1ede9172dfec284d2e9",
-    "zh_commit": "a14b0e9f6980b741ad77c6b42a256e688d490ef1"
+    "zh_blob": "4103629c65cad1d76512dbb2891ad1efc68fc9b9",
+    "zh_commit": "53c400774ba37f616597300b1dea89211f63eaa5"
   },
   "en/meeting/server-api/guides/invite-and-kickout": {
     "reviewed": false,
@@ -338,14 +338,26 @@
   "en/meeting/server-api/guides/media-output": {
     "reviewed": false,
     "source": "zh/meeting/server-api/guides/media-output.md",
-    "zh_blob": "09a4a3a541873613afcbd9a06dcf5c794dc9ab83",
-    "zh_commit": "13e60b781ae8892f693c272ec1705ca13c7467f5"
+    "zh_blob": "43ae7852b107904de66a003b2b5ebbf0116d6dfa",
+    "zh_commit": "53c400774ba37f616597300b1dea89211f63eaa5"
+  },
+  "en/meeting/server-api/guides/record-and-stream": {
+    "reviewed": false,
+    "source": "zh/meeting/server-api/guides/record-and-stream.md",
+    "zh_blob": "b12a7b5c4037b2277b74a41554ccf3d23ae5592d",
+    "zh_commit": "53c400774ba37f616597300b1dea89211f63eaa5"
   },
   "en/meeting/server-api/guides/recording": {
     "reviewed": false,
     "source": "zh/meeting/server-api/guides/recording.md",
-    "zh_blob": "02328d281069798f1de1eab9a22e39013be9ad3d",
-    "zh_commit": "fb20e67b5ad6665e35b021b96f5635f80d6b5dab"
+    "zh_blob": "d258ceae01b9e8d12593d071f66ca7b79823cf7c",
+    "zh_commit": "53c400774ba37f616597300b1dea89211f63eaa5"
+  },
+  "en/meeting/server-api/guides/user-record": {
+    "reviewed": false,
+    "source": "zh/meeting/server-api/guides/user-record.md",
+    "zh_blob": "20422c92fa10e0047d6b58f90b3c74785056c5d1",
+    "zh_commit": "53c400774ba37f616597300b1dea89211f63eaa5"
   },
   "en/meeting/server-api/overview": {
     "reviewed": true,
@@ -824,8 +836,8 @@
   "en/product/deploy/architecture": {
     "reviewed": false,
     "source": "zh/product/deploy/architecture.md",
-    "zh_blob": "954413bcc282e07d93f006d49e4498ba04e68afe",
-    "zh_commit": "d78cc61d8b6d77905e305139d06ecd60bc8f2cd3"
+    "zh_blob": "2dec596a588d8fd34f3ebda5ae1a4fcbd123f4b9",
+    "zh_commit": "53c400774ba37f616597300b1dea89211f63eaa5"
   },
   "en/product/deploy/multi-node": {
     "reviewed": false,
@@ -890,8 +902,8 @@
   "en/product/overview": {
     "reviewed": false,
     "source": "zh/product/overview.md",
-    "zh_blob": "c054edcd41d9bd15940f6fae270cbe4a199f40ae",
-    "zh_commit": "c75b1f43e897e9c198e88513c080c7d8b565da6e"
+    "zh_blob": "95e54a93cb9bada293aba9b62d3004516454be99",
+    "zh_commit": "53c400774ba37f616597300b1dea89211f63eaa5"
   },
   "en/product/terminals/softsip": {
     "reviewed": false,
@@ -1394,20 +1406,32 @@
   "en/rtc/server-api/guides/callbacks": {
     "reviewed": false,
     "source": "zh/rtc/server-api/guides/callbacks.md",
-    "zh_blob": "27978018496ef7dcc99c41a558b21e1a1dd7e7ae",
-    "zh_commit": "13e60b781ae8892f693c272ec1705ca13c7467f5"
+    "zh_blob": "fd9e690272a95e9e84588d03813d7c927e540a71",
+    "zh_commit": "53c400774ba37f616597300b1dea89211f63eaa5"
   },
   "en/rtc/server-api/guides/media-output": {
     "reviewed": false,
     "source": "zh/rtc/server-api/guides/media-output.md",
-    "zh_blob": "19c1f97e39372c1304b3c275c4417ea25ab9a0ab",
-    "zh_commit": "13e60b781ae8892f693c272ec1705ca13c7467f5"
+    "zh_blob": "265e1f7b823d00bf413886a147cf26e42be34398",
+    "zh_commit": "53c400774ba37f616597300b1dea89211f63eaa5"
+  },
+  "en/rtc/server-api/guides/record-and-stream": {
+    "reviewed": false,
+    "source": "zh/rtc/server-api/guides/record-and-stream.md",
+    "zh_blob": "87eaf0c1a6724c84d2ebe8f73db2328c30e1e6d6",
+    "zh_commit": "53c400774ba37f616597300b1dea89211f63eaa5"
   },
   "en/rtc/server-api/guides/recording": {
     "reviewed": false,
     "source": "zh/rtc/server-api/guides/recording.md",
-    "zh_blob": "7499df7caf8d9178bb0a00a8d7aad1d70050a50d",
-    "zh_commit": "fb20e67b5ad6665e35b021b96f5635f80d6b5dab"
+    "zh_blob": "24415f81645b8ab2d343fbeba611d08f62c439b1",
+    "zh_commit": "53c400774ba37f616597300b1dea89211f63eaa5"
+  },
+  "en/rtc/server-api/guides/user-record": {
+    "reviewed": false,
+    "source": "zh/rtc/server-api/guides/user-record.md",
+    "zh_blob": "49ee7740ffe08dc3796ae93bc52aeb55524a3693",
+    "zh_commit": "53c400774ba37f616597300b1dea89211f63eaa5"
   },
   "en/rtc/server-api/overview": {
     "reviewed": true,

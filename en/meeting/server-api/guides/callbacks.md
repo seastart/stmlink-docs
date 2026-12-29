@@ -68,6 +68,7 @@ When several business backends share one app, each backend can have its own call
 | `meeting_status_change` | The meeting status changes (between not started, in progress, and ended)|
 | `mcu_status_change` | The status of a recording or stream mixing task changes |
 | `mcu_record_done` | A recording file is ready and you can get its playback URL (sent once per file when a recording produces several) |
+| `user_record_file` | An individual recording file is ready, and its playback URL can be fetched |
 | `alarm` | Business alarm: a recording task encounters an error, a push task keeps failing, or an AI agent detects an issue or fails to enter the meeting |
 | `user_mic_state_change` | A user turns the microphone on or off |
 | `user_camera_state_change` | A user turns the camera on or off |
@@ -143,7 +144,7 @@ a "normal start" (1→2) apart from cases like "an abnormal restart".
 }
 ```
 
-+ `task_type` is a bit mask; for the values, see the [Cloud recording and stream mixing guide](/en/meeting/server-api/guides/recording)
++ `task_type` is a bit mask; for the values, see the [Composite recording and stream mixing guide](/en/meeting/server-api/guides/recording)
 + `task_status`: `0` pending, `1` in progress, `2` ending, `3` ended abnormally, `4` ended normally
 + `err_desc` has content only when `task_status=3`
 + `record_count` / `total_duration` / `total_size` are the number of files, total duration (seconds), and total bytes produced by this recording
@@ -191,6 +192,37 @@ is split into segments by duration, and a recording that resumes after an interr
   It returns every segment, sorted by segment number.
 </Tip>
 
+### `user_record_file` — An individual recording file is ready
+
+```json
+{
+  "meeting_id": "sny038",
+  "room_no": "803707296",
+  "task_id": "s7nj6v",
+  "file_id": "s83nz0",
+  "uid": "expert_1",
+  "name": "Alice",
+  "video": "user",
+  "video_uid": "expert_1",
+  "video_desc": "camera_big",
+  "audio": "auto",
+  "audio_uid": "",
+  "audio_desc": "",
+  "vod_size": 268435456,
+  "began_at_ms": 1718250917000,
+  "ended_at_ms": 1718254517000,
+  "duration_ms": 3600000,
+  "end_reason": 1
+}
+```
+
+Once you receive it, use the `file_id` to [get the playback URL](/en/meeting/server-api/record#get-an-individual-recording-playback-url). One user may have several files, and they **may arrive out of order**; sort by `began_at_ms`.
+
++ `uid` / `name`: who is recorded and their nickname at the time; empty when recording the composite video or mixed audio
++ `end_reason`: `1` maximum length reached and continued in the next file, `2` recording stopped, `3` user left or disconnected, `4` sharing stopped, `5` recovered after a recording service failure (part may be missing before the next file)
+
+See the [Individual recording guide](/en/meeting/server-api/guides/user-record).
+
 ### `alarm` — Business alarm
 
 Sent when a recording / stream mixing task fails, a push keeps failing, or an AI agent reports an issue or fails to enter the meeting. Only alarms belonging to a meeting are sent, and only once while the same issue persists.
@@ -217,8 +249,8 @@ Sent when a recording / stream mixing task fails, a push keeps failing, or an AI
 | --- | --- |
 | `meeting_id` / `room_no` | Meeting ID / meeting number |
 | `alarm_id` | Alarm ID |
-| `source` | Alarm source: `mcu` cloud recording / stream mixing task, `stream_push` live push, `agent` AI agent |
-| `kind` | Subtype within the source: `mcu_task` recording task error, `push_retry` push keeps failing, `agent_failed` the agent failed to enter the meeting; for alarms reported by an AI agent, its custom type |
+| `source` | Alarm source: `mcu` cloud recording / stream mixing task, `stream_push` live push, `stream_record` individual recording, `agent` AI agent |
+| `kind` | Subtype within the source: `mcu_task` recording task error, `push_retry` push keeps failing, for individual recording `codec_unsupported` unsupported video codec / `record_failed` recording keeps failing / `upload_failed` upload failed / `disk_low` recording server low on disk space, `agent_failed` the agent failed to enter the meeting; for alarms reported by an AI agent, its custom type |
 | `level` | Level: `1` info, `2` warning, `3` critical |
 | `resource` | Alarm target: recording task ID / push task ID (`push_id`) / AI agent task ID |
 | `target_uid` | In-meeting user ID the alarm is about; empty if none |
@@ -228,7 +260,7 @@ Sent when a recording / stream mixing task fails, a push keeps failing, or an AI
 | `extra` | Source-specific extra information: recording / push alarms carry `task_type`, `task_status`, `title`, `gw` (gateway running the task; giving us this value speeds up troubleshooting a lot), and so on; AI agent alarms carry `agent_id`, `agent_name`, `task_id`, plus the custom fields the agent reported |
 | `alarm_at` | Time the alarm was raised (Unix timestamp in seconds) |
 
-An alarm **doesn't mean the task has stopped**—for recordings, rely on `task_status` in `mcu_status_change`; for pushes, rely on `status` in [List push tasks](/en/meeting/server-api/stream#list-push-tasks).
+An alarm **doesn't mean the task has stopped**—for recordings, rely on `task_status` in `mcu_status_change`; for pushes, rely on `status` in [List push tasks](/en/meeting/server-api/stream#list-push-tasks); for individual recording, rely on `state` in [List individual recording tasks](/en/meeting/server-api/record#list-individual-recording-tasks).
 When `source` is `stream_push`, `resource` is the push task's `push_id`, not a recording task, so don't pass it to `mcu/*` endpoints. See the [Media output guide](/en/meeting/server-api/guides/media-output).
 
 Alarms at warning level or above are also sent privately as the in-meeting message `meeting_alarm` to members in the meeting who are allowed to see alarms (the host and co-hosts by default),

@@ -75,6 +75,9 @@ A `code` of `0` in the response body means success. Any other value means failur
 | `1104` | StreamPushNotFound | Push task not found |
 | `1105` | StreamPushUrlInvalid | Invalid push URL |
 | `1106` | StreamPushGatewayFailed | The live push gateway rejected the push request |
+| `1107` | StreamRecordGatewayNotFound | No recording gateway available |
+| `1108` | StreamRecordTaskNotFound | Recording task not found |
+| `1109` | StreamRecordFileNotFound | Recording file not found |
 | `1110` | NetCheckTooFrequent | Too many network checks, please try again later |
 
 ## Common framework error codes

@@ -1,11 +1,14 @@
 ---
-title: "Cloud recording and stream mixing guide"
-description: "How cloud recording, stream mixing, and audio recording work for meetings: combining task types, when tasks start automatically, layouts, and how to get recording files; for pulling and pushing the composite video, see the Media output guide"
+title: "Composite recording and stream mixing guide"
+description: "Record a whole meeting with everyone in one composite video, record its audio, or mix streams: combining task types, when tasks start automatically, layouts, and how to get recordings. For a separate recording of each user, see the Individual recording guide"
 ---
 
-This page covers how cloud recording and stream mixing work as a whole. For the parameters and response structure of each endpoint, see [Meeting recording and live streaming](/en/meeting/server-api/mcu).
+**Composite recording** combines everyone's video in the meeting into one picture and records it. For the parameters and response structure of each endpoint, see [Composite recording and stream mixing](/en/meeting/server-api/mcu).
 
-<Tip>To pull the meeting's video out for playback (HTTP-FLV / RTSP) or push it to a live streaming platform (RTMP / RTMPS), see the [Media output guide](/en/meeting/server-api/guides/media-output): when the meeting has a stream mixing task, use `video=mcu` for the composite video; you can also take any single user's video.</Tip>
+<Tip>
+  For a separate recording of each user, use [individual recording](/en/meeting/server-api/guides/user-record). To stream live or let another system fetch the video, use [pushing or pulling](/en/meeting/server-api/guides/media-output).
+  Not sure which one you need? Start with [Recording, pushing, or pulling: which to use](/en/meeting/server-api/guides/record-and-stream).
+</Tip>
 
 ## One task, three capabilities
 

@@ -23,8 +23,8 @@ For product highlights and industry solutions, you can also visit our [website](
   <Card title="Room Connector" icon="tv" href="/en/product/device-access/overview">
     SIP / H.323 video endpoints from Huawei, Kedacom, and others, GB28181 surveillance cameras, and RTSP streams enter meetings without replacing any devices
   </Card>
-  <Card title="Cloud recording" icon="circle-dot" href="/en/rtc/server-api/guides/recording">
-    Server-side multi-view composite recording and re-streaming, with recordings stored centrally for online playback and download
+  <Card title="Cloud recording" icon="circle-dot" href="/en/rtc/server-api/guides/record-and-stream">
+    The whole session in one composite video, or a separate recording of each user; stored centrally for online playback and download
   </Card>
   <Card title="Voice recording" icon="microphone" href="/en/rtc/server-api/talkrec">
     Per-speaker segmented audio recording for push-to-talk, dispatch, law enforcement, and other scenarios that need an audit trail

@@ -1,13 +1,14 @@
 ---
-title: "Cloud recording and stream mixing guide"
-description: "How cloud recording, stream mixing, and audio recording work for a whole channel: combining task types, layouts, and how to get recording files; for pulling and pushing the composite video, see the Media output guide"
+title: "Composite recording and stream mixing guide"
+description: "Record a whole channel with everyone in one composite video, record its audio, or mix streams: combining task types, layouts, and how to get recordings. For a separate recording of each user, see the Individual recording guide"
 ---
 
-This page covers how cloud recording and stream mixing work as a whole. For the parameters and response structure of each endpoint, see [Cloud recording and stream mixing](/en/rtc/server-api/mcu).
+**Composite recording** combines everyone's video in the channel into one picture and records it. For the parameters and response structure of each endpoint, see [Composite recording and stream mixing](/en/rtc/server-api/mcu).
 
-<Tip>To pull the composite video out for playback (HTTP-FLV / RTSP) or push it to a live streaming platform (RTMP / RTMPS), see the [Media output guide](/en/rtc/server-api/guides/media-output): start a stream mixing task first, then use the media output endpoints with `video=mcu`.</Tip>
-
-<Note>This page covers recording the **whole channel**: the entire channel is mixed into one stream. The output is **not necessarily a single file**—long recordings are split into segments by duration; see "One recording produces multiple files" below. If what you need is audio **split into tracks by speaker and into segments by utterance**, that is a different set of endpoints: see [Per-speaker voice recording](/en/rtc/server-api/talkrec). The differences between the two are in the comparison table below.</Note>
+<Tip>
+  For a separate recording of each user, use [individual recording](/en/rtc/server-api/guides/user-record). To stream live or let another system fetch the video, use [pushing or pulling](/en/rtc/server-api/guides/media-output).
+  Not sure which one you need? Start with [Recording, pushing, or pulling: which to use](/en/rtc/server-api/guides/record-and-stream).
+</Tip>
 
 ## One task, three capabilities
 
@@ -56,19 +57,8 @@ Each file carries these fields, which are enough to build complete playback:
 
 ### Audio recording is not voice recording
 
-Audio recording (`task_type=4`) on this page is **MCU mixed audio recording**: the entire channel is mixed into one audio stream, one file per task.
-
-If what you need is audio **split into tracks by speaker and into segments by utterance** (push-to-talk records, per-person timing, sentence-by-sentence transcription), use
-[Per-speaker voice recording](/en/rtc/server-api/talkrec), which is a different set of endpoints:
-
-| | MCU audio recording (`task_type=4`) | Voice recording (talkrec) |
-| --- | --- | --- |
-| Output | The whole channel mixed into one stream (long recordings are split into multiple segments by duration) | One segment per utterance, each a separate file |
-| Tracks | Not split; everyone is mixed together | Split by speaker, with `uid` / `name` |
-| When it's available | After the task stops and transcoding finishes | As soon as each segment closes, while recording continues |
-| Best for | Archiving the channel's audio | Push-to-talk, record keeping, per-sentence processing |
-
-You can run both at the same time; they don't affect each other.
+Audio recording here (`task_type=4`) mixes the whole channel into one track. To split audio by user, with one segment per utterance, use [Per-speaker voice recording](/en/rtc/server-api/talkrec);
+for the differences, see [The three kinds of recording](/en/rtc/server-api/guides/record-and-stream#the-three-kinds-of-recording).
 
 ## Choosing a layout
 

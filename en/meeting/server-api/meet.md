@@ -1008,6 +1008,22 @@ Request example:
   Whether to record automatically
 </ResponseField>
 
+<ResponseField name="user_record" type="object">
+  Automatic individual recording list; null if not set
+  <Expandable title="Fields">
+    <ResponseField name="uids" type="array<string>">
+      Who to record (in-meeting user IDs)
+      Example: `["expert_1"]`
+    </ResponseField>
+
+    <ResponseField name="videos" type="array<string>">
+      Which video tracks to record for each user: camera_big for the camera, screen for the shared desktop, extra_screen for the extra screen
+      Example: `["camera_big"]`
+    </ResponseField>
+
+  </Expandable>
+</ResponseField>
+
 <ResponseField name="layout_data" type="any">
   Layout data
 </ResponseField>
@@ -1081,6 +1097,14 @@ Response example:
     "share_disabled": false,
     "title": "",
     "updated_at": 0,
+    "user_record": {
+      "uids": [
+        "expert_1"
+      ],
+      "videos": [
+        "camera_big"
+      ]
+    },
     "waiting_room_disabled": false,
     "watermark_disabled": false
   }
@@ -1278,6 +1302,22 @@ Authentication: required (see [Overview](/en/meeting/server-api/overview))
   Whether to record automatically
 </ParamField>
 
+<ParamField body="user_record" type="object">
+  Automatically record specific users: each video track of each user is saved as its own file. Recording starts when the user joins and resumes if they leave and come back. Independent of auto_record (the whole meeting in one composite video); both can be used together. Query files with "List individual recording files"; user_record_file is called back as each file completes
+  <Expandable title="Fields">
+    <ParamField body="uids" type="array<string>" required>
+      Who to record (in-meeting user IDs), up to 500; users who haven't joined yet can be listed and are recorded automatically once they join (max length 100)
+      Example: `["expert_1"]`
+    </ParamField>
+
+    <ParamField body="videos" type="array<string>">
+      Which video tracks to record for each user: camera_big for the camera, screen for the shared desktop, extra_screen for the extra screen; each includes the user's own audio. If omitted, only the camera is recorded (max length 3)
+      Example: `["camera_big"]`
+    </ParamField>
+
+  </Expandable>
+</ParamField>
+
 <ParamField body="layout_data" type="object">
   Layout data
   <Expandable title="Fields">
@@ -1461,6 +1501,14 @@ Request example:
   "self_unmute_mic_disabled": false,
   "share_disabled": false,
   "title": "",
+  "user_record": {
+    "uids": [
+      "expert_1"
+    ],
+    "videos": [
+      "camera_big"
+    ]
+  },
   "waiting_room_disabled": false,
   "watermark_disabled": false
 }
@@ -1606,6 +1654,22 @@ Update a meeting
 
 <ParamField body="auto_record" type="boolean">
   Whether to record automatically
+</ParamField>
+
+<ParamField body="user_record" type="object">
+  Automatically record specific users; replaces the whole list. Can be changed during the meeting: added users start being recorded right away, removed users stop. Omit to leave it unchanged; an empty uids means no one is recorded
+  <Expandable title="Fields">
+    <ParamField body="uids" type="array<string>" required>
+      Who to record (in-meeting user IDs), up to 500; users who haven't joined yet can be listed and are recorded automatically once they join (max length 100)
+      Example: `["expert_1"]`
+    </ParamField>
+
+    <ParamField body="videos" type="array<string>">
+      Which video tracks to record for each user: camera_big for the camera, screen for the shared desktop, extra_screen for the extra screen; each includes the user's own audio. If omitted, only the camera is recorded (max length 3)
+      Example: `["camera_big"]`
+    </ParamField>
+
+  </Expandable>
 </ParamField>
 
 <ParamField body="layout_data" type="object">
@@ -1784,6 +1848,14 @@ Request example:
   "plan_time": 0,
   "screenshot_disabled": false,
   "title": "",
+  "user_record": {
+    "uids": [
+      "expert_1"
+    ],
+    "videos": [
+      "camera_big"
+    ]
+  },
   "waiting_room_disabled": false,
   "watermark_disabled": false
 }

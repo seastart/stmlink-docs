@@ -209,7 +209,7 @@ Sent when a device invited with [Invite devices to the channel](/en/rtc/server-a
 }
 ```
 
-+ `task_type` is a bit mask; for its meaning, see the [Cloud recording and stream mixing guide](/en/rtc/server-api/guides/recording)
++ `task_type` is a bit mask; for its meaning, see the [Composite recording and stream mixing guide](/en/rtc/server-api/guides/recording)
 + `task_status`: `0` pending, `1` in progress, `2` ending, `3` ended abnormally, `4` ended normally
 + `err_desc` has content only when the task ended abnormally
 + `record_count` / `total_duration` / `total_size` are the number of files, total duration (seconds), and total bytes produced by this recording
@@ -262,6 +262,36 @@ So:
   already includes its playback URL, which is easier than getting them one by one.
 </Tip>
 
+### `stream_record_file` — An individual recording file is ready
+
+```json
+{
+  "channel": "fire",
+  "task_id": "s7nj6v",
+  "file_id": "s83nz0",
+  "uid": "expert_1",
+  "name": "Alice",
+  "video": "user",
+  "video_uid": "expert_1",
+  "video_desc": "camera_big",
+  "audio": "auto",
+  "audio_uid": "",
+  "audio_desc": "",
+  "vod_size": 268435456,
+  "began_at_ms": 1718250917000,
+  "ended_at_ms": 1718254517000,
+  "duration_ms": 3600000,
+  "end_reason": 1
+}
+```
+
+Once you receive it, use the `file_id` to [get the playback URL](/en/rtc/server-api/record#get-an-individual-recording-playback-url). One user may have several files, and they **may arrive out of order**; sort by `began_at_ms`.
+
++ `uid` / `name`: who is recorded and their nickname at the time; empty when recording the composite video or mixed audio
++ `end_reason`: `1` maximum length reached and continued in the next file, `2` recording stopped, `3` user left or disconnected, `4` sharing stopped, `5` recovered after a recording service failure (part may be missing before the next file)
+
+See the [Individual recording guide](/en/rtc/server-api/guides/user-record).
+
 ### `alarm` — Business alarm
 
 Sent when a recording / stream mixing task fails, a push keeps failing, or an AI agent reports an issue or fails to be dispatched. It is sent only once while the same issue persists, not on every check.
@@ -293,7 +323,7 @@ Sent when a recording / stream mixing task fails, a push keeps failing, or an AI
 | Field | Description |
 | --- | --- |
 | `alarm_id` | Alarm ID |
-| `source` | Alarm source: `mcu` cloud recording / stream mixing task, `stream_push` live push, `agent` AI agent |
+| `source` | Alarm source: `mcu` cloud recording / stream mixing task, `stream_push` live push, `stream_record` individual recording, `agent` AI agent |
 | `kind` | Subtype within the source; see the table below |
 | `level` | Level: `1` info, `2` warning, `3` critical |
 | `channel` | Channel the alarm belongs to; empty if it doesn't belong to a channel |
@@ -308,11 +338,12 @@ Sent when a recording / stream mixing task fails, a push keeps failing, or an AI
 | --- | --- | --- | --- |
 | `mcu` | `mcu_task`: task error | MCU task ID | `task_type`, `task_status` (same meanings as in `mcu_task`), `title`, `room_no`, `gw` (gateway running the task; giving us this value speeds up troubleshooting a lot), `op_uid`, `op_name` |
 | `stream_push` | `push_retry`: push keeps failing and is retrying | `push_id` | Same as `mcu`, with `task_type` always `0` |
+| `stream_record` | `codec_unsupported`: unsupported video codec; `record_failed`: recording keeps failing; `upload_failed`: file upload failed; `disk_low`: recording server low on disk space | `task_id` of the individual recording | Same as `stream_push` |
 | `agent` | `agent_failed`: the agent failed to join the channel; any other value is the custom type the agent reported (`agent_alarm` if none was given) | AI agent task ID | `agent_id`, `agent_name`, `task_id`, plus the custom fields the agent reported; `agent_failed` also has `reason` (same as the task's end reason) |
 
 Use it to feed your own alerting system. Recording is billed continuously, and if no one notices an abnormal interruption, what you lose is the recording itself.
 
-+ An alarm **doesn't mean the task has stopped**; rely on `task_status` in `mcu_task` and `status` in the push task list for task state
++ An alarm **doesn't mean the task has stopped**; rely on `task_status` in `mcu_task` `status` in the push task list, and `state` in the individual recording task list for task state
 + When `source` is `stream_push`, `resource` is the push task's `push_id`, not an MCU task, so don't pass it to `mcu/*` endpoints;
   see [Media output guide · Push failure alarms](/en/rtc/server-api/guides/media-output#push-failure-alarms)
 + For how AI agents report alarms, see the [AI agent integration guide](/en/rtc/server-api/guides/ai-agent#report-alarms)

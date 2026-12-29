@@ -1,9 +1,12 @@
 ---
 title: "Media output guide"
+sidebarTitle: "Push and pull guide"
 description: "Send a meeting's video and audio out: HTTP-FLV / RTSP pull URLs and RTMP / RTMPS push tasks. Video from the composite video or any one user, audio from the meeting's mixed audio or any one user, in any combination; you can also put several people's audio on separate channels of one PCM stream for speech recognition; covers the stream mixing dependency, protocol limits, push status and alarms, and migrating from the old endpoints"
 ---
 
 This page covers how media output works at the meeting layer. For the parameters and response structure of each endpoint, see [Media output](/en/meeting/server-api/stream).
+
+<Tip>Pushing and pulling are both **live** and save no files. To save recordings, see [Recording, pushing, or pulling: which to use](/en/meeting/server-api/guides/record-and-stream).</Tip>
 
 <Note>Media output at the meeting layer passes through to the SRTC endpoints of the same name, so the capabilities, protocol limits, and error codes are exactly the same as SRTC's; for details, see the SRTC [Media output guide](/en/rtc/server-api/guides/media-output). This page covers only the meeting-layer differences and common usage.</Note>
 
@@ -21,7 +24,7 @@ Video and audio each choose their own source, for both pulling and pushing:
 | `video` | `mcu` / `user` / `none`, required | `mcu` is the meeting's composite video; `user` is one user's video (with `video_uid`, the in-meeting user ID); `none` means no video |
 | `video_desc` | Track description | When the user publishes multiple video tracks at once (such as camera and screen sharing), specifies one of them; if omitted, the first one to arrive is used |
 | `audio` | `auto` (default) / `mix` / `user` / `none` | `auto` follows the video: the composite video comes with the meeting's mixed audio, a single user's video with that user's own audio, and it can't be used without video; `mix` is the meeting's mixed audio; `user` is one user's audio (with `audio_uid`) |
-| `audio_desc` | Track description | When the user publishes multiple audio tracks, specifies one of them; if omitted, the first one is used |
+| `audio_desc` | Track description | When the user has multiple audio tracks (such as microphone and shared audio), takes only one of them; if omitted, **all of them are mixed together** |
 
 `video` and `audio` can't both be `none`. Video and audio can come from different users; for example, "presenter's video + the meeting's mixed audio" is `video=user`, `video_uid=presenter`, `audio=mix`.
 
@@ -38,7 +41,7 @@ Video and audio each choose their own source, for both pulling and pushing:
 When the composite video (`video=mcu`) or the meeting's mixed audio is used, the meeting must have a **stream mixing task in progress** (`task_type` includes `2`):
 
 + **Composite-mode meetings** start a stream mixing task automatically on the server once people enter, so you can use it directly
-+ **Regular meetings** need you to [start a recording task](/en/meeting/server-api/mcu) first with `task_type` including `2` (for example, `2` for stream mixing only, `3` for video recording + stream mixing). The layout is configured there; see the [Cloud recording and stream mixing guide](/en/meeting/server-api/guides/recording)
++ **Regular meetings** need you to [start a recording task](/en/meeting/server-api/mcu) first with `task_type` including `2` (for example, `2` for stream mixing only, `3` for video recording + stream mixing). The layout is configured there; see the [Composite recording and stream mixing guide](/en/meeting/server-api/guides/recording)
 
 Without a stream mixing task, pulling returns `1103` right away; a push can be created in advance, stays in `waiting`, and starts automatically once the stream mixing task starts.
 Using only a single user's video and audio doesn't depend on a stream mixing task.

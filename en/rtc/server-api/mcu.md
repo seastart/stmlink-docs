@@ -1,6 +1,6 @@
 ---
-title: "Cloud recording and stream mixing"
-description: "Cloud recording of the entire channel, VOD URLs, and stream mixing (the composite video published back to the channel); for pulling and pushing the composite video, see \"Media output\"; for per-speaker voice recording, see \"Per-speaker voice recording\""
+title: "Composite recording and stream mixing"
+description: "Record a whole channel with everyone in one composite video, record its audio, or mix streams (the composite video is published back to the channel); for a separate recording of each user, see Individual recording; for pulling and pushing the composite video, see Media output; for audio split by speaker, see Per-speaker voice recording"
 ---
 
 {/* The API reference on this page is auto-generated from the backend source. Do not edit it by hand—changes are overwritten on the next sync.

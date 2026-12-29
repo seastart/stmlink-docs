@@ -1,10 +1,13 @@
 ---
 title: "Media output guide"
+sidebarTitle: "Push and pull guide"
 description: "Send a channel's video and audio out: HTTP-FLV / RTSP pull URLs and RTMP / RTMPS push tasks. Video from the composite video or any one user, audio from the channel's mixed audio or any one user, in any combination; you can also put several people's audio on separate channels of one PCM stream for speech recognition; covers the stream mixing dependency, protocol limits, push status and alarms, and migration from the old endpoints"
 ---
 
 This page covers how media output works as a whole: how to choose video and audio, the limits of pulling and pushing, and how to manage push tasks.
 For the parameters and response structure of each endpoint, see [Media output](/en/rtc/server-api/stream).
+
+<Tip>Pushing and pulling are both **live** and save no files. To save recordings, see [Recording, pushing, or pulling: which to use](/en/rtc/server-api/guides/record-and-stream).</Tip>
 
 ## One set of sources, two kinds of output
 
@@ -26,7 +29,9 @@ Pulling and pushing use **the same set of source parameters**, so you learn them
 | `video_desc` | Track description | When the user publishes multiple video tracks at once (such as camera and screen sharing), specifies one of them; if omitted, the first one to arrive is used |
 | `audio` | `auto` (default) / `mix` / `user` / `none` | `mix` is the channel's mixed audio; `user` is one user's audio; `none` means no audio |
 | `audio_uid` | uid | Required when `audio=user` |
-| `audio_desc` | Track description | When the user publishes multiple audio tracks, specifies one of them; if omitted, the first one is used |
+| `audio_desc` | Track description | When the user has multiple audio tracks (such as microphone and shared audio), takes only one of them; if omitted, **all of them are mixed together** |
+
+<Note>When `audio_desc` is omitted, earlier versions took only the first track to arrive; after upgrading, all of the user's audio tracks are mixed. Nothing changes if there is only one track. To keep taking a single track, pass `audio_desc`. `rtsp_audio=opus` passthrough can't mix audio, so it still takes one track.</Note>
 
 `audio=auto` means **the audio follows the video**:
 
@@ -52,7 +57,7 @@ Pulling and pushing use **the same set of source parameters**, so you learn them
 
 When `video=mcu`, or the audio resolves to the channel's mixed audio (`audio=mix`, or `auto` following the composite video),
 the channel must have a **stream mixing task in progress**—`task_type` includes `2` when you [start a recording or stream mixing task](/en/rtc/server-api/mcu).
-The composite video's layout, watermark, and user name labels are all configured there; media output only uses the result. See the [Cloud recording and stream mixing guide](/en/rtc/server-api/guides/recording).
+The composite video's layout, watermark, and user name labels are all configured there; media output only uses the result. See the [Composite recording and stream mixing guide](/en/rtc/server-api/guides/recording).
 
 Without a stream mixing task, pulling and pushing behave differently:
 

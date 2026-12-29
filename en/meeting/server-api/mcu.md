@@ -1,6 +1,6 @@
 ---
-title: "Meeting recording and live streaming"
-description: "Cloud recording of the whole meeting and playback URLs; for live pulling and pushing, see \"Media output\""
+title: "Composite recording and stream mixing"
+description: "Record a whole meeting with everyone in one composite video, record its audio, or mix streams; for a separate recording of each user, see Individual recording; for live pulling and pushing, see Media output"
 ---
 
 {/* The API reference on this page is auto-generated from the backend source. Do not edit it by hand—changes are overwritten on the next sync.

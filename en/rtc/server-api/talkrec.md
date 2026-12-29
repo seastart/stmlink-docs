@@ -1,6 +1,6 @@
 ---
 title: "Per-speaker voice recording"
-description: "Per-speaker voice recording by a server-side listener: split into segments by utterance, with segment-level query and playback; for mixed recording of the entire channel, see \"Cloud recording and stream mixing\""
+description: "Server-side audio recording split by speaker and by utterance, with per-segment query and playback; for one mixed recording of the whole channel, see Composite recording and stream mixing; for continuous recording of only specific users, see Individual recording"
 ---
 
 {/* The API reference on this page is auto-generated from the backend source. Do not edit it by hand—changes are overwritten on the next sync.
