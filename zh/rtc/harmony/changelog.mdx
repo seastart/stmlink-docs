@@ -3,6 +3,15 @@ title: "更新日志"
 description: "HarmonyOS SRTC 音视频 SDK 版本更新记录"
 ---
 
+### [1.9.1] - 2026.12.29
+
+制品：`https://repo.open.seastart.cn/repository/vcs-releases/srtc-harmony-1.9.1.har`（SHA-256 `ed38c5ac53bd83df743419d68a72e630b2f1d76e7f83c2f2eef1df09c3419add`）。接口无变化，1.9.0 的接入代码可直接编译，最低系统版本不变（HarmonyOS 5.0.3 / API 15）；替换 HAR 并同步 `oh-package.json5` 里的文件名即可。`@ohos/webrtc` 仍是 1.1.1-rc.4，不用换。
+
+用到可选插件的要一起换：`srtc-visionkit-harmony-1.9.1.har`（SHA-256 `c6ae87c5330bdcef8c468f23bd9d10f66c2200ae66364ad497ec355bcba368ef`）、`srtc-deepfilternet-harmony-1.9.1.har`（SHA-256 `f0a2b5f886545cc1a893c3b968acb03ab8a89f0fd9f89a1a9d2552f1db244e63`），插件本身功能没有变化。
+
+#### 修复
++ 修复网宿 CDN 频道下摄像头小流（如 `camera_small`）没有按预设分辨率编码的问题：之前小流与大流同分辨率、只是码率更低，订阅小流的一端解码压力没有下降、画质反而更差。现在小流按预设缩小后再编码（720P 预设时小流约 320x176，竖屏约 176x320），视场与大流一致；开虚拟背景时小流也是处理后的画面。SeaStart 频道不受影响。
+
 ### [1.9.0] - 2026.12.28
 
 制品：`https://repo.open.seastart.cn/repository/vcs-releases/srtc-harmony-1.9.0.har`（SHA-256 `69c869b48a4f5525588b098b9f592ce85fe55c184f16b2facc58111f8d69de3e`）。接口无变化，1.8.x 的接入代码可直接编译，最低系统版本不变（HarmonyOS 5.0.3 / API 15）；替换 HAR 并同步 `oh-package.json5` 里的文件名即可。`@ohos/webrtc` 仍是 1.1.1-rc.4，不用换。

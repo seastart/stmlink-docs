@@ -3,6 +3,13 @@ title: "更新日志"
 description: "HarmonyOS SMeeting 会议 SDK 版本更新记录"
 ---
 
+### [1.16.1] - 2026.12.29
+
+制品：`https://repo.open.seastart.cn/repository/vcs-releases/smeeting-harmony-1.16.1.har`（SHA-256 `b1de2d2d366b3d01a8d3a55a59bca4ca8e6234595a62aa73d8424fae40d43b7d`），依赖 SRTC 1.9.1。接口无变化，1.16.0 的接入代码可直接编译。升级时 `smeeting`、`srtc` 两个 HAR 一起换，用到的插件也要换成 1.9.1；`@ohos/webrtc` 不用换。
+
+#### 变更
++ 依赖的 SRTC 升级到 **1.9.1**：网宿 CDN 会议下摄像头小流按预设分辨率编码（之前与大流同分辨率、只降码率），开虚拟背景时小流也是处理后的画面。
+
 ### [1.16.0] - 2026.12.28
 
 制品：`https://repo.open.seastart.cn/repository/vcs-releases/smeeting-harmony-1.16.0.har`（SHA-256 `06d1d38170cd9c1e19bbdcf892830727e9afb644289d4dbadd7c01944d2eac60`），依赖 SRTC 1.9.0。接口无变化，1.15.0 的接入代码可直接编译。升级时 `smeeting`、`srtc` 两个 HAR 一起换，用到的插件也要换成 1.9.0；`@ohos/webrtc` 不用换。
