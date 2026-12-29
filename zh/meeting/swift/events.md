@@ -204,14 +204,14 @@ extension MeetingController: SMeetingDelegate {
 + `didReceiveQualityReport` 是每次上报都触发的原始数值（丢包、RTT、抖动、码率、MOS），适合信号塔图标与详细诊断面板
 + `connectionQualityDidChange` 只在等级跳档时触发，适合「当前网络不佳」提示和主动降级决策
 
-这两个由 SFU 下发，**流媒体厂商为网宿 CDN 的会议收不到**。`didUpdateLocalQuality` 是 SDK 在本端按 WebRTC 统计算的上下行往返时延、丢包和档位，两种流媒体都有，CDN 会议的信号塔只能用它；进页面时可先用 `getLocalQuality()` 读一次最近的采样。档位与字段见 [SRTC 通话质量](/zh/rtc/swift/advanced/call-quality#本地网络质量)。
+`didReceiveQualityReport` 由 SFU 下发，**流媒体厂商为网宿 CDN 的会议收不到**；`connectionQualityDidChange` 在网宿 CDN 会议里 1.30.0 起由 SDK 按本地采样换算后触发，口径见 [SRTC 通话质量 › 网宿频道的连接质量](/zh/rtc/swift/advanced/call-quality#网宿频道的连接质量)。`didUpdateLocalQuality` 是 SDK 在本端按 WebRTC 统计算的上下行往返时延、丢包和档位，两种流媒体都有，CDN 会议的信号塔只能用它；进页面时可先用 `getLocalQuality()` 读一次最近的采样。档位与字段见 [SRTC 通话质量](/zh/rtc/swift/advanced/call-quality#本地网络质量)。
 
 `activeSpeakersDidChange` 给的是**全量快照**（已按音量降序排好），直接覆盖 UI 即可，不需要自己合并增量。无人说话时 `speakers` 为空数组。自 1.6.0 起自己也在快照里（`isLocal == true`，开麦且在说话时出现），与远端同一量纲；不想要可设 `meeting.activeSpeakerOptions.includeLocal = false`。
 
 这四个事件的数据结构定义在底层 SRTC 模块，使用时需要 `import SRTC`，字段说明见 [类型定义](/zh/meeting/swift/types)；等级判定、冷启动取值与主动切层的完整说明见 [SRTC · 通话质量与活跃说话人](/zh/rtc/swift/advanced/call-quality)。
 
 <Note>
-这四个事件只在会议使用 **SeaStart（SFU）** 引擎时有 —— 走 CDN（WangSu）的会议没有这条信令通道，不会收到任何一个。
+`didReceiveQualityReport` 只在会议使用 **SeaStart（SFU）** 引擎时有 —— 走 CDN（WangSu）的会议没有这条信令通道。其余三个网宿 CDN 会议也会收到（1.30.0 起）：质量跳档按本地采样换算，切层只在主动 `switchRemoteVideoLayer` 完成时触发，说话人只覆盖已订阅的音频。
 </Note>
 
 ---

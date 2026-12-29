@@ -354,7 +354,9 @@ SDK 只能控制「内置扬声器还是听筒」。`asRoute` 可映射回 `Audi
 | `downlink` | `ConnectionQuality` | 下行等级 |
 | `overall` | `ConnectionQuality` | 取上下行**较差**的一档 |
 | `mos` | `Double` | 取上下行较小值，反映用户感知最弱的一侧 |
-| `timestamp` | `Int64` | 对应报告的 `ts` |
+| `timestamp` | `Int64` | 对应报告的 `ts`（网宿频道为本地采样时刻） |
+
+网宿（CDN）频道 1.25.0 起也有这份评估，由本地采样换算，口径见 [通话质量 › 网宿频道的连接质量](/zh/rtc/swift/advanced/call-quality#网宿频道的连接质量)。
 
 ---
 
@@ -426,7 +428,7 @@ SDK 只能控制「内置扬声器还是听筒」。`asRoute` 可映射回 `Audi
 | 字段 | 类型 | 说明 |
 | --- | --- | --- |
 | `uid` / `trackId` / `desc` | `String` | 发布者、订阅时的轨道 ID 与描述 |
-| `hitTrackId` | `String?` | 当前实际命中的层（仅 SeaStart）；等于 `trackId` 表示命中主层 |
+| `hitTrackId` | `String?` | 当前实际命中的层（SeaStart；网宿 1.25.0 起也有）；等于 `trackId` 表示命中主层 |
 | `width` / `height` | `Int?` | 解码分辨率 |
 | `framesPerSecond` | `Double?` | 解码帧率 |
 | `bitrateKbps` | `Double?` | 接收码率，kbps |

@@ -17,7 +17,13 @@ SFU 会周期性下发一组控制面消息，SDK 把它们转成四个 `Channel
 另有一个**两种引擎都有**的 `didUpdateLocalQuality`（1.9.0 起），由 SDK 在本端计算，见下方 [本地网络质量](#本地网络质量)。
 
 <Note>
-质量与切层三个事件**仅 SeaStart（SFU）引擎有**。它们走的是订阅 PeerConnection 上的信令 DataChannel，而网宿（CDN）引擎没有这条通道，因此走 CDN 时收不到，`getConnectionQuality()` 也返回 `nil`。`didChangeActiveSpeakers` 例外：网宿频道里由 SDK 本地计算远端说话人（只覆盖已订阅的音频），两种引擎都会触发。用 `Channel.streamVendor` 判断当前引擎，见 [类型定义](/zh/rtc/swift/types#streamvendor)。
+`didReceiveQualityReport` **仅 SeaStart（SFU）引擎有**：它走订阅 PeerConnection 上的信令 DataChannel，网宿（CDN）引擎没有这条通道。其余事件网宿频道也有，由 SDK 在本端产生：
+
++ `didChangeConnectionQuality` / `getConnectionQuality()`（1.25.0 起）：按本地质量采样换算，口径见 [网宿频道的连接质量](#网宿频道的连接质量)；
++ `didSwitchLayer`（1.25.0 起）：只在主动 `switchLayer` 完成时触发（网宿没有服务端自动降层），见 [大小流切层](#大小流主动切层)；
++ `didChangeActiveSpeakers`：SDK 本地计算远端说话人，只覆盖已订阅的音频。
+
+用 `Channel.streamVendor` 判断当前引擎，见 [类型定义](/zh/rtc/swift/types#streamvendor)。
 </Note>
 
 所有回调都有默认空实现，只实现关心的即可。注册方式与其他频道事件一致：
@@ -93,6 +99,19 @@ if let evaluation = channel.getConnectionQuality() {
 </Note>
 
 ---
+
+### 网宿频道的连接质量
+
+1.25.0 起，网宿（CDN）频道的 `getConnectionQuality()` 与 `didChangeConnectionQuality` 也有值。网宿没有 SFU 质量报告，SDK 用 [本地网络质量](#本地网络质量) 的同一轮采样（约每 2 秒）换算，结构仍是 `QualityEvaluation`，口径与 SeaStart 不同：
+
+| 字段 | 网宿频道的含义 |
+| --- | --- |
+| `uplink` / `downlink` | 本地采样的方向档位：`excellent`（RTT < 100ms 且丢包 < 2%）、`good`（< 200ms / < 5%）、`poor`（其余，本地的 `bad` 也并入 `poor`）、`lost`（连接失败）、`unknown`（该方向没有连接） |
+| `overall` | 上下行较差的一档，`unknown` 不盖过另一侧 |
+| `mos` | 按 RTT、抖动、丢包估算（简化 E-model，1.0~4.5），取上下行较小值；两侧都没有数据时为 0 |
+| `timestamp` | 本地采样时刻（SeaStart 是 SFU 报告时刻） |
+
+入会后第一轮采样（约 2 秒）前返回 `nil`。`didReceiveQualityReport` 网宿频道仍然没有。
 
 ### 本地网络质量
 
@@ -239,14 +258,24 @@ try channel.switchLayer(
 主动切层完成后同样触发 `didSwitchLayer`，此时 `reason` 为 `client`。
 
 <Warning>
-`targetTrackId` 必须在订阅时声明的候选层范围内，**SDK 不做二次校验**（避免维护一份重复状态）。传了范围外的值不会立即报错，只是服务端不会切过去。当前服务端实际命中的是哪一层，用 `channel.getSubscribeHit(uid:trackId:)` 查。
+SeaStart 频道：`targetTrackId` 必须在订阅时声明的候选层范围内，**SDK 不做二次校验**（避免维护一份重复状态）。传了范围外的值不会立即报错，只是服务端不会切过去。当前实际命中的是哪一层，用 `channel.getSubscribeHit(uid:trackId:)` 查。
 </Warning>
+
+**网宿（CDN）频道（1.25.0 起）**：网宿每层是一条独立的 CDN 流，没有服务端选层，切层由 SDK 完成，对业务的用法完全一样：
+
++ 订阅句柄 `trackId` 不变，SDK 改拉目标层那条流，**目标层出第一帧后**才换到句柄上、再退掉原层，中间不黑屏，已绑定的渲染视图不用重绑；
++ 调用立即返回，约 150ms 内连续调用只按最后一次执行；切换完成触发 `didSwitchLayer`（`reason` 为 `client`），之后 `getSubscribeHit` 返回目标层；
++ 目标层建连失败、连接断开或 10 秒内不出帧时先留在原层，退避（2、4、8…秒）重试，最多 5 次；
++ 对方取消发布了正在收的那一层时自动切回句柄本层；退订、离会时自动清理；
++ 切换期间会短暂同时拉两层，切换完成后只剩一层。
 
 **可能抛出：**
 
-+ `SRTCError.engineNotSupported(_:)` —— 当前不是 SeaStart 引擎（如走 CDN）
-+ `SRTCError.transportNotReady` —— 信令通道尚未就绪（刚入会、或正在重连）
-+ `SRTCError.webrtcError(_:)` —— 信令通道发送失败（通常是缓冲区拥塞）
++ `SRTCError.transportNotReady` —— SeaStart 信令通道尚未就绪（刚入会、或正在重连）
++ `SRTCError.webrtcError(_:)` —— SeaStart 信令通道发送失败（通常是缓冲区拥塞）
++ `SRTCError.invalidState(_:)` —— 网宿：这一路还没订阅
++ `SRTCError.trackNotFound(_:)` —— 网宿：`targetTrackId` 既不是句柄本身，也不在它的副层（`fallbackIds`）里
++ `SRTCError.engineNotSupported(_:)` —— 当前引擎不支持切层（1.25.0 起 SeaStart 与网宿都支持）
 
 典型用法是「大小窗切换、分页、进后台降级」这三类场景：布局变化时主动切一次，剩下的交给 SFU 的自动策略。
 

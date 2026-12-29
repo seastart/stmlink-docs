@@ -3,6 +3,16 @@ title: "更新日志"
 description: "Swift SRTC 音视频 SDK 版本更新记录"
 ---
 
+### [1.25.0] - 2026.12.29
+#### 新增
++ 网宿（CDN）频道支持主动切层：`Channel.switchLayer(pubUid:trackId:targetTrackId:)` 不再抛 `engineNotSupported`。订阅句柄不变，SDK 改拉目标层那条流，目标层出第一帧后才换上、再退掉原层，中间不黑屏，渲染视图不用重绑；连续调用以最后一次为准，失败时留在原层并自动重试，见 [通话质量 › 大小流：主动切层](/zh/rtc/swift/advanced/call-quality#大小流主动切层)。
++ 网宿频道的 `getSubscribeHit(uid:trackId:)` 返回当前实际在收的层，`MediaStatsSnapshot` 里远端视频的 `hitTrackId` 随之有值。
++ 网宿频道的 `getConnectionQuality()` 与 `didChangeConnectionQuality` 有值了：由本地质量采样换算成同一套档位，口径见 [网宿频道的连接质量](/zh/rtc/swift/advanced/call-quality#网宿频道的连接质量)。
+
+<Note>
+API 无变化，1.24.0 的接入代码可直接编译，平台下限不变（iOS 16 / macOS 12.3）。`didReceiveQualityReport` 仍只有 SeaStart 频道有。`SRTCBroadcastKit` 本次为 **1.0.46**（无功能改动），做 iOS 全屏屏幕共享的请把扩展 target 的依赖一起升级。
+</Note>
+
 ### [1.24.0] - 2026.12.28
 #### 新增
 + macOS 窗口共享附加窗口：`ScreenCaptureOptions.additionalWindowIds`、`createLocalScreenTrack(source:…, additionalWindowIds:)`、`LocalScreenTrack.updateAdditionalWindowIds(_:)`。共享单个窗口时把本 App 的其它窗口（如批注覆盖层）一并采集，按真实层级叠在被共享窗口上，共享中可随时增删，见 [屏幕共享 › 窗口共享时一并采集自家窗口](/zh/rtc/swift/advanced/screen-sharing#窗口共享时一并采集自家窗口)。

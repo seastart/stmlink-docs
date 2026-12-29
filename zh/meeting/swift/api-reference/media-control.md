@@ -398,7 +398,9 @@ let track = try await meeting.subscribeRemoteVideoTrack(uid: uid, trackDesc: .ca
 
 #### `switchRemoteVideoLayer(uid:trackDesc:to:)`
 
-主动切换某路远端视频的接收层，不重新订阅，返回的 `RemoteVideoTrack` 不变、渲染不用重绑。订阅 `.cameraBig` 时 SDK 已把小流声明为候选层，SFU 会按带宽自动降层；业务想按界面主动决定时用它（如放大某格切大流、缩回宫格切小流）。切换完成后触发 `meeting(_:didSwitchLayer:)`，`reason` 为 `client`。
+主动切换某路远端视频的接收层，不重新订阅，返回的 `RemoteVideoTrack` 不变、渲染不用重绑。订阅 `.cameraBig` 时 SDK 已把小流声明为候选层，SFU 会按带宽自动降层；业务想按界面主动决定时用它（如放大某格切大流、缩回宫格切小流）。切换完成后触发 `meeting(_:didSwitchLayer:)`，`reason` 为 `client`。调用立即返回，不等切换完成。
+
+网宿 CDN 会议 1.30.0 起也支持：SDK 改拉目标层那条流，**目标层出第一帧后**才换上、再退掉原层，中间不黑屏；约 150ms 内连续调用只按最后一次执行；目标层建连失败或 10 秒不出帧时先留在原层、退避重试（最多 5 次）；对方取消发布了正在收的那一层时自动切回。细节见 [SRTC · 大小流切层](/zh/rtc/swift/advanced/call-quality#大小流主动切层)。
 
 ```swift
 try await meeting.subscribeRemoteVideoTrack(uid: uid, trackDesc: .cameraBig)
@@ -411,11 +413,11 @@ try meeting.switchRemoteVideoLayer(uid: uid, trackDesc: .cameraBig, to: .cameraS
 | `trackDesc` | `TrackDesc` | 是 | 订阅时用的轨道描述，通常是 `.cameraBig` |
 | `target` | `TrackDesc` | 是 | 要切到的层：`.cameraBig` / `.cameraSmall` |
 
-**可能抛出：** `SMeetingError.notInMeeting`、`SMeetingError.remoteTrackUnavailable`；网宿 CDN 会议抛 `SRTCError.engineNotSupported`，信令通道未就绪抛 `SRTCError.transportNotReady`。
+**可能抛出：** `SMeetingError.notInMeeting`、`SMeetingError.remoteTrackUnavailable`；SeaStart 信令通道未就绪抛 `SRTCError.transportNotReady`；网宿 CDN 会议里这一路还没订阅抛 `SRTCError.invalidState`。1.29.0 及以前网宿 CDN 会议抛 `SRTCError.engineNotSupported`。
 
 #### `getRemoteVideoSubscribeHit(uid:trackDesc:)`
 
-返回某路已订阅远端视频当前实际收到的层（如订阅 `.cameraBig` 被降到小流时返回 `.cameraSmall`）。未订阅、尚未收到结果或网宿 CDN 会议返回 `nil`。
+返回某路已订阅远端视频当前实际收到的层（如订阅 `.cameraBig` 被降到小流时返回 `.cameraSmall`）。未订阅、SeaStart 尚未收到结果、网宿还没连上时返回 `nil`（网宿 CDN 会议 1.30.0 起支持，此前恒为 `nil`）。
 
 #### `updateCameraEncoding(layers:degradationPreference:)`
 

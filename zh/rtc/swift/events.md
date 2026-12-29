@@ -80,12 +80,12 @@ final class RoomController: ChannelDelegate {
 
 质量走**双轨**，按用途选一条：`didReceiveQualityReport` 是每个上报周期都触发的原始数值，适合信号塔与诊断面板；`didChangeConnectionQuality` 只在跳档时触发，适合「网络不佳」提示与主动降级。**别用前者驱动提示或降级**，等级抖动时会反复闪烁。
 
-前两个由 SFU 下发，**只有 SeaStart 引擎有**。`didUpdateLocalQuality` 是 SDK 在本端按 WebRTC 统计算的，网宿（CDN）频道也有，CDN 频道做信号塔只能用它，见 [通话质量](/zh/rtc/swift/advanced/call-quality#本地网络质量)。
+`didReceiveQualityReport` 由 SFU 下发，**只有 SeaStart 引擎有**。`didChangeConnectionQuality` 在 SeaStart 频道来自 SFU 报告，网宿（CDN）频道 1.25.0 起由 SDK 按本地采样换算后触发。`didUpdateLocalQuality` 是 SDK 在本端按 WebRTC 统计算的，两种引擎都有，CDN 频道做信号塔只能用它，见 [通话质量](/zh/rtc/swift/advanced/call-quality#本地网络质量)。
 
 `didChangeActiveSpeakers` 给的是**全量快照**（已按音量降序），业务侧直接覆盖 UI，不需要自己合并增量；无人说话时为空数组。
 
 <Note>
-这四个事件仅 **SeaStart（SFU）引擎**有 —— 它们走订阅 PeerConnection 上的信令 DataChannel，网宿（CDN）引擎没有这条通道。详见 [通话质量与活跃说话人](/zh/rtc/swift/advanced/call-quality)。
+`didReceiveQualityReport` 仅 **SeaStart（SFU）引擎**有 —— 它走订阅 PeerConnection 上的信令 DataChannel，网宿（CDN）引擎没有这条通道。其余三个网宿频道也会触发（1.25.0 起），由 SDK 在本端产生：连接质量按本地采样换算，切层只在主动 `switchLayer` 完成时触发，说话人只覆盖已订阅的音频。详见 [通话质量与活跃说话人](/zh/rtc/swift/advanced/call-quality)。
 </Note>
 
 ---

@@ -3,6 +3,18 @@ title: "更新日志"
 description: "Swift SMeeting 会议 SDK 版本更新记录"
 ---
 
+### [1.30.0] - 2026.12.29
+#### 新增
++ 网宿 CDN 会议支持 `switchRemoteVideoLayer(uid:trackDesc:to:)`（此前抛 `engineNotSupported`）：目标层出第一帧后才换上、再退掉原层，中间不黑屏，渲染不用重绑，见 [媒体控制 › 大小流与编码参数](/zh/meeting/swift/api-reference/media-control#大小流与编码参数)。
++ 网宿 CDN 会议的 `getRemoteVideoSubscribeHit(uid:trackDesc:)`、`getConnectionQuality()` 与 `meeting(_:connectionQualityDidChange:)` 有值了；连接质量由本地采样换算，口径见 [SRTC 通话质量 › 网宿频道的连接质量](/zh/rtc/swift/advanced/call-quality#网宿频道的连接质量)。
+
+#### 变更
++ 依赖 SRTC 升级到 1.25.0。
+
+<Note>
+API 无变化，1.29.0 的接入代码可直接编译，平台下限不变。做 iOS 全屏屏幕共享的，扩展 target 的 `srtc-swift-sdk` 依赖请改为 `exact: "1.25.0"`。
+</Note>
+
 ### [1.29.0] - 2026.12.28
 #### 新增
 + 远端音频播放前处理器：`audioRenderProcessor`，透传 SRTC 的同名接口。可用来只调本 App 里通话声音的大小、不改系统音量；不影响本地播放声音。用法见 [SMeetingEngine › audioRenderProcessor](/zh/meeting/swift/api-reference/SMeetingEngine#audiorenderprocessor)。
