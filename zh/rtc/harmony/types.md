@@ -139,6 +139,8 @@ H264 / H265 在 HarmonyOS 上**只有硬编、没有软编兜底**。设备不�
 | `TrackPriority` | `veryLow` / `low` / `medium` / `high` | 弱网时的码率分配权重 |
 | `DegradationPreference` | `maintainResolution` / `maintainFramerate` / `balanced` / `disabled` | 带宽不足时牺牲分辨率还是帧率 |
 
+自 1.11.0 起真正生效（需 `@ohos/webrtc` 1.1.1-rc.4.1），之前的版本设置后没有效果。`TrackPriority` 只在同一条连接内的多路流之间起作用：SeaStart 频道有效，网宿 CDN 频道每路流单独建连，没有跨轨道的优先效果。
+
 配套函数：`trackPriorityBitrateWeight(priority)`。
 
 ### `AudioRoute` / `AudioRouteTarget` / `AudioCallState`
@@ -709,6 +711,21 @@ interface AudioProcessor {
 ```
 
 与 Swift 的 `AudioProcessor` 不同，鸿蒙的处理回调必须是 native 代码（跑在实时音频线程上，不在 JS 线程），ArkTS 对象只负责挂摘。
+
+#### `AudioProcessorChain`
+
+把多个麦克风处理器按顺序串成一个，1.11.0 起提供，用于同时挂 AI 降噪与变声。赋给 `SRTCEngine.audioCaptureProcessor` 使用。
+
+```typescript
+new AudioProcessorChain(processors: ChainableAudioProcessor[])
+```
+
++ 按数组顺序处理，降噪放前、变声放最后。创建后不可变，换组合就新建一条链重新赋值。
++ 列表为空或有重复的处理器时抛 `SRTCError`（参数错误）。
++ 任一处理器声明关闭某项自带处理，整条链就关闭该项。
++ 处理器要实现 `ChainableAudioProcessor`（`AudioProcessor` 的子接口）才能串联，SDK 的降噪、变声插件都已实现。
+
+用法见[变声](/zh/rtc/harmony/advanced/voice-changer#与-ai-降噪串联)。
 
 #### `AudioProcessingConstraints`
 

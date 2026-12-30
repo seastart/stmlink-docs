@@ -3,6 +3,24 @@ title: "更新日志"
 description: "HarmonyOS SRTC 音视频 SDK 版本更新记录"
 ---
 
+### [1.11.0] - 2026.12.30
+
+制品：`https://repo.open.seastart.cn/repository/vcs-releases/srtc-harmony-1.11.0.har`（SHA-256 `6bca92eb96cc004f9985baa7c2f92a0cf4b1c5abcd12b1e30d5759bd2154a637`）。API 只新增不删改，1.10.x 的接入代码可直接编译，最低系统版本不变（HarmonyOS 5.0.3 / API 15）。
+
+<Warning>
+**升级要一起换 `@ohos/webrtc`。** 底座从 1.1.1-rc.4 换成 1.1.1-rc.4.1：`ohos-webrtc-harmony-1.1.1-rc.4.1.har`（SHA-256 `396ba8cd31b248509fd0f7d55737573ecef9c54e9debd077773bcb360c607d58`），模块级和工程级 `oh-package.json5` 里的文件名都要改，见[集成方式](/zh/rtc/harmony/integration)。
+</Warning>
+
+用到可选插件的要一起换：`srtc-visionkit-harmony-1.11.0.har`（SHA-256 `1a155f031b4abf3f3cca43a588390a3e0997a046cffb84bd62797206b3b55062`）、`srtc-deepfilternet-harmony-1.11.0.har`（SHA-256 `5f7b9e87a74ebe40dd2fbc7a5f7c6635ec90d967eef6fd3ac202404e69a961e4`）。
+
+#### 新增
++ **变声插件** `srtc_voicechanger`：`srtc-voicechanger-harmony-1.11.0.har`（SHA-256 `86291faaae0526721367e18de282ca96041a6034b03e58c1a69aa26213bf9c7d`）。实时改变音高与共振峰、隐藏说话人原声，有低沉 / 明亮预设，也可自定义或随机，参数与 Web、Android、Swift 一致，见[变声](/zh/rtc/harmony/advanced/voice-changer)。
++ [`AudioProcessorChain`](/zh/rtc/harmony/types#audioprocessorchain)：把多个麦克风处理器串联，用于同时使用 AI 降噪与变声。
++ `DegradationPreference` 与 `TrackPriority` 真正生效，之前设置后没有效果，见[通话质量](/zh/rtc/harmony/advanced/call-quality#影响弱网表现的两个发布参数)。
+
+#### 变更
++ 内置摄像头预设在弱网时由「降分辨率、保帧率」改为「保分辨率、降帧率」，与 Swift 一致。要保流畅，把发布选项的 `degradationPreference` 设为 `maintainFramerate`。
+
 ### [1.10.0] - 2026.12.29
 
 制品：`https://repo.open.seastart.cn/repository/vcs-releases/srtc-harmony-1.10.0.har`（SHA-256 `c493bbe316624134e56a9749268f579a4cd536d1115f296e1111937bcc068cef`）。API 只新增不删改，1.9.x 的接入代码可直接编译，最低系统版本不变（HarmonyOS 5.0.3 / API 15）；替换 HAR 并同步 `oh-package.json5` 里的文件名即可。`@ohos/webrtc` 仍是 1.1.1-rc.4，不用换。

@@ -145,9 +145,12 @@ await channel.publishLocalVideoTrack(camera, opts);
 `trackPriorityBitrateWeight(priority)` 可以查某个优先级对应的权重值。
 
 <Note>
-上游 `@ohos/webrtc` 目前**没有暴露 `networkPriority` / `bitratePriority`**，
-所以做不到"弱网时优先保音频、先牺牲视频"这种跨轨道的全局策略。
-`TrackPriority` 只在视频轨之间起作用。
+这两个参数自 1.11.0 起真正生效，之前的版本设置后没有效果。
+
++ `priority` 只在同一条连接内的多路流之间分配码率，典型场景是 SeaStart 频道里摄像头与屏幕共享同时发布。网宿 CDN 频道每路流单独建连，设了没有跨轨道的优先效果。
++ 音频的码率本来就有保底，不设 `high` 也不会被视频挤掉。
++ 内置的摄像头与屏幕共享预设都是 `maintainResolution`：弱网时保清晰度、降帧率。摄像头更看重流畅时，改成 `maintainFramerate`。
++ 屏幕共享不要用 `balanced`，弱网时文字会变糊。
 </Note>
 
 ---

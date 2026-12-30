@@ -11,7 +11,7 @@ AI 降噪是 SRTC 的**可选插件** `srtc_deepfilternet`（SRTC 1.8.0 起；1.
 
 ### 引入
 
-在会议 SDK 的三个 HAR（见[集成方式](/zh/meeting/harmony/integration)）之外，再引入 `srtc-deepfilternet-harmony-1.9.1.har`（放进 `libs/` 改名为 `srtc_deepfilternet-1.9.1.har`，在模块级 `oh-package.json5` 声明 `"srtc_deepfilternet": "file:./libs/srtc_deepfilternet-1.9.1.har"`）。
+在会议 SDK 的三个 HAR（见[集成方式](/zh/meeting/harmony/integration)）之外，再引入 `srtc-deepfilternet-harmony-1.11.0.har`（放进 `libs/` 改名为 `srtc_deepfilternet-1.11.0.har`，在模块级 `oh-package.json5` 声明 `"srtc_deepfilternet": "file:./libs/srtc_deepfilternet-1.11.0.har"`）。
 
 ---
 
@@ -52,5 +52,6 @@ await meeting.enterRoom(req);
 
 ### 相关阅读
 
++ [变声](/zh/meeting/harmony/advanced/voice-changer)（与降噪同时使用时要串联）
 + [SRTC AI 降噪](/zh/rtc/harmony/advanced/deepfilternet)
 + [虚拟背景与人像打码](/zh/meeting/harmony/advanced/virtual-background)

@@ -13,7 +13,7 @@ description: "SMeeting HarmonyOS 会议里使用虚拟背景（背景虚化、�
 
 ### 引入
 
-在会议 SDK 的三个 HAR（见[集成方式](/zh/meeting/harmony/integration)）之外，再按 SRTC 文档引入 `srtc-visionkit-harmony-1.9.1.har` 与 `visionkit-harmony-0.2.0.har`，并在工程级 `oh-package.json5` 声明 `@seastart/visionkit`。
+在会议 SDK 的三个 HAR（见[集成方式](/zh/meeting/harmony/integration)）之外，再按 SRTC 文档引入 `srtc-visionkit-harmony-1.11.0.har` 与 `visionkit-harmony-0.2.0.har`，并在工程级 `oh-package.json5` 声明 `@seastart/visionkit`。
 
 ---
 

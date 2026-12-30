@@ -18,17 +18,17 @@ description: "用可选插件 srtc_deepfilternet 给 HarmonyOS 麦克风开启 A
 在 SRTC 本身的两个 HAR（见[集成方式](/zh/rtc/harmony/integration)）之外再下载插件：
 
 ```bash
-curl -O https://repo.open.seastart.cn/repository/vcs-releases/srtc-deepfilternet-harmony-1.10.0.har
+curl -O https://repo.open.seastart.cn/repository/vcs-releases/srtc-deepfilternet-harmony-1.11.0.har
 ```
 
-SHA-256：`2fcb6cc88063f1d68d114f76bc8ae96462ebbd290901b850cb3a1f23d14f6ebb`。放进 `entry/libs/` 并改名为 `srtc_deepfilternet-1.10.0.har`，在模块级 `oh-package.json5` 声明：
+SHA-256：`5f7b9e87a74ebe40dd2fbc7a5f7c6635ec90d967eef6fd3ac202404e69a961e4`。放进 `entry/libs/` 并改名为 `srtc_deepfilternet-1.11.0.har`，在模块级 `oh-package.json5` 声明：
 
 ```json5
 {
   "dependencies": {
-    "srtc": "file:./libs/srtc-1.10.0.har",
-    "@ohos/webrtc": "file:./libs/ohos_webrtc-1.1.1-rc.4.har",
-    "srtc_deepfilternet": "file:./libs/srtc_deepfilternet-1.10.0.har"
+    "srtc": "file:./libs/srtc-1.11.0.har",
+    "@ohos/webrtc": "file:./libs/ohos_webrtc-1.1.1-rc.4.1.har",
+    "srtc_deepfilternet": "file:./libs/srtc_deepfilternet-1.11.0.har"
   }
 }
 ```
@@ -108,6 +108,7 @@ hdc shell hilog | grep -a SRTC-DFN
 
 ### 相关阅读
 
++ [变声](/zh/rtc/harmony/advanced/voice-changer)（与降噪同时使用时要串联）
 + [虚拟背景与人像打码](/zh/rtc/harmony/advanced/virtual-background)
 + [音频路由](/zh/rtc/harmony/advanced/audio-routing)
 + [SRTCEngine 接口](/zh/rtc/harmony/api-reference/SRTCEngine)

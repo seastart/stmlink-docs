@@ -223,9 +223,9 @@ defaultVideoProcessors: VideoProcessor[]
 audioCaptureProcessor: AudioProcessor | undefined
 ```
 
-1.8.0 起。麦克风发送前处理器（AI 降噪等），`undefined` 清除。全局生效（底层音频处理是进程级的），同一时刻只能挂一个，入会前后都可以设。处理器声明了 `audioProcessing`（如降噪插件声明 `noiseSuppression: false`）时，SDK 在**此后开麦**时按声明关掉对应的 WebRTC 自带处理。
+1.8.0 起。麦克风发送前处理器（AI 降噪、变声等），`undefined` 清除。全局生效（底层音频处理是进程级的），同一时刻只能挂一个，入会前后都可以设。处理器声明了 `audioProcessing`（如降噪插件声明 `noiseSuppression: false`）时，SDK 在**此后开麦**时按声明关掉对应的 WebRTC 自带处理。
 
-与 Swift 不同，鸿蒙版 SDK 强持有处理器，清除要显式赋 `undefined`。见 [AI 降噪](/zh/rtc/harmony/advanced/deepfilternet)。
+与 Swift 不同，鸿蒙版 SDK 强持有处理器，清除要显式赋 `undefined`。见 [AI 降噪](/zh/rtc/harmony/advanced/deepfilternet)、[变声](/zh/rtc/harmony/advanced/voice-changer)；两者同时用要通过 [`AudioProcessorChain`](/zh/rtc/harmony/types#audioprocessorchain) 串联。
 
 ### `networkCheck(options)` / `cancelNetworkCheck()`
 
