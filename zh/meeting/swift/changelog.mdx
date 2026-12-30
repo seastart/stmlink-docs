@@ -3,6 +3,18 @@ title: "更新日志"
 description: "Swift SMeeting 会议 SDK 版本更新记录"
 ---
 
+### [1.30.1] - 2026.12.30
+#### 修复
++ 修复同一路远端视频被两个 `SMeetingRemoteVideoView` 同时使用时（如关闭视频墙回到视频条、视频墙内放大后恢复），一个视图离开会把另一个视图还在用的订阅撤掉、留下的画面冻住不再恢复的问题：现在所有视图都不用这一路时才撤订。
++ 依赖的 SRTC 1.25.1 修复了 macOS 窗口共享带附加窗口时，被共享窗口离开过屏幕后批注层不再进画面的问题。
+
+#### 变更
++ 依赖 SRTC 升级到 1.25.1。
+
+<Note>
+API 无变化，1.30.0 的接入代码可直接编译，平台下限不变。做 iOS 全屏屏幕共享的，扩展 target 的 `srtc-swift-sdk` 依赖请改为 `exact: "1.25.1"`。
+</Note>
+
 ### [1.30.0] - 2026.12.29
 #### 新增
 + 网宿 CDN 会议支持 `switchRemoteVideoLayer(uid:trackDesc:to:)`（此前抛 `engineNotSupported`）：目标层出第一帧后才换上、再退掉原层，中间不黑屏，渲染不用重绑，见 [媒体控制 › 大小流与编码参数](/zh/meeting/swift/api-reference/media-control#大小流与编码参数)。
