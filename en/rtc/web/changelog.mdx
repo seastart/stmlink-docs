@@ -19,6 +19,10 @@ npm info @seastart/srtc-web-sdk version
 
 ### Recent updates
 
+### v0.7.15 - 2026-12-30
+
++ **Fixed: local video shrinks after the camera is turned back on in iOS 27**. Because of a defect in the iOS 27 system browser engine, the local preview could shrink to about half its size and stay that way after the camera was turned off and on again (in WeChat Mini Program web-views, web pages in WeChat, and Safari). Only the local preview is affected, not what others see. After upgrading, the preview may still shrink briefly, and recovers automatically within about 0.6 seconds. The handling added in 0.7.12 did not take effect, so upgrade to this version. No API changes. If your project uses `@seastart/smeeting-web-sdk`, update the `@seastart/srtc-web-sdk` dependency to 0.7.15.
+
 ### AI noise suppression plugin 0.2.0 - 2026-12-28
 
 Only `@seastart/srtc-plugin-deepfilternet` is updated; you don't need to upgrade the SDK.

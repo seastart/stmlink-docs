@@ -19,6 +19,10 @@ npm info @seastart/srtc-web-sdk version
 
 ### 近期更新
 
+### v0.7.15 - 2026-12-30
+
++ **修复：iOS 27 上重新打开摄像头后本地画面变小**。受 iOS 27 系统浏览器内核缺陷影响，关闭再打开摄像头后，本地预览可能缩小到约一半并一直不恢复（微信小程序 web-view、微信内网页、Safari 均可能出现；只影响本地预览，不影响对方看到的画面）。升级后画面仍可能短暂缩小，约 0.6 秒内自动恢复。此前 0.7.12 的处理未生效，请升级到本版本。接口无变化；使用 `@seastart/smeeting-web-sdk` 的项目更新依赖 `@seastart/srtc-web-sdk` 到 0.7.15 即可。
+
 ### AI 降噪插件 0.2.0 - 2026-12-28
 
 仅 `@seastart/srtc-plugin-deepfilternet` 更新，SDK 不需要升级。
