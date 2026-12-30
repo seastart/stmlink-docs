@@ -3,6 +3,17 @@ title: "Changelog"
 description: "Release history of the SMeeting Swift conferencing SDK: new APIs, fixes, and changes per version, the SRTC version each release pins, the matching srtc-swift-sdk version for the iOS full-screen sharing extension, and breaking changes such as the iOS 16 / macOS 14 minimum. Read before upgrading."
 ---
 
+### [1.30.2] - 2026.12.30
+#### Fixed
++ SRTC 1.25.2, which this release depends on, fixes macOS window sharing with additional windows rebuilding the capture every 0.5 seconds (with possible slight jitter) when most of the shared window was moved off-screen with only a narrow strip still visible.
+
+#### Changed
++ SRTC dependency upgraded to 1.25.2.
+
+<Note>
+The API is unchanged. Code written for 1.30.1 compiles as is, and the minimum platform versions are unchanged. If you use iOS full-screen sharing, change the `srtc-swift-sdk` dependency of the extension target to `exact: "1.25.2"`.
+</Note>
+
 ### [1.30.1] - 2026.12.30
 #### Fixed
 + Fixed an issue where, when the same remote video was used by two `SMeetingRemoteVideoView`s at once (for example, closing the video wall back to the video strip, or restoring a tile after zooming in on the video wall), one view leaving would cancel the subscription the other view was still using, leaving that view frozen. The subscription is now cancelled only when no view uses the stream.
